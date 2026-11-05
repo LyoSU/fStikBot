@@ -38,7 +38,8 @@ function mongoAssets (db) {
   return {
     async load (id) {
       const asset = await db.StudioAsset.findById(id).select('format data').lean()
-      return asset && { format: asset.format, data: bytesOf(asset.data) }
+      // A row without bytes is a file we can't send: the caller answers asset_missing.
+      return asset?.data ? { format: asset.format, data: bytesOf(asset.data) } : null
     }
   }
 }
