@@ -93,6 +93,7 @@ packRename.on('text', async (ctx) => {
   }
 
   stickerSet.title = newTitle
+  stickerSet.contentUpdatedAt = new Date()
   await stickerSet.save()
 
   const text = ctx.i18n.t('scenes.rename.success', {

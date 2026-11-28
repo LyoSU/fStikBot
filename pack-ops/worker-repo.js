@@ -200,7 +200,8 @@ function mongoRepo (db) {
           }
         }))
       }
-      const update = { $set: { updatedAt: now } }
+      // A succeeded publish changed the pack's stickers or title: its page did.
+      const update = { $set: { updatedAt: now, contentUpdatedAt: now } }
       if (title) update.$set.title = title
       // The sweeper's schedule goes with the marker (utils/placeholder-sweeper.js).
       if (clearPlaceholder) update.$unset = { placeholderFileUniqueId: '', placeholderCheckAt: '', placeholderChecks: '' }

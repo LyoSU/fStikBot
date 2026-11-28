@@ -51,9 +51,12 @@ const makeCtx = ({ previousSticker, byId, setStickers, fromDb, callApi, userId =
       // so nothing is written to the activity log.
       StickerSet: {
         findById: () => ({ select: () => ({ lean: async () => pack }) }),
-        async exists () { return null }
+        async exists () { return null },
+        // The page's date (contentUpdatedAt, the sitemap's lastmod).
+        async contentChanged (pack) { ctx.dated.push(pack) }
       }
     },
+    dated: [],
     tg: {
       async getStickerSet () { return { stickers: setStickers } },
       callApi
@@ -131,6 +134,8 @@ const tgError = (description) => {
     await handler(ctx, async () => { throw new Error('next() must not be called') })
     assert.strictEqual(live.emojis, '😀')
     assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
+    // New emoji are a change to the pack's page.
+    assert.strictEqual(ctx.dated.length, 1)
   })
 
   const contributorPack = { owner: 'owner', editors: [{ user: 'member', role: 'contributor' }] }

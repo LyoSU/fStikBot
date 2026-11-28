@@ -456,6 +456,11 @@ catalogPublishConfirm.hears(match('scenes.catalog.publish.button_confirm'), asyn
   const publish = ctx.session.scene.publish
 
   const { tags, tagKeys } = normalizeTags(publish.tags)
+  // What the page shows, before this publish: a change to it (or the page
+  // first going up) dates the page (contentUpdatedAt, the sitemap's lastmod).
+  const shown = (about = {}) => JSON.stringify([about.description || '', about.tags || [], about.languages || []])
+  const shownBefore = shown(publish.stickerSet.about)
+  const wasPublic = !!publish.stickerSet.public
   publish.stickerSet.about = Object.assign(publish.stickerSet.about, {
     description: publish.description,
     tags,
@@ -468,6 +473,10 @@ catalogPublishConfirm.hears(match('scenes.catalog.publish.button_confirm'), asyn
   }
 
   publish.stickerSet.public = true
+
+  if (!wasPublic || shown(publish.stickerSet.about) !== shownBefore) {
+    publish.stickerSet.contentUpdatedAt = new Date()
+  }
 
   await publish.stickerSet.save()
 

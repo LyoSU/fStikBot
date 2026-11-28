@@ -38,6 +38,7 @@ module.exports = async (ctx, next) => {
 
       sticker.emojis = ctx.message.text
       await sticker.save()
+      await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
 
       ctx.session.previousSticker = null
 
@@ -119,6 +120,7 @@ module.exports = async (ctx, next) => {
       sticker.deleted = true
       sticker.deletedAt = new Date()
       await sticker.save().catch(() => {})
+      await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
       ctx.session.previousSticker = null
     }
   })
@@ -126,6 +128,7 @@ module.exports = async (ctx, next) => {
   if (updateResult) {
     sticker.emojis = emojis.join(' ')
     await sticker.save()
+    await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
     coedit.track(ctx.db, { _id: sticker.stickerSet }, ctx.from, 'emoji', { fileUniqueId: sticker.fileUniqueId })
 
     await ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.done'), {

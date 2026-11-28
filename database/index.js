@@ -78,6 +78,8 @@ db.StickerSet.newSet = async (stickerSetInfo) => {
   if (stickerSetInfo.moderated) stickerSet.moderated = stickerSetInfo.moderated
   if (stickerSetInfo.aiModeration) stickerSet.aiModeration = stickerSetInfo.aiModeration
   if (stickerSetInfo.about) stickerSet.about = stickerSetInfo.about
+  // A new pack is a new page.
+  stickerSet.contentUpdatedAt = new Date()
   await stickerSet.save()
 
   // Increment user's pack count
@@ -92,6 +94,22 @@ db.StickerSet.newSet = async (stickerSetInfo) => {
   }
 
   return stickerSet
+}
+
+/**
+ * Records that the pack's page changed (contentUpdatedAt, the sitemap's
+ * <lastmod> on fstik.app). Without timestamps, so `updatedAt`, which orders
+ * the owner's pack list, stays as it was. Best-effort: a missed date never
+ * fails the edit that made it.
+ *
+ * @param {ObjectId|string|Object} stickerSet the pack or its _id
+ * @param {Date} [at]
+ */
+db.StickerSet.contentChanged = (stickerSet, at = new Date()) => {
+  const _id = stickerSet?._id || stickerSet
+  if (!_id) return Promise.resolve()
+  return db.StickerSet.updateOne({ _id }, { $set: { contentUpdatedAt: at } }, { timestamps: false })
+    .then(() => {}, () => {})
 }
 
 /**
@@ -135,6 +153,7 @@ db.Sticker.addSticker = async (stickerSet, emojisText = '', info, originalFile =
 
   const sticker = new db.Sticker(stickerData)
   await sticker.save()
+  await db.StickerSet.contentChanged(stickerSet)
 
   return sticker
 }

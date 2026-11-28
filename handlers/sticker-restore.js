@@ -70,6 +70,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
     sticker.deleted = false
     sticker.deletedAt = null
     await sticker.save()
+    await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
 
     await ctx.answerCbQuery(ctx.i18n.t('callback.sticker.answerCbQuery.restored'), true)
     newFileUniqueId = sticker.fileUniqueId

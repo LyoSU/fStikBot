@@ -122,7 +122,8 @@ const syncPackTitle = async (ctx, stickerSet) => {
 
   if (stickerSet.title !== stickerSetInfo.title) {
     stickerSet.title = stickerSetInfo.title
-    await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { title: stickerSetInfo.title })
+    // Renamed here or elsewhere (a Telegram app): the page's title changed.
+    await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { title: stickerSetInfo.title, contentUpdatedAt: new Date() })
   }
 
   return stickerSetInfo

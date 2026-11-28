@@ -38,6 +38,7 @@ const OWN_PACK = { _id: 'own', name: 'own_by_bot', title: 'Mine', owner: 'me' }
 // sticker `fileUniqueId` that belongs to `targetPack`, which holds `stickers`.
 const makeCtx = ({ selected, targetPack, fileUniqueId, stickers }) => {
   const deleted = []
+  const dated = []
   const stickerDoc = {
     fileUniqueId,
     stickerSet: targetPack,
@@ -55,13 +56,15 @@ const makeCtx = ({ selected, targetPack, fileUniqueId, stickers }) => {
       // coedit.track looks the pack up; nothing to log for these packs.
       StickerSet: {
         findById: () => ({ select: () => ({ lean: async () => null }) }),
-        exists: async () => false
+        exists: async () => false,
+        // The page's date (contentUpdatedAt, the sitemap's lastmod).
+        contentChanged: async (pack) => { dated.push(pack) }
       }
     },
     tg: { getStickerSet: async () => ({ stickers: stickers.map((id) => ({ file_unique_id: id })) }) },
     deleteStickerFromSet: async (fileId) => { deleted.push(fileId) }
   }
-  return { ctx, deleted }
+  return { ctx, deleted, dated }
 }
 
 ;(async () => {
@@ -96,6 +99,8 @@ const makeCtx = ({ selected, targetPack, fileUniqueId, stickers }) => {
       selected: OWN_PACK, targetPack: PUBLIC_PACK, fileUniqueId: 'second', stickers: ['first', 'second', 'third']
     })
     assert.ok((await deleteSticker(first.ctx, 'second')).ok)
+    // A sticker gone is a change to the pack's page.
+    assert.deepStrictEqual(first.dated, [PUBLIC_PACK])
 
     const second = makeCtx({
       selected: OWN_PACK, targetPack: PUBLIC_PACK, fileUniqueId: 'third', stickers: ['first', 'third']

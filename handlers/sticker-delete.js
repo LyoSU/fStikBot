@@ -90,6 +90,7 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker) {
     sticker.deletedAt = new Date()
     await sticker.save()
   }
+  await ctx.db.StickerSet.contentChanged(stickerSet)
 
   coedit.track(ctx.db, stickerSet, ctx.from, 'delete', { fileUniqueId: sticker?.fileUniqueId })
 

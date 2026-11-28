@@ -546,6 +546,7 @@ mosaic.action('mosaic:undo', async (ctx) => {
   }
 
   state.lastMosaicIds = []
+  if (deleted > 0) await ctx.db.StickerSet.contentChanged(state.packId)
 
   if (deleted > 0) {
     await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_done', { count: deleted }))

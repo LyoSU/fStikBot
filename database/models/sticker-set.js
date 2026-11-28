@@ -108,6 +108,12 @@ const stickerSetsSchema = mongoose.Schema({
   publishDate: {
     type: Date
   },
+  // When the pack's page on fstik.app last changed: stickers added, removed
+  // or re-emojied, the title, the catalogue description or tags. Set through
+  // db.StickerSet.contentChanged (database/index.js) by those writers only;
+  // fstikbot-api's sitemap gives it as <lastmod>. Not `updatedAt`: that moves
+  // on every write (moderation, the pack list's "last used", bookkeeping).
+  contentUpdatedAt: Date,
   about: {
     description: String,
     // As the author wrote them, cleaned, deduplicated, at most 20
