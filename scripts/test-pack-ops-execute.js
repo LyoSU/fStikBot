@@ -79,7 +79,7 @@ function fakeTelegram (initial, world, { sources = {} } = {}) {
     setCustomEmojiStickerSetThumbnail: ({ custom_emoji_id: id }) => { pack.thumbnail = id ? { customEmojiId: id } : null; return true },
     deleteStickerFromSet: ({ sticker }) => {
       const s = byFileId(sticker)
-      if (!s) throw telegramError(400, 'Bad Request: STICKERSET_NOT_MODIFIED')
+      if (!s) throw telegramError(400, world.deleteGone || 'Bad Request: STICKERSET_NOT_MODIFIED')
       pack.stickers.splice(pack.stickers.indexOf(s), 1)
       return true
     },
@@ -619,9 +619,9 @@ async function runToEnd (initialCommit, tg, store, lock, world, deps = {}) {
     assert.deepStrictEqual(tg.pack.stickers.map((st) => st.uid), ['a', 'b', 'c', 'd', 'e', 'o1', commit.mapping.n])
   })
 
-  for (const fresh of [false, true]) {
-    await test(`a delete of a sticker already gone is done, and the publish goes on${fresh ? ' (with a fresh read)' : ''}`, async () => {
-      const world = { faultAt: -1 }
+  for (const [fresh, deleteGone] of [[false], [true], [false, 'Bad Request: STICKER_ALREADY_DELETED']]) {
+    await test(`a delete of a sticker already gone is done, and the publish goes on${fresh ? ' (with a fresh read)' : ''}${deleteGone ? ` (${deleteGone})` : ''}`, async () => {
+      const world = { faultAt: -1, deleteGone }
       const tg = fakeTelegram(['a', 'b', 'c'], world)
       // Deleted elsewhere after the plan saw it: the delete meets it gone,
       // while the copy goes on showing it.

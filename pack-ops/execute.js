@@ -60,7 +60,8 @@ const retryAfterOf = (err) => err?.parameters?.retry_after ?? err?.response?.par
 
 // A delete of a sticker the set no longer holds (measured: a second delete of
 // one sticker is STICKERSET_NOT_MODIFIED).
-const isStickerGone = (err) => /STICKER_INVALID|sticker not found|STICKERSET_NOT_MODIFIED/i.test(errorText(err))
+// STICKER_ALREADY_DELETED: what deleteStickerFromSet says when another app deleted it a moment ago.
+const isStickerGone = (err) => /STICKER_INVALID|STICKER_ALREADY_DELETED|sticker not found|STICKERSET_NOT_MODIFIED/i.test(errorText(err))
 
 // What Telegram answers about a set that is gone, and also about one this bot
 // didn't make; a second deleteStickerSet of a set says STICKERPACK_NOT_FOUND.
