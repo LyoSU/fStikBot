@@ -10,10 +10,9 @@ const { db } = require('../database')
 const { escapeHTML, escapeRegex, telegramApi, deriveStickerFlags } = require('../utils')
 const telegram = require('../utils/telegram')
 const decodeStickerSetId = require('../utils/decode-sticker-set-id')
-const { normalizeTags, SUGGESTED_TAGS } = require('../utils/tag-normalize')
+const { normalizeTags } = require('../utils/tag-normalize')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 
-const { match } = I18n
 const i18n = new I18n({
   directory: path.resolve(__dirname, '../locales'),
   defaultLanguage: 'ru',
@@ -23,6 +22,36 @@ const i18n = new I18n({
 // __dirname-relative: a bare './locales/' threw at require time whenever the
 // process was started from another working directory.
 const localesFile = fs.readdirSync(path.resolve(__dirname, '../locales'))
+
+// Locales with a translated language name, in file order: the languages a
+// pack can be marked with.
+const catalogLanguages = () => localesFile
+  .map((fileName) => fileName.split('.')[0])
+  .filter((name) => name === 'ru' || i18n.t('ru', 'language_name') !== i18n.t(name, 'language_name'))
+
+// Every prompt of the flow carries an inline Cancel (handled by the stage in
+// scenes/index.js): with no reply keyboard there is nothing left to take
+// away when the flow ends on an inline screen.
+const cancelRow = (ctx) => [Markup.callbackButton(ctx.i18n.t('scenes.btn.cancel'), 'scene:cancel')]
+
+const catalogLink = (ctx, stickerSet) => `https://t.me/${ctx.options.username}/catalog?startapp=set=${stickerSet.name}`
+
+// What the flow edits. Editing a published pack starts from what it already
+// has; a new one starts with the person's own language picked.
+const initPublish = (ctx, stickerSet) => {
+  const languages = [...(stickerSet.about?.languages || [])]
+  if (!stickerSet.public && languages.length === 0) {
+    const own = ctx.i18n.locale()
+    if (catalogLanguages().includes(own)) languages.push(own)
+  }
+  ctx.session.scene.publish = {
+    stickerSet,
+    editing: !!stickerSet.public,
+    description: stickerSet.about?.description || '',
+    tags: stickerSet.about?.tags || [],
+    languages
+  }
+}
 
 const createStickerSet = async (packName, userInfo) => {
   let stickerSet = await db.StickerSet.findOne({
@@ -64,11 +93,7 @@ const catalogPublishNew = new Scene('catalogPublishNew')
 
 catalogPublishNew.enter(async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.publish_new'), {
-    reply_markup: Markup.keyboard([
-      [
-        { text: ctx.i18n.t('scenes.btn.cancel') }
-      ]
-    ]).resize()
+    reply_markup: Markup.inlineKeyboard([cancelRow(ctx)])
   })
 })
 
@@ -148,6 +173,7 @@ catalogPublishNew.on(['sticker', 'text'], async (ctx) => {
   }
 
   if (ctx.session.userInfo.moderator === true) {
+    initPublish(ctx, ctx.session.scene.publish.stickerSet)
     return ctx.scene.enter('catalogEnterDescription')
   } else {
     return ctx.scene.enter('catalogPublish')
@@ -158,11 +184,7 @@ const catalogPublishOwnerProof = new Scene('catalogPublishOwnerProof')
 
 catalogPublishOwnerProof.enter(async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.owner_proof'), {
-    reply_markup: Markup.keyboard([
-      [
-        { text: ctx.i18n.t('scenes.btn.cancel') }
-      ]
-    ]).resize()
+    reply_markup: Markup.inlineKeyboard([cancelRow(ctx)])
   })
 })
 
@@ -205,6 +227,8 @@ catalogPublishOwnerProof.on('text', async (ctx) => {
 const catalogPublish = new Scene('catalogPublish')
 
 catalogPublish.enter(async (ctx) => {
+  if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {})
+
   if (ctx.session.userInfo.publicBan === true) {
     await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.banned'))
     return ctx.scene.leave()
@@ -245,49 +269,50 @@ catalogPublish.enter(async (ctx) => {
     return ctx.scene.leave()
   }
 
-  // Straight to the description (the rules come with it). Editing a published
-  // pack starts from what it already has instead of a blank form.
-  ctx.session.scene.publish = {
-    stickerSet,
-    description: stickerSet.about?.description || '',
-    tags: stickerSet.about?.tags || [],
-    languages: [...(stickerSet.about?.languages || [])],
-    showRules: true
-  }
+  // Straight to the description (the rules come with it).
+  initPublish(ctx, stickerSet)
 
   return ctx.scene.enter('catalogEnterDescription')
 })
 
 const catalogEnterDescription = new Scene('catalogEnterDescription')
 
+// A new pack gets three lines on what to write; a pack that already has a
+// description (editing, or "Description" on the review) gets it back with
+// "Keep as is".
 catalogEnterDescription.enter(async (ctx) => {
   const publish = ctx.session.scene?.publish
   if (!publish?.stickerSet) return ctx.scene.leave()
 
-  const parts = []
-  if (publish.showRules) {
-    parts.push(ctx.i18n.t('scenes.catalog.publish.enter', {
-      link: packLink(publish.stickerSet),
-      title: escapeHTML(stripBotSuffix(publish.stickerSet.title))
-    }))
-  }
-  parts.push(ctx.i18n.t('scenes.catalog.publish.enter_description', { max: SUGGESTED_TAGS }))
-  if (publish.description) {
-    parts.push(ctx.i18n.t('scenes.catalog.publish.current_description', { description: escapeHTML(publish.description) }))
+  // Coming from the review's "Description": its buttons would act on a
+  // screen that is being replaced.
+  if (ctx.callbackQuery) {
+    await ctx.answerCbQuery().catch(() => {})
+    if (ctx.callbackQuery.data === 'catalog:description') {
+      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+    }
   }
 
-  await ctx.replyWithHTML(parts.join('\n'), {
+  const params = {
+    link: packLink(publish.stickerSet),
+    title: escapeHTML(stripBotSuffix(publish.stickerSet.title))
+  }
+  const text = publish.description
+    ? ctx.i18n.t('scenes.catalog.publish.edit_description', { ...params, description: escapeHTML(publish.description) })
+    : ctx.i18n.t('scenes.catalog.publish.intro', params)
+
+  await ctx.replyWithHTML(text, {
     disable_web_page_preview: true,
-    reply_markup: Markup.keyboard([
-      ...(publish.description ? [[{ text: ctx.i18n.t('scenes.catalog.publish.keep_description'), style: 'primary' }]] : []),
-      [{ text: ctx.i18n.t('scenes.btn.cancel') }]
-    ]).resize()
+    reply_markup: Markup.inlineKeyboard([
+      ...(publish.description ? [[Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.keep_description'), 'catalog:keep_description')]] : []),
+      cancelRow(ctx)
+    ])
   })
 })
 
-catalogEnterDescription.hears(match('scenes.catalog.publish.keep_description'), (ctx) => {
+catalogEnterDescription.action('catalog:keep_description', (ctx) => {
   if (!ctx.session.scene?.publish?.description) return ctx.scene.reenter()
-  return ctx.scene.enter('catalogSelectLanguage')
+  return ctx.scene.enter('catalogPublishConfirm')
 })
 
 catalogEnterDescription.on('text', async (ctx) => {
@@ -327,61 +352,36 @@ catalogEnterDescription.on('text', async (ctx) => {
     ctx.session.scene.publish.tags = normalizeTags(hashtags).tags
   }
 
-  return ctx.scene.enter('catalogSelectLanguage')
+  return ctx.scene.enter('catalogPublishConfirm')
 })
 
 const catalogSelectLanguage = new Scene('catalogSelectLanguage')
 
+// Opened from the review's "Languages"; edits that message in place and goes
+// back to it on "Done" or "Any language".
 catalogSelectLanguage.enter(async (ctx) => {
-  if (!ctx.session.scene?.publish) return ctx.scene.leave()
-  if (!ctx.session.scene.publish.languages) {
-    ctx.session.scene.publish.languages = []
-  }
+  const publish = ctx.session.scene?.publish
+  if (!publish) return ctx.scene.leave()
+  if (!publish.languages) publish.languages = []
+  if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {})
 
-  const locales = {}
+  const mark = (on, name) => (on ? `✓ ${name}` : name)
+  const languageButtons = catalogLanguages().map((key) =>
+    Markup.callbackButton(mark(publish.languages.includes(key), i18n.t(key, 'language_name')), `catalog:set_language:${key}`))
 
-  localesFile.forEach((fileName) => {
-    const localName = fileName.split('.')[0]
-    if (localName === 'ru' || i18n.t('ru', 'language_name') !== i18n.t(localName, 'language_name')) {
-      locales[localName] = {
-        flag: i18n.t(localName, 'language_name')
-      }
-    }
-  })
+  const keyboard = [[
+    Markup.callbackButton(mark(publish.languages.length === 0, ctx.i18n.t('scenes.catalog.publish.button_all_languages')), 'catalog:set_language:all'),
+    { ...Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.btn_done'), 'catalog:set_language:confirm'), style: 'primary' }
+  ]]
+  for (let i = 0; i < languageButtons.length; i += 3) keyboard.push(languageButtons.slice(i, i + 3))
 
-  const button = []
-
-  button.push(Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.button_all_languages'), 'catalog:set_language:all'))
-
-  Object.keys(locales).forEach((key) => {
-    let name = locales[key].flag
-
-    if (ctx.session.scene.publish.languages.includes(key)) {
-      name = `✅ ${name}`
-    }
-
-    button.push(Markup.callbackButton(name, `catalog:set_language:${key}`))
-  })
-
-  if (ctx.session.scene.publish.languages.length > 0) {
-    button.push(Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.button_confirm_language'), 'catalog:set_language:confirm'))
-  }
-
-  const resultText = ctx.i18n.t('scenes.catalog.publish.select_language')
+  const text = ctx.i18n.t('scenes.catalog.publish.select_language')
+  const extra = { parse_mode: 'HTML', reply_markup: Markup.inlineKeyboard(keyboard) }
 
   if (ctx.callbackQuery) {
-    await ctx.editMessageText(resultText, {
-      parse_mode: 'HTML',
-      reply_markup: Markup.inlineKeyboard(button, {
-        columns: 1
-      })
-    })
+    await ctx.editMessageText(text, extra).catch(() => {})
   } else {
-    await ctx.replyWithHTML(resultText, {
-      reply_markup: Markup.inlineKeyboard(button, {
-        columns: 1
-      })
-    })
+    await ctx.replyWithHTML(text, extra)
   }
 })
 
@@ -409,16 +409,13 @@ catalogSelectLanguage.action(/^catalog:set_language:(.*)$/, async (ctx) => {
 
 const catalogPublishConfirm = new Scene('catalogPublishConfirm')
 
+// The one review screen: the pack as the catalog will show it, then publish.
 catalogPublishConfirm.enter(async (ctx) => {
   if (!ctx.session.scene?.publish) return ctx.scene.leave()
   const publish = ctx.session.scene.publish
+  if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {})
 
-  const languages = []
-
-  publish.languages.forEach((language) => {
-    languages.push(i18n.t(language, 'language_name'))
-  })
-
+  const languages = (publish.languages || []).map((language) => i18n.t(language, 'language_name'))
   if (languages.length === 0) {
     languages.push(ctx.i18n.t('scenes.catalog.publish.button_all_languages'))
   }
@@ -426,34 +423,45 @@ catalogPublishConfirm.enter(async (ctx) => {
   // A published pack's old tags come back as they were stored: shown as
   // they will be saved.
   publish.tags = normalizeTags(publish.tags).tags
-  const tags = publish.tags.map((tag) => `#${escapeHTML(tag)}`)
+  const tags = publish.tags.map((tag) => `#${escapeHTML(tag)}`).join(' ')
 
-  if (tags.length <= 0) {
-    tags.push(ctx.i18n.t('scenes.catalog.publish.no_tags'))
+  const card = [
+    `<b><a href="${packLink(publish.stickerSet)}">${escapeHTML(stripBotSuffix(publish.stickerSet.title))}</a></b>`,
+    escapeHTML(publish.description),
+    tags,
+    `🌐 ${languages.join(', ')}`
+  ].filter(Boolean)
+  const text = `${ctx.i18n.t('scenes.catalog.publish.review')}\n\n${card.join('\n')}`
+
+  const extra = {
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: Markup.inlineKeyboard([
+      [{
+        ...Markup.callbackButton(ctx.i18n.t(publish.editing ? 'scenes.catalog.publish.btn_save' : 'scenes.catalog.publish.btn_publish'), 'catalog:confirm'),
+        style: 'primary'
+      }],
+      [
+        Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.btn_languages'), 'catalog:languages'),
+        Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.btn_description'), 'catalog:description')
+      ],
+      cancelRow(ctx)
+    ])
   }
 
-  const resultText = ctx.i18n.t('scenes.catalog.publish.confirm', {
-    link: packLink(publish.stickerSet),
-    title: escapeHTML(stripBotSuffix(publish.stickerSet.title)),
-    description: escapeHTML(publish.description),
-    tags: tags.join(' '),
-    languages: languages.join(', ')
-  })
-
-  await ctx.replyWithHTML(resultText, {
-    reply_markup: Markup.keyboard([
-      [
-        { text: ctx.i18n.t('scenes.catalog.publish.button_confirm'), style: 'success' }
-      ],
-      [
-        { text: ctx.i18n.t('scenes.btn.cancel') }
-      ]
-    ]).resize()
-  })
+  if (ctx.callbackQuery) {
+    await ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
+  } else {
+    await ctx.replyWithHTML(text, extra)
+  }
 })
 
-catalogPublishConfirm.hears(match('scenes.catalog.publish.button_confirm'), async (ctx) => {
+catalogPublishConfirm.action('catalog:languages', (ctx) => ctx.scene.enter('catalogSelectLanguage'))
+catalogPublishConfirm.action('catalog:description', (ctx) => ctx.scene.enter('catalogEnterDescription'))
+
+catalogPublishConfirm.action('catalog:confirm', async (ctx) => {
   if (!ctx.session.scene?.publish) return ctx.scene.leave()
+  await ctx.answerCbQuery().catch(() => {})
   const publish = ctx.session.scene.publish
 
   const { tags, tagKeys } = normalizeTags(publish.tags)
@@ -481,17 +489,20 @@ catalogPublishConfirm.hears(match('scenes.catalog.publish.button_confirm'), asyn
 
   await publish.stickerSet.save()
 
-  await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.success'))
+  const text = publish.editing
+    ? ctx.i18n.t('scenes.catalog.publish.saved')
+    : ctx.i18n.t('scenes.catalog.publish.done', { title: escapeHTML(stripBotSuffix(publish.stickerSet.title)) })
+  const extra = {
+    parse_mode: 'HTML',
+    reply_markup: Markup.inlineKeyboard([
+      Markup.urlButton(ctx.i18n.t('scenes.catalog.publish.btn_open'), catalogLink(ctx, publish.stickerSet))
+    ])
+  }
 
   ctx.session.scene.publish = null
+  await ctx.scene.leave()
 
-  ctx.scene.leave()
-
-  await ctx.replyWithHTML('👌', {
-    reply_markup: {
-      remove_keyboard: true
-    }
-  })
+  await ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
 })
 
 const catalogUnpublish = new Scene('catalogUnpublish')

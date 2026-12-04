@@ -81,7 +81,7 @@ const requested = (patch = {}) => ({ _id: 'p1', user: 'u1', amount: 3, invoice: 
     assert.strictEqual(payload.currency, 'XTR')
     assert.strictEqual(payload.provider_token, '')
     assert.deepStrictEqual(payload.prices, [{ label: 'Credits', amount: calculateStarPrice(3, 'uk') }])
-    assert.strictEqual(payload.title, '3 кредитів')
+    assert.strictEqual(payload.title, '⚡ Кредити на буст: 3')
 
     const p = w.payments[0]
     assert.strictEqual(p.invoice.state, 'ready')
@@ -99,7 +99,7 @@ const requested = (patch = {}) => ({ _id: 'p1', user: 'u1', amount: 3, invoice: 
     await w.maker.tick()
 
     assert.deepStrictEqual(w.calls.map((c) => c.payload.prices[0].amount), [Math.round(375 * 1.3), Math.round(375 * 1.3)])
-    assert.strictEqual(w.calls[1].payload.title, '25 Credits')
+    assert.strictEqual(w.calls[1].payload.title, '⚡ Boost credits: 25')
   })
 
   await test('a request older than Studio waits is expired, not made', async () => {

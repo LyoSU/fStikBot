@@ -1,12 +1,33 @@
 const Composer = require('telegraf/composer')
+const Markup = require('telegraf/markup')
 const { calculateStarPrice, CREDIT_PACKAGES } = require('../scenes/donate')
 const log = require('../utils/logger').scope('donate')
 const { syncBalance } = require('../utils/session-balance')
 const { paysFor } = require('../utils/payment-match')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const composer = new Composer()
 
 const donateMenu = (ctx) => ctx.scene.enter('donate')
+
+// "Buy" on a pack's boost screen remembers the pack (scenes/donate.js), so the
+// receipt can offer the boost for it. Only an offer: the credit is spent when
+// the button is tapped (handlers/pack-boost.js), never by the payment itself.
+// Anything going wrong here only drops the button — the payment is already
+// credited and the receipt must still go out.
+async function boostOffer (ctx) {
+  const packId = ctx.session.boostAfterPay
+  if (!packId) return null
+  ctx.session.boostAfterPay = null
+
+  const stickerSet = await ctx.db.StickerSet.findById(packId).catch(() => null)
+  if (!stickerSet || stickerSet.boost || String(stickerSet.owner) !== String(ctx.session.userInfo._id)) return null
+
+  return Markup.inlineKeyboard([[{
+    ...Markup.callbackButton(ctx.i18n.t('donate.btn_boost_pack', { title: stripBotSuffix(stickerSet.title) }), `boost:yes:${stickerSet._id}`),
+    style: 'primary'
+  }]])
+}
 
 // Invoice payloads are Payment _ids; a malformed one must not throw a CastError.
 const findPendingPayment = (ctx, id) => ctx.db.Payment.findOne({ _id: id, status: 'pending' }).catch(() => null)
@@ -133,16 +154,23 @@ async function onSuccessfulPayment (ctx) {
 
   syncBalance(ctx.session.userInfo, updatedUser.balance)
 
+  const offer = await boostOffer(ctx).catch((error) => {
+    log.warn('could not offer the boost after payment:', error?.message)
+    return null
+  })
+
   return ctx.replyWithHTML(ctx.i18n.t('donate.update', {
     amount: updated.amount,
     balance: updatedUser.balance
-  }))
+  }), offer ? { reply_markup: offer } : {})
 }
 
 // "/start donate" and "/start boost" are routed in bot/commands.js.
 composer.hears(['/donate', '/boost'], Composer.privateChat(donateMenu))
 
-composer.action('donate:topup', donateMenu)
+// donate:topup:<packId> comes from a pack's boost screen; the plain one from
+// places without a pack (and from messages sent before the id was added).
+composer.action(/^donate:topup(?::(.+))?$/, (ctx) => ctx.scene.enter('donate', { packId: ctx.match[1] || null }))
 
 module.exports = composer
 module.exports.onPreCheckout = onPreCheckout

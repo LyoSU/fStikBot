@@ -55,6 +55,10 @@ const donateScene = new Scene('donate')
 
 donateScene.enter(async (ctx) => {
   const locale = ctx.i18n.locale()
+  // Opened from a pack's boost screen: the receipt offers the boost for that
+  // pack (handlers/donate.js) and "Back" returns to it. /donate clears it.
+  const packId = ctx.scene.state?.packId || null
+  ctx.session.boostAfterPay = packId
 
   const buttons = PACKAGES.map((amount) => {
     // A credit is one boost, hence ⚡. Language-neutral — the label used to be
@@ -62,6 +66,9 @@ donateScene.enter(async (ctx) => {
     const price = calculateStarPrice(amount, locale)
     return [Markup.callbackButton(`⚡ ${amount} — ${price} ⭐${discountLabel(amount)}`, `donate:buy:${amount}`)]
   })
+  if (packId) buttons.push([Markup.callbackButton(ctx.i18n.t('donate.btn_back'), `pack_menu:${packId}`)])
+
+  if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {})
 
   await replyOrEditBanner(ctx, 'donate', ctx.i18n.t('donate.menu', {
     titleSuffix: ` :: @${ctx.options.username}`,
