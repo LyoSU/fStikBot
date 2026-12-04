@@ -392,7 +392,7 @@ scenes:
     no_pack: "Цей стікер не з паку."
     file_gone: "Не бачу стікера — надішли його ще раз."
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · стікерів: ${count}"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> (стікерів: ${count})"
     source: "🔁 Скопійовано з <a href=\"${link}\">${title}</a>"
     author: "👤 Автор: ${mention}"
     other_packs: "🎨 Інші паки автора: ${packs}"

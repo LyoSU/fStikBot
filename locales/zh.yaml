@@ -392,7 +392,7 @@ scenes:
     no_pack: "这张贴纸不属于任何贴纸包。"
     file_gone: "看不到这张贴纸，请重新发送。"
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · ${count} 张贴纸"
+    pack_count: "📦 <a href=\"${link}\">${title}</a>（${count} 张贴纸）"
     source: "🔁 复制自 <a href=\"${link}\">${title}</a>"
     author: "👤 作者：${mention}"
     other_packs: "🎨 作者的其他贴纸包：${packs}"

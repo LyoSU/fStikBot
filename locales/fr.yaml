@@ -392,7 +392,7 @@ scenes:
     no_pack: "Ce sticker ne vient d'aucun pack."
     file_gone: "Je ne vois pas le sticker — renvoie-le."
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · stickers : ${count}"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> (stickers : ${count})"
     source: "🔁 Copié de <a href=\"${link}\">${title}</a>"
     author: "👤 Auteur : ${mention}"
     other_packs: "🎨 Autres packs de l'auteur : ${packs}"

@@ -392,7 +392,7 @@ scenes:
     no_pack: "このステッカーはパックのものではありません。"
     file_gone: "ステッカーが見つかりません — もう一度送ってください。"
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · ステッカー ${count}個"
+    pack_count: "📦 <a href=\"${link}\">${title}</a>（ステッカー ${count}個）"
     source: "🔁 コピー元：<a href=\"${link}\">${title}</a>"
     author: "👤 作者：${mention}"
     other_packs: "🎨 作者の他のパック：${packs}"
