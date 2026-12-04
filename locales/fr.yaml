@@ -933,6 +933,7 @@ scenes:
   btn:
     cancel: '← Annuler'
   unexpected: 'J''attends autre chose pour l''instant — suis l''étape ci-dessus ou appuie sur « ← Annuler ».'
+  expired: '⌛ Le mode ${command} s’est désactivé après un moment d’inactivité. Pour continuer, envoie ${command} et recommence.'
 error:
   stickerset_invalid: |
     Pack indisponible. Il a peut-être été supprimé dans Telegram.

@@ -936,6 +936,7 @@ scenes:
   btn:
     cancel: '← Batal'
   unexpected: 'Aku sedang menunggu respons lain saat ini — ikuti langkah di atas, atau ketuk "← Batal".'
+  expired: '⌛ Mode ${command} mati karena lama tidak ada aktivitas. Untuk lanjut, kirim ${command} lalu ulangi.'
 error:
   stickerset_invalid: |
     Paket tidak tersedia. Mungkin sudah dihapus di Telegram.

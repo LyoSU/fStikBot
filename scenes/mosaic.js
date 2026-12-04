@@ -556,10 +556,16 @@ mosaic.action('mosaic:undo', async (ctx) => {
 })
 
 // Exit scene
+// Leaving used to be silent and kept the "Exit mosaic" keyboard on screen.
+const exitMosaic = async (ctx) => {
+  if (ctx.session.scene) delete ctx.session.scene.mosaic
+  await ctx.scene.leave()
+  return ctx.reply(ctx.i18n.t('scenes.leave'), { reply_markup: { remove_keyboard: true } })
+}
+
 mosaic.action('mosaic:exit', async (ctx) => {
   await ctx.answerCbQuery()
-  delete ctx.session.scene.mosaic
-  await ctx.scene.leave()
+  return exitMosaic(ctx)
 })
 
 // --- Exit via keyboard button ---
@@ -568,10 +574,7 @@ mosaic.action('mosaic:exit', async (ctx) => {
 // next(), so while it sat first the exit button text was swallowed (or parsed
 // as an invalid "3x4" size) and the button never worked.
 
-mosaic.hears(match('cmd.mosaic.btn.exit'), async (ctx) => {
-  delete ctx.session.scene.mosaic
-  await ctx.scene.leave()
-})
+mosaic.hears(match('cmd.mosaic.btn.exit'), exitMosaic)
 
 // --- Text handler for custom size ---
 

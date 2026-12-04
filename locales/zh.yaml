@@ -936,6 +936,7 @@ scenes:
   btn:
     cancel: '← 取消'
   unexpected: '我现在正在等待其他内容 — 请按照上述步骤操作，或点击“← 取消”。'
+  expired: '⌛ 由于一段时间没有操作，${command} 模式已关闭。要继续，请发送 ${command} 后重试。'
 error:
   stickerset_invalid: |
     贴纸包不可用，可能已在 Telegram 中被删除。

@@ -936,6 +936,7 @@ scenes:
   btn:
     cancel: '← キャンセル'
   unexpected: '別の操作の待機中です。上の指示に従うか、「← キャンセル」をタップしてください。'
+  expired: '⌛ しばらく操作がなかったため ${command} モードを終了しました。続けるには ${command} を送ってからもう一度どうぞ。'
 error:
   stickerset_invalid: |
     パックをご利用いただけません。Telegram側で削除された可能性があります。

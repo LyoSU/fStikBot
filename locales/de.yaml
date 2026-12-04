@@ -936,6 +936,7 @@ scenes:
   btn:
     cancel: '← Abbrechen'
   unexpected: 'Gerade erwarte ich etwas anderes — folge dem Schritt oben oder tippe auf „← Abbrechen“.'
+  expired: '⌛ Der Modus ${command} wurde nach einer Weile ohne Aktivität beendet. Sende ${command} und versuche es erneut.'
 error:
   stickerset_invalid: |
     Das Paket ist nicht verfügbar. Vielleicht wurde es in Telegram gelöscht.

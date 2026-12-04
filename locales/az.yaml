@@ -936,6 +936,7 @@ scenes:
   btn:
     cancel: '← Ləğv et'
   unexpected: 'Hazırda başqa addım gözləyirəm — yuxarıdakı addımı yerinə yetir və ya «← Ləğv et» düyməsinə toxun.'
+  expired: '⌛ ${command} rejimi bir müddət fəaliyyət olmadığı üçün söndü. Davam etmək üçün ${command} göndər və təkrarla.'
 error:
   stickerset_invalid: |
     Paket əlçatan deyil. Ola bilsin ki, Telegram-da silinib.

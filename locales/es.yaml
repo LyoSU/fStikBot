@@ -936,6 +936,7 @@ scenes:
   btn:
     cancel: '← Cancelar'
   unexpected: 'Ahora mismo espero otra cosa: sigue el paso de arriba o toca «← Cancelar».'
+  expired: '⌛ El modo ${command} se desactivó tras un rato sin actividad. Para seguir, envía ${command} y repite.'
 error:
   stickerset_invalid: |
     El pack no está disponible. Puede que se haya eliminado en Telegram.

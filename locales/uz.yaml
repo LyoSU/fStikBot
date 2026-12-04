@@ -936,6 +936,7 @@ scenes:
   btn:
     cancel: '← Bekor qilish'
   unexpected: 'Hozir boshqa amal kutilmoqda — yuqoridagi qadamni bajaring yoki «← Bekor qilish» tugmasini bosing.'
+  expired: '⌛ ${command} rejimi uzoq vaqt harakat boʻlmagani uchun oʻchdi. Davom etish uchun ${command} yuboring va qaytaring.'
 error:
   stickerset_invalid: |
     Toʻplam mavjud emas. Ehtimol, u Telegramda oʻchirilgan.

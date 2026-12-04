@@ -936,6 +936,7 @@ scenes:
   btn:
     cancel: '← İptal et'
   unexpected: 'Şu anda başka bir şey bekliyorum — yukarıdaki adımı izle veya «← İptal et» düğmesine dokun.'
+  expired: '⌛ ${command} modu bir süre işlem yapılmadığı için kapandı. Devam etmek için ${command} gönder ve tekrar dene.'
 error:
   stickerset_invalid: |
     Paket kullanılamıyor. Telegram'da silinmiş olabilir.

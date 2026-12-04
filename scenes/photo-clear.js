@@ -23,6 +23,15 @@ const modelButtons = (ctx, callbackPrefix, { markCurrent }) => Object.keys(MODEL
   callback_data: `${callbackPrefix}:${key}`
 }])
 
+// The first message carries the model buttons, so its way out is an inline
+// "Cancel" (scenes/index.js) rather than the reply keyboard other modes use.
+const enterKeyboard = (ctx) => ({
+  inline_keyboard: [
+    ...modelButtons(ctx, 'clear_model', { markCurrent: true }),
+    [{ text: ctx.i18n.t('scenes.btn.cancel'), callback_data: 'scene:cancel' }]
+  ]
+})
+
 // Straight to "send a photo" with a model that suits most pictures. Picking a
 // model used to be a mandatory step before the user could send anything.
 photoClear.enter(async (ctx) => {
@@ -34,11 +43,7 @@ photoClear.enter(async (ctx) => {
   ctx.session.scene = { clearModel: DEFAULT_MODEL }
 
   await ctx.replyWithHTML(ctx.i18n.t('scenes.photoClear.enter'), {
-    reply_markup: {
-      inline_keyboard: [
-        ...modelButtons(ctx, 'clear_model', { markCurrent: true })
-      ]
-    }
+    reply_markup: enterKeyboard(ctx)
   })
 })
 
@@ -46,11 +51,7 @@ photoClear.action(/^clear_model:(\w+)$/, async (ctx) => {
   if (!MODELS[ctx.match[1]]) return ctx.answerCbQuery()
   ctx.session.scene.clearModel = ctx.match[1]
   await ctx.answerCbQuery()
-  await ctx.editMessageReplyMarkup({
-    inline_keyboard: [
-      ...modelButtons(ctx, 'clear_model', { markCurrent: true })
-    ]
-  }).catch(() => {})
+  await ctx.editMessageReplyMarkup(enterKeyboard(ctx)).catch(() => {})
 })
 
 // A PNG sent "as a file" is the common way to keep transparency.
