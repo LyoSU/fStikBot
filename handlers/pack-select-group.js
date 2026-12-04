@@ -9,7 +9,12 @@ module.exports = async (ctx, next) => {
   if (!packName) return next()
 
   if (ctx.chat.type !== 'group' && ctx.chat.type !== 'supergroup') {
+    // The text promises a button: here it opens the chat picker, and the pack
+    // chosen in the group arrives there as "/pack <name>".
     return ctx.replyWithHTML(ctx.i18n.t('cmd.packs.select_group_pack_info'), {
+      reply_markup: Markup.inlineKeyboard([
+        Markup.switchToChatButton(ctx.i18n.t('cmd.packs.select_group_pack'), 'select_group_pack')
+      ]),
       reply_to_message_id: ctx.message.message_id,
       allow_sending_without_reply: true
     })

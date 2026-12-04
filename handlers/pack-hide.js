@@ -1,10 +1,12 @@
 const { editPackMenu, isOwner } = require('./pack-menu')
+const { flushPendingStickers } = require('./sticker')
 
 // hide_pack:<id> toggles a pack between the list and "Hidden".
 module.exports = async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(ctx.match[2]).catch(() => null)
 
-  if (!stickerSet) {
+  // A stale menu of a deleted pack must not bring it back as the selected one.
+  if (!stickerSet || stickerSet.deleted) {
     return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
   }
 
@@ -44,8 +46,18 @@ module.exports = async (ctx) => {
     }).sort({ updatedAt: -1 })
 
     ctx.session.userInfo.stickerSet = next || null
+  } else if (!hide) {
+    // A restored pack opens on the "selected" menu, so it has to be the
+    // selected one: otherwise the next photo goes to another pack.
+    if (updated.inline) {
+      ctx.session.userInfo.inlineType = 'packs'
+      ctx.session.userInfo.inlineStickerSet = updated
+    }
+    ctx.session.userInfo.stickerSet = updated
   }
 
   await ctx.answerCbQuery(ctx.i18n.t(hide ? 'callback.pack.answerCbQuer.hidden' : 'callback.pack.answerCbQuer.restored'))
   await editPackMenu(ctx, updated)
+  // Like opening a pack from /packs: files held for a pack go to this one.
+  if (!hide) flushPendingStickers(ctx, updated)
 }

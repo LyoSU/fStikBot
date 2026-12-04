@@ -176,7 +176,7 @@ donate:
 
     <b>Vantagens do Boost:</b>
     • Sem "<code>${titleSuffix}</code>" no título
-    • Título com até 64 caracteres (em vez de 35)
+    • Título com até ${titleMaxBoost} caracteres (em vez de ${titleMax})
     • Vídeos de até 35 segundos
     • Prioridade na fila de conversão
     • Vários stickers ao mesmo tempo
@@ -193,9 +193,12 @@ donate:
   error:
     already_donated: |
       Você já recebeu os créditos deste pagamento
-    error: |
-      Erro ao processar o pagamento
+    not_charged: |
+      O pagamento não foi concluído e nenhuma estrela foi cobrada. Tente de novo.
+    charged: |
+      As estrelas foram cobradas, mas uma falha impediu os créditos. Fale com @Ly_oBot e adicionaremos à mão.
 coedit:
+  link_dead: Este link do pacote não funciona mais.
   info: |
     <b>👥 Colaboração</b> <a href="${link}">${title}</a>
 
@@ -381,7 +384,7 @@ sticker:
       unconfirmed: |
         ⚠️ O Telegram não confirmou a adição — o sticker pode já estar no pacote. Confira o pacote antes de enviar o arquivo novamente.
       reply: |
-        Responda a um sticker.
+        Envie /ss em resposta a uma foto, vídeo, GIF ou sticker.
       no_selected_group_pack: |
         <b>Você não escolheu um pacote para o grupo</b>
 
@@ -411,6 +414,8 @@ sticker:
       invalid_video: |
         Formato de vídeo inválido (necessário WEBM).
       file_type:
+        heic: |
+          HEIC não é compatível. Envie a imagem como foto, não como arquivo — o Telegram a converte em JPEG.
         unknown: |
           Este tipo de arquivo não é compatível.
 
@@ -598,7 +603,7 @@ scenes:
 
       <b>Desbloqueado:</b>
       • Título sem o sufixo "${titleSuffix}" — após renomear
-      • Até 64 caracteres no título (em vez de 35)
+      • Até ${titleMaxBoost} caracteres no título (em vez de ${titleMax})
       • Vídeos de até 35 segundos
       • Prioridade na fila de conversão
       • Vários stickers ao mesmo tempo

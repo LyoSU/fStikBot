@@ -122,7 +122,7 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride } = 
     keyboard.push(...rows([
       !stickerSet.boost && Markup.callbackButton(t('callback.pack.btn.boost'), `boost:${stickerSet.id}`),
       Markup.callbackButton(t('callback.pack.btn.rename'), `rename_pack:${stickerSet.id}`),
-      Markup.callbackButton(t('callback.pack.btn.frame'), 'set_frame'),
+      Markup.callbackButton(t('callback.pack.btn.frame'), `set_frame:${stickerSet.id}`),
       stickerSet.packType === 'custom_emoji'
         ? Markup.callbackButton(t('callback.pack.btn.mosaic'), 'mosaic:enter')
         : Markup.switchToCurrentChatButton(t('callback.pack.btn.search_gif'), gifQuery),
@@ -132,7 +132,7 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride } = 
     keyboard.push([Markup.callbackButton(t('callback.pack.btn.hide'), `hide_pack:${stickerSet.id}`)])
   } else if (access) {
     keyboard.push(...rows([
-      !stickerSet.inline && coedit.can(access, 'settings') && Markup.callbackButton(t('callback.pack.btn.frame'), 'set_frame'),
+      !stickerSet.inline && coedit.can(access, 'settings') && Markup.callbackButton(t('callback.pack.btn.frame'), `set_frame:${stickerSet.id}`),
       member && Markup.callbackButton(t('coedit.btn.leave'), `ce:leave:${stickerSet.id}`)
     ]))
   }

@@ -22,7 +22,11 @@ module.exports = async (ctx) => {
   // A hidden pack is only reachable by its owner — a co-edit link shouldn't
   // resurrect a pack the owner deliberately took out of the list.
   if (!stickerSet || (stickerSet.hide === true && !isOwner(ctx, stickerSet))) {
-    return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
+    if (!ctx.startPayload) return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
+    // A dead invite link is often someone's first contact with the bot: say
+    // so, then greet them as /start would instead of leaving a dead end.
+    await ctx.replyWithHTML(ctx.i18n.t('coedit.link_dead'))
+    return require('./start')(ctx)
   }
 
   let notice

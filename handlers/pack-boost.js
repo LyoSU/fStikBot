@@ -72,7 +72,9 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
     notice: ctx.i18n.t('scenes.boost.success', {
       title: escapeHTML(stickerSet.title),
       link: packLink(stickerSet),
-      titleSuffix: escapeHTML(` :: @${ctx.options.username}`)
+      titleSuffix: escapeHTML(` :: @${ctx.options.username}`),
+      titleMax: ctx.config.charTitleMax,
+      titleMaxBoost: ctx.config.premiumCharTitleMax
     })
   })
 })

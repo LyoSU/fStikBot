@@ -206,6 +206,8 @@ const isPackFull = (result) => /TOO_MUCH/.test(result?.error?.telegram?.descript
 
 const maybeOfferCatalog = async (ctx, stickerSet, added) => {
   if (added < 1 || stickerSet.inline || stickerSet.public || stickerSet.packType !== 'regular') return
+  // Only the owner can publish: a co-editor would tap into "not your pack".
+  if (String(stickerSet.owner) !== String(ctx.session.userInfo.id)) return
 
   const count = await ctx.db.Sticker.countDocuments({ stickerSet, deleted: false })
   if (!CATALOG_OFFER_AT.some((mark) => count >= mark && count - added < mark)) return
@@ -700,7 +702,10 @@ module.exports = async (ctx, next) => {
     if (!ctx.callbackQuery && !isSsCommand && source?.text) return next()
 
     if (ctx.chat.type === 'private') {
-      return reply(ctx, ctx.i18n.t('sticker.add.error.file_type.unknown'), replyTo)
+      // "Send the image as a file" is no advice for someone who just did.
+      const doc = source?.document
+      const heic = /heic|heif/i.test(doc?.mime_type || '') || /\.hei[cf]$/i.test(doc?.file_name || '')
+      return reply(ctx, ctx.i18n.t(`sticker.add.error.file_type.${heic ? 'heic' : 'unknown'}`), replyTo)
     }
     return reply(ctx, ctx.i18n.t('sticker.add.quote'), replyTo, {
       reply_markup: Markup.inlineKeyboard([

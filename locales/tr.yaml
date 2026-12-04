@@ -176,7 +176,7 @@ donate:
 
     <b>Boost ile:</b>
     • Paket adında "<code>${titleSuffix}</code>" olmaz
-    • 64 karaktere kadar paket adı (35 yerine)
+    • ${titleMaxBoost} karaktere kadar paket adı (${titleMax} yerine)
     • 35 saniyeye kadar videolar
     • Öncelikli dönüştürme kuyruğu
     • Aynı anda birden fazla çıkartma
@@ -193,9 +193,12 @@ donate:
   error:
     already_donated: |
       Bu ödeme için kredilerini zaten aldın
-    error: |
-      Ödeme işlenirken bir hata oluştu
+    not_charged: |
+      Ödeme gerçekleşmedi, yıldız çekilmedi. Tekrar dene.
+    charged: |
+      Yıldızlar çekildi ama bir hata yüzünden krediler eklenmedi. @Ly_oBot'a yaz, elle ekleyelim.
 coedit:
+  link_dead: Bu paket bağlantısı artık çalışmıyor.
   info: |
     <b>👥 Ortak düzenleme</b> <a href="${link}">${title}</a>
 
@@ -381,7 +384,7 @@ sticker:
       unconfirmed: |
         ⚠️ Telegram eklemeyi onaylamadı — çıkartma zaten pakette olabilir. Dosyayı tekrar göndermeden önce paketi kontrol et.
       reply: |
-        Bir çıkartmayı yanıtla.
+        /ss komutunu bir fotoğrafa, videoya, GIF'e veya çıkartmaya yanıt olarak gönder.
       no_selected_group_pack: |
         <b>Grup paketi seçmedin</b>
 
@@ -411,6 +414,8 @@ sticker:
       invalid_video: |
         Video dosyasının formatı hatalı (WEBM gerekli).
       file_type:
+        heic: |
+          HEIC desteklenmiyor. Resmi dosya olarak değil, fotoğraf olarak gönder — Telegram onu JPEG'e çevirir.
         unknown: |
           Bu dosya türü desteklenmiyor.
 
@@ -598,7 +603,7 @@ scenes:
 
       <b>Açılan özellikler:</b>
       • Başlıkta "${titleSuffix}" eki olmaz — yeniden adlandırdıktan sonra
-      • Paket adı 64 karaktere kadar (35 yerine)
+      • Paket adı ${titleMaxBoost} karaktere kadar (${titleMax} yerine)
       • 35 saniyeye kadar videolar
       • Dönüştürmede öncelik
       • Aynı anda birden fazla çıkartma

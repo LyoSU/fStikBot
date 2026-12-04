@@ -176,7 +176,7 @@ donate:
 
     <b>Boost memberimu:</b>
     • Tanpa "<code>${titleSuffix}</code>" di judul paket
-    • Judul hingga 64 karakter (bukan 35)
+    • Judul hingga ${titleMaxBoost} karakter (bukan ${titleMax})
     • Video hingga 35 detik
     • Prioritas di antrean konversi
     • Tambah beberapa stiker sekaligus
@@ -193,9 +193,12 @@ donate:
   error:
     already_donated: |
       Kamu sudah menerima Kredit untuk pembayaran ini
-    error: |
-      Terjadi kesalahan saat memproses pembayaran
+    not_charged: |
+      Pembayaran gagal, tidak ada Bintang yang terpotong. Coba lagi.
+    charged: |
+      Bintang sudah terpotong, tapi karena gangguan Kredit belum masuk. Kirim pesan ke @Ly_oBot, kami tambahkan manual.
 coedit:
+  link_dead: Tautan paket ini sudah tidak berfungsi.
   info: |
     <b>👥 Edit bersama</b> <a href="${link}">${title}</a>
 
@@ -381,7 +384,7 @@ sticker:
       unconfirmed: |
         ⚠️ Telegram tidak mengonfirmasi penambahan — stiker mungkin sudah ada di paketmu. Periksa paketnya sebelum mengirim file lagi.
       reply: |
-        Balas ke sebuah stiker.
+        Kirim /ss sebagai balasan ke foto, video, GIF, atau stiker.
       no_selected_group_pack: |
         <b>Kamu belum memilih paket grup</b>
 
@@ -411,6 +414,8 @@ sticker:
       invalid_video: |
         Format berkas video salah (harus WEBM).
       file_type:
+        heic: |
+          HEIC tidak didukung. Kirim gambar ini sebagai foto, bukan berkas — Telegram akan mengubahnya ke JPEG.
         unknown: |
           Jenis berkas ini tidak didukung.
 
@@ -598,7 +603,7 @@ scenes:
 
       <b>Yang terbuka:</b>
       • Judul tanpa akhiran "${titleSuffix}" — setelah ubah nama
-      • Judul hingga 64 karakter (bukan 35)
+      • Judul hingga ${titleMaxBoost} karakter (bukan ${titleMax})
       • Video hingga 35 detik
       • Prioritas konversi
       • Tambah beberapa stiker sekaligus

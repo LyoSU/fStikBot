@@ -176,7 +176,7 @@ donate:
 
     <b>Vorteile mit Boost:</b>
     • Kein "<code>${titleSuffix}</code>" im Namen
-    • Name bis zu 64 Zeichen (statt 35)
+    • Name bis zu ${titleMaxBoost} Zeichen (statt ${titleMax})
     • Videos bis zu 35 Sekunden
     • Vorrang in der Warteschlange
     • Mehrere Sticker gleichzeitig
@@ -193,9 +193,12 @@ donate:
   error:
     already_donated: |
       Du hast für diese Zahlung bereits Credits erhalten
-    error: |
-      Bei der Verarbeitung der Zahlung ist ein Fehler aufgetreten
+    not_charged: |
+      Die Zahlung ist fehlgeschlagen, es wurden keine Sterne abgebucht. Versuch es noch einmal.
+    charged: |
+      Die Sterne wurden abgebucht, aber durch einen Fehler kamen keine Credits an. Schreib @Ly_oBot – wir buchen sie von Hand gut.
 coedit:
+  link_dead: Dieser Pack-Link funktioniert nicht mehr.
   info: |
     <b>👥 Gemeinsam bearbeiten</b> <a href="${link}">${title}</a>
 
@@ -381,7 +384,7 @@ sticker:
       unconfirmed: |
         ⚠️ Telegram hat das Hinzufügen nicht bestätigt – der Sticker ist vielleicht schon im Paket. Schau im Paket nach, bevor du die Datei erneut sendest.
       reply: |
-        Antworte auf einen Sticker.
+        Schick /ss als Antwort auf ein Foto, Video, GIF oder einen Sticker.
       no_selected_group_pack: |
         <b>Du hast kein Gruppen-Paket ausgewählt</b>
 
@@ -411,6 +414,8 @@ sticker:
       invalid_video: |
         Die Videodatei hat das falsche Format (WEBM erforderlich).
       file_type:
+        heic: |
+          HEIC wird nicht unterstützt. Schick das Bild als Foto, nicht als Datei – Telegram macht daraus ein JPEG.
         unknown: |
           Dieser Dateityp wird nicht unterstützt.
 
@@ -598,7 +603,7 @@ scenes:
 
       <b>Freigeschaltet:</b>
       • Name ohne das Suffix „${titleSuffix}“ — nach dem Umbenennen
-      • Bis zu 64 Zeichen im Namen (statt 35)
+      • Bis zu ${titleMaxBoost} Zeichen im Namen (statt ${titleMax})
       • Videos bis zu 35 Sekunden
       • Vorrang bei der Konvertierung
       • Mehrere Sticker gleichzeitig

@@ -119,7 +119,7 @@ cmd:
       For example — <code>/emoji 🌟</code>
     no_pack_selected: |
       Select a pack with /packs first — then /emoji 🌟
-    done: Default emoji updated.
+    done: Emoji changed.
     error: Couldn't change the emoji. Please try again.
   paysupport: |
     <b>💳 Payment questions</b>
@@ -176,7 +176,7 @@ donate:
 
     <b>Boost gives you:</b>
     • No "<code>${titleSuffix}</code>" in the title
-    • Title up to 64 characters (instead of 35)
+    • Title up to ${titleMaxBoost} characters (instead of ${titleMax})
     • Videos up to 35 seconds
     • Priority conversion queue
     • Multiple stickers at once
@@ -193,9 +193,12 @@ donate:
   error:
     already_donated: |
       You have already received credits for this payment.
-    error: |
-      Couldn't process the payment. Please try again.
+    not_charged: |
+      The payment didn't go through, no Stars were taken. Please try again.
+    charged: |
+      Your Stars were taken, but a glitch kept the credits from arriving. Message @Ly_oBot and we'll add them by hand.
 coedit:
+  link_dead: This pack link no longer works.
   info: |
     <b>👥 Collaborators</b> — <a href="${link}">${title}</a>
 
@@ -381,7 +384,7 @@ sticker:
       unconfirmed: |
         ⚠️ Telegram didn't confirm the add — the sticker may already be in the pack. Check the pack before sending the file again.
       reply: |
-        Reply to a sticker.
+        Send /ss as a reply to a photo, video, GIF or sticker.
       no_selected_group_pack: |
         <b>No group pack selected</b>
 
@@ -411,6 +414,8 @@ sticker:
       invalid_video: |
         Invalid video format (WEBM required).
       file_type:
+        heic: |
+          HEIC isn't supported. Send this picture as a photo, not as a file — Telegram will turn it into a JPEG.
         unknown: |
           This file type isn't supported.
 
@@ -598,7 +603,7 @@ scenes:
 
       <b>Unlocked:</b>
       • Title without the "${titleSuffix}" suffix — after renaming
-      • Up to 64 characters in the title (instead of 35)
+      • Up to ${titleMaxBoost} characters in the title (instead of ${titleMax})
       • Videos up to 35 seconds
       • Conversion priority
       • Multiple stickers at once

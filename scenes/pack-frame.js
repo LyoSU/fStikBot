@@ -11,8 +11,17 @@ const canEditPackSettings = (ctx, stickerSet) => coedit.allowed(ctx, stickerSet,
 
 const packFrame = new Scene('packFrame')
 
+// The pack whose menu opened the scene (set_frame:<id>), else the selected one:
+// the menu of a pack that isn't selected must not change the selected pack.
+const targetPack = async (ctx) => {
+  const id = ctx.scene.state?.packId
+  if (!id) return ctx.session.userInfo.stickerSet
+  const stickerSet = await ctx.db.StickerSet.findById(id).catch(() => null)
+  return stickerSet && !stickerSet.deleted ? stickerSet : null
+}
+
 packFrame.enter(async (ctx) => {
-  if (!ctx.session.userInfo.stickerSet) {
+  if (!await targetPack(ctx)) {
     await ctx.scene.leave()
     return ctx.replyWithHTML(ctx.i18n.t('scenes.frame.no_sticker_set'), {
       reply_markup: {
@@ -48,7 +57,8 @@ packFrame.hears([
   match('scenes.frame.types.lite'),
   match('scenes.frame.types.medium')
 ], async (ctx) => {
-  if (!ctx.session?.userInfo?.stickerSet) {
+  const stickerSet = await targetPack(ctx)
+  if (!stickerSet) {
     await ctx.scene.leave()
     return ctx.replyWithHTML(ctx.i18n.t('scenes.frame.no_sticker_set'), {
       reply_markup: {
@@ -57,7 +67,7 @@ packFrame.hears([
     })
   }
 
-  if (!await canEditPackSettings(ctx, ctx.session.userInfo.stickerSet)) {
+  if (!await canEditPackSettings(ctx, stickerSet)) {
     await ctx.scene.leave()
     return ctx.replyWithHTML(ctx.i18n.t('error.access_denied'), {
       reply_markup: {
@@ -87,14 +97,15 @@ packFrame.hears([
   }
 
   const updateResulet = await ctx.db.StickerSet.updateOne({
-    _id: ctx.session.userInfo.stickerSet._id
+    _id: stickerSet._id
   }, {
     $set: {
       frameType: type
     }
   })
 
-  ctx.session.userInfo.stickerSet.frameType = type
+  const selected = ctx.session.userInfo.stickerSet
+  if (selected && String(selected._id) === String(stickerSet._id)) selected.frameType = type
 
   await ctx.scene.leave()
 

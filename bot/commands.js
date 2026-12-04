@@ -206,7 +206,7 @@ module.exports = (bot, privateMessage, {
   // buttons never reached their scenes.
   privateMessage.action(/^publish$/, (ctx) => ctx.scene.enter('catalogPublishNew'))
   privateMessage.command('frame', (ctx) => ctx.scene.enter('packFrame'))
-  privateMessage.action(/^(frame|set_frame)$/, (ctx) => ctx.scene.enter('packFrame'))
+  privateMessage.action(/^(frame|set_frame)(?::([0-9a-f]{24}))?$/, (ctx) => ctx.scene.enter('packFrame', { packId: ctx.match[2] }))
   privateMessage.command('delete', (ctx) => ctx.scene.enter('deleteSticker'))
   privateMessage.action(/^delete_sticker$/, (ctx) => ctx.scene.enter('deleteSticker'))
   privateMessage.command('catalog', handleCatalog)

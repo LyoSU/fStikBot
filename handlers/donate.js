@@ -46,7 +46,7 @@ async function onPreCheckout (ctx) {
 
   if (!paysFor(payment, ctx.preCheckoutQuery)) {
     log.error('checkout does not match its payment:', payment._id.toString(), ctx.preCheckoutQuery.currency, ctx.preCheckoutQuery.total_amount)
-    return ctx.answerPreCheckoutQuery(false, ctx.i18n.t('donate.error.error'))
+    return ctx.answerPreCheckoutQuery(false, ctx.i18n.t('donate.error.not_charged'))
   }
 
   await ctx.answerPreCheckoutQuery(true)
@@ -102,7 +102,7 @@ async function onSuccessfulPayment (ctx) {
       { _id: pending._id, status: 'pending' },
       { $set: { status: 'mismatch', user: ctx.session.userInfo._id, resultData: successfulPayment } }
     ).catch((error) => log.error('could not mark payment mismatch:', pending._id.toString(), error))
-    return ctx.replyWithHTML(ctx.i18n.t('donate.error.error'))
+    return ctx.replyWithHTML(ctx.i18n.t('donate.error.charged'))
   }
 
   // `user` is set to the payer — an invoice can be forwarded, and refunds
@@ -122,7 +122,7 @@ async function onSuccessfulPayment (ctx) {
       { _id: successfulPayment.invoice_payload, status: 'pending' },
       { $set: { status: 'credit_failed', user: ctx.session.userInfo._id, resultData: successfulPayment } }
     ).catch((error) => log.error('could not mark payment credit_failed:', successfulPayment.invoice_payload, error))
-    return ctx.replyWithHTML(ctx.i18n.t('donate.error.error'))
+    return ctx.replyWithHTML(ctx.i18n.t('donate.error.charged'))
   }
 
   if (!credited) {

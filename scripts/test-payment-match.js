@@ -55,7 +55,7 @@ function test (name, fn) {
     const down = fakeCtx({ price: 60 }, { currency: 'XTR', total_amount: 60 })
     failWith(down, new Error('mongo is down'))
     await onPaid(down)
-    assert.deepStrictEqual(replies, ['donate.error.error'])
+    assert.deepStrictEqual(replies, ['donate.error.charged'])
     assert.strictEqual(down.user.balance, 0)
     assert.strictEqual(down.payment.status, 'credit_failed', 'found later and credited by hand')
 

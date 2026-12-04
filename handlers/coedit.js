@@ -168,10 +168,10 @@ composer.action(/^ce:r:(\w+):(\w+):(e|c)$/, async (ctx) => {
   await ctx.db.StickerSet.updateOne({ _id: pack._id, 'editors.user': member.user }, { $set: { 'editors.$.role': role } })
   member.role = role
   coedit.track(ctx.db, pack, ownerActor(ctx), 'role', { target: { telegramId: member.telegramId, name: member.name }, role })
-  coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.role_notice', {
+  coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.role_notice', (t) => ({
     title: escapeHTML(pack.title),
-    role: coedit.roleLabel((key) => ctx.i18n.t(key), role)
-  })
+    role: coedit.roleLabel(t, role)
+  }))
   return renderMember(ctx, pack, member)
 })
 

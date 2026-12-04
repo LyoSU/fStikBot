@@ -65,7 +65,9 @@ donateScene.enter(async (ctx) => {
 
   await replyOrEditBanner(ctx, 'donate', ctx.i18n.t('donate.menu', {
     titleSuffix: ` :: @${ctx.options.username}`,
-    balance: ctx.session.userInfo.balance
+    balance: ctx.session.userInfo.balance,
+    titleMax: ctx.config.charTitleMax,
+    titleMaxBoost: ctx.config.premiumCharTitleMax
   }), {
     reply_markup: Markup.inlineKeyboard(buttons)
   })

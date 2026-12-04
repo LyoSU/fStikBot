@@ -122,7 +122,7 @@ async function test (name, fn) {
     const after = await db.Payment.findById(payment._id).lean()
     assert.strictEqual(after.status, 'credit_failed')
     assert.strictEqual(after.resultData.telegram_payment_charge_id, 'ch5')
-    assert.deepStrictEqual(ctx.replies, ['donate.error.error'])
+    assert.deepStrictEqual(ctx.replies, ['donate.error.charged'])
   })
 
   await test('a malformed payload is not treated as a failed credit', async () => {

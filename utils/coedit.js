@@ -162,7 +162,11 @@ async function notify (db, telegram, userRef, key, params) {
   const user = await db.User.findOne(query).select('telegram_id locale blocked').lean().catch(() => null)
   if (!user || user.blocked) return
 
-  await telegram.sendMessage(user.telegram_id, i18n.t(user.locale || 'en', key, params), {
+  // `params` may be a function of the recipient's t(), for values that are
+  // themselves translated (a role name): the sender's language isn't theirs.
+  const locale = user.locale || 'en'
+  const values = typeof params === 'function' ? params((k, p) => i18n.t(locale, k, p)) : params
+  await telegram.sendMessage(user.telegram_id, i18n.t(locale, key, values), {
     parse_mode: 'HTML',
     disable_web_page_preview: true
   }).catch(() => {})

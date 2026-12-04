@@ -213,8 +213,10 @@ mosaic.on(['photo', 'document', 'sticker'], async (ctx) => {
     console.error('[mosaic] preview prep failed:', err.message)
     // Messages from utils/download-file-by-url.js: "File too large",
     // "Download timeout", "Download failed with status N".
-    const key = /too large|timeout|download/i.test(err.message)
-      ? 'sticker.add.error.convert'
+    // A failed or slow download is worth retrying; anything else is this
+    // picture. ("Couldn't convert the video" used to answer a photo.)
+    const key = /timeout|download/i.test(err.message)
+      ? 'sticker.add.error.timeout'
       : 'sticker.add.error.invalid_image'
     return ctx.replyWithHTML(ctx.i18n.t(key))
   }
