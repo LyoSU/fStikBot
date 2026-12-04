@@ -20,9 +20,7 @@ cmd:
   start:
     enter: |
       こんにちは、${name}さん！
-      写真・動画・GIFからステッカーや絵文字を作成できます。
-
-      💬 @fStikCommunity
+      写真・動画・GIFを送ってください。ステッカーにします。
     group: |
       こんにちは、${groupTitle}！ステッカーや絵文字を作成するボットです。
 
@@ -56,8 +54,8 @@ cmd:
       new: '➕ 新規パック'
       catalog: '🔍 カタログ'
       catalog_app: '📱 Android版をダウンロード'
-    current_pack: '📦 ステッカーの追加先：<a href="${link}">${title}</a>'
     hint: '写真・動画・GIF・ステッカーを送信すると、<a href="${link}">${title}</a> に追加します。'
+    hello: "こんにちは、${name}さん！"
   guide:
     web: |
       <b>📖 使い方</b>
@@ -121,6 +119,7 @@ cmd:
       まず /packs でパックを選択してから、/emoji 🌟 を送信してください
     done: 絵文字を変更しました。
     error: 絵文字の変更中にエラーが発生しました！
+    pack_done: "新しいステッカーの絵文字 — ${emoji}"
   paysupport: |
     <b>💳 お支払いに関するお問い合わせ</b>
 
@@ -271,27 +270,20 @@ callback:
       hidden: パックを非表示にしました
       restored: パックを復元しました
     set_pack: |
-      ✅ <a href="${link}">${title}</a> を選択しました
+      <a href="${link}">${title}</a>
 
-      写真・動画・ステッカーを送信して追加してください。
+      写真・動画・ステッカーを送ると追加できます。
     set_inline_pack: |
-      ✅ <u>${title}</u> を選択しました
+      <u>${title}</u>
 
-      使い方：どのチャットでも <code>@${botUsername} </code>と入力してください。
-    boost:
-      info: |
-        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>：${boostStatus}
-      status:
-        on: '有効'
-        off: '無効'
+      どのチャットでも <code>@${botUsername} </code>と入力して使えます。
     hidden: パック <a href="${link}">${title}</a> を一覧から非表示にしました。
     restored: パック <a href="${link}">${title}</a> を一覧に復元しました。
-    studio_hint: 'スタジオは任意です。これはすべてこのボットでもできます。'
     btn:
       hide: '👁 パックを非表示'
       delete: '🗑 パックを削除'
       restore: '✅ 復元'
-      use_pack: '📦 パックを使う'
+      use_pack: "📦 パックを開く"
       boost: '⚡ ブースト'
       frame: '🖼 フレーム'
       rename: '✏️ 名前を変更'
@@ -304,6 +296,7 @@ callback:
       catalog_share: '🔗️️ 共有'
       catalog_open: '📂 カタログで開く'
       mosaic: '🧩 モザイク'
+      send_to_chat: "↪ チャットに送る"
     error:
       restore: |
         パックを復元できません。
@@ -330,7 +323,7 @@ callback:
     restored: 現在のパックにステッカーを保存しました。
     btn:
       delete: '🗑 削除'
-      copy: '🌟 コピー'
+      copy: "➕ もう一度追加"
       restore: '✅ 復元'
     error:
       not_found: |
@@ -358,19 +351,11 @@ sticker:
     public_one: "デモパックは1分に1ファイルまでです。最初のファイルを追加します。残りの ${count} 件は後で送ってください。"
     rate_limit_wait: |
       ⏳ Telegramから${seconds}秒待つよう求められています。自動で追加するので、もう一度送る必要はありません。
-    ok: |
-      ✅ <a href="${link}">${title}</a> に追加しました
-
-      <i>このステッカーに設定する絵文字を送信できます</i>
+    ok: "✅ <a href=\"${link}\">${title}</a> に追加しました"
     ok_inline: |
       ✅ <u>${title}</u> に追加しました
-    ok_repainting_notice: |
-      ⚠️ これは単色絵文字です。通常のパックでは白いままなので、明るい背景ではほとんど見えなくなります。
-      テキストの色に合わせて色が変わるようにするには、/new から「🎨 アダプティブ絵文字」パックを個別に作成してください。
-    converting_process: |
-      ⏳ 変換中：${progress}/${total}
-
-      <i>Boostで優先処理 → /donate</i>
+    ok_repainting_notice: "このパックでは白く表示されます。"
+    converting_process: "⏳ 順番待ち：${progress}番目"
     catalog_offer: |
       <a href="${link}">${title}</a> を共有しませんか？
       カタログに公開すると、他のユーザーが見つけられるようになります。
@@ -385,20 +370,14 @@ sticker:
         ⚠️ Telegramが追加を確認できませんでした。ステッカーはすでにパックに入っているかもしれません。ファイルを送り直す前にパックを確認してください。
       reply: |
         写真・動画・GIF・ステッカーに返信して /ss を送ってください。
-      no_selected_group_pack: |
-        <b>グループパックが選択されていません</b>
-
-        /packs でパックを選択してください
+      no_selected_group_pack: "このグループにはまだパックがありません。"
       no_rights: |
         このパックにステッカーを追加する権限がありません。
       stickers_too_much: |
         このパックのステッカー数が上限に達しました。
 
         /new で新しいパックを作成できます。
-      have_already: |
-        <b>このステッカーはすでにパックに含まれています</b>
-
-        絵文字を変更する場合は、次のメッセージで絵文字を送信してください。
+      have_already: "すでにパックにあります。"
       stickerset_invalid: |
         選択中のステッカーパックにアクセスできません。
 
@@ -734,10 +713,7 @@ scenes:
       変換できませんでした。別の動画をお試しください。
     forbidden: |
       ビデオメッセージを送信できません。プライバシー設定を確認してください（ボイスメッセージの受信許可が必要です）。
-    processing: |
-      ⏳ 変換中：${position}/${total}
-
-      <i>Boostで優先処理 → /donate</i>
+    processing: "⏳ 順番待ち：${position}番目"
     file_too_big: |
       ファイルサイズが大きすぎます（最大20 MB）。より小さい動画を送信してください。
   error:
