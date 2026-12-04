@@ -2,19 +2,8 @@
 language_name: '🇪🇸 Español'
 name: fStik — Stickers y emojis
 description:
-  long: |
-    Crea stickers y emojis a partir de fotos, videos y GIFs. Sin conversión manual: el bot lo hace todo. Más fácil que @Stickers.
-
-    Funciones:
-    • Gestión de packs
-    • Stickers de video y emojis personalizados
-    • Descarga de archivos originales
-    • Conversión de sticker/video/GIF a imagen
-    • Catálogo de stickers
-
-    Buscar stickers: play.google.com/store/apps/details?id=app.fstik 🇺🇦
-  short: |
-    Crea stickers y emojis a partir de fotos, videos y GIFs. Catálogo y búsqueda de stickers. 🇺🇦
+  long: "Envía una foto, un video o un GIF — lo convierto en sticker o emoji."
+  short: "Stickers y emojis de fotos, videos y GIFs. 🇺🇦"
 ratelimit: '¡Vas muy rápido!'
 cmd:
   start:
@@ -30,22 +19,16 @@ cmd:
 
       Busca packs por palabras clave o explora los más populares.
       Valora packs para ayudar a otros a encontrar los mejores.
-    search_catalog: |
-      <b>🌐 Catálogo de packs</b>
-
-      Explora los packs de otros usuarios o publica los tuyos:
     commands:
       ss: '➕ Añadir al pack del grupo'
       start: '📜 Menú'
       packs: '📁 Mis packs'
       new: '➕ Nuevo pack'
-      search_catalog: '🌐 Catálogo'
       catalog: '🌐 Catálogo'
       publish: '📤 Publicar'
-      original: '🔎 Origen del sticker'
+      original: "🔎 Sobre un sticker"
       round: '⭕ Video circular'
       clear: '✂️ Quitar fondo'
-      info: '🔎 Creador del sticker'
       lang: '🌐 Idioma'
       donate: '⭐ Apoyar'
       add_to_group: '👥 Añadir a un grupo'
@@ -56,6 +39,7 @@ cmd:
       catalog_app: '📱 Descargar Android'
     hint: 'Envía una foto, un video, un GIF o un sticker y lo añadiré a <a href="${link}">${title}</a>.'
     hello: "¡Hola, ${name}!"
+    add_to_group: "Añádeme a un grupo — allí responde /ss a una foto para hacer un sticker."
   guide:
     web: |
       <b>📖 Cómo funciona</b>
@@ -71,10 +55,7 @@ cmd:
   inline:
     switch_pm: '📁 Elegir pack'
   lang:
-    choose: |
-      🌐 Elige tu idioma
-
-      Ayuda con la traducción: https://crwd.in/fStikBot
+    choose: "🌐 Elige tu idioma"
   restore: |
     <b>♻️ Restaurar pack</b>
 
@@ -94,9 +75,8 @@ cmd:
       regular: Stickers
       custom_emoji: Emojis
       inline: Inline
-      shared: '👥 Compartidos'
-    empty: |
-      Aún no tienes packs. Crea el primero → /new
+      shared: "Compartidos"
+    empty: "Aún no hay packs."
     inline_title: Pack inline
     select_group_pack_info: |
       <b>📁 Elegir pack</b>
@@ -111,10 +91,7 @@ cmd:
     hidden_empty: 'No hay packs ocultos.'
     group_admin_only: 'Solo los administradores del grupo pueden elegir el pack del grupo.'
   emoji:
-    info: |
-      Para cambiar el emoji predeterminado del pack actual, envía <code>/emoji</code> seguido del emoji, separado por un espacio
-
-      Por ejemplo: <code>/emoji 🌟</code>
+    info: "Envía <code>/emoji 🌟</code> y los stickers nuevos tendrán 🌟."
     no_pack_selected: |
       Primero elige un pack con /packs y luego usa /emoji 🌟
     done: Emoji cambiado correctamente.
@@ -138,8 +115,6 @@ cmd:
       recommended: "✅ ${rows}×${cols}"
       option: "${rows}×${cols} · ${total} uds."
       custom: "✏️ Personalizado"
-      cancel: "← Cancelar"
-      exit: "🚪 Salir del mosaico"
       undo: "🗑 Eliminar mosaico"
     custom_prompt: |
       Escribe el tamaño de la cuadrícula (p. ej., 3x4):
@@ -153,56 +128,39 @@ cmd:
     uploading: "⏳ Subiendo ${current}/${total}..."
     done: |
       ✅ ¡Mosaico ${rows}×${cols} añadido al pack!
-    done_link: "📦 Usar pack"
+    done_link: "📦 Abrir pack"
     undo_done: |
       🗑 Mosaico eliminado (se eliminaron ${count} emojis del pack).
     undo_failed: |
       ❌ No se pudieron eliminar algunos emojis. Elimínalos manualmente.
-    wait_photo: |
-      Envía otra foto o toca «Salir».
     reject_animated: |
       Los stickers animados y de video aún no son compatibles. Envía un sticker estático, una foto o un archivo PNG/JPEG/WebP.
     reject_document: |
       Solo se admiten imágenes (JPEG/PNG/WebP). Envía un archivo en uno de estos formatos.
     reject_media: |
       Las animaciones y los videos aún no son compatibles. Envía un sticker estático, una foto o un archivo PNG/JPEG/WebP.
+    prompt: "Envía una foto — la cortaré en una cuadrícula de emojis."
 donate:
   menu: |
-    <b>⭐ Apoya al bot</b>
-
-    <b>Saldo:</b> ${balance} créditos
-    1 crédito = boost para un pack
-
-    <b>El Boost incluye:</b>
-    • Sin "<code>${titleSuffix}</code>" en el nombre
-    • Nombre de hasta ${titleMaxBoost} caracteres (en lugar de ${titleMax})
-    • Videos de hasta 35 segundos
-    • Conversión prioritaria
-    • Varios stickers a la vez
-    • Sin anuncios
-
-    <b>¿Cuántos créditos quieres comprar?</b>
-  invoice_title: '${amount} créditos'
-  description: |
-    Al comprar créditos, apoyas el desarrollo del bot y obtienes acceso a funciones adicionales
-  update: |
-    <b>🔄 Saldo actualizado</b>
-
-    Saldo: <code>${balance}</code> créditos (se añadieron <code>${amount}</code> créditos)
+    ⚡ 1 crédito = boost para un pack: sin sufijo, nombre de hasta ${titleMaxBoost} caracteres, videos de hasta 35 s, prioridad.
+    <b>Saldo:</b> ${balance}
+  invoice_title: "⚡ Créditos de boost: ${amount}"
+  description: "1 crédito = boost para un pack: sin sufijo, nombre más largo, videos de hasta 35 s, prioridad."
+  update: "✅ Créditos: +${amount}, saldo: ${balance}"
   error:
-    already_donated: |
-      Ya recibiste créditos por este pago
+    already_donated: "Este pago ya está acreditado."
     not_charged: |
       El pago no se completó y no se cobraron estrellas. Inténtalo de nuevo.
     charged: |
       Se cobraron las estrellas, pero por un fallo no llegaron los créditos. Escribe a @Ly_oBot y los añadiremos a mano.
+  btn_back: "‹ Atrás"
+  btn_boost_pack: "⚡ Boost para «${title}» · 1 crédito"
 coedit:
   link_dead: Este enlace al pack ya no funciona.
   info: |
-    <b>👥 Colaboración</b> <a href="${link}">${title}</a>
+    <b>👥 Acceso compartido</b> <a href="${link}">${title}</a>
 
-    Quien abra este enlace se unirá al pack:
-    <code>${colink}</code>
+    Envía el enlace con el botón de abajo: quien lo abra se unirá al pack.
 
     <b>Nuevos colaboradores:</b> ${defaultRole}
     <b>Colaboradores:</b> ${count}
@@ -213,11 +171,10 @@ coedit:
     default_role: '⚙️ Nuevos: ${role}'
     clear: '🧹 Quitar a todos'
     clear_confirm: '⚠️ Sí, quitar todos'
-    role_editor: '✏️ Editor'
-    role_contributor: '➕ Solo añade'
     remove: '🚫 Quitar acceso'
     leave: '🚪 Salir del pack'
     back: '‹ Atrás'
+    manage: "👥 Gestionar acceso"
   roles:
     editor: 'editor'
     contributor: 'solo añade'
@@ -234,11 +191,8 @@ coedit:
   clear_confirm: |
     ¿Quitar el acceso a todos los colaboradores (${count}) de <b>${title}</b>? El enlace también se cambiará.
   cleared: 'Se ha quitado el acceso a todos y el enlace se ha cambiado.'
-  joined: '👥 Te has unido a <b>${title}</b>. Tu rol: ${role}.'
-  joined_notice: |
-    👥 ${name} se ha unido a <a href="${link}">${title}</a> con el enlace de colaboración.
-
-    Gestionar colaboradores: /packs → el pack → 👥 Colaborar
+  joined: "👥 Estás en el pack <a href=\"${link}\">${title}</a> — ${role}. Envía fotos o stickers y los añadiré aquí."
+  joined_notice: "👥 ${name} se unió al pack <a href=\"${link}\">${title}</a>."
   left: '🚪 Has salido de <b>${title}</b>.'
   left_notice: '🚪 ${name} ha salido de <b>${title}</b>.'
   removed_notice: 'Te han quitado el acceso a <b>${title}</b>.'
@@ -269,6 +223,7 @@ callback:
       not_owner: Este pack no es tuyo
       hidden: Pack oculto
       restored: Pack restaurado
+      boosted: "El boost ya está activo"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -287,7 +242,6 @@ callback:
       boost: '⚡ Boost'
       frame: '🖼 Forma'
       rename: '✏️ Renombrar'
-      search_gif: '🔎 Buscar GIF'
       coedit: '👥 Colaborar'
       open_studio: '🎨 Abrir en Studio'
       catalog_add: '🗂 Añadir al catálogo'
@@ -297,6 +251,9 @@ callback:
       catalog_open: '📂 Ver en catálogo'
       mosaic: '🧩 Mosaico'
       send_to_chat: "↪ Enviar a un chat"
+      boost_on: "⚡ Boost ✓"
+      catalog: "🗂 Catálogo"
+      manage: "⚙️ Gestionar"
     error:
       restore: |
         No se puede restaurar el pack.
@@ -306,11 +263,11 @@ callback:
       success: |
         El pack <a href="${link}">${title}</a> se eligió para el grupo.
       access_rights:
-        add: '¿Quién puede añadir stickers al pack del grupo?'
-        delete: '¿Quién puede eliminar stickers del pack del grupo?'
+        add: "➕ Añaden: ${who}"
+        delete: "🗑 Eliminan: ${who}"
         rights:
-          all: Todos
-          admins: Solo administradores
+          all: "todos"
+          admins: "solo admins"
       error: |
         Pack no encontrado.
   sticker:
@@ -329,8 +286,7 @@ callback:
       not_found: |
         No se pudo encontrar el sticker.
   group_settings:
-    success: |
-      Ajustes del grupo actualizados.
+    title: "Quién puede añadir y eliminar stickers en el pack del grupo:"
 sticker:
   add:
     no_pack:
@@ -415,7 +371,7 @@ sticker:
 
         No se pudo procesar esta imagen. Prueba a enviar otro archivo u otro formato.
       queue_full: '⏳ Demasiados archivos a la vez. Espera a que procese los que están en cola y luego envía el resto.'
-    album_progress: '⏳ Añadiendo álbum: ${current}/${total}'
+    album_progress: "⏳ Añadiendo: ${current}/${total}"
     album_done: '✅ Añadidos ${added} de ${total} a <a href="${link}">${title}</a>'
     album_converting: '⏳ Otros ${count} son videos: los estoy convirtiendo y responderé a cada uno cuando esté listo.'
     album_duplicates: '♻️ Ya están en el pack: ${count}.'
@@ -434,13 +390,12 @@ news:
   continue: '✅ Continuar'
 userAbout:
   result: |
-    <b>🧑‍🎨 Información del usuario</b>
-    <b>🆔 ID de usuario:</b> <code>${userId}</code>
-    <b>🎨 Packs de este usuario:</b>
+    <b>🎨 Packs — ${user}</b>
     ${packs}
-  no_packs: |
-    <i>No tenemos información sobre los packs de este usuario</i>
+  no_packs: "<i>No conozco packs de esta persona.</i>"
   select_user: '🧑‍🎨 Elegir usuario'
+  unnamed: "sin nombre"
+  forward_hidden: "Esta persona oculta su perfil en los mensajes reenviados. Toca «${button}» y elígela."
 scenes:
   new_pack:
     auto_title:
@@ -456,10 +411,9 @@ scenes:
       <b>Enlace del pack</b>
 
       Solo letras latinas, números y <code>_</code>. Por ejemplo: t.me/addstickers/<u>MisStickers</u>
-    ok_held: '✅ Pack creado: <a href="${link}">${title}</a>'
+    ok_held: "✅ El pack «${title}» está listo"
     ok: |
-      ✅ Pack creado: <a href="${link}">${title}</a>
-
+      ✅ El pack «${title}» está listo
       Envía una foto, un video o un sticker para añadirlo.
     error:
       inline_exists: |
@@ -476,7 +430,6 @@ scenes:
           Inténtalo más tarde.
     btn:
       custom_link: '🔗 Mi propio enlace'
-    custom_link_on: 'De acuerdo: envía el nombre y después te pediré el enlace.'
   copy:
     progress: |
       ⏳ Copiando: ${current}/${total}
@@ -515,56 +468,37 @@ scenes:
     btn:
       change_type: '🔄 Cambiar tipo'
     created: |
-      ✅ Pack creado: <a href="${link}">${title}</a>
-
-      Copiando los stickers; te avisaré cuando termine.
-  original:
-    enter: |
-      <b>🔎 Origen del sticker</b>
-
-      Envía un sticker y te mostraré de qué pack se copió.
-      Si no se encuentra el original, recibirás el archivo (PNG/WEBM).
-    source_found: |
-      🔎 Copiado de: <a href="${link}">${title}</a>
-    error:
-      not_found: |
-        No se encontró el original. Aquí tienes el archivo del sticker:
+      ✅ El pack «${title}» está listo
+      Copiando los stickers — te aviso cuando termine.
   delete:
     enter: |
       <b>🗑 Eliminar sticker</b>
 
       Envía un sticker y lo eliminaré de su pack al instante (podrás restaurarlo). Envía todos los que quieras.
+    prompt: "Envía un sticker — lo eliminaré del pack."
   rename:
     enter_name: |
       Nuevo nombre para <a href="${link}">${title}</a>:
-    success: |
-      ✅ Renombrado: <a href="${link}">${title}</a>
-    boost_notice: |
-      El Boost quita "${titleSuffix}" → /donate
+    success: "✅ Renombrado"
+    cut: "El nombre se acortó a ${max} caracteres."
   packAbout:
     enter: |
-      <b>🔎 Creador del sticker</b>
+      <b>🔎 Sobre un sticker</b>
 
-      Envía un sticker y te mostraré el pack, su creador y sus otros packs.
-      O reenvía un mensaje y te mostraré los packs de esa persona.
-    not_found: |
-      Sticker no encontrado.
+      Envía un sticker — te muestro su pack y su autor y te doy el archivo.
+      O reenvía un mensaje de alguien — te muestro sus packs.
     btn:
-      download: '📎 Descargar archivo'
-      show_all_packs: '📦 Ver todos (${count})'
-    result: |
-      <b>📦 Pack:</b> <a href="${link}">${name}</a>
-      🔢 Stickers: <code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
-
-      🧑‍🎨 ID del creador: <code>${ownerId}</code>
-      ${mention}
-
-      <b>🎨 Otros packs de este creador:</b>
-      ${otherPacks}
-    no_other_packs: |
-      <i>No tenemos información sobre otros packs de este creador</i>
-    unknown_owner: '<i>Desconocido</i>'
+      download: "📎 Archivo"
+      show_all_packs: "📦 Todos los packs del autor (${count})"
     hidden: '<i>[oculto]</i>'
+    prompt: "Envía un sticker o reenvía un mensaje de alguien."
+    no_pack: "Este sticker no es de ningún pack."
+    file_gone: "No veo el sticker — envíalo otra vez."
+    pack: "📦 <a href=\"${link}\">${title}</a>"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> · stickers: ${count}"
+    source: "🔁 Copiado de <a href=\"${link}\">${title}</a>"
+    author: "👤 Autor: ${mention}"
+    other_packs: "🎨 Otros packs del autor: ${packs}"
   boost:
     sure: |
       ¿Aplicar boost a <a href="${link}">${title}</a>?
@@ -572,22 +506,10 @@ scenes:
       <b>Precio:</b> 1 crédito
       <b>Saldo:</b> ${balance}
     btn:
-      buy: '⭐ Comprar créditos'
+      buy: "⚡ Comprar boost"
       yes: '⚡ Aplicar boost'
       no: Cancelar
-    canceled: |
-      Cancelado
-    success: |
-      ⚡ <a href="${link}">${title}</a>: ¡boost activado!
-
-      <b>Desbloqueado:</b>
-      • Nombre sin el sufijo «${titleSuffix}» (tras renombrar)
-      • Hasta ${titleMaxBoost} caracteres en el nombre (en lugar de ${titleMax})
-      • Videos de hasta 35 segundos
-      • Prioridad en la conversión
-      • Varios stickers a la vez
-
-      <i>Para quitar el sufijo, toca «✏️ Renombrar» en el menú del pack.</i>
+    success: "⚡ Boost activo para <a href=\"${link}\">${title}</a>"
     error:
       too_fast: 'No tan rápido: inténtalo de nuevo en un segundo.'
       not_enough_credits: |
@@ -597,9 +519,8 @@ scenes:
   catalog:
     publish:
       publish_new: |
-        👌 <b>Envía un sticker del pack que quieres publicar</b>
-
-        <i>Puedes publicar cualquier pack tuyo, aunque lo hayas creado en otro lugar</i>
+        <b>Envía un sticker del pack para el catálogo</b>
+        Sirve cualquier pack tuyo, aunque lo hayas creado en otro lugar.
       owner_proof: |
         <b>Para confirmar que el pack es tuyo, sigue estos sencillos pasos:</b>
         1. Abre el bot @Stickers
@@ -613,44 +534,25 @@ scenes:
       banned: |
         Tienes el acceso bloqueado a esta función.
         Contacta con el administrador.
-      enter: |
-        ¿Publicar <a href="${link}">${title}</a> en el catálogo?
-
-        Otros usuarios podrán encontrar tu pack por nombre o etiquetas.
-
-        <b>Reglas:</b>
-        • Solo packs de calidad para un público amplio
-        • Nada de fotos personales ni contenido privado
-        • Nada que infrinja la ley
-      enter_description: |
-        <b>Describe brevemente tu pack para que otros puedan encontrarlo</b>
-
-        <i>Añade hasta ${max} hashtags [#], los más importantes primero</i>
-        <i>Por ejemplo: #anime #meme #animals #cute #kpop #funny #cat #game</i>
-      current_description: |
-
-        <b>Descripción actual:</b> <i>${description}</i>
-      keep_description: '✅ Mantener actual'
-      select_language: |
-        <b>Elige los idiomas a los que va dirigido tu pack:</b>
-        <i>Puedes elegir varios</i>
+      keep_description: "Dejar como está"
+      select_language: "<b>¿Para qué idiomas es este pack?</b> Puedes elegir varios."
       button_all_languages: Cualquier idioma
-      button_confirm_language: Confirmar
-      no_tags: sin especificar
-      confirm: |
-        <b>Confirma la publicación del pack «<a href="${link}">${title}</a>»</b>
-
-        <b>Descripción:</b> <i>${description}</i>
-
-        <b>Etiquetas:</b> ${tags}
-        <b>Idiomas:</b> ${languages}
-      button_confirm: '✅ Publicar pack'
-      success: |
-        ¡Genial! Tu pack ya está publicado en el catálogo y otros usuarios podrán encontrarlo.
-
-        Puedes editar su información desde /packs.
-
-        <i>Puedes ver las estadísticas de tu pack con el bot oficial @Stickers</i>
+      intro: |
+        <b>Describe <a href="${link}">${title}</a> en una línea y añade etiquetas</b> para que lo encuentren.
+        Ej.: Gatitos para cada día #cat #meme
+        Sin fotos personales ni nada contra las reglas.
+      edit_description: |
+        <b>¿Nueva descripción para <a href="${link}">${title}</a>?</b>
+        Ahora: <i>${description}</i>
+      review: "Así se verá el pack en el catálogo:"
+      btn_publish: "Publicar"
+      btn_save: "Guardar cambios"
+      btn_languages: "🌐 Idiomas"
+      btn_description: "✏️ Descripción"
+      btn_done: "Listo"
+      btn_open: "Abrir ↗"
+      done: "✅ «${title}» está en el catálogo"
+      saved: "✅ Guardado"
     unpublish:
       success: |
         El pack se quitó del catálogo.
@@ -665,22 +567,13 @@ scenes:
   frame:
     no_sticker_set: |
       Todavía no has elegido un pack. Elígelo con /packs y repite el comando.
-    select_type: |
-      <a href="${example}">&#8203;</a><b>Elige la forma del sticker:</b>
-
-      <code>lite</code> — casi sin redondeo
-      <code>medium</code> — esquinas ligeramente redondeadas
-      <code>rounded</code> — esquinas muy redondeadas
-      <code>square</code> — esquinas rectas, sin redondeo
-      <code>circle</code> — sticker en forma de círculo
-
-      <i>Puedes cambiar la forma con el comando /frame</i>
+    select_type: "<a href=\"${example}\">&#8203;</a><b>Elige la forma de los stickers</b>"
     types:
-      lite: '1. Ligera'
-      medium: '2. Media'
-      rounded: '3. Redondeada'
-      square: '4. Cuadrada'
-      circle: '5. Circular'
+      lite: "Apenas redondeados"
+      medium: "Redondeados"
+      rounded: "Muy redondeados"
+      square: "Cuadrados"
+      circle: "Circulares"
     selected: |
       <b>Forma elegida:</b> ${type}
   photoClear:
@@ -718,10 +611,10 @@ scenes:
       El archivo es demasiado grande (máx. 20 MB). Envía un video más pequeño.
   error:
     notFound: Pack no encontrado
-  leave: |
-    Cancelado
+  leave: "Envía una foto, un video o un GIF — haré un sticker."
   btn:
     cancel: '← Cancelar'
+    done: "Listo"
   unexpected: 'Ahora mismo espero otra cosa: sigue el paso de arriba o toca «← Cancelar».'
   expired: '⌛ El modo ${command} se desactivó tras un rato sin actividad. Para seguir, envía ${command} y repite.'
 error:

@@ -128,7 +128,7 @@ cmd:
     uploading: "⏳ Uploading ${current}/${total}..."
     done: |
       ✅ ${rows}×${cols} mosaic added to the pack!
-    done_link: "📦 Use pack"
+    done_link: "📦 Open pack"
     undo_done: |
       🗑 Mosaic deleted (${count} emoji removed from the pack).
     undo_failed: |
@@ -148,8 +148,7 @@ donate:
   description: "1 credit = a boost for one pack: no suffix, a longer title, videos up to 35 s, priority."
   update: "✅ Credits: +${amount}, balance: ${balance}"
   error:
-    already_donated: |
-      You have already received credits for this payment.
+    already_donated: "This payment is already credited."
     not_charged: |
       The payment didn't go through, no Stars were taken. Please try again.
     charged: |

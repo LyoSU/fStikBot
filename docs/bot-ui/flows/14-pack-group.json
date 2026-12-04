@@ -31,20 +31,33 @@
             [
               {
                 "t": "callback.pack.select_group.access_rights.add",
-                "switch_inline_current": "group_settings add",
+                "vars": {
+                  "who": {
+                    "t": "callback.pack.select_group.access_rights.rights.all"
+                  }
+                },
+                "cb": "group_rights:add",
                 "go": "group-settings"
               }
             ],
             [
               {
                 "t": "callback.pack.select_group.access_rights.delete",
-                "switch_inline_current": "group_settings delete",
+                "vars": {
+                  "who": {
+                    "t": "callback.pack.select_group.access_rights.rights.admins"
+                  }
+                },
+                "cb": "group_rights:delete",
                 "go": "group-settings"
               }
             ]
           ],
-          "source": "handlers/pack-select-group.js:45"
+          "source": "handlers/pack-select-group.js:52"
         }
+      },
+      {
+        "note": "Під повідомленням — два перемикачі прав (поточні значення в підписі; тут — права групи за замовчуванням або збережені раніше). Як вони перемикаються — group-settings."
       },
       {
         "bot": {

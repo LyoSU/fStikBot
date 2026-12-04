@@ -2,19 +2,8 @@
 language_name: '🇨🇳 简体中文'
 name: fStik — 贴纸和表情
 description:
-  long: |
-    用照片、视频和 GIF 制作贴纸和表情。无需手动转换，机器人搞定一切。比 @Stickers 更简单。
-
-    功能：
-    • 贴纸包管理
-    • 视频贴纸与自定义表情
-    • 下载原文件
-    • 将贴纸/视频/GIF 转为图片
-    • 贴纸目录
-
-    搜索贴纸：play.google.com/store/apps/details?id=app.fstik 🇺🇦
-  short: |
-    用照片、视频和 GIF 制作贴纸与表情。贴纸目录与搜索。🇺🇦
+  long: "发送照片、视频或 GIF，我会把它做成贴纸或表情。"
+  short: "用照片、视频和 GIF 制作贴纸与表情。🇺🇦"
 ratelimit: 操作太频繁了！
 cmd:
   start:
@@ -30,22 +19,16 @@ cmd:
 
       按关键词搜索贴纸包，或浏览热门贴纸包。
       给贴纸包评分，帮助大家发现优质贴纸包。
-    search_catalog: |
-      <b>🌐 贴纸包目录</b>
-
-      浏览他人的贴纸包，或发布你自己的作品：
     commands:
       ss: '➕ 添加到群组贴纸包'
       start: '📜 菜单'
       packs: '📁 我的贴纸包'
       new: '➕ 新建贴纸包'
-      search_catalog: '🌐 目录'
       catalog: '🌐 目录'
       publish: '📤 发布'
-      original: '🔎 查找来源'
+      original: "🔎 贴纸详情"
       round: '⭕ 圆形视频'
       clear: '✂️ 去除背景'
-      info: '🔎 谁的贴纸'
       lang: '🌐 语言'
       donate: '⭐ 支持'
       add_to_group: '👥 添加到群组'
@@ -56,6 +39,7 @@ cmd:
       catalog_app: '📱 下载 Android 应用'
     hint: '发送照片、视频、GIF 或贴纸，我会把它添加到 <a href="${link}">${title}</a>。'
     hello: "你好，${name}！"
+    add_to_group: "把我加入群组：在群里用 /ss 回复照片即可制作贴纸。"
   guide:
     web: |
       <b>📖 使用指南</b>
@@ -71,10 +55,7 @@ cmd:
   inline:
     switch_pm: '📁 选择贴纸包'
   lang:
-    choose: |
-      🌐 选择语言
-
-      帮助我们翻译：https://crwd.in/fStikBot
+    choose: "🌐 选择语言"
   restore: |
     <b>♻️ 恢复贴纸包</b>
 
@@ -94,9 +75,8 @@ cmd:
       regular: 贴纸
       custom_emoji: 表情
       inline: 内联
-      shared: '👥 共享'
-    empty: |
-      还没有贴纸包。立即创建第一个 → /new
+      shared: "共享"
+    empty: "还没有贴纸包。"
     inline_title: 内联贴纸包
     select_group_pack_info: |
       <b>📁 选择贴纸包</b>
@@ -111,10 +91,7 @@ cmd:
     hidden_empty: '暂无已隐藏的贴纸包。'
     group_admin_only: '只有群组管理员才能选择群组贴纸包。'
   emoji:
-    info: |
-      要更改当前贴纸包的默认表情，请发送 <code>/emoji</code>，后接空格和表情
-
-      例如：<code>/emoji 🌟</code>
+    info: "发送 <code>/emoji 🌟</code>，新贴纸就会带上 🌟。"
     no_pack_selected: |
       请先在 /packs 中选择贴纸包，再发送 /emoji 🌟
     done: 表情已成功更改。
@@ -138,8 +115,6 @@ cmd:
       recommended: "✅ ${rows}×${cols}"
       option: "${rows}×${cols} · ${total} 个"
       custom: "✏️ 自定义尺寸"
-      cancel: "← 取消"
-      exit: "🚪 退出拼图"
       undo: "🗑 删除此拼图"
     custom_prompt: |
       请输入网格尺寸（例如 3x4）：
@@ -153,59 +128,42 @@ cmd:
     uploading: "⏳ 正在上传 ${current}/${total}..."
     done: |
       ✅ ${rows}×${cols} 拼图已添加到贴纸包！
-    done_link: "📦 使用贴纸包"
+    done_link: "📦 打开贴纸包"
     undo_done: |
       🗑 拼图已删除（已从贴纸包中移除 ${count} 个表情）。
     undo_failed: |
       ❌ 部分表情删除失败，请尝试手动删除。
-    wait_photo: |
-      发送另一张照片，或点击“退出”。
     reject_animated: |
       暂不支持动态贴纸和视频贴纸。请发送静态贴纸、照片，或 PNG/JPEG/WebP 文件。
     reject_document: |
       仅支持图片格式（JPEG/PNG/WebP）。请发送这些格式的文件。
     reject_media: |
       暂不支持动图和视频。请发送静态贴纸、照片，或 PNG/JPEG/WebP 文件。
+    prompt: "发送一张照片，我会把它切成表情网格。"
 donate:
   menu: |
-    <b>⭐ 支持机器人</b>
-
-    <b>余额：</b>${balance} 积分
-    1 积分 = 为 1 个贴纸包开启 Boost
-
-    <b>开启 Boost 可享：</b>
-    • 标题不含“<code>${titleSuffix}</code>”
-    • 标题最长支持 ${titleMaxBoost} 个字符（普通为 ${titleMax} 个）
-    • 视频最长支持 35 秒
-    • 转换优先排队
-    • 支持批量添加贴纸
-    • 无广告
-
-    <b>想购买多少积分？</b>
-  invoice_title: '${amount} 积分'
-  description: |
-    购买积分即可支持机器人的开发，并解锁更多实用功能
-  update: |
-    <b>🔄 余额更新</b>
-
-    余额：<code>${balance}</code> 积分（已到账 <code>${amount}</code> 积分）
+    ⚡ 1 积分 = 为一个贴纸包开启 Boost：无后缀，标题最长 ${titleMaxBoost} 个字符，视频最长 35 秒，优先处理。
+    <b>余额：</b>${balance}
+  invoice_title: "⚡ Boost 积分：${amount}"
+  description: "1 积分 = 为一个贴纸包开启 Boost：无后缀，更长的标题，视频最长 35 秒，优先处理。"
+  update: "✅ 积分：+${amount}，余额：${balance}"
   error:
-    already_donated: |
-      你已经领取过该笔付款的积分
+    already_donated: "这笔付款已到账。"
     not_charged: |
       付款未成功，未扣除星星。请重试。
     charged: |
       星星已扣除，但因故障积分未到账。请联系 @Ly_oBot，我们会手动补发。
+  btn_back: "‹ 返回"
+  btn_boost_pack: "⚡ 为“${title}”开启 Boost · 1 积分"
 coedit:
   link_dead: 此贴纸包链接已失效。
   info: |
     <b>👥 协作</b> <a href="${link}">${title}</a>
 
-    任何人打开此链接即可加入贴纸包：
-    <code>${colink}</code>
+    用下方按钮发送链接：打开链接的人会加入贴纸包。
 
-    <b>新成员默认角色：</b>${defaultRole}
-    <b>成员数：</b>${count}
+    <b>新成员：</b>${defaultRole}
+    <b>成员：</b>${count}
   btn:
     send: '📤 发送链接'
     reset: '🔁 重置链接'
@@ -213,11 +171,10 @@ coedit:
     default_role: '⚙️ 新成员：${role}'
     clear: '🧹 移除所有人'
     clear_confirm: '⚠️ 确认移除所有人'
-    role_editor: '✏️ 可添加和删除'
-    role_contributor: '➕ 仅可添加'
     remove: '🚫 移出贴纸包'
     leave: '🚪 退出贴纸包'
     back: '‹ 返回'
+    manage: "👥 管理权限"
   roles:
     editor: '可添加和删除'
     contributor: '仅可添加'
@@ -234,11 +191,8 @@ coedit:
   clear_confirm: |
     要将所有成员（${count}）移出 <b>${title}</b> 吗？链接也会同时重置。
   cleared: '已移除所有成员，链接也已重置。'
-  joined: '👥 你已加入 <b>${title}</b>。你的角色：${role}。'
-  joined_notice: |
-    👥 ${name} 通过协作链接加入了 <a href="${link}">${title}</a>。
-
-    管理成员：/packs → 贴纸包 → 👥 协作
+  joined: "👥 你已加入 <a href=\"${link}\">${title}</a>，身份：${role}。发送照片或贴纸，我会添加到这里。"
+  joined_notice: "👥 ${name} 已加入 <a href=\"${link}\">${title}</a>。"
   left: '🚪 你已退出 <b>${title}</b>。'
   left_notice: '🚪 ${name} 已退出 <b>${title}</b>。'
   removed_notice: '你已被移出 <b>${title}</b> 的协作。'
@@ -269,6 +223,7 @@ callback:
       not_owner: 这不是你的贴纸包
       hidden: 贴纸包已隐藏
       restored: 贴纸包已恢复
+      boosted: "Boost 已开启"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -287,7 +242,6 @@ callback:
       boost: '⚡ Boost'
       frame: '🖼 形状'
       rename: '✏️ 重命名'
-      search_gif: '🔎 搜索 GIF'
       coedit: '👥 协作'
       open_studio: '🎨 在工作室中打开'
       catalog_add: '🗂 发布到目录'
@@ -297,6 +251,9 @@ callback:
       catalog_open: '📂 在目录中打开'
       mosaic: '🧩 拼图'
       send_to_chat: "↪ 发送到聊天"
+      boost_on: "⚡ Boost ✓"
+      catalog: "🗂 目录"
+      manage: "⚙️ 管理"
     error:
       restore: |
         无法恢复该贴纸包。
@@ -306,11 +263,11 @@ callback:
       success: |
         已为群组选择贴纸包 <a href="${link}">${title}</a>。
       access_rights:
-        add: 谁可以向群组贴纸包添加贴纸？
-        delete: 谁可以从群组贴纸包删除贴纸？
+        add: "➕ 可添加：${who}"
+        delete: "🗑 可删除：${who}"
         rights:
-          all: 所有人
-          admins: 仅管理员
+          all: "所有人"
+          admins: "仅管理员"
       error: |
         未找到贴纸包。
   sticker:
@@ -329,8 +286,7 @@ callback:
       not_found: |
         找不到该贴纸。
   group_settings:
-    success: |
-      群组设置已更新。
+    title: "谁可以在群组贴纸包中添加和删除贴纸："
 sticker:
   add:
     no_pack:
@@ -415,7 +371,7 @@ sticker:
 
         无法处理此图片。请尝试发送其他文件或格式。
       queue_full: '⏳ 一次发送的文件过多。请等待当前队列处理完毕后，再发送剩余文件。'
-    album_progress: '⏳ 正在添加相册：${current}/${total}'
+    album_progress: "⏳ 正在添加：${current}/${total}"
     album_done: '✅ 已将 ${added}/${total} 个添加到 <a href="${link}">${title}</a>'
     album_converting: '⏳ 另有 ${count} 个视频：正在转换，处理完成后会逐一回复。'
     album_duplicates: '♻️ 已在贴纸包中：${count} 个。'
@@ -434,13 +390,12 @@ news:
   continue: '✅ 继续'
 userAbout:
   result: |
-    <b>🧑‍🎨 用户信息</b>
-    <b>🆔 用户 ID：</b><code>${userId}</code>
-    <b>🎨 该用户的贴纸包：</b>
+    <b>🎨 贴纸包 — ${user}</b>
     ${packs}
-  no_packs: |
-    <i>暂无该用户的贴纸包信息</i>
+  no_packs: "<i>我不知道此人的任何贴纸包。</i>"
   select_user: '🧑‍🎨 选择用户'
+  unnamed: "无名"
+  forward_hidden: "此人在转发消息中隐藏了账号。点击“${button}”并选择此人。"
 scenes:
   new_pack:
     auto_title:
@@ -456,10 +411,9 @@ scenes:
       <b>贴纸包链接</b>
 
       仅限英文字母、数字和 <code>_</code>。例如：t.me/addstickers/<u>MyStickers</u>
-    ok_held: '✅ 贴纸包已创建：<a href="${link}">${title}</a>'
+    ok_held: "✅ 贴纸包“${title}”已就绪"
     ok: |
-      ✅ 贴纸包已创建：<a href="${link}">${title}</a>
-
+      ✅ 贴纸包“${title}”已就绪
       发送照片、视频或贴纸即可添加。
     error:
       inline_exists: |
@@ -476,7 +430,6 @@ scenes:
           请稍后再试。
     btn:
       custom_link: '🔗 自定义链接'
-    custom_link_on: '收到 — 请先发送贴纸包名称，之后我会询问链接。'
   copy:
     progress: |
       ⏳ 正在复制：${current}/${total}
@@ -515,56 +468,37 @@ scenes:
     btn:
       change_type: '🔄 更改贴纸包类型'
     created: |
-      ✅ 贴纸包已创建：<a href="${link}">${title}</a>
-
-      正在复制贴纸 — 完成后我会通知你。
-  original:
-    enter: |
-      <b>🔎 查找来源</b>
-
-      发送一张贴纸，我会告诉你它是从哪个贴纸包复制的。
-      如果找不到原贴纸包，你会收到贴纸原文件（PNG/WEBM）。
-    source_found: |
-      🔎 复制自：<a href="${link}">${title}</a>
-    error:
-      not_found: |
-        未找到原贴纸包。这是贴纸原文件：
+      ✅ 贴纸包“${title}”已就绪
+      正在复制贴纸，完成后会通知你。
   delete:
     enter: |
       <b>🗑 删除贴纸</b>
 
       发送一张贴纸，我会立即将它从所在贴纸包中删除（之后仍可恢复）。可以一次发送多张。
+    prompt: "发送一张贴纸，我会把它从贴纸包中删除。"
   rename:
     enter_name: |
       <a href="${link}">${title}</a> 的新名称：
-    success: |
-      ✅ 已重命名：<a href="${link}">${title}</a>
-    boost_notice: |
-      开启 Boost 可去掉“${titleSuffix}”后缀 → /donate
+    success: "✅ 已重命名"
+    cut: "名称已缩短为 ${max} 个字符。"
   packAbout:
     enter: |
-      <b>🔎 谁的贴纸</b>
+      <b>🔎 贴纸详情</b>
 
-      发送一张贴纸，我会显示它所属的贴纸包、作者以及作者的其他贴纸包。
-      或者转发一条消息，我会显示该作者的贴纸包。
-    not_found: |
-      未找到贴纸。
+      发送一张贴纸，我会显示它的贴纸包和作者，并提供文件。
+      或转发某人的消息，我会显示其贴纸包。
     btn:
-      download: '📎 下载文件'
-      show_all_packs: '📦 全部贴纸包（${count}）'
-    result: |
-      <b>📦 贴纸包：</b><a href="${link}">${name}</a>
-      🔢 贴纸数：<code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
-
-      🧑‍🎨 所有者 ID：<code>${ownerId}</code>
-      ${mention}
-
-      <b>🎨 该所有者的其他贴纸包：</b>
-      ${otherPacks}
-    no_other_packs: |
-      <i>暂无该所有者其他贴纸包的信息</i>
-    unknown_owner: '<i>未知</i>'
+      download: "📎 文件"
+      show_all_packs: "📦 作者的全部贴纸包（${count}）"
     hidden: '<i>[已隐藏]</i>'
+    prompt: "发送一张贴纸，或转发某人的消息。"
+    no_pack: "这张贴纸不属于任何贴纸包。"
+    file_gone: "看不到这张贴纸，请重新发送。"
+    pack: "📦 <a href=\"${link}\">${title}</a>"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> · ${count} 张贴纸"
+    source: "🔁 复制自 <a href=\"${link}\">${title}</a>"
+    author: "👤 作者：${mention}"
+    other_packs: "🎨 作者的其他贴纸包：${packs}"
   boost:
     sure: |
       要为 <a href="${link}">${title}</a> 开启 Boost 吗？
@@ -572,22 +506,10 @@ scenes:
       <b>价格：</b>1 积分
       <b>余额：</b>${balance}
     btn:
-      buy: '⭐ 购买积分'
+      buy: "⚡ 购买 Boost"
       yes: '⚡ 开启 Boost'
       no: 取消
-    canceled: |
-      已取消
-    success: |
-      ⚡ <a href="${link}">${title}</a> 已成功开启 Boost！
-
-      <b>已解锁特权：</b>
-      • 标题可去除“${titleSuffix}”后缀（需重新命名）
-      • 标题最长支持 ${titleMaxBoost} 个字符（原为 ${titleMax} 个）
-      • 视频最长支持 35 秒
-      • 转换优先排队
-      • 支持批量添加贴纸
-
-      <i>如需去除后缀，请在贴纸包菜单中点击“✏️ 重命名”。</i>
+    success: "⚡ <a href=\"${link}\">${title}</a> 已开启 Boost"
     error:
       too_fast: 操作太快了，请稍等一秒再试。
       not_enough_credits: |
@@ -597,9 +519,8 @@ scenes:
   catalog:
     publish:
       publish_new: |
-        👌 <b>请发送你想发布的贴纸包中的任意一张贴纸</b>
-
-        <i>你可以发布属于你自己的任意贴纸包，即便它是在其他地方创建的</i>
+        <b>发送要放入目录的贴纸包中的一张贴纸</b>
+        你的任何贴纸包都可以，即使不是在这里创建的。
       owner_proof: |
         <b>为了验证你是此贴纸包的创建者，请完成以下简单步骤：</b>
         1. 打开 @Stickers 机器人
@@ -613,44 +534,25 @@ scenes:
       banned: |
         你已被禁止使用此功能。
         请联系管理员。
-      enter: |
-        要将 <a href="${link}">${title}</a> 发布到目录吗？
-
-        发布后，其他用户可以通过名称或标签搜索到你的贴纸包。
-
-        <b>收录规则：</b>
-        • 仅限适合大众浏览的高质量贴纸包
-        • 不得包含个人照片或隐私内容
-        • 不得包含违法违规内容
-      enter_description: |
-        <b>请为你的贴纸包添加简短描述，方便其他人搜索发现</b>
-
-        <i>最多添加 ${max} 个话题标签 [#]，重要的放在前面</i>
-        <i>例如：#anime #meme #animals #cute #kpop #funny #cat #game</i>
-      current_description: |
-
-        <b>当前描述：</b><i>${description}</i>
-      keep_description: '✅ 保留当前描述'
-      select_language: |
-        <b>请选择贴纸包适用的语言：</b>
-        <i>可多选</i>
+      keep_description: "保持不变"
+      select_language: "<b>这个贴纸包适用于哪些语言？</b>可多选。"
       button_all_languages: 不限语言
-      button_confirm_language: 确认
-      no_tags: 未填写
-      confirm: |
-        <b>确认发布贴纸包“<a href="${link}">${title}</a>”</b>
-
-        <b>描述：</b><i>${description}</i>
-
-        <b>标签：</b>${tags}
-        <b>语言：</b>${languages}
-      button_confirm: '✅ 确认发布'
-      success: |
-        恭喜！你的贴纸包已发布到目录，其他用户现在可以搜索发现了！
-
-        你可以随时通过 /packs 编辑贴纸包信息。
-
-        <i>贴纸包的数据统计可通过官方机器人 @Stickers 查看</i>
+      intro: |
+        <b>用一句话描述 <a href="${link}">${title}</a> 并添加标签</b>，方便别人找到它。
+        例如：每天的猫咪 #cat #meme
+        请勿使用个人照片，勿违反规则。
+      edit_description: |
+        <b>为 <a href="${link}">${title}</a> 设置新描述？</b>
+        当前：<i>${description}</i>
+      review: "贴纸包在目录中会这样显示："
+      btn_publish: "发布"
+      btn_save: "保存更改"
+      btn_languages: "🌐 语言"
+      btn_description: "✏️ 描述"
+      btn_done: "完成"
+      btn_open: "打开 ↗"
+      done: "✅ “${title}”已加入目录"
+      saved: "✅ 已保存"
     unpublish:
       success: |
         贴纸包已从目录中移除。
@@ -665,22 +567,13 @@ scenes:
   frame:
     no_sticker_set: |
       你还没有选择贴纸包。请先在 /packs 中选择，然后重新执行该命令。
-    select_type: |
-      <a href="${example}">&#8203;</a><b>选择贴纸形状：</b>
-
-      <code>轻度</code> — 几乎没有圆角
-      <code>中度</code> — 边角略微圆润
-      <code>圆角</code> — 边角明显圆润
-      <code>方形</code> — 直角，无圆角
-      <code>圆形</code> — 圆形贴纸
-
-      <i>可通过 /frame 命令更改形状</i>
+    select_type: "<a href=\"${example}\">&#8203;</a><b>选择贴纸形状</b>"
     types:
-      lite: '1. 轻度'
-      medium: '2. 中度'
-      rounded: '3. 圆角'
-      square: '4. 方形'
-      circle: '5. 圆形'
+      lite: "微圆角"
+      medium: "圆角"
+      rounded: "大圆角"
+      square: "方形"
+      circle: "圆形"
     selected: |
       <b>已选择贴纸形状：</b>${type}
   photoClear:
@@ -718,10 +611,10 @@ scenes:
       文件太大（最大 20 MB）。请发送更小的视频。
   error:
     notFound: 未找到贴纸包
-  leave: |
-    已取消
+  leave: "发送照片、视频或 GIF，我来做成贴纸。"
   btn:
     cancel: '← 取消'
+    done: "完成"
   unexpected: '我现在正在等待其他内容 — 请按照上述步骤操作，或点击“← 取消”。'
   expired: '⌛ 由于一段时间没有操作，${command} 模式已关闭。要继续，请发送 ${command} 后重试。'
 error:

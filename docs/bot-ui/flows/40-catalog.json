@@ -4,73 +4,166 @@
     "group": "Каталог",
     "title": "/catalog — каталог паків",
     "summary": "Вхід у каталог: посилання на Mini App, Android-додаток і публікацію",
-    "source": ["handlers/catalog.js", "bot/commands.js"],
+    "source": [
+      "handlers/catalog.js",
+      "bot/commands.js"
+    ],
     "chat": "private",
     "steps": [
-      { "user": "/catalog" },
-      { "bot": {
-        "banner": "catalog",
-        "text": { "t": "cmd.start.catalog" },
-        "keyboard": [
-          [ { "t": "cmd.start.btn.catalog", "url": "https://t.me/fStikBot/catalog" } ],
-          [ { "t": "cmd.start.btn.catalog_app", "url": "https://play.google.com/store/search?q=fStik&c=apps" } ],
-          [ { "t": "cmd.start.commands.publish", "cb": "publish", "go": "catalog-publish-new" } ]
-        ],
-        "source": "handlers/catalog.js:8"
-      } },
-      { "note": "Те саме відповідає /start catalog (діплінк). Якщо catalogUrl не налаштовано, /start catalog показує звичайне вітання." }
+      {
+        "user": "/catalog"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.start.catalog"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.btn.catalog",
+                "url": "https://t.me/fStikBot/catalog"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.btn.catalog_app",
+                "url": "https://play.google.com/store/search?q=fStik&c=apps"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.publish",
+                "cb": "publish",
+                "go": "catalog-publish-new"
+              }
+            ]
+          ],
+          "source": "handlers/catalog.js:8"
+        }
+      },
+      {
+        "note": "Те саме відповідає /start catalog (діплінк). Якщо catalogUrl не налаштовано, /start catalog показує звичайне вітання."
+      }
     ]
   },
   {
     "id": "catalog-from-start",
     "group": "Каталог",
-    "title": "Каталог з кнопки на /start",
-    "summary": "Стара кнопка «🌐 Каталог» (callback) під давніми вітаннями міняє банер на каталог",
-    "source": ["handlers/catalog.js", "banners/index.js"],
+    "title": "Каталог зі старої кнопки",
+    "summary": "Callback-кнопки catalog / search_catalog під давніми повідомленнями показують той самий екран, що /catalog",
+    "source": [
+      "handlers/catalog.js",
+      "banners/index.js"
+    ],
     "chat": "private",
     "steps": [
-      { "note": "Нове вітання /start має URL-кнопку «🌐 Каталог», яка одразу відкриває t.me/fStikBot/catalog. Цей екран лишився лише для callback-кнопки search_catalog під старими вітальними повідомленнями (handlers/catalog.js)." },
-      { "tap": { "t": "cmd.start.commands.search_catalog" } },
-      { "bot": {
-        "edit": true,
-        "banner": "catalog",
-        "text": { "t": "cmd.start.search_catalog" },
-        "keyboard": [
-          [ { "t": "cmd.start.btn.catalog", "url": "https://t.me/fStikBot/catalog" } ],
-          [ { "t": "cmd.start.btn.catalog_app", "url": "https://play.google.com/store/search?q=fStik&c=apps" } ],
-          [ { "t": "cmd.start.commands.publish", "cb": "publish", "go": "catalog-publish-new" } ]
-        ],
-        "source": "handlers/catalog.js:8"
-      } },
-      { "note": "Повідомлення-вітання перетворюється на каталог (editMessageMedia), кнопки «Назад» на /start немає." }
+      {
+        "note": "На /start новачка тепер URL-кнопка «🌐 Каталог» (одразу t.me/fStikBot/catalog), а в людини з паками кнопки каталогу немає. Цей екран лишився для callback-кнопок catalog / search_catalog під старими вітаннями."
+      },
+      {
+        "tap": {
+          "raw": "🌐 Каталог (стара кнопка)"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "t": "cmd.start.catalog"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.btn.catalog",
+                "url": "https://t.me/fStikBot/catalog"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.btn.catalog_app",
+                "url": "https://play.google.com/store/search?q=fStik&c=apps"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.publish",
+                "cb": "publish",
+                "go": "catalog-publish-new"
+              }
+            ]
+          ],
+          "source": "handlers/catalog.js:6"
+        }
+      },
+      {
+        "note": "Текстове повідомлення переписується на місці; старий банер-фото видаляється, і екран приходить новим повідомленням. Кнопки «Назад» на /start немає."
+      }
     ]
   },
   {
     "id": "catalog-publish-new",
     "group": "Каталог",
     "title": "/publish — публікація свого паку",
-    "summary": "Пак визнано своїм за даними Telegram: одразу правила й опис",
-    "source": ["scenes/pack-catalog.js", "bot/commands.js"],
+    "summary": "Пак визнано своїм за даними Telegram: одразу опис",
+    "source": [
+      "scenes/pack-catalog.js",
+      "bot/commands.js"
+    ],
     "chat": "private",
     "steps": [
-      { "user": "/publish" },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.publish_new" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:65"
-      } },
-      { "user": { "sticker": "стікер з паку «Котики Ліни»" } },
-      { "note": "Бот через MTProto читає власника паку. Якщо це автор (або модератор) — переходить до опису. Інакше — підтвердження власності (catalog-publish-proof)." },
-      { "bot": {
-        "text": [
-          { "t": "scenes.catalog.publish.enter", "vars": { "link": "t.me/addstickers/kotyky_by_fStikBot", "title": "Котики Ліни" } },
-          "\n",
-          { "t": "scenes.catalog.publish.enter_description", "vars": { "max": 10 } }
-        ],
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:278"
-      } },
-      { "note": "Далі опис, мови й підтвердження — так само, як у catalog-publish." }
+      {
+        "user": "/publish"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.publish_new"
+          },
+          "source": "scenes/pack-catalog.js:65",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "user": {
+          "sticker": "стікер з паку «Котики Ліни»"
+        }
+      },
+      {
+        "note": "Бот через MTProto читає власника паку. Якщо це автор — переходить до опису. Інакше — підтвердження власності (catalog-publish-proof)."
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.intro",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:304"
+        }
+      },
+      {
+        "note": "Далі — один екран перевірки з мовами й публікацією, як у catalog-publish. Усі кроки мають інлайн-«← Скасувати»; клавіатури під полем вводу в публікації більше немає."
+      }
     ]
   },
   {
@@ -78,52 +171,118 @@
     "group": "Каталог",
     "title": "/publish — помилки введення",
     "summary": "Текст без посилання на пак, невідомий пак, заборона публікації",
-    "source": ["scenes/pack-catalog.js"],
+    "source": [
+      "scenes/pack-catalog.js"
+    ],
     "chat": "private",
     "steps": [
-      { "user": "/publish" },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.publish_new" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:65"
-      } },
-      { "user": "мій пак з котиками" },
-      { "bot": {
-        "condition": "текст без посилання addstickers/ чи addemoji/, або пак не знайдено в Telegram",
-        "text": { "t": "callback.pack.error.copy" },
-        "source": "scenes/pack-catalog.js:100"
-      } },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.publish_new" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:65"
-      } },
-      { "note": "Сцена перезапускається: запрошення надіслати стікер приходить ще раз. Кастомне емодзі без пакета — сцена мовчки перезапускається без повідомлення про помилку." },
-      { "user": { "sticker": "стікер з паку «Котики Ліни»" } },
-      { "bot": {
-        "condition": "користувачу заборонено публікувати (publicBan)",
-        "text": { "t": "scenes.catalog.publish.banned" },
-        "source": "scenes/pack-catalog.js:208"
-      } },
-      { "bot": {
-        "condition": "MTProto-клієнт недоступний на сервері",
-        "text": { "t": "error.unknown" },
-        "source": "scenes/pack-catalog.js:116"
-      } },
-      { "note": "Після «banned» чи error.unknown сцена закривається, але клавіатура «← Скасувати» під полем вводу лишається — її не прибирають." },
-      { "note": "Кнопка «🗂 Додати до каталогу» (catalog:publish:<id>) з меню паку чи з пропозиції після 50/90 стікерів:" },
-      { "tap": { "t": "callback.pack.btn.catalog_add" } },
-      { "bot": {
-        "condition": "пак уже видалено",
-        "text": { "t": "callback.pack.answerCbQuer.not_found" },
-        "source": "scenes/pack-catalog.js:235"
-      } },
-      { "bot": {
-        "condition": "натиснув не власник паку — напр., співавтор, якому пропозицію каталогу надіслано після його 50-го стікера",
-        "text": { "t": "scenes.catalog.publish.publish_new_access_denied" },
-        "source": "scenes/pack-catalog.js:243"
-      } },
-      { "note": "Пропозицію каталогу (sticker.add.catalog_offer) бот шле тому, хто додав стікер, не перевіряючи, чи це власник паку; співавтор отримує кнопку, яка закінчується цим «Це не твій пак»." }
+      {
+        "user": "/publish"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.publish_new"
+          },
+          "source": "scenes/pack-catalog.js:65",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "user": "мій пак з котиками"
+      },
+      {
+        "bot": {
+          "condition": "текст без посилання addstickers/ чи addemoji/, або пак не знайдено в Telegram",
+          "text": {
+            "t": "callback.pack.error.copy"
+          },
+          "source": "scenes/pack-catalog.js:100"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.publish_new"
+          },
+          "source": "scenes/pack-catalog.js:65",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "note": "Сцена перезапускається: запрошення надіслати стікер приходить ще раз. Кастомне емодзі без пакета — сцена мовчки перезапускається без повідомлення про помилку."
+      },
+      {
+        "user": {
+          "sticker": "стікер з паку «Котики Ліни»"
+        }
+      },
+      {
+        "bot": {
+          "condition": "користувачу заборонено публікувати (publicBan)",
+          "text": {
+            "t": "scenes.catalog.publish.banned"
+          },
+          "source": "scenes/pack-catalog.js:208"
+        }
+      },
+      {
+        "bot": {
+          "condition": "MTProto-клієнт недоступний на сервері",
+          "text": {
+            "t": "error.unknown"
+          },
+          "source": "scenes/pack-catalog.js:116"
+        }
+      },
+      {
+        "note": "Після «banned» чи error.unknown режим закривається; під полем вводу нічого не лишається — у публікації інлайн-кнопки. Фото чи інше, що не стікер і не текст, отримує scenes.unexpected з клавіатурою «← Скасувати» під полем вводу (загальна відповідь, у сцен публікації немає власного питання)."
+      },
+      {
+        "note": "Кнопка «🗂 Каталог» неопублікованого паку чи «🗂 Додати до каталогу» з пропозиції після 50/90 стікерів (обидві — catalog:publish:<id>):"
+      },
+      {
+        "tap": {
+          "t": "callback.pack.btn.catalog_add"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пак уже видалено",
+          "text": {
+            "t": "callback.pack.answerCbQuer.not_found"
+          },
+          "source": "scenes/pack-catalog.js:235"
+        }
+      },
+      {
+        "bot": {
+          "condition": "натиснув не власник паку (стара кнопка чи підроблений callback)",
+          "text": {
+            "t": "scenes.catalog.publish.publish_new_access_denied"
+          },
+          "source": "scenes/pack-catalog.js:243"
+        }
+      },
+      {
+        "note": "Пропозицію каталогу (sticker.add.catalog_offer) бот тепер надсилає лише власнику паку: співавтор, що додав 50-й стікер, її не отримує."
+      }
     ]
   },
   {
@@ -131,182 +290,595 @@
     "group": "Каталог",
     "title": "/publish — підтвердження власності",
     "summary": "Пак не належить акаунту за даними Telegram: потрібно переслати /packstats від @Stickers",
-    "source": ["scenes/pack-catalog.js"],
+    "source": [
+      "scenes/pack-catalog.js"
+    ],
     "chat": "private",
     "steps": [
-      { "user": "/publish" },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.publish_new" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:65"
-      } },
-      { "user": "https://t.me/addstickers/LinaCats" },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.owner_proof" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:159"
-      } },
-      { "user": "(пересилає повідомлення від @Stickers з /packstats для LinaCats)" },
-      { "note": "Приймається лише свіжа (до 15 хв) пересилка від @Stickers, де посилання закінчується саме на цей пак. Будь-що інше — те саме повідомлення owner_proof знову, без пояснення, що не так." },
-      { "bot": {
-        "condition": "пересилка підходить",
-        "text": [
-          { "t": "scenes.catalog.publish.enter", "vars": { "link": "t.me/addstickers/LinaCats", "title": "Lina Cats" } },
-          "\n",
-          { "t": "scenes.catalog.publish.enter_description", "vars": { "max": 10 } }
-        ],
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:278"
-      } },
-      { "bot": {
-        "condition": "пересилка не підходить (не від @Stickers, стара, інший пак)",
-        "text": { "t": "scenes.catalog.publish.owner_proof" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:159"
-      } },
-      { "note": "Фото, стікер чи інше не-текстове повідомлення в цьому кроці сцена не обробляє (лише on('text'))." }
+      {
+        "user": "/publish"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.publish_new"
+          },
+          "source": "scenes/pack-catalog.js:65",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "user": "https://t.me/addstickers/LinaCats"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.owner_proof"
+          },
+          "source": "scenes/pack-catalog.js:159",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "user": "(пересилає повідомлення від @Stickers з /packstats для LinaCats)"
+      },
+      {
+        "note": "Приймається лише свіжа (до 15 хв) пересилка від @Stickers, де посилання закінчується саме на цей пак. Будь-що інше — те саме повідомлення owner_proof знову, без пояснення, що не так."
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.intro",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:304",
+          "condition": "пересилка підходить"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пересилка не підходить (не від @Stickers, стара, інший пак)",
+          "text": {
+            "t": "scenes.catalog.publish.owner_proof"
+          },
+          "source": "scenes/pack-catalog.js:159",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "note": "Фото, стікер чи інше не-текстове повідомлення в цьому кроці отримує загальне scenes.unexpected з клавіатурою «← Скасувати» під полем вводу."
+      }
     ]
   },
   {
     "id": "catalog-publish",
     "group": "Каталог",
     "title": "Публікація паку з меню паку",
-    "summary": "Кнопка «🗂 Додати до каталогу» (від 10 стікерів): опис → мови → підтвердження",
-    "source": ["scenes/pack-catalog.js", "handlers/pack-menu.js"],
+    "summary": "«🗂 Каталог» (від 10 стікерів): опис → один екран перевірки з мовами → «Опублікувати»",
+    "source": [
+      "scenes/pack-catalog.js"
+    ],
     "chat": "private",
     "steps": [
-      { "note": "У меню свого паку (pack-menu-owner), коли в паку ≥ 10 стікерів і він ще не в каталозі" },
-      { "tap": { "t": "callback.pack.btn.catalog_add" } },
-      { "bot": {
-        "text": [
-          { "t": "scenes.catalog.publish.enter", "vars": { "link": "t.me/addstickers/kotyky_by_fStikBot", "title": "Котики Ліни" } },
-          "\n",
-          { "t": "scenes.catalog.publish.enter_description", "vars": { "max": 10 } }
-        ],
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
-        "source": "scenes/pack-catalog.js:278"
-      } },
-      { "user": "Котики на кожен день 🐱 #котики #cute #meme" },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.select_language" },
-        "keyboard": [
-          [ { "t": "scenes.catalog.publish.button_all_languages", "cb": "catalog:set_language:all" } ],
-          [ { "raw": "🇸🇦 العربية", "cb": "catalog:set_language:ar" } ],
-          [ { "raw": "🇦🇿 Azərbaycanca", "cb": "catalog:set_language:az" } ],
-          [ { "raw": "🇧🇾 Беларуская", "cb": "catalog:set_language:be" } ],
-          [ { "raw": "🇩🇪 Deutsch", "cb": "catalog:set_language:de" } ],
-          [ { "raw": "🇺🇸 English", "cb": "catalog:set_language:en" } ],
-          [ { "raw": "🇪🇸 Español", "cb": "catalog:set_language:es" } ],
-          [ { "raw": "🇫🇷 Français", "cb": "catalog:set_language:fr" } ],
-          [ { "raw": "🇦🇲 Հայերեն", "cb": "catalog:set_language:hy" } ],
-          [ { "raw": "🇮🇩 Bahasa Indonesia", "cb": "catalog:set_language:id" } ],
-          [ { "raw": "🇯🇵 日本語", "cb": "catalog:set_language:ja" } ],
-          [ { "raw": "🇰🇿 Қазақша", "cb": "catalog:set_language:kk" } ],
-          [ { "raw": "🇧🇷 Português", "cb": "catalog:set_language:pt" } ],
-          [ { "raw": "🇷🇺 Русский", "cb": "catalog:set_language:ru" } ],
-          [ { "raw": "🇹🇷 Türkçe", "cb": "catalog:set_language:tr" } ],
-          [ { "raw": "🇺🇦 Українська", "cb": "catalog:set_language:uk" } ],
-          [ { "raw": "🇺🇿 Oʻzbekcha", "cb": "catalog:set_language:uz" } ],
-          [ { "raw": "🇨🇳 简体中文", "cb": "catalog:set_language:zh" } ]
-        ],
-        "source": "scenes/pack-catalog.js:379"
-      } },
-      { "note": "Клавіатура «← Скасувати» під полем вводу лишається. Мови йдуть у порядку файлів локалей (за кодом), 18 рядків в одну колонку." },
-      { "tap": { "raw": "🇺🇦 Українська" } },
-      { "bot": {
-        "edit": true,
-        "text": { "t": "scenes.catalog.publish.select_language" },
-        "keyboard": [
-          [ { "t": "scenes.catalog.publish.button_all_languages", "cb": "catalog:set_language:all" } ],
-          [ { "raw": "🇸🇦 العربية", "cb": "catalog:set_language:ar" } ],
-          [ { "raw": "🇦🇿 Azərbaycanca", "cb": "catalog:set_language:az" } ],
-          [ { "raw": "🇧🇾 Беларуская", "cb": "catalog:set_language:be" } ],
-          [ { "raw": "🇩🇪 Deutsch", "cb": "catalog:set_language:de" } ],
-          [ { "raw": "🇺🇸 English", "cb": "catalog:set_language:en" } ],
-          [ { "raw": "🇪🇸 Español", "cb": "catalog:set_language:es" } ],
-          [ { "raw": "🇫🇷 Français", "cb": "catalog:set_language:fr" } ],
-          [ { "raw": "🇦🇲 Հայերեն", "cb": "catalog:set_language:hy" } ],
-          [ { "raw": "🇮🇩 Bahasa Indonesia", "cb": "catalog:set_language:id" } ],
-          [ { "raw": "🇯🇵 日本語", "cb": "catalog:set_language:ja" } ],
-          [ { "raw": "🇰🇿 Қазақша", "cb": "catalog:set_language:kk" } ],
-          [ { "raw": "🇧🇷 Português", "cb": "catalog:set_language:pt" } ],
-          [ { "raw": "🇷🇺 Русский", "cb": "catalog:set_language:ru" } ],
-          [ { "raw": "🇹🇷 Türkçe", "cb": "catalog:set_language:tr" } ],
-          [ { "raw": "✅ 🇺🇦 Українська", "cb": "catalog:set_language:uk" } ],
-          [ { "raw": "🇺🇿 Oʻzbekcha", "cb": "catalog:set_language:uz" } ],
-          [ { "raw": "🇨🇳 简体中文", "cb": "catalog:set_language:zh" } ],
-          [ { "t": "scenes.catalog.publish.button_confirm_language", "cb": "catalog:set_language:confirm" } ]
-        ],
-        "source": "scenes/pack-catalog.js:372"
-      } },
-      { "note": "Натискання мови не відповідає на callback (answerCbQuery не викликається) — у клієнті кнопка «крутиться», доки Telegram не зніме індикатор сам. Повторне натискання знімає ✅." },
-      { "tap": { "t": "scenes.catalog.publish.button_confirm_language" } },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.confirm", "vars": { "link": "t.me/addstickers/kotyky_by_fStikBot", "title": "Котики Ліни", "description": "Котики на кожен день 🐱 #котики #cute #meme", "tags": "#котики #cute #meme", "languages": "🇺🇦 Українська" } },
-        "reply_keyboard": [
-          [ { "t": "scenes.catalog.publish.button_confirm", "style": "success" } ],
-          [ { "t": "scenes.btn.cancel" } ]
-        ],
-        "source": "scenes/pack-catalog.js:442"
-      } },
-      { "note": "Якщо натиснути «Будь-яка мова» — одразу цей екран, у полі «Мови» буде «Будь-яка мова»." },
-      { "bot": {
-        "condition": "фрагмент, не окреме повідомлення: в описі немає хештегів — у полі «Теги» підтвердження стоїть",
-        "text": { "t": "scenes.catalog.publish.no_tags" },
-        "source": "scenes/pack-catalog.js:431"
-      } },
-      { "tap": { "t": "scenes.catalog.publish.button_confirm" } },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.success" },
-        "source": "scenes/pack-catalog.js:483"
-      } },
-      { "bot": {
-        "text": { "raw": "👌" },
-        "remove_keyboard": true,
-        "source": "scenes/pack-catalog.js:489"
-      } }
+      {
+        "note": "У меню свого паку (pack-menu-owner), коли в паку ≥ 10 стікерів і він ще не в каталозі: «🗂 Каталог» одразу починає публікацію."
+      },
+      {
+        "tap": {
+          "t": "callback.pack.btn.catalog"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.intro",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:304"
+        }
+      },
+      {
+        "user": "Котики на кожен день 🐱 #котики #cute #meme"
+      },
+      {
+        "bot": {
+          "text": [
+            {
+              "t": "scenes.catalog.publish.review"
+            },
+            {
+              "raw": "\n\n<b><a href=\"t.me/addstickers/kotyky_by_fStikBot\">Котики Ліни</a></b>\nКотики на кожен день 🐱 #котики #cute #meme\n#котики #cute #meme\n🌐 🇺🇦 Українська"
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_publish",
+                "cb": "catalog:confirm",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.catalog.publish.btn_languages",
+                "cb": "catalog:languages"
+              },
+              {
+                "t": "scenes.catalog.publish.btn_description",
+                "cb": "catalog:description"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:453"
+        }
+      },
+      {
+        "note": "Один екран перевірки: так пак виглядатиме в каталозі (назва, опис, теги з хештегів, мови). Мова людини вибрана заздалегідь. Окремих кроків «мови» і «підтвердити» більше немає; reply-клавіатур теж."
+      },
+      {
+        "tap": {
+          "t": "scenes.catalog.publish.btn_languages"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "t": "scenes.catalog.publish.select_language"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.button_all_languages",
+                "cb": "catalog:set_language:all"
+              },
+              {
+                "t": "scenes.catalog.publish.btn_done",
+                "cb": "catalog:set_language:confirm",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "raw": "🇸🇦 العربية",
+                "cb": "catalog:set_language:ar"
+              },
+              {
+                "raw": "🇦🇿 Azərbaycanca",
+                "cb": "catalog:set_language:az"
+              },
+              {
+                "raw": "🇧🇾 Беларуская",
+                "cb": "catalog:set_language:be"
+              }
+            ],
+            [
+              {
+                "raw": "🇩🇪 Deutsch",
+                "cb": "catalog:set_language:de"
+              },
+              {
+                "raw": "🇺🇸 English",
+                "cb": "catalog:set_language:en"
+              },
+              {
+                "raw": "🇪🇸 Español",
+                "cb": "catalog:set_language:es"
+              }
+            ],
+            [
+              {
+                "raw": "🇫🇷 Français",
+                "cb": "catalog:set_language:fr"
+              },
+              {
+                "raw": "🇦🇲 Հայերեն",
+                "cb": "catalog:set_language:hy"
+              },
+              {
+                "raw": "🇮🇩 Bahasa Indonesia",
+                "cb": "catalog:set_language:id"
+              }
+            ],
+            [
+              {
+                "raw": "🇯🇵 日本語",
+                "cb": "catalog:set_language:ja"
+              },
+              {
+                "raw": "🇰🇿 Қазақша",
+                "cb": "catalog:set_language:kk"
+              },
+              {
+                "raw": "🇧🇷 Português",
+                "cb": "catalog:set_language:pt"
+              }
+            ],
+            [
+              {
+                "raw": "🇷🇺 Русский",
+                "cb": "catalog:set_language:ru"
+              },
+              {
+                "raw": "🇹🇷 Türkçe",
+                "cb": "catalog:set_language:tr"
+              },
+              {
+                "raw": "✓ 🇺🇦 Українська",
+                "cb": "catalog:set_language:uk"
+              }
+            ],
+            [
+              {
+                "raw": "🇺🇿 Oʻzbekcha",
+                "cb": "catalog:set_language:uz"
+              },
+              {
+                "raw": "🇨🇳 简体中文",
+                "cb": "catalog:set_language:zh"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:382"
+        }
+      },
+      {
+        "tap": {
+          "raw": "🇺🇸 English"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "t": "scenes.catalog.publish.select_language"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.button_all_languages",
+                "cb": "catalog:set_language:all"
+              },
+              {
+                "t": "scenes.catalog.publish.btn_done",
+                "cb": "catalog:set_language:confirm",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "raw": "🇸🇦 العربية",
+                "cb": "catalog:set_language:ar"
+              },
+              {
+                "raw": "🇦🇿 Azərbaycanca",
+                "cb": "catalog:set_language:az"
+              },
+              {
+                "raw": "🇧🇾 Беларуская",
+                "cb": "catalog:set_language:be"
+              }
+            ],
+            [
+              {
+                "raw": "🇩🇪 Deutsch",
+                "cb": "catalog:set_language:de"
+              },
+              {
+                "raw": "✓ 🇺🇸 English",
+                "cb": "catalog:set_language:en"
+              },
+              {
+                "raw": "🇪🇸 Español",
+                "cb": "catalog:set_language:es"
+              }
+            ],
+            [
+              {
+                "raw": "🇫🇷 Français",
+                "cb": "catalog:set_language:fr"
+              },
+              {
+                "raw": "🇦🇲 Հայերեն",
+                "cb": "catalog:set_language:hy"
+              },
+              {
+                "raw": "🇮🇩 Bahasa Indonesia",
+                "cb": "catalog:set_language:id"
+              }
+            ],
+            [
+              {
+                "raw": "🇯🇵 日本語",
+                "cb": "catalog:set_language:ja"
+              },
+              {
+                "raw": "🇰🇿 Қазақша",
+                "cb": "catalog:set_language:kk"
+              },
+              {
+                "raw": "🇧🇷 Português",
+                "cb": "catalog:set_language:pt"
+              }
+            ],
+            [
+              {
+                "raw": "🇷🇺 Русский",
+                "cb": "catalog:set_language:ru"
+              },
+              {
+                "raw": "🇹🇷 Türkçe",
+                "cb": "catalog:set_language:tr"
+              },
+              {
+                "raw": "✓ 🇺🇦 Українська",
+                "cb": "catalog:set_language:uk"
+              }
+            ],
+            [
+              {
+                "raw": "🇺🇿 Oʻzbekcha",
+                "cb": "catalog:set_language:uz"
+              },
+              {
+                "raw": "🇨🇳 简体中文",
+                "cb": "catalog:set_language:zh"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:382"
+        }
+      },
+      {
+        "note": "Мови сіткою по 3, вибрані з ✓; повторний натиск знімає ✓. «Будь-яка мова» очищає вибір і одразу повертає екран перевірки."
+      },
+      {
+        "tap": {
+          "t": "scenes.catalog.publish.btn_done"
+        }
+      },
+      {
+        "bot": {
+          "text": [
+            {
+              "t": "scenes.catalog.publish.review"
+            },
+            {
+              "raw": "\n\n<b><a href=\"t.me/addstickers/kotyky_by_fStikBot\">Котики Ліни</a></b>\nКотики на кожен день 🐱 #котики #cute #meme\n#котики #cute #meme\n🌐 🇺🇦 Українська, 🇺🇸 English"
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_publish",
+                "cb": "catalog:confirm",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.catalog.publish.btn_languages",
+                "cb": "catalog:languages"
+              },
+              {
+                "t": "scenes.catalog.publish.btn_description",
+                "cb": "catalog:description"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:453",
+          "edit": true
+        }
+      },
+      {
+        "note": "«✏️ Опис» гасить кнопки екрана й питає опис заново (з поточним і «Залишити як є», як у catalog-publish-edit); після нового опису приходить новий екран перевірки. Без хештегів рядка тегів немає."
+      },
+      {
+        "tap": {
+          "t": "scenes.catalog.publish.btn_publish"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "t": "scenes.catalog.publish.done",
+            "vars": {
+              "title": "Котики Ліни"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_open",
+                "url": "https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:505"
+        }
+      }
     ]
   },
   {
     "id": "catalog-publish-edit",
     "group": "Каталог",
     "title": "Редагування паку в каталозі",
-    "summary": "«📝 Змінити в каталозі»: стартує з поточного опису й мов",
-    "source": ["scenes/pack-catalog.js", "handlers/pack-menu.js"],
+    "summary": "«📝 Змінити в каталозі»: поточний опис, «Залишити як є», той самий екран перевірки",
+    "source": [
+      "scenes/pack-catalog.js",
+      "handlers/pack-menu.js"
+    ],
     "chat": "private",
     "steps": [
-      { "note": "У меню паку, що вже в каталозі (pack-menu-owner)" },
-      { "tap": { "t": "callback.pack.btn.catalog_edit" } },
-      { "bot": {
-        "text": [
-          { "t": "scenes.catalog.publish.enter", "vars": { "link": "t.me/addstickers/kotyky_by_fStikBot", "title": "Котики Ліни" } },
-          "\n",
-          { "t": "scenes.catalog.publish.enter_description", "vars": { "max": 10 } },
-          "\n",
-          { "t": "scenes.catalog.publish.current_description", "vars": { "description": "Котики на кожен день 🐱 #котики #cute #meme" } }
-        ],
-        "reply_keyboard": [
-          [ { "t": "scenes.catalog.publish.keep_description", "style": "primary" } ],
-          [ { "t": "scenes.btn.cancel" } ]
-        ],
-        "source": "scenes/pack-catalog.js:278"
-      } },
-      { "tap": { "t": "scenes.catalog.publish.keep_description" } },
-      { "bot": {
-        "text": { "t": "scenes.catalog.publish.select_language" },
-        "keyboard": [
-          [ { "t": "scenes.catalog.publish.button_all_languages", "cb": "catalog:set_language:all" } ],
-          [ { "raw": "🇸🇦 العربية", "cb": "catalog:set_language:ar" } ],
-          [ { "raw": "🇦🇿 Azərbaycanca", "cb": "catalog:set_language:az" } ],
-          [ { "raw": "…", "cb": "catalog:set_language:…" } ],
-          [ { "raw": "✅ 🇺🇦 Українська", "cb": "catalog:set_language:uk" } ],
-          [ { "raw": "🇺🇿 Oʻzbekcha", "cb": "catalog:set_language:uz" } ],
-          [ { "raw": "🇨🇳 简体中文", "cb": "catalog:set_language:zh" } ],
-          [ { "t": "scenes.catalog.publish.button_confirm_language", "cb": "catalog:set_language:confirm" } ]
-        ],
-        "source": "scenes/pack-catalog.js:379"
-      } },
-      { "note": "Список мов той самий, що в catalog-publish (скорочено). Збережені мови вже з ✅. Далі — підтвердження й «Вітаю!», як у catalog-publish. Текст «Вітаю! Твій пак опубліковано» показується і при редагуванні." }
+      {
+        "note": "У підменю «🗂 Каталог» паку, що вже в каталозі (pack-catalog-menu)."
+      },
+      {
+        "tap": {
+          "t": "callback.pack.btn.catalog_edit"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.catalog.publish.edit_description",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot",
+              "description": "Котики на кожен день 🐱 #котики #cute #meme"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.keep_description",
+                "cb": "catalog:keep_description"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:304"
+        }
+      },
+      {
+        "tap": {
+          "t": "scenes.catalog.publish.keep_description"
+        }
+      },
+      {
+        "bot": {
+          "text": [
+            {
+              "t": "scenes.catalog.publish.review"
+            },
+            {
+              "raw": "\n\n<b><a href=\"t.me/addstickers/kotyky_by_fStikBot\">Котики Ліни</a></b>\nКотики на кожен день 🐱 #котики #cute #meme\n#котики #cute #meme\n🌐 🇺🇦 Українська"
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_save",
+                "cb": "catalog:confirm",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.catalog.publish.btn_languages",
+                "cb": "catalog:languages"
+              },
+              {
+                "t": "scenes.catalog.publish.btn_description",
+                "cb": "catalog:description"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:453",
+          "edit": true
+        }
+      },
+      {
+        "note": "Мови й опис — як у catalog-publish; кнопка тут «Зберегти зміни»."
+      },
+      {
+        "tap": {
+          "t": "scenes.catalog.publish.btn_save"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "t": "scenes.catalog.publish.saved"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_open",
+                "url": "https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:505"
+        }
+      }
     ]
   },
   {
@@ -314,40 +886,78 @@
     "group": "Каталог",
     "title": "Видалення паку з каталогу",
     "summary": "Одна кнопка без підтвердження, алерт і оновлене меню",
-    "source": ["scenes/pack-catalog.js"],
+    "source": [
+      "scenes/pack-catalog.js"
+    ],
     "chat": "private",
     "steps": [
-      { "note": "У меню паку, що вже в каталозі (pack-menu-owner)" },
-      { "tap": { "t": "callback.pack.btn.catalog_delete" } },
-      { "bot": {
-        "toast": { "t": "scenes.catalog.unpublish.success", "alert": true },
-        "source": "scenes/pack-catalog.js:519"
-      } },
-      { "note": "Без підтвердження. Після алерту меню паку перемальовується на місці (editMessageText) вже з кнопкою «🗂 Додати до каталогу» — див. pack-menu-owner." },
-      { "bot": {
-        "condition": "пак не знайдено або не належить користувачу",
-        "toast": { "t": "callback.pack.answerCbQuer.not_found", "alert": true },
-        "source": "scenes/pack-catalog.js:511"
-      } }
+      {
+        "note": "У підменю «🗂 Каталог» паку, що вже в каталозі (pack-catalog-menu)."
+      },
+      {
+        "tap": {
+          "t": "callback.pack.btn.catalog_delete"
+        }
+      },
+      {
+        "bot": {
+          "toast": {
+            "t": "scenes.catalog.unpublish.success",
+            "alert": true
+          },
+          "source": "scenes/pack-catalog.js:519"
+        }
+      },
+      {
+        "note": "Без підтвердження. Після алерту на місці підменю з’являється меню паку, де «🗂 Каталог» знову починає публікацію — див. pack-menu-owner."
+      },
+      {
+        "bot": {
+          "condition": "пак не знайдено або не належить користувачу",
+          "toast": {
+            "t": "callback.pack.answerCbQuer.not_found",
+            "alert": true
+          },
+          "source": "scenes/pack-catalog.js:511"
+        }
+      }
     ]
   },
   {
     "id": "catalog-publish-cancel",
     "group": "Каталог",
     "title": "Скасування публікації",
-    "summary": "«← Скасувати» або /cancel на будь-якому кроці",
-    "source": ["scenes/index.js"],
+    "summary": "Інлайн-«← Скасувати» на будь-якому кроці",
+    "source": [
+      "scenes/index.js"
+    ],
     "chat": "private",
     "steps": [
-      { "note": "На будь-якому кроці публікації з клавіатурою «← Скасувати»" },
-      { "tap": { "t": "scenes.btn.cancel" } },
-      { "bot": {
-        "reply_to": true,
-        "text": { "t": "scenes.leave" },
-        "remove_keyboard": true,
-        "source": "scenes/index.js:56"
-      } },
-      { "note": "На кроці вибору мов (інлайн-кнопки) reply-клавіатура з «← Скасувати» теж є — від попереднього кроку." }
+      {
+        "note": "На будь-якому кроці публікації: «← Скасувати» — інлайн-кнопка під повідомленням (або /cancel)."
+      },
+      {
+        "tap": {
+          "t": "scenes.btn.cancel"
+        }
+      },
+      {
+        "bot": {
+          "condition": "вибрано пак",
+          "text": {
+            "t": "cmd.start.hint",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
+          },
+          "remove_keyboard": true,
+          "source": "utils/scene-exit.js:18"
+        }
+      },
+      {
+        "note": "Кнопки під повідомленням гаснуть; відповідь каже, куди піде наступний файл (без вибраного паку — scenes.leave). До меню паку публікація не повертає, навіть якщо почалася з нього."
+      }
     ]
   }
 ]

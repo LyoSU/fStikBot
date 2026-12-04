@@ -2,19 +2,8 @@
 language_name: '🇯🇵 日本語'
 name: fStik — ステッカーと絵文字
 description:
-  long: |
-    写真・動画・GIFからステッカーや絵文字を作成できます。手動での変換は不要。ボットがすべて自動で行います。@Stickers よりも簡単です。
-
-    主な機能：
-    • パックの管理
-    • 動画ステッカーとカスタム絵文字
-    • 元ファイルのダウンロード
-    • ステッカー・動画・GIFの画像変換
-    • ステッカーカタログ
-
-    ステッカーを検索：play.google.com/store/apps/details?id=app.fstik 🇺🇦
-  short: |
-    写真・動画・GIFからステッカーや絵文字を作成。ステッカーカタログと検索も利用できます。🇺🇦
+  long: "写真・動画・GIFを送ってください — ステッカーや絵文字にします。"
+  short: "写真・動画・GIFからステッカーと絵文字を。🇺🇦"
 ratelimit: 操作が早すぎます！
 cmd:
   start:
@@ -30,22 +19,16 @@ cmd:
 
       キーワードでパックを検索したり、人気のパックを閲覧したりできます。
       評価をつけて、みんなが素敵なパックを見つけられるよう協力してください。
-    search_catalog: |
-      <b>🌐 パックカタログ</b>
-
-      他のユーザーのパックを見たり、自分のパックを公開したりできます：
     commands:
       ss: '➕ グループパックに追加'
       start: '📜 メニュー'
       packs: '📁 マイパック'
       new: '➕ 新規パック'
-      search_catalog: '🌐 カタログ'
       catalog: '🌐 カタログ'
       publish: '📤 公開'
-      original: '🔎 スタンプの出どころ'
+      original: "🔎 ステッカーについて"
       round: '⭕ 丸い動画'
       clear: '✂️ 背景を削除'
-      info: '🔎 ステッカーの作者'
       lang: '🌐 言語'
       donate: '⭐ 支援する'
       add_to_group: '👥 グループに追加'
@@ -56,6 +39,7 @@ cmd:
       catalog_app: '📱 Android版をダウンロード'
     hint: '写真・動画・GIF・ステッカーを送信すると、<a href="${link}">${title}</a> に追加します。'
     hello: "こんにちは、${name}さん！"
+    add_to_group: "グループに追加してください — グループでは写真に /ss で返信するとステッカーになります。"
   guide:
     web: |
       <b>📖 使い方</b>
@@ -71,10 +55,7 @@ cmd:
   inline:
     switch_pm: '📁 パックを選択'
   lang:
-    choose: |
-      🌐 言語を選択してください
-
-      翻訳に参加する：https://crwd.in/fStikBot
+    choose: "🌐 言語を選んでください"
   restore: |
     <b>♻️ パックの復元</b>
 
@@ -94,9 +75,8 @@ cmd:
       regular: ステッカー
       custom_emoji: 絵文字
       inline: インライン
-      shared: '👥 共有'
-    empty: |
-      パックはまだありません。最初のパックを作成しましょう → /new
+      shared: "共有"
+    empty: "パックはまだありません。"
     inline_title: インラインパック
     select_group_pack_info: |
       <b>📁 パックを選択</b>
@@ -111,10 +91,7 @@ cmd:
     hidden_empty: '非表示のパックはありません。'
     group_admin_only: 'グループパックを選択できるのは管理者のみです。'
   emoji:
-    info: |
-      現在のパックのデフォルト絵文字を変更するには、<code>/emoji</code> の後に半角スペースを空けて絵文字を送信してください
-
-      例：<code>/emoji 🌟</code>
+    info: "<code>/emoji 🌟</code> を送ると、新しいステッカーに 🌟 が付きます。"
     no_pack_selected: |
       まず /packs でパックを選択してから、/emoji 🌟 を送信してください
     done: 絵文字を変更しました。
@@ -138,8 +115,6 @@ cmd:
       recommended: "✅ ${rows}×${cols}"
       option: "${rows}×${cols} · ${total}個"
       custom: "✏️ サイズ指定"
-      cancel: "← キャンセル"
-      exit: "🚪 モザイクを終了"
       undo: "🗑 モザイクを削除"
     custom_prompt: |
       グリッドサイズを入力してください（例：3x4）：
@@ -153,59 +128,42 @@ cmd:
     uploading: "⏳ アップロード中 ${current}/${total}..."
     done: |
       ✅ ${rows}×${cols} のモザイクをパックに追加しました！
-    done_link: "📦 パックを使う"
+    done_link: "📦 パックを開く"
     undo_done: |
       🗑 モザイクを削除しました（パックから絵文字 ${count} 個を削除）。
     undo_failed: |
       ❌ 一部の絵文字を削除できませんでした。手動で削除してください。
-    wait_photo: |
-      別の写真を送信するか、「モザイクを終了」をタップしてください。
     reject_animated: |
       アニメーションステッカーや動画ステッカーには対応していません。静止画ステッカー、写真、またはPNG/JPEG/WebPファイルを送信してください。
     reject_document: |
       対応しているのは画像（JPEG/PNG/WebP）のみです。対応形式のファイルを送信してください。
     reject_media: |
       アニメーションや動画には対応していません。静止画ステッカー、写真、またはPNG/JPEG/WebPファイルを送信してください。
+    prompt: "写真を送ってください — 絵文字のグリッドに分割します。"
 donate:
   menu: |
-    <b>⭐ ボットを支援</b>
-
-    <b>残高：</b>${balance} クレジット
-    1クレジット = パック1つをブースト
-
-    <b>Boostの特典：</b>
-    • パック名に「<code>${titleSuffix}</code>」が付かない
-    • パック名を最大${titleMaxBoost}文字まで設定可能（通常は${titleMax}文字）
-    • 最長35秒の動画
-    • 優先変換キュー
-    • 複数のステッカーを同時に追加
-    • 広告の非表示
-
-    <b>何クレジット購入しますか？</b>
-  invoice_title: '${amount} クレジット'
-  description: |
-    クレジットを購入すると、ボットの開発を支援しながら追加機能をご利用いただけます
-  update: |
-    <b>🔄 残高の更新</b>
-
-    残高：<code>${balance}</code> クレジット（<code>${amount}</code> クレジット追加）
+    ⚡ 1クレジット = パック1つのBoost：サフィックスなし、名前は最大${titleMaxBoost}文字、動画は最大35秒、優先処理。
+    <b>残高：</b>${balance}
+  invoice_title: "⚡ Boost用クレジット：${amount}"
+  description: "1クレジット = パック1つのBoost：サフィックスなし、より長い名前、動画は最大35秒、優先処理。"
+  update: "✅ クレジット：+${amount}、残高：${balance}"
   error:
-    already_donated: |
-      このお支払いのクレジットはすでに受け取り済みです
+    already_donated: "この支払いはすでに反映されています。"
     not_charged: |
       お支払いは完了しませんでした。スターは引き落とされていません。もう一度お試しください。
     charged: |
       スターは引き落とされましたが、不具合でクレジットが反映されていません。@Ly_oBot までご連絡ください。手動で追加します。
+  btn_back: "‹ 戻る"
+  btn_boost_pack: "⚡ 「${title}」をBoost · 1クレジット"
 coedit:
   link_dead: このパックのリンクは無効になりました。
   info: |
     <b>👥 共同編集</b> <a href="${link}">${title}</a>
 
-    このリンクを開いた人は誰でもパックに参加できます：
-    <code>${colink}</code>
+    下のボタンでリンクを送ってください。開いた人はパックに参加します。
 
-    <b>新規メンバーの権限：</b>${defaultRole}
-    <b>メンバー数：</b>${count}
+    <b>新しいメンバー：</b>${defaultRole}
+    <b>メンバー：</b>${count}
   btn:
     send: '📤 リンクを送信'
     reset: '🔁 リンクをリセット'
@@ -213,11 +171,10 @@ coedit:
     default_role: '⚙️ 新規：${role}'
     clear: '🧹 全員を削除'
     clear_confirm: '⚠️ 全員を削除する'
-    role_editor: '✏️ 追加と削除'
-    role_contributor: '➕ 追加のみ'
     remove: '🚫 アクセス権を削除'
     leave: '🚪 パックから退出'
     back: '‹ 戻る'
+    manage: "👥 アクセスを管理"
   roles:
     editor: '追加と削除'
     contributor: '追加のみ'
@@ -234,11 +191,8 @@ coedit:
   clear_confirm: |
     <b>${title}</b> からすべてのメンバー（${count}人）を削除しますか？リンクもリセットされます。
   cleared: 'メンバー全員を削除し、リンクをリセットしました。'
-  joined: '👥 <b>${title}</b> に参加しました。あなたの権限：${role}。'
-  joined_notice: |
-    👥 ${name} さんが共同編集リンクから <a href="${link}">${title}</a> に参加しました。
-
-    メンバー管理：/packs → パックを選択 → 👥 共同編集
+  joined: "👥 <a href=\"${link}\">${title}</a> に参加しました — ${role}。写真やステッカーを送ると、ここに追加します。"
+  joined_notice: "👥 ${name} さんが <a href=\"${link}\">${title}</a> に参加しました。"
   left: '🚪 <b>${title}</b> から退出しました。'
   left_notice: '🚪 ${name} さんが <b>${title}</b> から退出しました。'
   removed_notice: '<b>${title}</b> の共同編集から削除されました。'
@@ -269,6 +223,7 @@ callback:
       not_owner: あなたのパックではありません
       hidden: パックを非表示にしました
       restored: パックを復元しました
+      boosted: "Boostはすでに有効です"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -287,7 +242,6 @@ callback:
       boost: '⚡ Boost'
       frame: '🖼 フレーム'
       rename: '✏️ 名前を変更'
-      search_gif: '🔎 GIF検索'
       coedit: '👥 共同編集'
       open_studio: '🎨 スタジオで開く'
       catalog_add: '🗂 カタログに公開'
@@ -297,6 +251,9 @@ callback:
       catalog_open: '📂 カタログで開く'
       mosaic: '🧩 モザイク'
       send_to_chat: "↪ チャットに送る"
+      boost_on: "⚡ Boost ✓"
+      catalog: "🗂 カタログ"
+      manage: "⚙️ 管理"
     error:
       restore: |
         パックを復元できません。
@@ -306,11 +263,11 @@ callback:
       success: |
         パック <a href="${link}">${title}</a> をグループ用に選択しました。
       access_rights:
-        add: グループパックにステッカーを追加できるのは誰ですか？
-        delete: グループパックからステッカーを削除できるのは誰ですか？
+        add: "➕ 追加できる人：${who}"
+        delete: "🗑 削除できる人：${who}"
         rights:
-          all: 全員
-          admins: 管理者のみ
+          all: "全員"
+          admins: "管理者のみ"
       error: |
         パックが見つかりません。
   sticker:
@@ -329,8 +286,7 @@ callback:
       not_found: |
         ステッカーが見つかりませんでした。
   group_settings:
-    success: |
-      グループ設定を更新しました。
+    title: "グループのパックでステッカーを追加・削除できる人："
 sticker:
   add:
     no_pack:
@@ -415,7 +371,7 @@ sticker:
 
         この画像を処理できませんでした。別のファイルまたは形式でお試しください。
       queue_full: '⏳ 一度に送信されたファイルが多すぎます。処理中のファイルが終わるのを待ってから、残りを送信してください。'
-    album_progress: '⏳ アルバムを追加中：${current}/${total}'
+    album_progress: "⏳ 追加中：${current}/${total}"
     album_done: '✅ ${total}件中${added}件を <a href="${link}">${title}</a> に追加しました'
     album_converting: '⏳ 残り${count}件は動画です：変換が完了次第、1件ずつお知らせします。'
     album_duplicates: '♻️ すでにパックにあるもの：${count}件'
@@ -434,13 +390,12 @@ news:
   continue: '✅ 続ける'
 userAbout:
   result: |
-    <b>🧑‍🎨 ユーザー情報</b>
-    <b>🆔 ユーザーID：</b><code>${userId}</code>
-    <b>🎨 このユーザーのパック：</b>
+    <b>🎨 パック — ${user}</b>
     ${packs}
-  no_packs: |
-    <i>この作者のパック情報はありません</i>
+  no_packs: "<i>この人のパックは見つかりません。</i>"
   select_user: '🧑‍🎨 ユーザーを選択'
+  unnamed: "名前なし"
+  forward_hidden: "この人は転送メッセージでアカウントを非表示にしています。「${button}」をタップして、その人を選んでください。"
 scenes:
   new_pack:
     auto_title:
@@ -456,11 +411,10 @@ scenes:
       <b>パックのリンク</b>
 
       半角英数字と <code>_</code> のみ使用できます。例：t.me/addstickers/<u>MyStickers</u>
-    ok_held: '✅ パックを作成しました：<a href="${link}">${title}</a>'
+    ok_held: "✅ パック「${title}」ができました"
     ok: |
-      ✅ パックを作成しました：<a href="${link}">${title}</a>
-
-      写真・動画・ステッカーを送信して追加してください。
+      ✅ パック「${title}」ができました
+      写真・動画・ステッカーを送ると追加します。
     error:
       inline_exists: |
         インラインパック <b>${title}</b> はすでに存在します。
@@ -476,7 +430,6 @@ scenes:
           しばらくしてからもう一度お試しください。
     btn:
       custom_link: '🔗 リンクを自分で指定'
-    custom_link_on: '了解しました — パックの名前を送信してください。その後にリンクをお聞きします。'
   copy:
     progress: |
       ⏳ コピー中：${current}/${total}
@@ -515,56 +468,37 @@ scenes:
     btn:
       change_type: '🔄 パックの種類を変更'
     created: |
-      ✅ パックを作成しました：<a href="${link}">${title}</a>
-
-      ステッカーをコピーしています — 完了次第お知らせします。
-  original:
-    enter: |
-      <b>🔎 元ファイルを探す</b>
-
-      ステッカーを送信してください — どのパックからコピーされたかをお調べします。
-      元ファイルが見つからない場合は、ファイル（PNG/WEBM）をお送りします。
-    source_found: |
-      🔎 コピー元：<a href="${link}">${title}</a>
-    error:
-      not_found: |
-        元ファイルが見つかりませんでした。ステッカーのファイルはこちらです：
+      ✅ パック「${title}」ができました
+      ステッカーをコピー中です — 終わったらお知らせします。
   delete:
     enter: |
       <b>🗑 ステッカーを削除</b>
 
       ステッカーを送信すると、すぐにパックから削除します（後から復元可能）。続けて何枚でも送信できます。
+    prompt: "ステッカーを送ってください — パックから削除します。"
   rename:
     enter_name: |
       <a href="${link}">${title}</a> の新しい名前：
-    success: |
-      ✅ 名前を変更しました：<a href="${link}">${title}</a>
-    boost_notice: |
-      Boostで「${titleSuffix}」を削除できます → /donate
+    success: "✅ 名前を変更しました"
+    cut: "名前を${max}文字に短縮しました。"
   packAbout:
     enter: |
-      <b>🔎 ステッカーの作者</b>
+      <b>🔎 ステッカーについて</b>
 
-      ステッカーを送信すると、パック、作者、その作者の他のパックを表示します。
-      メッセージを転送すると、その人のパックを表示します。
-    not_found: |
-      ステッカーが見つかりませんでした。
+      ステッカーを送ると、そのパックと作者を表示し、ファイルもお渡しします。
+      または誰かのメッセージを転送すると、その人のパックを表示します。
     btn:
-      download: '📎 ファイルを保存'
-      show_all_packs: '📦 すべてのパック（${count}）'
-    result: |
-      <b>📦 パック：</b><a href="${link}">${name}</a>
-      🔢 ステッカー数：<code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
-
-      🧑‍🎨 作者ID：<code>${ownerId}</code>
-      ${mention}
-
-      <b>🎨 この作者の他のパック：</b>
-      ${otherPacks}
-    no_other_packs: |
-      <i>この作者の他のパック情報はありません</i>
-    unknown_owner: '<i>不明</i>'
+      download: "📎 ファイル"
+      show_all_packs: "📦 作者のすべてのパック（${count}）"
     hidden: '<i>[非公開]</i>'
+    prompt: "ステッカーを送るか、誰かのメッセージを転送してください。"
+    no_pack: "このステッカーはパックのものではありません。"
+    file_gone: "ステッカーが見つかりません — もう一度送ってください。"
+    pack: "📦 <a href=\"${link}\">${title}</a>"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> · ステッカー ${count}個"
+    source: "🔁 コピー元：<a href=\"${link}\">${title}</a>"
+    author: "👤 作者：${mention}"
+    other_packs: "🎨 作者の他のパック：${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> をブーストしますか？
@@ -572,22 +506,10 @@ scenes:
       <b>価格：</b>1クレジット
       <b>残高：</b>${balance} クレジット
     btn:
-      buy: '⭐ クレジットを購入'
+      buy: "⚡ Boostを購入"
       yes: '⚡ Boost'
       no: 'キャンセル'
-    canceled: |
-      キャンセルしました
-    success: |
-      ⚡ <a href="${link}">${title}</a> — Boostを有効にしました！
-
-      <b>解放された機能：</b>
-      • 名前の変更後に末尾の「${titleSuffix}」が付かなくなります
-      • パック名を最大${titleMaxBoost}文字まで設定可能（通常は${titleMax}文字）
-      • 最長35秒の動画
-      • 優先変換キュー
-      • 複数のステッカーを同時に追加
-
-      <i>末尾の表記を外すには、パックのメニューで「✏️ 名前を変更」をタップしてください。</i>
+    success: "⚡ <a href=\"${link}\">${title}</a> のBoostが有効になりました"
     error:
       too_fast: 操作が早すぎます — 1秒待ってから再試行してください。
       not_enough_credits: |
@@ -597,9 +519,8 @@ scenes:
   catalog:
     publish:
       publish_new: |
-        👌 <b>公開したいパックのステッカーを送信してください</b>
-
-        <i>他で作成されたものでも、ご自身のパックであれば公開できます</i>
+        <b>カタログに載せるパックのステッカーを送ってください</b>
+        他で作ったものでも、あなたのパックなら大丈夫です。
       owner_proof: |
         <b>このパックの作者であることを確認するため、以下の手順を行ってください：</b>
         1. @Stickers ボットを開く
@@ -613,44 +534,25 @@ scenes:
       banned: |
         この機能の利用が制限されています。
         管理者にお問い合わせください。
-      enter: |
-        <a href="${link}">${title}</a> をカタログに公開しますか？
-
-        他のユーザーが名前やタグからあなたのパックを見つけられるようになります。
-
-        <b>ルール：</b>
-        • 幅広いユーザー向けの質の高いパックのみ
-        • 個人写真やプライベートな内容は禁止
-        • 違法な内容は禁止
-      enter_description: |
-        <b>他のユーザーが見つけやすいように、パックの簡単な説明を入力してください</b>
-
-        <i>ハッシュタグは${max}個まで [#]、大事なものから順に</i>
-        <i>例：#アニメ #ミーム #動物 #かわいい #kpop #おもしろ #猫 #ゲーム</i>
-      current_description: |
-
-        <b>現在の説明：</b><i>${description}</i>
-      keep_description: '✅ 現在の説明を維持'
-      select_language: |
-        <b>パックの対象言語を選択してください：</b>
-        <i>複数選択できます</i>
+      keep_description: "このままにする"
+      select_language: "<b>このパックはどの言語向けですか？</b> 複数選べます。"
       button_all_languages: 'すべての言語'
-      button_confirm_language: '確定'
-      no_tags: 未設定
-      confirm: |
-        <b>ステッカーパック「<a href="${link}">${title}</a>」の公開確認</b>
-
-        <b>説明：</b><i>${description}</i>
-
-        <b>タグ：</b>${tags}
-        <b>言語：</b>${languages}
-      button_confirm: '✅ 公開を確定'
-      success: |
-        公開が完了しました！カタログに登録され、他のユーザーが見つけられるようになりました。
-
-        パック情報は /packs から編集できます。
-
-        <i>パックの利用統計は公式の @Stickers ボットで確認できます</i>
+      intro: |
+        <b><a href="${link}">${title}</a> を1行で説明し、タグを付けてください</b> — 見つけてもらいやすくなります。
+        例：毎日のネコ #cat #meme
+        個人的な写真やルール違反はNGです。
+      edit_description: |
+        <b><a href="${link}">${title}</a> の新しい説明は？</b>
+        現在：<i>${description}</i>
+      review: "カタログではこのように表示されます："
+      btn_publish: "公開"
+      btn_save: "変更を保存"
+      btn_languages: "🌐 言語"
+      btn_description: "✏️ 説明"
+      btn_done: "完了"
+      btn_open: "開く ↗"
+      done: "✅ 「${title}」をカタログに公開しました"
+      saved: "✅ 保存しました"
     unpublish:
       success: |
         パックをカタログから削除しました。
@@ -665,22 +567,13 @@ scenes:
   frame:
     no_sticker_set: |
       パックが選択されていません。/packs でパックを選択してから再度コマンドを実行してください。
-    select_type: |
-      <a href="${example}">&#8203;</a><b>ステッカーのフレームを選択してください：</b>
-
-      <code>lite</code> — 角丸ほぼなし
-      <code>medium</code> — 少し丸い角
-      <code>rounded</code> — 大きく丸い角
-      <code>square</code> — 角丸なし（四角形）
-      <code>circle</code> — 円形
-
-      <i>フレームは /frame コマンドでいつでも変更できます</i>
+    select_type: "<a href=\"${example}\">&#8203;</a><b>ステッカーの形を選んでください</b>"
     types:
-      lite: '1. Lite'
-      medium: '2. Medium'
-      rounded: '3. Rounded'
-      square: '4. 四角'
-      circle: '5. Circle'
+      lite: "少し丸め"
+      medium: "丸め"
+      rounded: "強い丸め"
+      square: "四角"
+      circle: "円"
     selected: |
       <b>選択したフレーム：</b>${type}
   photoClear:
@@ -718,10 +611,10 @@ scenes:
       ファイルサイズが大きすぎます（最大20 MB）。より小さい動画を送信してください。
   error:
     notFound: パックが見つかりません
-  leave: |
-    キャンセルしました
+  leave: "写真・動画・GIFを送ってください — ステッカーにします。"
   btn:
     cancel: '← キャンセル'
+    done: "完了"
   unexpected: '別の操作の待機中です。上の指示に従うか、「← キャンセル」をタップしてください。'
   expired: '⌛ しばらく操作がなかったため ${command} モードを終了しました。続けるには ${command} を送ってからもう一度どうぞ。'
 error:

@@ -33,7 +33,6 @@
       {
         "bot": {
           "condition": "у користувача немає паків",
-          "banner": "welcome",
           "text": {
             "t": "cmd.start.enter",
             "vars": {
@@ -44,32 +43,20 @@
             [
               {
                 "t": "cmd.start.commands.new",
-                "cb": "new_pack:null"
-              }
-            ],
-            [
+                "cb": "new_pack:null",
+                "go": "pack-new-stickers"
+              },
               {
-                "t": "cmd.start.commands.search_catalog",
+                "t": "cmd.start.commands.catalog",
                 "url": "https://t.me/fStikBot/catalog"
-              },
-              {
-                "t": "cmd.start.commands.info",
-                "cb": "pack_about"
-              }
-            ],
-            [
-              {
-                "t": "cmd.start.commands.guide",
-                "url": "https://fstik.app/guides"
-              },
-              {
-                "t": "cmd.start.commands.add_to_group",
-                "url": "https://t.me/fStikBot?startgroup=bot"
               }
             ]
           ],
-          "source": "handlers/start.js:40"
+          "source": "handlers/start.js:55"
         }
+      },
+      {
+        "note": "Довідка, група й «Про стікер» тепер у меню команд «/» (/help, /group, /about); на /start їх немає."
       }
     ]
   },
@@ -89,7 +76,6 @@
       {
         "bot": {
           "condition": "вибрано пак (не інлайн)",
-          "banner": "welcome",
           "text": [
             {
               "t": "cmd.start.hello",
@@ -110,35 +96,18 @@
             [
               {
                 "t": "cmd.start.commands.packs",
-                "cb": "packs:null"
+                "cb": "packs:null",
+                "style": "primary",
+                "go": "packs-list"
               },
               {
                 "t": "cmd.start.commands.new",
-                "cb": "new_pack:null"
-              }
-            ],
-            [
-              {
-                "t": "cmd.start.commands.search_catalog",
-                "url": "https://t.me/fStikBot/catalog"
-              },
-              {
-                "t": "cmd.start.commands.info",
-                "cb": "pack_about"
-              }
-            ],
-            [
-              {
-                "t": "cmd.start.commands.guide",
-                "url": "https://fstik.app/guides"
-              },
-              {
-                "t": "cmd.start.commands.add_to_group",
-                "url": "https://t.me/fStikBot?startgroup=bot"
+                "cb": "new_pack:null",
+                "go": "pack-new-stickers"
               }
             ]
           ],
-          "source": "handlers/start.js:40"
+          "source": "handlers/start.js:55"
         }
       },
       {
@@ -169,7 +138,38 @@
               }
             ]
           ],
-          "source": "handlers/start.js:73"
+          "source": "handlers/start.js:80"
+        }
+      }
+    ]
+  },
+  {
+    "id": "start-add-to-group",
+    "group": "Онбординг",
+    "title": "/group — додати бота в групу",
+    "summary": "Пункт меню «/», що замінив кнопку «Додати в групу» на /start",
+    "source": [
+      "handlers/start.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/group"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.start.add_to_group"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.add_to_group",
+                "url": "https://t.me/fStikBot?startgroup=bot"
+              }
+            ]
+          ],
+          "source": "handlers/start.js:69"
         }
       }
     ]

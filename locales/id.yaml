@@ -2,19 +2,8 @@
 language_name: '🇮🇩 Bahasa Indonesia'
 name: fStik — Stiker & Emoji
 description:
-  long: |
-    Buat stiker dan emoji dari foto, video, dan GIF. Tanpa konversi manual — bot yang urus semuanya. Lebih mudah daripada @Stickers.
-
-    Fitur:
-    • Kelola paket
-    • Stiker video & emoji kustom
-    • Unduh berkas asli
-    • Ubah stiker/video/GIF jadi gambar
-    • Katalog stiker
-
-    Cari stiker: play.google.com/store/apps/details?id=app.fstik 🇺🇦
-  short: |
-    Buat stiker dan emoji dari foto, video, GIF. Katalog dan pencarian stiker. 🇺🇦
+  long: "Kirim foto, video, atau GIF — akan kubuat jadi stiker atau emoji."
+  short: "Stiker dan emoji dari foto, video, dan GIF. 🇺🇦"
 ratelimit: Terlalu sering!
 cmd:
   start:
@@ -30,22 +19,16 @@ cmd:
 
       Cari paket dengan kata kunci atau jelajahi yang populer.
       Beri penilaian untuk bantu orang lain menemukan paket keren.
-    search_catalog: |
-      <b>🌐 Katalog paket</b>
-
-      Jelajahi paket pengguna lain atau publikasikan paketmu:
     commands:
       ss: '➕ Tambah ke paket grup'
       start: '📜 Menu'
       packs: '📁 Paketku'
       new: '➕ Paket baru'
-      search_catalog: '🌐 Katalog'
       catalog: '🌐 Katalog'
       publish: '📤 Publikasikan'
-      original: '🔎 Asal stiker'
+      original: "🔎 Tentang stiker"
       round: '⭕ Video bulat'
       clear: '✂️ Hapus latar'
-      info: '🔎 Pemilik stiker'
       lang: '🌐 Bahasa'
       donate: '⭐ Dukung'
       add_to_group: '👥 Tambah ke grup'
@@ -56,6 +39,7 @@ cmd:
       catalog_app: '📱 Unduh Android'
     hint: 'Kirim foto, video, GIF, atau stiker — akan kutambahkan ke <a href="${link}">${title}</a>.'
     hello: "Halo ${name}!"
+    add_to_group: "Tambahkan aku ke grup — di sana, balas foto dengan /ss untuk membuat stiker."
   guide:
     web: |
       <b>📖 Cara kerja</b>
@@ -71,10 +55,7 @@ cmd:
   inline:
     switch_pm: '📁 Pilih paket'
   lang:
-    choose: |
-      🌐 Pilih bahasa
-
-      Bantu terjemahkan: https://crwd.in/fStikBot
+    choose: "🌐 Pilih bahasamu"
   restore: |
     <b>♻️ Pulihkan paket</b>
 
@@ -94,9 +75,8 @@ cmd:
       regular: Stiker
       custom_emoji: Emoji
       inline: Inline
-      shared: '👥 Dibagikan'
-    empty: |
-      Belum ada paket. Buat yang pertama → /new
+      shared: "Bersama"
+    empty: "Belum ada paket."
     inline_title: Paket inline
     select_group_pack_info: |
       <b>📁 Pilih paket</b>
@@ -111,10 +91,7 @@ cmd:
     hidden_empty: 'Tidak ada paket tersembunyi di sini.'
     group_admin_only: 'Hanya admin grup yang bisa memilih paket untuk grup.'
   emoji:
-    info: |
-      Untuk mengganti emoji default paket saat ini, kirim <code>/emoji</code> diikuti emoji, dipisahkan spasi
-
-      Contoh — <code>/emoji 🌟</code>
+    info: "Kirim <code>/emoji 🌟</code> — stiker baru akan dapat 🌟."
     no_pack_selected: |
       Pilih paket dulu lewat /packs — lalu /emoji 🌟
     done: Emoji berhasil diubah.
@@ -138,8 +115,6 @@ cmd:
       recommended: "✅ ${rows}×${cols}"
       option: "${rows}×${cols} · ${total} emoji"
       custom: "✏️ Ukuran sendiri"
-      cancel: "← Batal"
-      exit: "🚪 Keluar mosaik"
       undo: "🗑 Hapus mosaik"
     custom_prompt: |
       Masukkan ukuran kisi (mis. 3x4):
@@ -153,56 +128,39 @@ cmd:
     uploading: "⏳ Mengunggah ${current}/${total}..."
     done: |
       ✅ Mosaik ${rows}×${cols} ditambahkan ke paket!
-    done_link: "📦 Gunakan paket"
+    done_link: "📦 Buka paket"
     undo_done: |
       🗑 Mosaik dihapus (${count} emoji dihapus dari paket).
     undo_failed: |
       ❌ Sebagian emoji gagal dihapus. Coba hapus secara manual.
-    wait_photo: |
-      Kirim foto lain atau ketuk "Keluar".
     reject_animated: |
       Stiker animasi dan video belum didukung. Kirim stiker statis, foto, atau berkas PNG/JPEG/WebP.
     reject_document: |
       Hanya gambar yang didukung (JPEG/PNG/WebP). Kirim berkas dalam format tersebut.
     reject_media: |
       Animasi dan video belum didukung. Kirim stiker statis, foto, atau berkas PNG/JPEG/WebP.
+    prompt: "Kirim foto — akan kupotong jadi kisi emoji."
 donate:
   menu: |
-    <b>⭐ Dukung bot</b>
-
-    <b>Saldo:</b> ${balance} kredit
-    1 kredit = boost untuk satu paket
-
-    <b>Boost memberimu:</b>
-    • Tanpa "<code>${titleSuffix}</code>" di judul paket
-    • Judul hingga ${titleMaxBoost} karakter (bukan ${titleMax})
-    • Video hingga 35 detik
-    • Prioritas di antrean konversi
-    • Tambah beberapa stiker sekaligus
-    • Tanpa iklan
-
-    <b>Mau beli berapa kredit?</b>
-  invoice_title: '${amount} Kredit'
-  description: |
-    Dengan membeli Kredit, kamu mendukung pengembangan bot dan membuka fitur tambahan
-  update: |
-    <b>🔄 Pembaruan saldo</b>
-
-    Saldo: <code>${balance}</code> Kredit (ditambahkan <code>${amount}</code> Kredit)
+    ⚡ 1 kredit = boost untuk satu paket: tanpa akhiran, judul hingga ${titleMaxBoost} karakter, video hingga 35 dtk, prioritas.
+    <b>Saldo:</b> ${balance}
+  invoice_title: "⚡ Kredit boost: ${amount}"
+  description: "1 kredit = boost untuk satu paket: tanpa akhiran, judul lebih panjang, video hingga 35 dtk, prioritas."
+  update: "✅ Kredit: +${amount}, saldo: ${balance}"
   error:
-    already_donated: |
-      Kamu sudah menerima Kredit untuk pembayaran ini
+    already_donated: "Pembayaran ini sudah dikreditkan."
     not_charged: |
       Pembayaran gagal, tidak ada Bintang yang terpotong. Coba lagi.
     charged: |
       Bintang sudah terpotong, tapi karena gangguan Kredit belum masuk. Kirim pesan ke @Ly_oBot, kami tambahkan manual.
+  btn_back: "‹ Kembali"
+  btn_boost_pack: "⚡ Boost “${title}” · 1 kredit"
 coedit:
   link_dead: Tautan paket ini sudah tidak berfungsi.
   info: |
     <b>👥 Edit bersama</b> <a href="${link}">${title}</a>
 
-    Siapa pun yang membuka tautan ini akan bergabung ke paket:
-    <code>${colink}</code>
+    Kirim tautan lewat tombol di bawah: siapa pun yang membukanya akan bergabung ke paket.
 
     <b>Anggota baru:</b> ${defaultRole}
     <b>Anggota:</b> ${count}
@@ -213,11 +171,10 @@ coedit:
     default_role: '⚙️ Baru: ${role}'
     clear: '🧹 Keluarkan semua'
     clear_confirm: '⚠️ Ya, keluarkan semua'
-    role_editor: '✏️ Tambah & hapus'
-    role_contributor: '➕ Hanya tambah'
     remove: '🚫 Keluarkan'
     leave: '🚪 Keluar paket'
     back: '‹ Kembali'
+    manage: "👥 Kelola akses"
   roles:
     editor: 'menambah dan menghapus'
     contributor: 'hanya menambah'
@@ -234,11 +191,8 @@ coedit:
   clear_confirm: |
     Keluarkan semua anggota (${count}) dari <b>${title}</b>? Tautannya juga akan diganti.
   cleared: 'Semua anggota sudah dikeluarkan, dan tautannya diganti.'
-  joined: '👥 Kamu bergabung ke <b>${title}</b>. Peranmu: ${role}.'
-  joined_notice: |
-    👥 ${name} bergabung ke <a href="${link}">${title}</a> lewat tautan edit bersama.
-
-    Kelola anggota: /packs → paketnya → 👥 Edit bersama
+  joined: "👥 Kamu sekarang di <a href=\"${link}\">${title}</a> — ${role}. Kirim foto atau stiker, akan kutambahkan ke sini."
+  joined_notice: "👥 ${name} bergabung ke <a href=\"${link}\">${title}</a>."
   left: '🚪 Kamu keluar dari <b>${title}</b>.'
   left_notice: '🚪 ${name} keluar dari <b>${title}</b>.'
   removed_notice: 'Kamu dikeluarkan dari edit bersama <b>${title}</b>.'
@@ -269,6 +223,7 @@ callback:
       not_owner: Ini bukan paketmu
       hidden: Paket disembunyikan
       restored: Paket dipulihkan
+      boosted: "Boost sudah aktif"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -287,7 +242,6 @@ callback:
       boost: '⚡ Boost'
       frame: '🖼 Bingkai'
       rename: '✏️ Ubah nama'
-      search_gif: '🔎 Cari GIF'
       coedit: '👥 Edit bersama'
       open_studio: '🎨 Buka di Studio'
       catalog_add: '🗂 Tambah ke katalog'
@@ -297,6 +251,9 @@ callback:
       catalog_open: '📂 Buka di katalog'
       mosaic: '🧩 Mosaik'
       send_to_chat: "↪ Kirim ke chat"
+      boost_on: "⚡ Boost ✓"
+      catalog: "🗂 Katalog"
+      manage: "⚙️ Kelola"
     error:
       restore: |
         Paket tidak bisa dipulihkan.
@@ -306,11 +263,11 @@ callback:
       success: |
         Paket <a href="${link}">${title}</a> dipilih untuk grup.
       access_rights:
-        add: Siapa yang boleh menambah stiker ke paket grup?
-        delete: Siapa yang boleh menghapus stiker dari paket grup?
+        add: "➕ Bisa menambah: ${who}"
+        delete: "🗑 Bisa menghapus: ${who}"
         rights:
-          all: Semua orang
-          admins: Hanya admin
+          all: "semua orang"
+          admins: "hanya admin"
       error: |
         Paket tidak ditemukan.
   sticker:
@@ -329,8 +286,7 @@ callback:
       not_found: |
         Stiker tidak ditemukan.
   group_settings:
-    success: |
-      Pengaturan grup berhasil diperbarui.
+    title: "Siapa yang bisa menambah dan menghapus stiker di paket grup:"
 sticker:
   add:
     no_pack:
@@ -415,7 +371,7 @@ sticker:
 
         Gambar ini tidak dapat diproses. Coba kirim berkas atau format lain.
       queue_full: '⏳ Terlalu banyak berkas sekaligus. Tunggu sampai pemrosesan di antrean selesai, lalu kirim sisanya.'
-    album_progress: '⏳ Menambahkan album: ${current}/${total}'
+    album_progress: "⏳ Menambahkan: ${current}/${total}"
     album_done: '✅ ${added} dari ${total} ditambahkan ke <a href="${link}">${title}</a>'
     album_converting: '⏳ ${count} lainnya video: sedang dikonversi, akan kubalas satu per satu setelah siap.'
     album_duplicates: '♻️ Sudah ada di paket: ${count}.'
@@ -434,13 +390,12 @@ news:
   continue: '✅ Lanjutkan'
 userAbout:
   result: |
-    <b>🧑‍🎨 Info pengguna</b>
-    <b>🆔 ID pengguna:</b> <code>${userId}</code>
-    <b>🎨 Paket dari pengguna ini:</b>
+    <b>🎨 Paket — ${user}</b>
     ${packs}
-  no_packs: |
-    <i>Tidak ada informasi tentang paket milik pengguna ini</i>
+  no_packs: "<i>Aku tidak tahu paket apa pun dari orang ini.</i>"
   select_user: '🧑‍🎨 Pilih pengguna'
+  unnamed: "tanpa nama"
+  forward_hidden: "Orang ini menyembunyikan akunnya di pesan yang diteruskan. Ketuk “${button}” lalu pilih dia."
 scenes:
   new_pack:
     auto_title:
@@ -456,10 +411,9 @@ scenes:
       <b>Tautan paket</b>
 
       Hanya huruf Latin, angka, dan <code>_</code>. Contoh: t.me/addstickers/<u>StikerKu</u>
-    ok_held: '✅ Paket dibuat: <a href="${link}">${title}</a>'
+    ok_held: "✅ Paket “${title}” siap"
     ok: |
-      ✅ Paket dibuat: <a href="${link}">${title}</a>
-
+      ✅ Paket “${title}” siap
       Kirim foto, video, atau stiker untuk menambahkannya.
     error:
       inline_exists: |
@@ -476,7 +430,6 @@ scenes:
           Coba lagi nanti.
     btn:
       custom_link: '🔗 Tautan sendiri'
-    custom_link_on: 'Oke — kirim namanya, nanti aku minta tautannya.'
   copy:
     progress: |
       ⏳ Menyalin: ${current}/${total}
@@ -515,56 +468,37 @@ scenes:
     btn:
       change_type: '🔄 Ubah jenis paket'
     created: |
-      ✅ Paket dibuat: <a href="${link}">${title}</a>
-
-      Sedang menyalin stiker — akan kukabari setelah selesai.
-  original:
-    enter: |
-      <b>🔎 Asal stiker</b>
-
-      Kirim stiker — aku akan tunjukkan dari paket mana stiker itu disalin.
-      Jika aslinya tidak ditemukan — kamu akan menerima berkasnya (PNG/WEBM).
-    source_found: |
-      🔎 Disalin dari: <a href="${link}">${title}</a>
-    error:
-      not_found: |
-        Stiker asli tidak ditemukan. Ini berkas stikernya:
+      ✅ Paket “${title}” siap
+      Sedang menyalin stiker — akan kukabari kalau sudah selesai.
   delete:
     enter: |
       <b>🗑 Hapus stiker</b>
 
       Kirim stiker — langsung kuhapus dari paketnya (bisa dipulihkan). Kirim sebanyak yang kamu mau.
+    prompt: "Kirim stiker — akan kuhapus dari paket."
   rename:
     enter_name: |
       Nama baru untuk <a href="${link}">${title}</a>:
-    success: |
-      ✅ Nama diubah: <a href="${link}">${title}</a>
-    boost_notice: |
-      Boost menghapus "${titleSuffix}" → /donate
+    success: "✅ Nama diubah"
+    cut: "Judul dipotong menjadi ${max} karakter."
   packAbout:
     enter: |
-      <b>🔎 Pemilik stiker</b>
+      <b>🔎 Tentang stiker</b>
 
-      Kirim stiker — aku akan tunjukkan paketnya, pembuatnya, dan paket lain miliknya.
-      Atau teruskan pesan — aku akan tunjukkan paket milik orang tersebut.
-    not_found: |
-      Stiker tidak ditemukan.
+      Kirim stiker — akan kutunjukkan paketnya, pembuatnya, dan kuberikan berkasnya.
+      Atau teruskan pesan seseorang — akan kutunjukkan paket miliknya.
     btn:
-      download: '📎 Unduh berkas'
-      show_all_packs: '📦 Semua paket (${count})'
-    result: |
-      <b>📦 Paket:</b> <a href="${link}">${name}</a>
-      🔢 Stiker: <code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
-
-      🧑‍🎨 ID pemilik: <code>${ownerId}</code>
-      ${mention}
-
-      <b>🎨 Paket lain dari pemilik ini:</b>
-      ${otherPacks}
-    no_other_packs: |
-      <i>Tidak ada informasi tentang paket lain dari pemilik ini</i>
-    unknown_owner: '<i>Tidak diketahui</i>'
+      download: "📎 Berkas"
+      show_all_packs: "📦 Semua paket pembuat (${count})"
     hidden: '<i>[disembunyikan]</i>'
+    prompt: "Kirim stiker atau teruskan pesan seseorang."
+    no_pack: "Stiker ini bukan dari paket."
+    file_gone: "Aku tidak bisa melihat stikernya — kirim lagi."
+    pack: "📦 <a href=\"${link}\">${title}</a>"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> · ${count} stiker"
+    source: "🔁 Disalin dari <a href=\"${link}\">${title}</a>"
+    author: "👤 Pembuat: ${mention}"
+    other_packs: "🎨 Paket lain dari pembuat: ${packs}"
   boost:
     sure: |
       Boost <a href="${link}">${title}</a>?
@@ -572,22 +506,10 @@ scenes:
       <b>Harga:</b> 1 kredit
       <b>Saldo:</b> ${balance}
     btn:
-      buy: '⭐ Beli kredit'
+      buy: "⚡ Beli boost"
       yes: '⚡ Boost'
       no: Batal
-    canceled: |
-      Dibatalkan
-    success: |
-      ⚡ <a href="${link}">${title}</a> — boost aktif!
-
-      <b>Yang terbuka:</b>
-      • Judul tanpa akhiran "${titleSuffix}" — setelah ubah nama
-      • Judul hingga ${titleMaxBoost} karakter (bukan ${titleMax})
-      • Video hingga 35 detik
-      • Prioritas konversi
-      • Tambah beberapa stiker sekaligus
-
-      <i>Untuk menghapus akhiran, ketuk "✏️ Ubah nama" di menu paket.</i>
+    success: "⚡ Boost aktif untuk <a href=\"${link}\">${title}</a>"
     error:
       too_fast: Jangan terlalu cepat — coba lagi sebentar.
       not_enough_credits: |
@@ -597,9 +519,8 @@ scenes:
   catalog:
     publish:
       publish_new: |
-        👌 <b>Kirim stiker dari paket yang ingin kamu publikasikan</b>
-
-        <i>Kamu bisa memublikasikan paket apa pun milikmu, meskipun dibuat di tempat lain</i>
+        <b>Kirim stiker dari paket untuk katalog</b>
+        Paket apa pun milikmu bisa, meski dibuat di tempat lain.
       owner_proof: |
         <b>Untuk membuktikan bahwa paket ini milikmu, ikuti langkah berikut:</b>
         1. Buka bot @Stickers
@@ -613,44 +534,25 @@ scenes:
       banned: |
         Kamu dilarang menggunakan fitur ini.
         Hubungi admin.
-      enter: |
-        Publikasikan <a href="${link}">${title}</a> ke katalog?
-
-        Pengguna lain akan bisa menemukan paketmu berdasarkan nama atau tag.
-
-        <b>Aturan:</b>
-        • Hanya paket berkualitas untuk khalayak luas
-        • Tanpa foto pribadi atau konten privat
-        • Tidak melanggar hukum
-      enter_description: |
-        <b>Jelaskan paketmu secara singkat agar orang lain bisa menemukannya</b>
-
-        <i>Tambahkan hingga ${max} tagar [#], yang terpenting lebih dulu</i>
-        <i>Contoh: #anime #meme #animals #cute #kpop #funny #cat #game</i>
-      current_description: |
-
-        <b>Deskripsi saat ini:</b> <i>${description}</i>
-      keep_description: '✅ Pakai deskripsi ini'
-      select_language: |
-        <b>Pilih bahasa yang sesuai untuk paketmu:</b>
-        <i>Bisa pilih lebih dari satu</i>
+      keep_description: "Biarkan apa adanya"
+      select_language: "<b>Paket ini untuk bahasa apa saja?</b> Bisa pilih lebih dari satu."
       button_all_languages: Semua bahasa
-      button_confirm_language: Konfirmasi
-      no_tags: tidak ditentukan
-      confirm: |
-        <b>Konfirmasi publikasi paket stiker "<a href="${link}">${title}</a>"</b>
-
-        <b>Deskripsi:</b> <i>${description}</i>
-
-        <b>Tag:</b> ${tags}
-        <b>Bahasa:</b> ${languages}
-      button_confirm: '✅ Publikasikan'
-      success: |
-        Selamat! Paketmu sudah dipublikasikan di katalog, sekarang pengguna lain bisa menemukannya!
-
-        Informasi paket bisa diedit lewat /packs.
-
-        <i>Statistik paketmu bisa dilihat lewat bot resmi @Stickers</i>
+      intro: |
+        <b>Jelaskan <a href="${link}">${title}</a> dalam satu baris dan tambahkan tag</b> agar orang bisa menemukannya.
+        Misalnya: Kucing untuk setiap hari #cat #meme
+        Tanpa foto pribadi dan tanpa pelanggaran aturan.
+      edit_description: |
+        <b>Deskripsi baru untuk <a href="${link}">${title}</a>?</b>
+        Sekarang: <i>${description}</i>
+      review: "Begini tampilan paket di katalog:"
+      btn_publish: "Publikasikan"
+      btn_save: "Simpan perubahan"
+      btn_languages: "🌐 Bahasa"
+      btn_description: "✏️ Deskripsi"
+      btn_done: "Selesai"
+      btn_open: "Buka ↗"
+      done: "✅ “${title}” ada di katalog"
+      saved: "✅ Tersimpan"
     unpublish:
       success: |
         Paket berhasil dihapus dari katalog.
@@ -665,22 +567,13 @@ scenes:
   frame:
     no_sticker_set: |
       Kamu belum memilih paket. Pilih lewat /packs lalu jalankan perintah ini lagi.
-    select_type: |
-      <a href="${example}">&#8203;</a><b>Pilih bentuk stiker:</b>
-
-      <code>ringan</code> — hampir tanpa lengkungan
-      <code>sedang</code> — sudut sedikit membulat
-      <code>membulat</code> — sudut sangat membulat
-      <code>persegi</code> — sudut tajam tanpa lengkungan
-      <code>lingkaran</code> — stiker berbentuk lingkaran
-
-      <i>Bentuk bisa diganti dengan perintah /frame</i>
+    select_type: "<a href=\"${example}\">&#8203;</a><b>Pilih bentuk stiker</b>"
     types:
-      lite: '1. Ringan'
-      medium: '2. Sedang'
-      rounded: '3. Membulat'
-      square: '4. Persegi'
-      circle: '5. Lingkaran'
+      lite: "Sedikit membulat"
+      medium: "Membulat"
+      rounded: "Sangat membulat"
+      square: "Persegi"
+      circle: "Lingkaran"
     selected: |
       <b>Jenis bingkai dipilih:</b> ${type}
   photoClear:
@@ -718,10 +611,10 @@ scenes:
       Berkas terlalu besar (maks. 20 MB). Kirim video yang lebih kecil.
   error:
     notFound: Paket tidak ditemukan
-  leave: |
-    Dibatalkan
+  leave: "Kirim foto, video, atau GIF — akan kubuat stiker."
   btn:
     cancel: '← Batal'
+    done: "Selesai"
   unexpected: 'Aku sedang menunggu respons lain saat ini — ikuti langkah di atas, atau ketuk "← Batal".'
   expired: '⌛ Mode ${command} mati karena lama tidak ada aktivitas. Untuk lanjut, kirim ${command} lalu ulangi.'
 error:

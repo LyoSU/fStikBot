@@ -46,7 +46,14 @@ const resolve = (lang, spec, where) => {
     // passes t('other.key') into a template.
     const vars = Object.fromEntries(Object.entries(spec.vars || {}).map(([k, v]) =>
       [k, v && typeof v === 'object' ? resolve(lang, v, where) : v]))
-    const out = i18n.t(lang, spec.t, vars)
+    let out
+    try {
+      out = i18n.t(lang, spec.t, vars)
+    } catch (err) {
+      // A key that is now a section, or a broken template: report, don't crash.
+      problems.push(`[${lang}] cannot render ${spec.t} (${where})`)
+      return ''
+    }
     if (/\$\{[^}]+\}/.test(out)) problems.push(`[${lang}] unfilled var in ${spec.t} (${where}): ${out.match(/\$\{[^}]+\}/g).join(', ')}`)
     return out
   }

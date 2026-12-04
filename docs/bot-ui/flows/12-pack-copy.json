@@ -45,7 +45,10 @@
             ],
             [
               {
-                "raw": "Ліна — стікери"
+                "t": "scenes.new_pack.auto_title.regular",
+                "vars": {
+                  "name": "Ліна"
+                }
               }
             ],
             [
@@ -111,16 +114,6 @@
       {
         "bot": {
           "text": {
-            "raw": "👌"
-          },
-          "remove_keyboard": true,
-          "temp": "одразу — лише щоб прибрати клавіатуру",
-          "source": "scenes/pack-new.js:148"
-        }
-      },
-      {
-        "bot": {
-          "text": {
             "t": "scenes.copy.created",
             "vars": {
               "title": "Коти в космосі",
@@ -132,51 +125,19 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/koty_v_kosmosi_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.open_studio",
-                "webapp": "https://studio.fstik.app/pack/koty_v_kosmosi_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.rename",
-                "cb": "rename_pack:65f1c0ffee0000000000c3d4",
-                "go": "pack-rename"
               },
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame",
-                "go": "pack-frame"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.search_gif",
-                "switch_inline_current": "",
-                "go": "inline-query"
-              },
-              {
-                "t": "callback.pack.btn.coedit",
-                "cb": "coedit:65f1c0ffee0000000000c3d4",
-                "go": "coedit-invite"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.hide",
-                "cb": "hide_pack:65f1c0ffee0000000000c3d4",
-                "go": "pack-hide"
+                "t": "callback.pack.btn.manage",
+                "cb": "pack_menu:65f1c0ffee0000000000c3d4",
+                "go": "pack-menu-owner"
               }
             ]
           ],
-          "source": "scenes/pack-new.js:694"
+          "source": "scenes/pack-new.js:736"
         }
       },
       {
-        "note": "Копія одразу отримує буст (boost: true), тому в меню немає «⚡ Буст». Суфікс « :: @fStikBot» у назві в Telegram лишається, але бот показує назву без нього."
+        "note": "Коротка картка замість меню паку; «⚙️ Керувати» відкриває меню в цьому ж повідомленні. Копія одразу отримує буст (boost: true), тож у меню на місці «⚡ Буст» стоїть «⚡ Буст ✓». Клавіатуру майстра забрало «⏳», окремого «👌» немає."
       },
       {
         "bot": {
@@ -299,7 +260,6 @@
       },
       {
         "bot": {
-          "banner": "new-pack",
           "text": {
             "t": "scenes.new_pack.pack_type"
           },
@@ -373,7 +333,10 @@
             ],
             [
               {
-                "raw": "Ліна — стікери"
+                "t": "scenes.new_pack.auto_title.custom_emoji",
+                "vars": {
+                  "name": "Ліна"
+                }
               }
             ],
             [
@@ -428,16 +391,6 @@
       {
         "bot": {
           "text": {
-            "raw": "👌"
-          },
-          "remove_keyboard": true,
-          "temp": "одразу — лише щоб прибрати клавіатуру",
-          "source": "scenes/pack-new.js:148"
-        }
-      },
-      {
-        "bot": {
-          "text": {
             "t": "scenes.copy.created",
             "vars": {
               "title": "Коти в космосі",
@@ -449,47 +402,15 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addemoji/koty_v_kosmosi_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.open_studio",
-                "webapp": "https://studio.fstik.app/pack/koty_v_kosmosi_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.rename",
-                "cb": "rename_pack:65f1c0ffee0000000000c3d4",
-                "go": "pack-rename"
               },
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame",
-                "go": "pack-frame"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.mosaic",
-                "cb": "mosaic:enter",
-                "go": "mosaic"
-              },
-              {
-                "t": "callback.pack.btn.coedit",
-                "cb": "coedit:65f1c0ffee0000000000c3d4",
-                "go": "coedit-invite"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.hide",
-                "cb": "hide_pack:65f1c0ffee0000000000c3d4",
-                "go": "pack-hide"
+                "t": "callback.pack.btn.manage",
+                "cb": "pack_menu:65f1c0ffee0000000000c3d4",
+                "go": "pack-menu-owner"
               }
             ]
           ],
-          "source": "scenes/pack-new.js:694"
+          "source": "scenes/pack-new.js:736"
         }
       },
       {
@@ -565,21 +486,12 @@
       },
       {
         "bot": {
-          "condition": "кредити закінчилися між оплатою й створенням",
+          "condition": "кредити закінчилися між оплатою й створенням (до «⏳») — текст веде на /donate, кнопки немає",
           "text": {
             "t": "scenes.boost.error.not_enough_credits"
           },
-          "keyboard": [
-            [
-              {
-                "t": "scenes.boost.btn.buy",
-                "cb": "donate:topup",
-                "go": "boost-buy",
-                "style": "success"
-              }
-            ]
-          ],
-          "source": "scenes/pack-new.js:606"
+          "source": "scenes/pack-new.js:606",
+          "remove_keyboard": true
         }
       }
     ]

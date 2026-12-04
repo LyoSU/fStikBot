@@ -3,7 +3,7 @@
     "id": "pack-new-stickers",
     "group": "Створення паку",
     "title": "/new — новий пак стікерів",
-    "summary": "Тип → назва → готовий пак з меню",
+    "summary": "Тип → назва → коротка картка «✅ Пак готовий»",
     "source": [
       "scenes/pack-new.js"
     ],
@@ -17,7 +17,6 @@
       },
       {
         "bot": {
-          "banner": "new-pack",
           "text": {
             "t": "scenes.new_pack.pack_type"
           },
@@ -53,7 +52,10 @@
           "reply_keyboard": [
             [
               {
-                "raw": "Ліна — стікери"
+                "t": "scenes.new_pack.auto_title.regular",
+                "vars": {
+                  "name": "Ліна"
+                }
               }
             ],
             [
@@ -106,17 +108,41 @@
       {
         "bot": {
           "text": {
-            "raw": "👌"
+            "t": "scenes.new_pack.ok",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
           },
-          "remove_keyboard": true,
-          "temp": "одразу — лише щоб прибрати клавіатуру",
-          "source": "scenes/pack-new.js:148"
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.pack.btn.manage",
+                "cb": "pack_menu:65f1c0ffee0000000000a1b2",
+                "go": "pack-menu-owner"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:736"
+        }
+      },
+      {
+        "note": "Замість усього меню паку — коротка картка: «📦 Відкрити пак» і «⚙️ Керувати» (меню паку в цьому ж повідомленні). Клавіатуру майстра забрало «⏳», окремого «👌» більше немає. Новий пак одразу вибраний; стікери, надіслані до створення, додаються в нього (тоді текст — scenes.new_pack.ok_held, без другого рядка). Назва довша за 30 символів мовчки обрізається."
+      },
+      {
+        "tap": {
+          "t": "callback.pack.btn.manage"
         }
       },
       {
         "bot": {
+          "edit": true,
           "text": {
-            "t": "scenes.new_pack.ok",
+            "t": "callback.pack.set_pack",
             "vars": {
               "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot"
@@ -150,16 +176,9 @@
             [
               {
                 "t": "callback.pack.btn.frame",
-                "cb": "set_frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
                 "go": "pack-frame"
               },
-              {
-                "t": "callback.pack.btn.search_gif",
-                "switch_inline_current": "",
-                "go": "inline-query"
-              }
-            ],
-            [
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
@@ -174,11 +193,8 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:694"
+          "source": "handlers/pack-boost.js:110"
         }
-      },
-      {
-        "note": "Це меню паку з текстом «Пак створено» (без рядка про буст і підказки Студії). Новий пак одразу вибраний; стікери, надіслані до створення, додаються в нього. Назва довша за 30 символів мовчки обрізається."
       },
       {
         "note": "Фото, відео чи стікер, надіслані посеред майстра, бот не відкидає: ставить на них 👀 і додає в пак одразу після створення (👀 тоді зникає). Інший текст на кроці типу показує вибір ще раз."
@@ -188,13 +204,30 @@
       },
       {
         "bot": {
-          "reply_to": true,
+          "condition": "вибрано інший пак — підказка, куди піде наступний файл; клавіатуру майстра прибрано",
+          "text": {
+            "t": "cmd.start.hint",
+            "vars": {
+              "title": "Мемні жабки",
+              "link": "t.me/addstickers/memni_zhabky_by_fStikBot"
+            }
+          },
           "remove_keyboard": true,
+          "source": "utils/scene-exit.js:18"
+        }
+      },
+      {
+        "bot": {
+          "condition": "паку ще немає",
           "text": {
             "t": "scenes.leave"
           },
-          "source": "scenes/index.js:56"
+          "remove_keyboard": true,
+          "source": "utils/scene-exit.js:18"
         }
+      },
+      {
+        "note": "«Скасовано» більше не пишеться: відповідь на «Скасувати» каже, що робити далі."
       },
       {
         "bot": {
@@ -230,7 +263,6 @@
       },
       {
         "bot": {
-          "banner": "new-pack",
           "text": {
             "t": "scenes.new_pack.pack_type"
           },
@@ -269,7 +301,10 @@
           "reply_keyboard": [
             [
               {
-                "raw": "Ліна — стікери"
+                "t": "scenes.new_pack.auto_title.custom_emoji",
+                "vars": {
+                  "name": "Ліна"
+                }
               }
             ],
             [
@@ -319,16 +354,6 @@
       {
         "bot": {
           "text": {
-            "raw": "👌"
-          },
-          "remove_keyboard": true,
-          "temp": "одразу — лише щоб прибрати клавіатуру",
-          "source": "scenes/pack-new.js:148"
-        }
-      },
-      {
-        "bot": {
-          "text": {
             "t": "scenes.new_pack.ok",
             "vars": {
               "title": "Емодзі Ліни",
@@ -340,54 +365,15 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addemoji/emodzi_liny_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.open_studio",
-                "webapp": "https://studio.fstik.app/pack/emodzi_liny_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.boost",
-                "cb": "boost:65f1c0ffee0000000000c3d4",
-                "go": "pack-boost"
               },
               {
-                "t": "callback.pack.btn.rename",
-                "cb": "rename_pack:65f1c0ffee0000000000c3d4",
-                "go": "pack-rename"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame",
-                "go": "pack-frame"
-              },
-              {
-                "t": "callback.pack.btn.mosaic",
-                "cb": "mosaic:enter",
-                "go": "mosaic"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.coedit",
-                "cb": "coedit:65f1c0ffee0000000000c3d4",
-                "go": "coedit-invite"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.hide",
-                "cb": "hide_pack:65f1c0ffee0000000000c3d4",
-                "go": "pack-hide"
+                "t": "callback.pack.btn.manage",
+                "cb": "pack_menu:65f1c0ffee0000000000c3d4",
+                "go": "pack-menu-owner"
               }
             ]
           ],
-          "source": "scenes/pack-new.js:694"
+          "source": "scenes/pack-new.js:736"
         }
       }
     ]
@@ -396,7 +382,7 @@
     "id": "pack-new-custom-name",
     "group": "Створення паку",
     "title": "/new — своя адреса паку",
-    "summary": "Користувач задає адресу t.me/addstickers/… сам",
+    "summary": "Спершу адреса t.me/addstickers/…, потім назва",
     "source": [
       "scenes/pack-new.js"
     ],
@@ -413,7 +399,10 @@
           "reply_keyboard": [
             [
               {
-                "raw": "Ліна — стікери"
+                "t": "scenes.new_pack.auto_title.regular",
+                "vars": {
+                  "name": "Ліна"
+                }
               }
             ],
             [
@@ -435,20 +424,6 @@
       },
       {
         "bot": {
-          "text": {
-            "t": "scenes.new_pack.custom_link_on"
-          },
-          "source": "scenes/pack-new.js:275"
-        }
-      },
-      {
-        "note": "Клавіатура з варіантами назв лишається на екрані."
-      },
-      {
-        "user": "Котики Ліни"
-      },
-      {
-        "bot": {
           "reply_to": true,
           "text": {
             "t": "scenes.new_pack.pack_name"
@@ -464,7 +439,39 @@
         }
       },
       {
+        "note": "Адресу бот питає одразу; проміжного «надішли назву, потім спитаю адресу» більше немає."
+      },
+      {
         "user": "kotyky"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.new_pack.pack_title"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.new_pack.auto_title.regular",
+                "vars": {
+                  "name": "Ліна"
+                }
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:277"
+        }
+      },
+      {
+        "note": "Тепер без «🔗 Своя адреса паку»: адресу вже задано."
+      },
+      {
+        "user": "Котики Ліни"
       },
       {
         "note": "Поки пак створюється (заглушка вантажиться в Telegram):"
@@ -496,16 +503,6 @@
       {
         "bot": {
           "text": {
-            "raw": "👌"
-          },
-          "remove_keyboard": true,
-          "temp": "одразу — лише щоб прибрати клавіатуру",
-          "source": "scenes/pack-new.js:148"
-        }
-      },
-      {
-        "bot": {
-          "text": {
             "t": "scenes.new_pack.ok",
             "vars": {
               "title": "Котики Ліни",
@@ -517,54 +514,15 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.open_studio",
-                "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.boost",
-                "cb": "boost:65f1c0ffee0000000000a1b2",
-                "go": "pack-boost"
               },
               {
-                "t": "callback.pack.btn.rename",
-                "cb": "rename_pack:65f1c0ffee0000000000a1b2",
-                "go": "pack-rename"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame",
-                "go": "pack-frame"
-              },
-              {
-                "t": "callback.pack.btn.search_gif",
-                "switch_inline_current": "",
-                "go": "inline-query"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.coedit",
-                "cb": "coedit:65f1c0ffee0000000000a1b2",
-                "go": "coedit-invite"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.hide",
-                "cb": "hide_pack:65f1c0ffee0000000000a1b2",
-                "go": "pack-hide"
+                "t": "callback.pack.btn.manage",
+                "cb": "pack_menu:65f1c0ffee0000000000a1b2",
+                "go": "pack-menu-owner"
               }
             ]
           ],
-          "source": "scenes/pack-new.js:694"
+          "source": "scenes/pack-new.js:736"
         }
       },
       {
@@ -575,19 +533,10 @@
       },
       {
         "bot": {
-          "condition": "з адреси нічого не лишилося після очищення",
+          "condition": "з адреси нічого не лишилося після очищення — лише причина, правила вже відомі",
           "reply_to": true,
           "text": {
             "t": "scenes.new_pack.error.telegram.name_invalid"
-          },
-          "source": "scenes/pack-new.js:594"
-        }
-      },
-      {
-        "bot": {
-          "reply_to": true,
-          "text": {
-            "t": "scenes.new_pack.pack_name"
           },
           "reply_keyboard": [
             [
@@ -596,7 +545,7 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:300"
+          "source": "scenes/pack-new.js:316"
         }
       },
       {
@@ -609,15 +558,6 @@
           "text": {
             "t": "scenes.new_pack.error.telegram.name_occupied"
           },
-          "source": "scenes/pack-new.js:366"
-        }
-      },
-      {
-        "bot": {
-          "reply_to": true,
-          "text": {
-            "t": "scenes.new_pack.pack_name"
-          },
           "reply_keyboard": [
             [
               {
@@ -625,11 +565,11 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:300"
+          "source": "scenes/pack-new.js:316"
         }
       },
       {
-        "note": "Без своєї адреси бот перебирає кілька автоматичних варіантів і питає адресу лише коли всі відхилено — тим самим текстом помилки."
+        "note": "Без своєї адреси бот перебирає кілька автоматичних варіантів; коли всі відхилено, приходить одне повідомлення: причина, порожній рядок і scenes.new_pack.pack_name."
       }
     ]
   },
@@ -691,20 +631,7 @@
         }
       },
       {
-        "note": "Перед кожною з цих помилок було «⏳» (як у pack-new-stickers), яке зникає. Після помилки майстер закривається:"
-      },
-      {
-        "bot": {
-          "text": {
-            "raw": "👌"
-          },
-          "remove_keyboard": true,
-          "temp": "одразу — лише щоб прибрати клавіатуру",
-          "source": "scenes/pack-new.js:148"
-        }
-      },
-      {
-        "note": "Якщо адреса була своя — замість виходу бот знову питає адресу (без «👌»)."
+        "note": "Перед кожною з цих помилок було «⏳» (як у pack-new-stickers) — воно й забрало клавіатуру майстра; майстер закривається без «👌». Якщо адреса була своя — бот знову питає адресу."
       }
     ]
   },
@@ -739,7 +666,10 @@
           "reply_keyboard": [
             [
               {
-                "raw": "Ліна — стікери"
+                "t": "scenes.new_pack.auto_title.regular",
+                "vars": {
+                  "name": "Ліна"
+                }
               }
             ],
             [
@@ -756,16 +686,6 @@
       },
       {
         "bot": {
-          "text": {
-            "raw": "👌"
-          },
-          "remove_keyboard": true,
-          "temp": "одразу — лише щоб прибрати клавіатуру",
-          "source": "scenes/pack-new.js:148"
-        }
-      },
-      {
-        "bot": {
           "condition": "інлайн-пак уже є (майже завжди)",
           "text": {
             "t": "scenes.new_pack.error.inline_exists",
@@ -773,19 +693,12 @@
               "title": "Інлайн-пак"
             }
           },
-          "keyboard": [
-            [
-              {
-                "t": "callback.pack.btn.send_to_chat",
-                "switch_inline": ""
-              }
-            ]
-          ],
-          "source": "scenes/pack-new.js:574"
+          "source": "scenes/pack-new.js:574",
+          "remove_keyboard": true
         }
       },
       {
-        "note": "Наявний інлайн-пак стає вибраним, введена назва ніде не використовується. Якщо інлайн-паку ще немає — він створюється з цією назвою без «⏳» і показується меню паку."
+        "note": "Без «👌» і без кнопки: це повідомлення саме прибирає клавіатуру, текст каже, як користуватися інлайн-паком. Наявний інлайн-пак стає вибраним. Якщо інлайн-паку ще немає — він створюється з цією назвою без «⏳»; тоді картка scenes.new_pack.ok приходить без кнопок, лише прибирає клавіатуру (scenes/pack-new.js:577)."
       }
     ]
   }
