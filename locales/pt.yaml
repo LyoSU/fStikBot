@@ -475,7 +475,15 @@ scenes:
     cancel: '← Cancelar'
     done: "Pronto"
   unexpected: 'Estou aguardando outra ação agora — siga o passo acima ou toque em «← Cancelar».'
-  expired: '⌛ O modo ${command} foi desativado após um tempo sem atividade. Para continuar, envie ${command} e repita.'
+  expired: "⌛ O modo ${command} desligou. Envia ${command} e tenta de novo."
+  reset: "🔄 O bot foi atualizado e este passo foi reiniciado. Começa de novo: ${command}"
+  offer_delete: "Apagar este sticker?"
+  offer_delete_btn: "🗑 Tirar do pacote"
+  offer_clear: "Tirar o fundo desta foto?"
+  offer_clear_btn: "✂️ Tirar o fundo"
+  offer_round: "Fazer uma mensagem de vídeo com este vídeo?"
+  offer_round_btn: "⭕ Fazer mensagem de vídeo"
+  stale: "Este botão já não funciona"
 error:
   telegram_reasons:
     telegram_unavailable: "O Telegram está com falhas agora, o arquivo não foi adicionado. Tente de novo em um minuto."
