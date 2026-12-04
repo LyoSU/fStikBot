@@ -78,7 +78,7 @@ const tgError = (description) => {
 ;(async () => {
   await test('previousSticker that is already deleted is skipped; last sticker in the set is used instead', async () => {
     const deletedOne = fakeSticker('old', 'file_old', { deleted: true })
-    const lastInSet = fakeSticker('last', 'file_last')
+    const lastInSet = fakeSticker('last', 'file_last', { createdAt: new Date(Date.now() - 60 * 1000) })
     const calls = []
     const ctx = makeCtx({
       previousSticker: { id: 'old' },
@@ -97,6 +97,40 @@ const tgError = (description) => {
     assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
     assert.strictEqual(lastInSet.emojis, '😀')
   })
+
+  await test('no remembered sticker: the last sticker in the set gets the emoji if it just landed (video conversion)', async () => {
+    const fresh = fakeSticker('fresh', 'file_fresh', { createdAt: new Date(Date.now() - 2 * 60 * 1000) })
+    const calls = []
+    const ctx = makeCtx({
+      previousSticker: null,
+      setStickers: [{ file_unique_id: 'u_fresh' }],
+      fromDb: fresh,
+      callApi: async (method, data) => { calls.push(data.sticker); return true }
+    })
+    await handler(ctx, async () => { throw new Error('next() must not be called') })
+    assert.deepStrictEqual(calls, ['file_fresh'])
+    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
+  })
+
+  for (const [label, createdAt] of [['an hour ago', new Date(Date.now() - 60 * 60 * 1000)], ['with no date (legacy row)', undefined]]) {
+    await test(`no remembered sticker: a last sticker added ${label} is left alone, the message goes on`, async () => {
+      const old = fakeSticker('old', 'file_old', { createdAt })
+      const calls = []
+      let nextCalled = false
+      const ctx = makeCtx({
+        previousSticker: null,
+        setStickers: [{ file_unique_id: 'u_old' }],
+        fromDb: old,
+        callApi: async (method) => { calls.push(method); return true }
+      })
+      ctx.message.text = '❤️'
+      await handler(ctx, async () => { nextCalled = true })
+      assert.strictEqual(nextCalled, true)
+      assert.deepStrictEqual(calls, [], 'no Telegram call')
+      assert.strictEqual(old.emojis, '')
+      assert.deepStrictEqual(ctx.replies, [])
+    })
+  }
 
   await test('STICKER_ALREADY_DELETED from Telegram marks our row deleted and reports the error once', async () => {
     const ghost = fakeSticker('ghost', 'file_ghost')

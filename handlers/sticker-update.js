@@ -2,6 +2,10 @@ const emojiRegex = require('emoji-regex')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
 
+// How long after a sticker lands an emoji message without a remembered sticker
+// still applies to the pack's last one.
+const RECENT_STICKER_MS = 15 * 60 * 1000
+
 // Why the emoji of `sticker` may not be changed (an i18n key), or null if it
 // may. An editor may change any emoji in the pack; a contributor only the one
 // of the sticker they just added themselves — not one the bot recognised as
@@ -92,7 +96,11 @@ module.exports = async (ctx, next) => {
       deleted: false
     })
 
-    if (!sticker) {
+    // Only a sticker that just landed. This fallback is what makes "send an
+    // emoji for this sticker" work after a video conversion, which finishes
+    // outside the session; without the limit a "❤️" sent hours later silently
+    // re-emojied whatever sticker was last in the pack.
+    if (!sticker || !(Date.now() - new Date(sticker.createdAt) < RECENT_STICKER_MS)) {
       return next()
     }
   } else if (!sticker) {
