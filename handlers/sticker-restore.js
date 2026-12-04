@@ -75,7 +75,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
     await sticker.save()
     await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
 
-    await ctx.answerCbQuery(ctx.i18n.t('callback.sticker.answerCbQuery.restored'))
+    // Answered once, below, with the text that fits what happened.
     newFileUniqueId = sticker.fileUniqueId
   } else {
     // Regular stickers - need to re-add to Telegram
@@ -188,7 +188,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
     : set.inline
       ? ctx.i18n.t('sticker.add.ok_inline', { title })
       : ctx.i18n.t('sticker.add.ok', { title, link: packLink(set) })
-  await ctx.answerCbQuery(plain(text))
+  await ctx.answerCbQuery(plain(text)).catch(() => {})
 
   // Only "Delete" from here: a "Copy" under every restored sticker made each
   // extra tap one more duplicate. (Third arg of callbackButton is `hide`.)

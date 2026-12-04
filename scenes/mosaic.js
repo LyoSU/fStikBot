@@ -370,7 +370,8 @@ const processMosaic = async (ctx, rows, cols) => {
         // Pick a message that actually tells the user WHY it failed,
         // instead of the generic "undo_failed" for every kind of error.
         const description = err?.description || err?.message || ''
-        let replyKey = 'cmd.mosaic.undo_failed'
+        // undo_failed is about a failed /undo; an upload that failed is not.
+        let replyKey = 'error.unknown'
         if (err?.code === 429) {
           const retryAfter = err?.parameters?.retry_after || getStickerCooldown(ownerId, { upload: true })
           await ctx.replyWithHTML(ctx.i18n.t('error.rate_limit_seconds', { seconds: retryAfter || 30 }))

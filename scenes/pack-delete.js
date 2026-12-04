@@ -90,7 +90,7 @@ packDelete.hears(match('scenes.delete_pack.confirm'), async (ctx) => {
 
   const { id, name, title } = ctx.session.scene.data
   const successText = title
-    ? `${ctx.i18n.t('scenes.delete_pack.success')}\n\n📦 <b>${escapeHTML(stripBotSuffix(title))}</b>`
+    ? `${ctx.i18n.t('scenes.delete_pack.success').trimEnd()}\n\n📦 <b>${escapeHTML(stripBotSuffix(title))}</b>`
     : ctx.i18n.t('scenes.delete_pack.success')
 
   // The order the pack has now, for a restore: read before it is gone.
