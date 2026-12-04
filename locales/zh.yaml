@@ -176,7 +176,7 @@ donate:
 
     <b>开启 Boost 可享：</b>
     • 标题不含“<code>${titleSuffix}</code>”
-    • 标题最长支持 64 个字符（普通为 35 个）
+    • 标题最长支持 ${titleMaxBoost} 个字符（普通为 ${titleMax} 个）
     • 视频最长支持 35 秒
     • 转换优先排队
     • 支持批量添加贴纸
@@ -193,9 +193,12 @@ donate:
   error:
     already_donated: |
       你已经领取过该笔付款的积分
-    error: |
-      处理付款时出错
+    not_charged: |
+      付款未成功，未扣除星星。请重试。
+    charged: |
+      星星已扣除，但因故障积分未到账。请联系 @Ly_oBot，我们会手动补发。
 coedit:
+  link_dead: 此贴纸包链接已失效。
   info: |
     <b>👥 协作</b> <a href="${link}">${title}</a>
 
@@ -381,7 +384,7 @@ sticker:
       unconfirmed: |
         ⚠️ Telegram 没有确认添加成功——贴纸可能已经在贴纸包里了。再次发送文件前，请先查看贴纸包。
       reply: |
-        请回复一张贴纸。
+        请回复一张照片、视频、GIF 或贴纸并发送 /ss。
       no_selected_group_pack: |
         <b>你还没有选择群组贴纸包</b>
 
@@ -411,6 +414,8 @@ sticker:
       invalid_video: |
         视频文件格式不正确（需要 WEBM 格式）。
       file_type:
+        heic: |
+          不支持 HEIC。请以照片而不是文件的形式发送，Telegram 会自动转为 JPEG。
         unknown: |
           不支持此文件类型。
 
@@ -598,7 +603,7 @@ scenes:
 
       <b>已解锁特权：</b>
       • 标题可去除“${titleSuffix}”后缀（需重新命名）
-      • 标题最长支持 64 个字符（原为 35 个）
+      • 标题最长支持 ${titleMaxBoost} 个字符（原为 ${titleMax} 个）
       • 视频最长支持 35 秒
       • 转换优先排队
       • 支持批量添加贴纸
