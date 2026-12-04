@@ -117,14 +117,23 @@ async function renderList (ctx, view) {
     text = t('cmd.packs.empty')
   }
 
+  // Tabs above the list, pages under it.
+  if (!view.hidden) {
+    const hasShared = shared || await ctx.db.StickerSet.exists({ 'editors.user': userInfo._id, deleted: { $ne: true } })
+    keyboard.push([...PACK_TYPES, hasShared && 'shared'].filter(Boolean).map((type) => Markup.callbackButton(
+      (view.packType === type ? '✓ ' : '') + t(`cmd.packs.types.${type}`),
+      `packs:type:${type}`
+    )))
+  }
+
   const selectedId = String(userInfo.stickerSet?._id || '')
   for (const pack of stickerSets) {
-    const mark = String(pack._id) === selectedId ? ' ✅' : ''
+    const mark = String(pack._id) === selectedId ? ' ✓' : ''
     keyboard.push([Markup.callbackButton(stripBotSuffix(pack.title) + mark, `set_pack:${pack._id}`)])
   }
 
   if (view.packType === 'inline' && !view.hidden) {
-    const gifTitle = userInfo.inlineType === 'gif' ? '✅ GIF' : 'GIF'
+    const gifTitle = userInfo.inlineType === 'gif' ? 'GIF ✓' : 'GIF'
     keyboard.push([Markup.callbackButton(gifTitle, 'set_pack:gif')])
   }
 
@@ -137,18 +146,7 @@ async function renderList (ctx, view) {
   if (view.hidden) {
     keyboard.push([Markup.callbackButton(ctx.i18n.t('cmd.guide.btn.back'), `packs:list:${view.packType}:0`)])
   } else {
-    keyboard.push(PACK_TYPES.map((type) => Markup.callbackButton(
-      (view.packType === type ? '✅ ' : '') + t(`cmd.packs.types.${type}`),
-      `packs:type:${type}`
-    )))
-
-    const [hasShared, hasHidden] = await Promise.all([
-      ctx.db.StickerSet.exists({ 'editors.user': userInfo._id, deleted: { $ne: true } }),
-      !shared && ctx.db.StickerSet.exists({ owner: userInfo.id, create: true, deleted: { $ne: true }, hide: true, ...typeFilter(view.packType) })
-    ])
-    if (hasShared) {
-      keyboard.push([Markup.callbackButton((shared ? '✅ ' : '') + t('cmd.packs.types.shared'), 'packs:type:shared')])
-    }
+    const hasHidden = !shared && await ctx.db.StickerSet.exists({ owner: userInfo.id, create: true, deleted: { $ne: true }, hide: true, ...typeFilter(view.packType) })
     // Only one inline pack per user — its name is fixed, a second would wipe it.
     const canCreate = !['inline', 'shared'].includes(view.packType)
     keyboard.push([
@@ -209,7 +207,7 @@ async function openPack (ctx) {
 
   if (stickerSet.hide !== true || !owner) {
     flushPendingStickers(ctx, stickerSet)
-    // Refresh the ✅ mark in the list the pack was opened from.
+    // Refresh the ✓ mark in the list the pack was opened from.
     const packType = !owner ? 'shared' : (stickerSet.inline ? 'inline' : (stickerSet.packType || 'regular'))
     await renderList(ctx, { packType, page: 0, hidden: false })
   }

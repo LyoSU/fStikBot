@@ -1,8 +1,5 @@
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
-const {
-  match
-} = require('telegraf-i18n')
 const coedit = require('../utils/coedit')
 
 // The selected pack can belong to somebody else (a co-edit link, /public).
@@ -10,6 +7,19 @@ const coedit = require('../utils/coedit')
 const canEditPackSettings = (ctx, stickerSet) => coedit.allowed(ctx, stickerSet, 'settings')
 
 const packFrame = new Scene('packFrame')
+
+const FRAME_TYPES = ['lite', 'medium', 'rounded', 'square', 'circle']
+// A pack without a shape of its own gets square stickers (utils/add-sticker.js).
+const DEFAULT_FRAME = 'square'
+const CURRENT_MARK = '✓ '
+
+const frameLabel = (ctx, type) => ctx.i18n.t(`scenes.frame.types.${type}`)
+
+// The shape a button stands for; the current one carries a "✓ " mark.
+const frameOf = (ctx, text) => {
+  const label = (text || '').startsWith(CURRENT_MARK) ? text.slice(CURRENT_MARK.length) : text
+  return FRAME_TYPES.find((type) => frameLabel(ctx, type) === label) || null
+}
 
 // The pack whose menu opened the scene (set_frame:<id>), else the selected one:
 // the menu of a pack that isn't selected must not change the selected pack.
@@ -21,7 +31,8 @@ const targetPack = async (ctx) => {
 }
 
 packFrame.enter(async (ctx) => {
-  if (!await targetPack(ctx)) {
+  const stickerSet = await targetPack(ctx)
+  if (!stickerSet) {
     await ctx.scene.leave()
     return ctx.replyWithHTML(ctx.i18n.t('scenes.frame.no_sticker_set'), {
       reply_markup: {
@@ -30,33 +41,21 @@ packFrame.enter(async (ctx) => {
     })
   }
 
+  const current = stickerSet.frameType || DEFAULT_FRAME
+  const button = (type) => (type === current ? CURRENT_MARK : '') + frameLabel(ctx, type)
+
   await ctx.replyWithHTML(ctx.i18n.t('scenes.frame.select_type', {
     example: 'https://telegra.ph/file/5267f02e571399ba02b84.png'
   }), {
     reply_markup: Markup.keyboard([
-      [
-        ctx.i18n.t('scenes.frame.types.lite'),
-        ctx.i18n.t('scenes.frame.types.medium'),
-        ctx.i18n.t('scenes.frame.types.rounded')
-      ],
-      [
-        ctx.i18n.t('scenes.frame.types.square'),
-        ctx.i18n.t('scenes.frame.types.circle')
-      ],
-      [
-        { text: ctx.i18n.t('scenes.btn.cancel') }
-      ]
+      FRAME_TYPES.slice(0, 3).map(button),
+      FRAME_TYPES.slice(3).map(button),
+      [{ text: ctx.i18n.t('scenes.btn.cancel') }]
     ]).resize()
   })
 })
 
-packFrame.hears([
-  match('scenes.frame.types.rounded'),
-  match('scenes.frame.types.circle'),
-  match('scenes.frame.types.square'),
-  match('scenes.frame.types.lite'),
-  match('scenes.frame.types.medium')
-], async (ctx) => {
+packFrame.hears((text, ctx) => frameOf(ctx, text), async (ctx) => {
   const stickerSet = await targetPack(ctx)
   if (!stickerSet) {
     await ctx.scene.leave()
@@ -76,25 +75,7 @@ packFrame.hears([
     })
   }
 
-  let type
-
-  switch (ctx.message.text) {
-    case ctx.i18n.t('scenes.frame.types.rounded'):
-      type = 'rounded'
-      break
-    case ctx.i18n.t('scenes.frame.types.circle'):
-      type = 'circle'
-      break
-    case ctx.i18n.t('scenes.frame.types.square'):
-      type = 'square'
-      break
-    case ctx.i18n.t('scenes.frame.types.lite'):
-      type = 'lite'
-      break
-    case ctx.i18n.t('scenes.frame.types.medium'):
-      type = 'medium'
-      break
-  }
+  const type = frameOf(ctx, ctx.message.text)
 
   const updateResulet = await ctx.db.StickerSet.updateOne({
     _id: stickerSet._id
@@ -131,3 +112,4 @@ packFrame.hears([
 module.exports = [
   packFrame
 ]
+module.exports.frameOf = frameOf

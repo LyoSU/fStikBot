@@ -94,9 +94,8 @@ cmd:
       regular: Stickers
       custom_emoji: Emoji
       inline: Inline
-      shared: '👥 Shared'
-    empty: |
-      No packs yet. Create your first one → /new
+      shared: "Shared"
+    empty: "No packs yet."
     inline_title: Inline pack
     select_group_pack_info: |
       <b>📁 Select pack</b>
@@ -111,10 +110,7 @@ cmd:
     hidden_empty: 'No hidden packs.'
     group_admin_only: 'Only group admins can choose the group pack.'
   emoji:
-    info: |
-      To change the default emoji for the current pack, send <code>/emoji</code> followed by an emoji
-
-      For example — <code>/emoji 🌟</code>
+    info: "Send <code>/emoji 🌟</code> and new stickers get 🌟."
     no_pack_selected: |
       Select a pack with /packs first — then /emoji 🌟
     done: Emoji changed.
@@ -269,6 +265,7 @@ callback:
       not_owner: This isn't your pack
       hidden: Pack hidden
       restored: Pack restored
+      boosted: "Boost is on"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -287,7 +284,6 @@ callback:
       boost: '⚡ Boost'
       frame: '🖼 Shape'
       rename: '✏️ Rename'
-      search_gif: '🔎 Search GIF'
       coedit: '👥 Collaborate'
       open_studio: '🎨 Open in Studio'
       catalog_add: '🗂 Add to catalog'
@@ -297,6 +293,9 @@ callback:
       catalog_open: '📂 Open in catalog'
       mosaic: '🧩 Mosaic'
       send_to_chat: "↪ Send to a chat"
+      boost_on: "⚡ Boost ✓"
+      catalog: "🗂 Catalog"
+      manage: "⚙️ Manage"
     error:
       restore: |
         Couldn't restore the pack.
@@ -456,10 +455,9 @@ scenes:
       <b>Pack link</b>
 
       Only Latin letters, digits, and <code>_</code>. For example: t.me/addstickers/<u>MyStickers</u>
-    ok_held: '✅ Pack created: <a href="${link}">${title}</a>'
+    ok_held: "✅ \"${title}\" is ready"
     ok: |
-      ✅ Pack created: <a href="${link}">${title}</a>
-
+      ✅ "${title}" is ready
       Send a photo, video, or sticker to add it.
     error:
       inline_exists: |
@@ -476,7 +474,6 @@ scenes:
           Try again later.
     btn:
       custom_link: '🔗 Custom link'
-    custom_link_on: 'Got it — send the title, then I''ll ask for the link.'
   copy:
     progress: |
       ⏳ Copying: ${current}/${total}
@@ -515,8 +512,7 @@ scenes:
     btn:
       change_type: '🔄 Change pack type'
     created: |
-      ✅ Pack created: <a href="${link}">${title}</a>
-
+      ✅ "${title}" is ready
       Copying the stickers — I'll let you know when it's done.
   original:
     enter: |
@@ -537,10 +533,8 @@ scenes:
   rename:
     enter_name: |
       New title for <a href="${link}">${title}</a>:
-    success: |
-      ✅ Renamed: <a href="${link}">${title}</a>
-    boost_notice: |
-      Boost removes "${titleSuffix}" → /donate
+    success: "✅ Renamed"
+    cut: "The title was cut to ${max} characters."
   packAbout:
     enter: |
       <b>🔎 Sticker info</b>
@@ -665,22 +659,13 @@ scenes:
   frame:
     no_sticker_set: |
       You haven't selected a pack yet. Select one with /packs and run the command again.
-    select_type: |
-      <a href="${example}">&#8203;</a><b>Choose the sticker shape:</b>
-
-      <code>lite</code> — minimal rounding
-      <code>medium</code> — slightly rounded corners
-      <code>rounded</code> — fully rounded corners
-      <code>square</code> — sharp corners (no rounding)
-      <code>circle</code> — circular sticker
-
-      <i>You can change the shape anytime with /frame</i>
+    select_type: "<a href=\"${example}\">&#8203;</a><b>Choose the sticker shape</b>"
     types:
-      lite: '1. Lite'
-      medium: '2. Medium'
-      rounded: '3. Rounded'
-      square: '4. Square'
-      circle: '5. Circle'
+      lite: "Barely rounded"
+      medium: "Rounded"
+      rounded: "Very rounded"
+      square: "Square"
+      circle: "Circle"
     selected: |
       <b>Selected shape:</b> ${type}
   photoClear:

@@ -1,0 +1,23 @@
+{
+  "callback.pack.btn.search_gif": null,
+  "callback.pack.btn.boost_on": "⚡ Boost ✓",
+  "callback.pack.btn.catalog": "🗂 Catalog",
+  "callback.pack.btn.manage": "⚙️ Manage",
+  "callback.pack.answerCbQuer.boosted": "Boost is on",
+  "cmd.packs.types.shared": "Shared",
+  "cmd.packs.empty": "No packs yet.",
+  "cmd.emoji.info": "Send <code>/emoji 🌟</code> and new stickers get 🌟.",
+  "scenes.new_pack.ok": "✅ \"${title}\" is ready\nSend a photo, video, or sticker to add it.",
+  "scenes.new_pack.ok_held": "✅ \"${title}\" is ready",
+  "scenes.new_pack.custom_link_on": null,
+  "scenes.copy.created": "✅ \"${title}\" is ready\nCopying the stickers — I'll let you know when it's done.",
+  "scenes.frame.select_type": "<a href=\"${example}\">&#8203;</a><b>Choose the sticker shape</b>",
+  "scenes.frame.types.lite": "Barely rounded",
+  "scenes.frame.types.medium": "Rounded",
+  "scenes.frame.types.rounded": "Very rounded",
+  "scenes.frame.types.square": "Square",
+  "scenes.frame.types.circle": "Circle",
+  "scenes.rename.success": "✅ Renamed",
+  "scenes.rename.cut": "The title was cut to ${max} characters.",
+  "scenes.rename.boost_notice": null
+}

@@ -1,5 +1,4 @@
 const emojiRegex = require('emoji-regex')
-const { sendBanner } = require('../banners')
 const coedit = require('../utils/coedit')
 
 // The selected pack can belong to somebody else (a co-edit link, /public).
@@ -33,7 +32,7 @@ module.exports = async (ctx) => {
       })
     }
   } else {
-    await sendBanner(ctx, 'emoji', ctx.i18n.t('cmd.emoji.info'), {
+    await ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.info'), {
       reply_to_message_id: ctx.message.message_id,
       allow_sending_without_reply: true
     })

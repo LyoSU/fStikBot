@@ -6,6 +6,7 @@ const {
   substrUnicode
 } = require('../utils')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { buildPackMenu } = require('../handlers/pack-menu')
 
 const packRename = new Scene('packRename')
 
@@ -41,6 +42,7 @@ packRename.enter(async (ctx) => {
   // the one being renamed — and, if that write didn't persist before the next
   // update, renamed the previously selected pack instead.
   ctx.session.scene = { ...(ctx.session.scene || {}), rename: { id: String(stickerSet._id) } }
+  await ctx.answerCbQuery().catch(() => {})
 
   await ctx.replyWithHTML(ctx.i18n.t('scenes.rename.enter_name', {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),
@@ -68,10 +70,9 @@ packRename.on('text', async (ctx) => {
   const charTitleMax = stickerSet.boost ? ctx.config.premiumCharTitleMax : ctx.config.charTitleMax
 
   let newTitle = ctx.message.text
+  const cut = countUncodeChars(newTitle) > charTitleMax
 
-  if (countUncodeChars(newTitle) > charTitleMax) {
-    newTitle = substrUnicode(newTitle, 0, charTitleMax)
-  }
+  if (cut) newTitle = substrUnicode(newTitle, 0, charTitleMax)
 
   newTitle += titleSuffix
 
@@ -97,19 +98,23 @@ packRename.on('text', async (ctx) => {
   stickerSet.contentUpdatedAt = new Date()
   await stickerSet.save()
 
-  const text = ctx.i18n.t('scenes.rename.success', {
-    title: escapeHTML(stripBotSuffix(stickerSet.title)),
-    link: linkFor(ctx, stickerSet)
-  }) + (titleSuffix
-    ? ('\n' + ctx.i18n.t('scenes.rename.boost_notice', {
-        titleSuffix: escapeHTML(titleSuffix)
-      }))
-    : '')
-
   await ctx.scene.leave()
-  return ctx.replyWithHTML(text, {
+
+  // Back to the pack's card, with the new title in it. A title cut to the
+  // limit says so — it used to be cut without a word.
+  let notice = ctx.i18n.t('scenes.rename.success')
+  if (cut) notice += '\n' + ctx.i18n.t('scenes.rename.cut', { max: charTitleMax })
+  const { text, extra } = await buildPackMenu(ctx, stickerSet, { notice })
+
+  // One message does both: sent with the reply keyboard removed (a message
+  // can't carry both kinds of keyboard), then given the card's buttons.
+  const message = await ctx.replyWithHTML(text, {
+    disable_web_page_preview: true,
     reply_markup: Markup.removeKeyboard()
   })
+  await ctx.telegram.editMessageReplyMarkup(message.chat.id, message.message_id, null, extra.reply_markup)
+    .catch(() => {})
+  return message
 })
 
 module.exports = packRename

@@ -1,0 +1,23 @@
+{
+  "callback.pack.btn.search_gif": null,
+  "callback.pack.btn.boost_on": "⚡ Буст ✓",
+  "callback.pack.btn.catalog": "🗂 Каталог",
+  "callback.pack.btn.manage": "⚙️ Керувати",
+  "callback.pack.answerCbQuer.boosted": "Буст уже діє",
+  "cmd.packs.types.shared": "Спільні",
+  "cmd.packs.empty": "Паків поки немає.",
+  "cmd.emoji.info": "Надішли <code>/emoji 🌟</code> — і нові стікери отримають 🌟.",
+  "scenes.new_pack.ok": "✅ Пак «${title}» готовий\nНадішли фото, відео або стікер, щоб додати.",
+  "scenes.new_pack.ok_held": "✅ Пак «${title}» готовий",
+  "scenes.new_pack.custom_link_on": null,
+  "scenes.copy.created": "✅ Пак «${title}» готовий\nКопіюю стікери — повідомлю, коли закінчу.",
+  "scenes.frame.select_type": "<a href=\"${example}\">&#8203;</a><b>Вибери форму стікерів</b>",
+  "scenes.frame.types.lite": "Ледь округлі",
+  "scenes.frame.types.medium": "Округлі",
+  "scenes.frame.types.rounded": "Дуже округлі",
+  "scenes.frame.types.square": "Квадратні",
+  "scenes.frame.types.circle": "Круглі",
+  "scenes.rename.success": "✅ Перейменовано",
+  "scenes.rename.cut": "Назву скорочено до ${max} символів.",
+  "scenes.rename.boost_notice": null
+}

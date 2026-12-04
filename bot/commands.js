@@ -6,7 +6,7 @@ const sendStickerAsDocument = require('../utils/send-sticker-as-document')
 const escapeHTML = require('../utils/html-escape')
 const autoPackTitle = require('../utils/auto-pack-title')
 const { selectPack, flushPendingStickers } = require('../handlers/sticker')
-const { sendPackMenu } = require('../handlers/pack-menu')
+const { sendPackMenu, actions: packMenuActions } = require('../handlers/pack-menu')
 const { formatOwnerPacks } = require('../utils/owner-packs')
 
 // Pack links: `t.me/addstickers/<name>` or `t.me/addemoji/<name>`. `[^\s/?#]+`
@@ -302,6 +302,7 @@ module.exports = (bot, privateMessage, {
   // Donate (Stars) + boost + coedit
   bot.use(handleDonate)
   privateMessage.use(handleBoostPack)
+  privateMessage.use(packMenuActions)
   privateMessage.use(handleCoedit)
 
   // Inline queries (packs or GIFs)

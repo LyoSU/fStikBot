@@ -18,7 +18,6 @@ const { humanizeTelegramError } = require('../utils/telegram-error')
 const { runInCopyScope } = require('../utils/retry-api')
 const { buildSeedPlan, isFileRejectionError, stickerFormatOf, emojiListOf } = require('../utils/file-id-reuse')
 const { removePlaceholderIfPending } = require('../utils/placeholder')
-const { sendPackMenu } = require('../handlers/pack-menu')
 const { flushPendingStickers, hasPending, holdForNewPack } = require('../handlers/sticker')
 const log = require('../utils/logger').scope('pack-new')
 const metrics = require('../utils/metrics')
@@ -144,12 +143,11 @@ const replyTo = (ctx) => ({
   allow_sending_without_reply: true
 })
 
-// A reply keyboard can only be removed by a message; one that disappears
-// right away leaves just the menu that follows it.
-const removeReplyKeyboard = async (ctx) => {
-  const message = await ctx.reply('👌', { reply_markup: { remove_keyboard: true } }).catch(() => null)
-  if (message) await ctx.telegram.deleteMessage(ctx.chat.id, message.message_id).catch(() => {})
-}
+// A reply keyboard can only be removed by a message. The wizard's keyboard
+// goes with the "⏳" that every pack creation starts with (startWaitMessage);
+// before that point, the message that ends the wizard removes it itself.
+// There used to be a "👌" sent and deleted just for this.
+const removeKeyboard = { reply_markup: { remove_keyboard: true } }
 
 // Everything after the first slow call may run when the user has already moved
 // on (/cancel, another command or a new wizard replace session.scene), so the
@@ -164,7 +162,6 @@ const holdOrNext = (ctx, next) => (holdFile(ctx) ? undefined : next())
 const abandon = async (ctx, newPack) => {
   if (wizardOf(ctx) !== newPack) return
   ctx.session.scene = {}
-  await removeReplyKeyboard(ctx)
   return ctx.scene.leave()
 }
 
@@ -273,7 +270,7 @@ newPackTitle.enter(async (ctx) => {
   }
 
   const keyboard = suggestions.map((name) => [name])
-  if (!newPack.inline) keyboard.push([ctx.i18n.t('scenes.new_pack.btn.custom_link')])
+  if (!newPack.inline && !newPack.name) keyboard.push([ctx.i18n.t('scenes.new_pack.btn.custom_link')])
   if (copyPack) keyboard.push([ctx.i18n.t('scenes.copy.btn.change_type')])
   keyboard.push([cancelButton(ctx)])
 
@@ -283,10 +280,11 @@ newPackTitle.enter(async (ctx) => {
   })
 })
 
+// The address is asked right away and the title after it: a "send the title
+// first, then I'll ask for the address" message used to sit in between.
 newPackTitle.hears(match('scenes.new_pack.btn.custom_link'), (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
-  ctx.session.scene.newPack.wantsCustomName = true
-  return ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.custom_link_on'))
+  return ctx.scene.enter('newPackName')
 })
 
 newPackTitle.hears(match('scenes.copy.btn.change_type'), (ctx) => {
@@ -305,7 +303,6 @@ newPackTitle.on('text', async (ctx) => {
   }
   newPack.title = title
 
-  if (newPack.wantsCustomName) return ctx.scene.enter('newPackName')
   return ctx.scene.enter('newPackConfirm')
 })
 
@@ -313,16 +310,27 @@ newPackTitle.on('message', holdOrNext)
 
 const newPackName = new Scene('newPackName')
 
-newPackName.enter((ctx) => ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.pack_name'), {
-  ...replyTo(ctx),
-  disable_web_page_preview: true,
-  reply_markup: Markup.keyboard([[cancelButton(ctx)]]).resize()
-}))
+// Entered with { error } when Telegram refused an address: a refused address
+// the user typed gets just the reason — one message, the rules are known by
+// then. Refused generated addresses also get the rules.
+newPackName.enter((ctx) => {
+  const { error } = ctx.scene.state || {}
+  const ownName = !!ctx.session.scene?.newPack?.name
+  let text = ctx.i18n.t('scenes.new_pack.pack_name')
+  if (error) text = ownName ? ctx.i18n.t(error) : `${ctx.i18n.t(error)}\n\n${text}`
+
+  return ctx.replyWithHTML(text, {
+    ...replyTo(ctx),
+    disable_web_page_preview: true,
+    reply_markup: Markup.keyboard([[cancelButton(ctx)]]).resize()
+  })
+})
 
 newPackName.on('text', (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.enter('newPack')
-  ctx.session.scene.newPack.name = ctx.message.text
-  return ctx.scene.enter('newPackConfirm')
+  const { newPack } = ctx.session.scene
+  newPack.name = ctx.message.text
+  return ctx.scene.enter(newPack.title ? 'newPackConfirm' : 'newPackTitle')
 })
 
 newPackName.on('message', holdOrNext)
@@ -381,9 +389,8 @@ const handleCreateError = async (ctx, error, { customName, newPack }) => {
     const key = /invalid/i.test(description)
       ? 'scenes.new_pack.error.telegram.name_invalid'
       : 'scenes.new_pack.error.telegram.name_occupied'
-    await ctx.replyWithHTML(ctx.i18n.t(key), replyTo(ctx))
-    // Even the generated names were refused — let the user pick one.
-    return ctx.scene.enter('newPackName')
+    // A refused own address, or even the generated ones — let the user pick one.
+    return ctx.scene.enter('newPackName', { error: key })
   }
 
   await ctx.replyWithHTML(humanizeTelegramError(ctx, error), replyTo(ctx))
@@ -557,6 +564,29 @@ const uploadSeed = async (ctx, copyPack, packType) => {
   return { stickers, attempted: batch.length, reupload }
 }
 
+// "✅ Pack «X» is ready" — not the whole pack menu: one button opens the pack,
+// one opens its menu (pack_menu:<id>, edited in place). With files already
+// waiting, "send a photo to add" is old news: they're added right after this.
+const createdCard = (ctx, stickerSet, { copy, held, removeKeyboard: remove }) => {
+  const key = copy ? 'scenes.copy.created' : held ? 'scenes.new_pack.ok_held' : 'scenes.new_pack.ok'
+  const text = ctx.i18n.t(key, {
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
+    link: packLink(stickerSet)
+  })
+  if (remove) return [text, removeKeyboard]
+
+  const open = stickerSet.inline
+    ? Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
+    : Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(stickerSet)}`)
+  return [text, {
+    disable_web_page_preview: true,
+    reply_markup: Markup.inlineKeyboard([[
+      open,
+      Markup.callbackButton(ctx.i18n.t('callback.pack.btn.manage'), `pack_menu:${stickerSet.id}`)
+    ]])
+  }]
+}
+
 const newPackConfirm = new Scene('newPackConfirm')
 
 newPackConfirm.enter(async (ctx) => {
@@ -588,14 +618,10 @@ newPackConfirm.enter(async (ctx) => {
       ctx.session.userInfo.inlineStickerSet = existingInline
       ctx.session.userInfo.inlineType = 'packs'
 
-      await removeReplyKeyboard(ctx)
+      // The text says how to use it; the message also takes the keyboard away.
       await ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.error.inline_exists', {
         title: escapeHTML(stripBotSuffix(existingInline.title))
-      }), {
-        reply_markup: Markup.inlineKeyboard([
-          Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
-        ])
-      })
+      }), removeKeyboard)
 
       ctx.session.scene = {}
       return ctx.scene.leave()
@@ -608,10 +634,7 @@ newPackConfirm.enter(async (ctx) => {
     names = [`inline_${ctx.from.id}`]
   } else if (customName) {
     const name = fitName(normalizeName(newPack.name), nameSuffix)
-    if (!name) {
-      await ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.error.telegram.name_invalid'), replyTo(ctx))
-      return ctx.scene.enter('newPackName')
-    }
+    if (!name) return ctx.scene.enter('newPackName', { error: 'scenes.new_pack.error.telegram.name_invalid' })
     names = [name + nameSuffix]
   } else {
     names = autoNameCandidates(newPack.title, nameSuffix)
@@ -621,7 +644,9 @@ newPackConfirm.enter(async (ctx) => {
   if (copyPack && copyPack.sticker_type !== packType) {
     charged = await chargeCopy(ctx)
     if (!charged) {
-      await ctx.replyWithHTML(ctx.i18n.t('scenes.boost.error.not_enough_credits'), { reply_markup: buyCreditsKeyboard(ctx) })
+      // Before any "⏳": this message takes the keyboard away. The text links
+      // to /donate, so the buy button isn't needed for this rare race.
+      await ctx.replyWithHTML(ctx.i18n.t('scenes.boost.error.not_enough_credits'), removeKeyboard)
       return abandon(ctx, newPack)
     }
   }
@@ -708,19 +733,13 @@ newPackConfirm.enter(async (ctx) => {
     ctx.session.userInfo.inlineType = 'packs'
   }
 
-  // The one-tap pack (quick_pack) never showed a reply keyboard.
-  if (isCurrent() && !newPack.quick) await removeReplyKeyboard(ctx)
-  // With files already waiting, "send a photo to add" is old news: they're
-  // being added right after this.
-  const createdKey = copyPack
-    ? 'scenes.copy.created'
-    : hasPending(ctx) ? 'scenes.new_pack.ok_held' : 'scenes.new_pack.ok'
-  await sendPackMenu(ctx, userStickerSet, {
-    text: ctx.i18n.t(createdKey, {
-      title: escapeHTML(stripBotSuffix(userStickerSet.title)),
-      link: packLink(userStickerSet)
-    })
-  })
+  await ctx.replyWithHTML(...createdCard(ctx, userStickerSet, {
+    copy: !!copyPack,
+    held: hasPending(ctx),
+    // An inline pack is made without a "⏳", which took the keyboard away for
+    // the rest; the one-tap pack (quick_pack) never showed one.
+    removeKeyboard: inline && isCurrent() && !newPack.quick
+  }))
 
   // The wizard is done — unless the user already moved on to something else.
   if (isCurrent()) {

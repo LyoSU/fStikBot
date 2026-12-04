@@ -94,9 +94,8 @@ cmd:
       regular: Стікери
       custom_emoji: Емодзі
       inline: Інлайн
-      shared: '👥 Спільні'
-    empty: |
-      Паків поки немає. Створи перший → /new
+      shared: "Спільні"
+    empty: "Паків поки немає."
     inline_title: Інлайн-пак
     select_group_pack_info: |
       <b>📁 Вибір паку</b>
@@ -111,10 +110,7 @@ cmd:
     hidden_empty: 'Прихованих паків тут немає.'
     group_admin_only: 'Вибрати пак для групи можуть лише адміністратори.'
   emoji:
-    info: |
-      Щоб змінити стандартний емодзі для поточного паку, надішли <code>/emoji</code> та потрібний емодзі через пробіл
-
-      Наприклад — <code>/emoji 🌟</code>
+    info: "Надішли <code>/emoji 🌟</code> — і нові стікери отримають 🌟."
     no_pack_selected: |
       Спочатку вибери пак через /packs — потім /emoji 🌟
     done: Емодзі змінено.
@@ -269,6 +265,7 @@ callback:
       not_owner: Це не твій пак
       hidden: Пак приховано
       restored: Пак відновлено
+      boosted: "Буст уже діє"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -287,7 +284,6 @@ callback:
       boost: '⚡ Буст'
       frame: '🖼 Форма'
       rename: '✏️ Перейменувати'
-      search_gif: '🔎 Пошук GIF'
       coedit: '👥 Спільний доступ'
       open_studio: '🎨 Відкрити в Студії'
       catalog_add: '🗂 Додати до каталогу'
@@ -297,6 +293,9 @@ callback:
       catalog_open: '📂 Відкрити в каталозі'
       mosaic: '🧩 Мозаїка'
       send_to_chat: "↪ Надіслати в чат"
+      boost_on: "⚡ Буст ✓"
+      catalog: "🗂 Каталог"
+      manage: "⚙️ Керувати"
     error:
       restore: |
         Не вдалося відновити пак.
@@ -456,10 +455,9 @@ scenes:
       <b>Адреса паку</b>
 
       Лише латинські літери, цифри та <code>_</code>. Наприклад: t.me/addstickers/<u>MyStickers</u>
-    ok_held: '✅ Пак створено: <a href="${link}">${title}</a>'
+    ok_held: "✅ Пак «${title}» готовий"
     ok: |
-      ✅ Пак створено: <a href="${link}">${title}</a>
-
+      ✅ Пак «${title}» готовий
       Надішли фото, відео або стікер, щоб додати.
     error:
       inline_exists: |
@@ -476,7 +474,6 @@ scenes:
           Спробуй пізніше.
     btn:
       custom_link: '🔗 Своя адреса паку'
-    custom_link_on: 'Добре — надішли назву, а потім я запитаю адресу.'
   copy:
     progress: |
       ⏳ Копіюю: ${current}/${total}
@@ -515,8 +512,7 @@ scenes:
     btn:
       change_type: '🔄 Змінити тип паку'
     created: |
-      ✅ Пак створено: <a href="${link}">${title}</a>
-
+      ✅ Пак «${title}» готовий
       Копіюю стікери — повідомлю, коли закінчу.
   original:
     enter: |
@@ -537,10 +533,8 @@ scenes:
   rename:
     enter_name: |
       Нова назва для <a href="${link}">${title}</a>:
-    success: |
-      ✅ Перейменовано: <a href="${link}">${title}</a>
-    boost_notice: |
-      Буст прибере "${titleSuffix}" → /donate
+    success: "✅ Перейменовано"
+    cut: "Назву скорочено до ${max} символів."
   packAbout:
     enter: |
       <b>🔎 Чий стікер</b>
@@ -665,22 +659,13 @@ scenes:
   frame:
     no_sticker_set: |
       Ти ще не вибрав пак. Вибери його через /packs і повтори команду.
-    select_type: |
-      <a href="${example}">&#8203;</a><b>Вибери форму стікера:</b>
-
-      <code>lite</code> — майже без заокруглення
-      <code>medium</code> — злегка заокруглені кути
-      <code>rounded</code> — помітно заокруглені кути
-      <code>square</code> — прямі кути без заокруглення
-      <code>circle</code> — форма кола
-
-      <i>Змінити форму можна командою /frame</i>
+    select_type: "<a href=\"${example}\">&#8203;</a><b>Вибери форму стікерів</b>"
     types:
-      lite: '1. Легка'
-      medium: '2. Середня'
-      rounded: '3. Заокруглена'
-      square: '4. Квадратна'
-      circle: '5. Кругла'
+      lite: "Ледь округлі"
+      medium: "Округлі"
+      rounded: "Дуже округлі"
+      square: "Квадратні"
+      circle: "Круглі"
     selected: |
       <b>Вибрано форму стікера:</b> ${type}
   photoClear:
