@@ -1,10 +1,9 @@
 const { replyOrEditBanner } = require('../banners')
 
-// /catalog, the "Catalog" button on /start and the "catalog" start payload.
+// /catalog, the "catalog" start payload and catalog/search_catalog buttons
+// left on old messages.
 module.exports = async (ctx) => {
-  const caption = ctx.i18n.t(ctx.callbackQuery?.data === 'search_catalog' ? 'cmd.start.search_catalog' : 'cmd.start.catalog')
-
-  await replyOrEditBanner(ctx, 'catalog', caption, {
+  await replyOrEditBanner(ctx, 'catalog', ctx.i18n.t('cmd.start.catalog'), {
     reply_markup: {
       inline_keyboard: [
         [{ text: ctx.i18n.t('cmd.start.btn.catalog'), url: ctx.config.catalogUrl }],

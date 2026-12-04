@@ -85,7 +85,10 @@ async function syncOneLocale (bot, i18n, localeName, enDescriptionLong, enDescri
     { command: 'round', description: i18n.t(localeName, 'cmd.start.commands.round') },
     { command: 'original', description: i18n.t(localeName, 'cmd.start.commands.original') },
     { command: 'donate', description: i18n.t(localeName, 'cmd.start.commands.donate') },
-    { command: 'lang', description: i18n.t(localeName, 'cmd.start.commands.lang') }
+    { command: 'lang', description: i18n.t(localeName, 'cmd.start.commands.lang') },
+    // Moved here from the /start keyboard.
+    { command: 'group', description: i18n.t(localeName, 'cmd.start.commands.add_to_group') },
+    { command: 'help', description: i18n.t(localeName, 'cmd.start.commands.guide') }
   ]
 
   const myCommandsInPrivate = await bot.telegram.callApi('getMyCommands', {

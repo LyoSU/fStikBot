@@ -1,8 +1,7 @@
 const fs = require('fs')
 const path = require('path')
 const Markup = require('telegraf/markup')
-const handleStart = require('./start')
-const { sendBanner } = require('../banners')
+const { replyOrEditBanner } = require('../banners')
 
 const LOCALES_DIR = path.resolve(__dirname, '../locales')
 
@@ -19,25 +18,28 @@ for (const fileName of fs.readdirSync(LOCALES_DIR)) {
   }
 }
 
+// The current language carries a ✓. Picking one edits this same message:
+// the text switches to the new language and the ✓ moves; nothing new is sent.
+const picker = (current) => Markup.inlineKeyboard(
+  Object.keys(locales).map((key) => Markup.callbackButton(
+    (key === current ? '✓ ' : '') + locales[key].flag,
+    `set_language:${key}`
+  )),
+  { columns: 2 }
+)
+
 module.exports = async (ctx) => {
-  if (ctx.updateType === 'callback_query' && ctx.match[1] !== 'null') {
-    if (locales[ctx.match[1]]) {
-      await ctx.answerCbQuery(locales[ctx.match[1]].flag)
+  if (ctx.updateType === 'callback_query') {
+    const locale = ctx.match[1]
+    if (!locales[locale]) return ctx.answerCbQuery().catch(() => {})
 
-      ctx.session.userInfo.locale = ctx.match[1]
-      ctx.session.userInfo.localeChosen = true
-      ctx.i18n.locale(ctx.match[1])
-      await handleStart(ctx)
-    }
-  } else {
-    const button = []
-
-    Object.keys(locales).forEach((key) => {
-      button.push(Markup.callbackButton(locales[key].flag, `set_language:${key}`))
-    })
-
-    await sendBanner(ctx, 'language', ctx.i18n.t('cmd.lang.choose'), {
-      reply_markup: Markup.inlineKeyboard(button, { columns: 2 })
-    })
+    await ctx.answerCbQuery(locales[locale].flag).catch(() => {})
+    ctx.session.userInfo.locale = locale
+    ctx.session.userInfo.localeChosen = true
+    ctx.i18n.locale(locale)
   }
+
+  await replyOrEditBanner(ctx, 'language', ctx.i18n.t('cmd.lang.choose'), {
+    reply_markup: picker(ctx.i18n.locale())
+  })
 }
