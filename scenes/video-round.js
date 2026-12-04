@@ -1,5 +1,4 @@
 const Scene = require('telegraf/scenes/base')
-const { showGramAds } = require('../utils')
 const { videoNoteQueue } = require('../utils/queues')
 const { runQueueJob } = require('../utils/queue-job')
 const { doneKeyboard } = require('../utils/scene-exit')
@@ -46,11 +45,8 @@ const queuePosition = async (jobId) => {
 }
 
 async function processVideo (ctx, fileUrl) {
+  // No ads here: a tool's result is what the person came for.
   ctx.replyWithChatAction('record_video_note').catch(() => {})
-
-  if (ctx.session.userInfo?.locale === 'ru' && !ctx.session.userInfo?.stickerSet?.boost) {
-    showGramAds(ctx.chat.id)
-  }
 
   const replyTo = { reply_to_message_id: ctx.message.message_id, allow_sending_without_reply: true }
   let progress = null
@@ -87,7 +83,7 @@ async function processVideo (ctx, fileUrl) {
     ...replyTo,
     // The circle can go straight into the selected pack as a round video sticker.
     reply_markup: {
-      inline_keyboard: [[{ text: ctx.i18n.t('callback.sticker.btn.add_to_pack'), callback_data: 'add_sticker' }]]
+      inline_keyboard: [[{ text: ctx.i18n.t('callback.sticker.btn.add_to_pack'), callback_data: 'add_sticker', style: 'primary' }]]
     }
   }).catch((err) => {
     const key = err.message?.includes('VOICE_MESSAGES_FORBIDDEN') ? 'scenes.videoRound.forbidden' : 'scenes.videoRound.error'

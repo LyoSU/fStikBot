@@ -10,7 +10,7 @@ const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
 const packLink = require('../utils/pack-link')
 const escapeHTML = require('../utils/html-escape')
-const { telegramApi, showGramAds } = require('../utils')
+const { telegramApi } = require('../utils')
 const decodeStickerSetId = require('../utils/decode-sticker-set-id')
 const { formatOwnerPacks, packList } = require('../utils/owner-packs')
 const sendStickerAsDocument = require('../utils/send-sticker-as-document')
@@ -41,15 +41,8 @@ const allPacksButton = (ctx, ownerId, count, skip) => Markup.callbackButton(
   `about_packs:${ownerId}:${skip}`
 )
 
-const maybeAds = (ctx) => {
-  if (ctx.session.userInfo?.locale === 'ru' && !ctx.session.userInfo?.stickerSet?.boost) {
-    showGramAds(ctx.chat.id)
-  }
-}
-
 // "Whose packs are these?" for a user picked via request_users or a forward.
 const replyWithUserPacks = async (ctx, user) => {
-  maybeAds(ctx)
   const links = visiblePackLinks(ctx, await ownerPacks(ctx, user.id), user.id)
   const name = escapeHTML(user.first_name || '') || ctx.i18n.t('userAbout.unnamed')
 
@@ -162,8 +155,6 @@ const replyWithStickerCard = async (ctx, sticker) => {
       ...Markup.inlineKeyboard([[fileButton(ctx)]]).extra()
     })
   }
-
-  maybeAds(ctx)
 
   const [setInfo, stickerSet, copy] = await Promise.all([
     ctx.telegram.getStickerSet(sticker.set_name).catch(() => null),

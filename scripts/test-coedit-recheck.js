@@ -58,6 +58,41 @@ const PACK = { _id: 'p1', owner: 'u-owner', passcode: 'abc', editors: [] }
     assert.strictEqual(await coedit.canStillAdd(db, 'p1', 999), true)
   })
 
+  // Removed by the owner: the current link must not let them back in.
+  const updateRecorder = () => {
+    const calls = []
+    return {
+      calls,
+      db: {
+        StickerSet: { updateOne: async (query, update) => { calls.push({ query, update }); return { modifiedCount: 1 } } },
+        User: { updateOne: async () => ({}) }
+      }
+    }
+  }
+
+  await test('removing by the owner remembers the member; leaving does not', async () => {
+    const { calls, db } = updateRecorder()
+    await coedit.removeMember(db, 'p1', 'u2', { block: true })
+    assert.deepStrictEqual(calls[0].update.$addToSet, { 'coedit.removed': 'u2' })
+    await coedit.removeMember(db, 'p1', 'u3')
+    assert.strictEqual(calls[1].update.$addToSet, undefined)
+  })
+
+  await test('joining skips users removed under the current link', async () => {
+    const { calls, db } = updateRecorder()
+    await coedit.addMember(db, 'p1', { id: 202, first_name: 'T' }, 'u2', 'editor')
+    assert.deepStrictEqual(calls[0].query['coedit.removed'], { $ne: 'u2' })
+    assert.strictEqual(coedit.isRemoved({ coedit: { removed: ['u2'] } }, 'u2'), true)
+    assert.strictEqual(coedit.isRemoved({ coedit: { removed: ['u2'] } }, 'u3'), false)
+    assert.strictEqual(coedit.isRemoved({}, 'u2'), false)
+  })
+
+  await test('a new link forgets who was removed', async () => {
+    const pack = { coedit: { removed: ['u2'] } }
+    coedit.forgetRemoved(pack)
+    assert.deepStrictEqual(pack.coedit.removed, [])
+  })
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) process.exit(1)
   console.log('coedit recheck test OK')
