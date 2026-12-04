@@ -1,9 +1,0 @@
-{
-  "description.long": "Send a photo, video or GIF — I'll turn it into a sticker or emoji.",
-  "description.short": "Stickers and emoji from photos, videos and GIFs. 🇺🇦",
-  "cmd.lang.choose": "🌐 Choose your language",
-  "cmd.start.add_to_group": "Add me to a group — there, reply /ss to a photo to make a sticker.",
-  "cmd.start.search_catalog": null,
-  "cmd.start.commands.search_catalog": null,
-  "cmd.start.commands.info": null
-}
