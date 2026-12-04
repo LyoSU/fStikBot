@@ -14,25 +14,24 @@ cmd:
       Сәлем, ${groupTitle}! Мен стикерлер мен эмоджи жасаймын.
 
       Топ жинағына стикер қосу үшін фотоға, бейнеге, GIF-ке немесе стикерге жауап ретінде /ss жібер.
-    catalog: "<b>🔍 Стикерлер каталогы</b>"
+    catalog: "<b>🗂 Стикерлер каталогы</b>"
     commands:
       ss: '➕ Топ жинағына қосу'
-      start: '📜 Мәзір'
       packs: '📁 Жинақтарым'
       new: '➕ Жаңа жинақ'
-      catalog: '🌐 Каталог'
+      catalog: "🗂 Каталог"
       publish: '📤 Жариялау'
       original: "🔎 Стикер туралы"
       round: '⭕ Дөңгелек бейне'
       clear: '✂️ Фонды жою'
       lang: '🌐 Тіл'
-      donate: '⭐ Қолдау'
+      donate: "⭐ Қолдау"
       add_to_group: '👥 Топқа қосу'
       guide: '❓ Көмек'
+      delete: "🗑 Стикерді жою"
     btn:
       new: '➕ Жаңа жинақ'
-      catalog: '🔍 Каталог'
-      catalog_app: '📱 Android-ке жүктеу'
+      catalog: "🗂 Каталогты ашу"
     hint: 'Фото, бейне, GIF немесе стикер жібер — <a href="${link}">${title}</a> жинағына қосамын.'
     hello: "Сәлем, ${name}!"
     add_to_group: "Мені топқа қос — онда фотоға /ss деп жауап берсең, стикер жасалады."
@@ -111,10 +110,10 @@ cmd:
     Толық саясат: https://telegra.ph/fStikBot-privacy-08-15 · сұрақтар — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 кредит = бір жинаққа Boost: жұрнақсыз, атау ${titleMaxBoost} таңбаға дейін, 35 с-қа дейінгі бейне, басымдық.
+    ⚡ 1 кредит = бір жинаққа Boost: атау «${titleSuffix}»-сыз және ${titleMaxBoost} таңбаға дейін, 35 с-қа дейінгі бейне, басымдық.
     <b>Баланс:</b> ${balance}
   invoice_title: "⚡ Boost кредиттері: ${amount}"
-  description: "1 кредит = бір жинаққа Boost: жұрнақсыз, ұзынырақ атау, 35 с-қа дейінгі бейне, басымдық."
+  description: "1 кредит = бір жинаққа Boost: « :: @fStikBot»-сыз ұзынырақ атау, 35 с-қа дейінгі бейне, басымдық."
   update: "✅ Кредиттер: +${amount}, баланс: ${balance}"
   error:
     already_donated: "Бұл төлем бұрын есептелген."
@@ -130,12 +129,9 @@ coedit:
     <b>👥 Бірлесіп өңдеу</b> <a href="${link}">${title}</a>
 
     Төмендегі батырмамен сілтемені жібер: оны ашқан адам жинаққа қосылады.
-
-    <b>Жаңа қатысушылар:</b> ${defaultRole}
-    <b>Қатысушылар:</b> ${count}
   btn:
     send: '📤 Сілтемені жіберу'
-    reset: '🔁 Жаңа сілтеме'
+    reset: "🔁 Жаңа сілтеме"
     activity: '🧾 Әрекеттер'
     default_role: '⚙️ Жаңалар: ${role}'
     clear: '🧹 Бәрін шығару'
@@ -155,7 +151,7 @@ coedit:
 
     <b>Рөлі:</b> ${role}
     <b>Қосылған күні:</b> ${date}
-    <b>Әрекеттер:</b> ${actions}
+    <b>30 күндегі әрекеттер:</b> ${actions}
   clear_confirm: |
     Барлық қатысушыны (${count}) <b>${title}</b> жинағынан шығарасың ба? Сілтеме де ауыстырылады.
   cleared: 'Барлығы шығарылды, сілтеме ауыстырылды.'
@@ -192,6 +188,7 @@ callback:
       hidden: Жинақ жасырылды
       restored: "Жинақ қайтарылды."
       boosted: "Boost қосулы тұр"
+      catalog_min: "Каталог — ${min} стикерден бастап, қазір ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ Қайтару"
       use_pack: "📦 Жинақты ашу"
       boost: '⚡ Бүст'
-      frame: '🖼 Пішін'
+      frame: "🖼 Стикер пішіні"
       rename: '✏️ Қайта атау'
       coedit: '👥 Бірлесіп өңдеу'
       open_studio: '🎨 Студияда ашу'
       catalog_add: '🗂 Каталогқа қосу'
-      catalog_edit: '📝 Каталогта өңдеу'
-      catalog_delete: '🗑 Каталогтан жою'
+      catalog_edit: "📝 Сипаттама мен тілдерді өзгерту"
+      catalog_delete: "Каталогтан алып тастау"
       catalog_share: '🔗 Бөлісу'
-      catalog_open: '📂 Каталогта ашу'
+      catalog_open: "🗂 Каталогта ашу"
       mosaic: '🧩 Мозаика'
       send_to_chat: "↪ Чатқа жіберу"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 Каталог"
+      catalog: "🗂 Каталогқа"
       manage: "⚙️ Басқару"
+      catalog_on: "🗂 Каталогта ✓"
+      catalog_return: "↩️ Каталогқа қайтару"
     error:
       restore: |
         Жинақты қалпына келтіру мүмкін емес.
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "барлығы"
           admins: "тек әкімшілер"
+    catalog_header: "<a href=\"${link}\">${title}</a> · каталогта"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · каталогтан алынды"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "Стикер табылмады."
   group_settings:
     title: "Топ жинағына кім стикер қосып, жоя алады:"
+    admin_only: "Құқықтарды тек әкімшілер өзгерте алады."
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "<a href=\"${link}\">${title}</a> жинағына қосып жатырмын."
       gone: "<b>${title}</b> жинағы Telegram-да енді жоқ."
       no_access: "<b>${title}</b> жинағына енді қолжетімділік жоқ."
+      btn_more: "Басқа жинақтар"
     full:
       text: "<a href=\"${link}\">${title}</a> жинағы толды."
       btn_next: "«${title}» жасау"
@@ -294,6 +297,7 @@ sticker:
       too_big: "Бейне тым үлкен: 15 МБ және 65 с дейін."
       queue_full: "⏳ Кезек толы. Осылар біткенше күт те, қалғанын жібер."
       invalid_file: "Бұл файлды өңдей алмадым. Басқасын жіберіп көр."
+      have_already_emoji: "Жинақта бар. Эмодзи жібер — өзгертемін."
     album_progress: "⏳ Қосып жатырмын: ${current}/${total}"
     album_done: '✅ ${total} ішінен ${added} файл <a href="${link}">${title}</a> жинағына қосылды'
     album_converting: "⏳ Тағы ${count} бейне өңделуде — дайын болғанда жауап беремін."
@@ -395,10 +399,11 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (стикерлер: ${count})"
     source: "🔁 <a href=\"${link}\">${title}</a> жинағынан көшірілген"
     author: "👤 Автор: ${mention}"
-    other_packs: "🎨 Автордың басқа жинақтары: ${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">Автордың</a> басқа жинақтары: ${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> жинағына Boost қосасың ба?
+      Атау «${titleSuffix}»-сыз және ${titleMaxBoost} таңбаға дейін, 35 с-қа дейінгі бейне, басымдық.
 
       <b>Бағасы:</b> 1 кредит
       <b>Баланс:</b> ${balance}
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 Тілдер"
       btn_description: "✏️ Сипаттама"
       btn_done: "Дайын"
-      btn_open: "Ашу ↗"
       done: "✅ «${title}» каталогта"
       saved: "✅ Сақталды"
     unpublish:
-      success: "Жинақ каталогтан алынды."
+      returned: "Жинақ қайтадан каталогта"
   delete_pack:
     enter: "⚠️ <a href=\"${link}\">${title}</a> біржола жойылсын ба?"
     confirm: Иә, жою
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>Таңдалған пішін түрі:</b> ${type}
   photoClear:
-    enter: |
-      Фото жібер — фонсыз PNG аласың.
-      <i>Фотоларыңа арналған модель:</i>
-    model:
-      ordinary: Кәдімгі — адамдардың фотосына
-      general: Жалпы — кез келген фотоға
-      anime: Аниме — аниме суреттеріне
-      birefnet_general: BirefNet — кез келген фотоға
+    enter: "✂️ Фото жібер — фонын алып тастаймын."
     error_timeout: "Уақытында өңдей алмадым. Қайталап көр."
     error_queue_disabled: |
       Бұл мүмкіндік уақытша қолжетімсіз. Кейінірек қайталап көр.
     not_image: 'Фото немесе суретті файл ретінде жібер (PNG, JPEG, WebP).'
+    retry: "↻ Басқа нұсқа"
   videoRound:
     enter: "⭕ Бейне жібер — дөңгелек бейнехат жасаймын."
     not_video: |
