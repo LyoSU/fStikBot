@@ -4,7 +4,7 @@
 const Composer = require('telegraf/composer')
 const escapeHTML = require('../utils/html-escape')
 const autoPackTitle = require('../utils/auto-pack-title')
-const { selectPack, flushPendingStickers } = require('../handlers/sticker')
+const { selectPack, flushPendingStickers, showMorePacks } = require('../handlers/sticker')
 const { sendPackMenu, actions: packMenuActions } = require('../handlers/pack-menu')
 const packAbout = require('../scenes/pack-about')
 const isServiceMessage = require('../utils/service-message')
@@ -197,6 +197,7 @@ module.exports = (bot, privateMessage, {
     await selectPack(ctx, pack)
     if (!flushPendingStickers(ctx, pack)) return sendPackMenu(ctx, pack)
   })
+  privateMessage.action(/^add_to:more$/, showMorePacks)
   // Offered after a few stickers from one pack (handlers/sticker.js).
   privateMessage.action(/^copy_offer$/, async (ctx) => {
     await ctx.answerCbQuery().catch(() => {})

@@ -165,6 +165,16 @@ test('a vanished pack or sticker reads the same as everywhere else', () => {
   assert.strictEqual(sticker.messageText, i18n.t('en', 'callback.sticker.error.not_found'))
 })
 
+test('"already in the pack" says an emoji changes it only to whoever may change it', () => {
+  const duplicate = { error: { type: 'duplicate', sticker: { fileUniqueId: 'u1' } } }
+  const owner = addStickerText(duplicate, 'uk', { emojiHint: true })
+  assert.strictEqual(owner.messageText, i18n.t('uk', 'sticker.add.error.have_already_emoji'))
+  assert.notStrictEqual(owner.messageText, 'sticker.add.error.have_already_emoji')
+  const other = addStickerText(duplicate, 'uk')
+  assert.strictEqual(other.messageText, i18n.t('uk', 'sticker.add.error.have_already'))
+  assert.strictEqual(JSON.stringify(owner.replyMarkup), JSON.stringify(other.replyMarkup), 'same buttons')
+})
+
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed > 0) process.exit(1)
 console.log('add-sticker-text test OK')

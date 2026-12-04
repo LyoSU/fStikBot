@@ -259,6 +259,7 @@ sticker:
       moved: "Adding to <a href=\"${link}\">${title}</a>."
       gone: "The pack <b>${title}</b> is no longer in Telegram."
       no_access: "You no longer have access to <b>${title}</b>."
+      btn_more: "Other packs"
     full:
       text: "<a href=\"${link}\">${title}</a> is full."
       btn_next: "Create “${title}”"
@@ -294,6 +295,7 @@ sticker:
       too_big: "The video is too big: up to 15 MB and 65 s."
       queue_full: "⏳ The queue is full. Wait for these, then send the rest."
       invalid_file: "Couldn't process this file. Try another one."
+      have_already_emoji: "Already in the pack. Send an emoji and I'll change it."
     album_progress: "⏳ Adding: ${current}/${total}"
     album_done: '✅ Added ${added} of ${total} to <a href="${link}">${title}</a>'
     album_converting: "⏳ ${count} more videos processing — I'll reply when they're ready."

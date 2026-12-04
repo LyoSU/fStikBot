@@ -51,3 +51,5 @@ composer.action(/^(news:close|start)$/, async (ctx) => {
 })
 
 module.exports = composer
+// GramAds wait for the same account age (handlers/sticker.js).
+module.exports.MIN_ACCOUNT_AGE_MS = MIN_ACCOUNT_AGE_MS

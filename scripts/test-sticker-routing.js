@@ -8,6 +8,7 @@ process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
 const assert = require('assert')
 const sticker = require('../handlers/sticker')
 const { routeHeld, rescue, noteForeignSticker } = sticker._test
+const { showMorePacks } = sticker
 const { freeTitle } = require('../utils/auto-pack-title')
 
 let passed = 0
@@ -26,14 +27,14 @@ async function test (name, fn) {
 
 const pack = (id, extra = {}) => ({ _id: id, id, name: `p${id}_by_bot`, title: `Pack ${id} :: @bot`, packType: 'regular', owner: 'u1', ...extra })
 
-const makeCtx = ({ packs = [], owned = false, setInfo = null } = {}) => {
+const makeCtx = ({ packs = [], owned = false, setInfo = null, from = { id: 7 } } = {}) => {
   const replies = []
   const updates = []
   const ctx = {
     replies,
     updates,
     chat: { id: 7, type: 'private' },
-    from: { id: 7 },
+    from,
     options: { username: 'bot' },
     config: { charTitleMax: 64 },
     i18n: { t: (key, vars) => `${key}${vars ? ' ' + JSON.stringify(vars) : ''}`, locale: () => 'en' },
@@ -61,7 +62,9 @@ const makeCtx = ({ packs = [], owned = false, setInfo = null } = {}) => {
       deleteMessage: async () => {}
     },
     replyWithHTML: async (text, extra) => { replies.push({ text, extra }); return { message_id: 1 } },
-    replyWithChatAction: async () => {}
+    replyWithChatAction: async () => {},
+    entered: [],
+    scene: { enter: async (id) => { ctx.entered.push({ id, newPack: { ...ctx.session.scene?.newPack } }) } }
   }
   return ctx
 }
@@ -76,10 +79,44 @@ const held = (ctx, id = 10) => {
 const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map((b) => b.callback_data)
 
 ;(async () => {
-  await test('no packs: the one-tap new pack is offered and the file stays held', async () => {
+  await test('the very first file: a sticker pack is made without a question', async () => {
+    const ctx = makeCtx({ from: { id: 7, first_name: 'Lina' } })
+    held(ctx)
+    await routeHeld(ctx, 10, { file: { stickerType: 'photo' } })
+    assert.strictEqual(ctx.replies.length, 0, 'no question')
+    assert.strictEqual(ctx.entered.length, 1)
+    assert.strictEqual(ctx.entered[0].id, 'newPackConfirm')
+    assert.strictEqual(ctx.entered[0].newPack.packType, 'regular')
+    assert.strictEqual(ctx.entered[0].newPack.quick, true)
+    assert.ok(ctx.entered[0].newPack.title.includes('scenes.new_pack.auto_title.regular'))
+    assert.strictEqual(ctx.session.pendingStickers.items.length, 1, 'held for the new pack')
+    assert.strictEqual(ctx.session.quickPackAt, 0, 'guard released')
+  })
+
+  await test('a second file while the first pack is being made waits for it', async () => {
     const ctx = makeCtx()
+    held(ctx, 11)
+    ctx.session.quickPackAt = Date.now()
+    const reactions = []
+    ctx.telegram.callApi = async (method, args) => { if (method === 'setMessageReaction') reactions.push(args) }
+    await routeHeld(ctx, 11)
+    assert.strictEqual(ctx.entered.length, 0, 'no second pack')
+    assert.strictEqual(ctx.replies.length, 0)
+    assert.strictEqual(ctx.session.pendingStickers.items[0].held, true)
+    assert.deepStrictEqual(reactions[0].reaction, [{ type: 'emoji', emoji: '👀' }])
+  })
+
+  await test('a custom emoji, or someone with hidden packs, still gets the question', async () => {
+    const emoji = makeCtx()
+    held(emoji)
+    await routeHeld(emoji, 10, { file: { type: 'custom_emoji' } })
+    assert.strictEqual(emoji.entered.length, 0)
+    assert.deepStrictEqual(buttons(emoji.replies[0]), ['quick_pack:regular', 'quick_pack:custom_emoji'])
+
+    const ctx = makeCtx({ owned: true })
     held(ctx)
     await routeHeld(ctx, 10)
+    assert.strictEqual(ctx.entered.length, 0)
     assert.strictEqual(ctx.replies.length, 1)
     assert.ok(ctx.replies[0].text.includes('sticker.add.no_pack.text'))
     assert.deepStrictEqual(buttons(ctx.replies[0]), ['quick_pack:regular', 'quick_pack:custom_emoji'])
@@ -108,8 +145,29 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     held(ctx)
     await routeHeld(ctx, 10, { file: { stickerType: 'photo' } })
     assert.ok(ctx.replies[0].text.includes('sticker.add.where.text'))
-    assert.deepStrictEqual(buttons(ctx.replies[0]), ['add_to:a', 'add_to:b', 'add_to:c', 'new_pack:null'])
+    assert.deepStrictEqual(buttons(ctx.replies[0]), ['add_to:a', 'add_to:b', 'add_to:c', 'quick_pack:regular'])
     assert.strictEqual(ctx.session.userInfo.stickerSet, null)
+  })
+
+  await test('more than three packs: [Other packs] [New pack] share the last row', async () => {
+    const ctx = makeCtx({ packs: [pack('a'), pack('b'), pack('c'), pack('d')] })
+    held(ctx)
+    await routeHeld(ctx, 10)
+    const rows = ctx.replies[0].extra.reply_markup.inline_keyboard
+    assert.strictEqual(rows.length, 4)
+    assert.deepStrictEqual(rows[3].map((b) => b.callback_data), ['add_to:more', 'quick_pack:regular'])
+  })
+
+  await test('"Other packs" lists more packs in place', async () => {
+    const many = 'abcdefgh'.split('').map((id) => pack(id))
+    const ctx = makeCtx({ packs: many })
+    held(ctx)
+    let edited = null
+    ctx.answerCbQuery = async () => {}
+    ctx.editMessageReplyMarkup = async (markup) => { edited = markup }
+    await showMorePacks(ctx)
+    const data = edited.inline_keyboard.flat().map((b) => b.callback_data)
+    assert.deepStrictEqual(data, [...many.map((p) => `add_to:${p.id}`), 'quick_pack:regular'])
   })
 
   await test('a custom emoji puts emoji packs first', async () => {
@@ -117,6 +175,20 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     held(ctx)
     await routeHeld(ctx, 10, { file: { type: 'custom_emoji' } })
     assert.deepStrictEqual(buttons(ctx.replies[0]).slice(0, 3), ['add_to:c', 'add_to:a', 'add_to:b'])
+  })
+
+  await test('a pack made for a held file: one reply says the pack is there, with the card\'s note', async () => {
+    const ctx = makeCtx()
+    held(ctx, 12)
+    const made = pack('n', { owner: 'u1' })
+    assert.strictEqual(sticker.flushPendingStickers(ctx, made, { created: { note: 'CUT' } }), true)
+    for (let i = 0; i < 20 && !ctx.replies.length; i++) await new Promise((resolve) => setTimeout(resolve, 10))
+    assert.strictEqual(ctx.replies.length, 1)
+    // The fake file meets itself as a duplicate: the pack is still announced.
+    assert.ok(ctx.replies[0].text.startsWith('scenes.new_pack.ok_held'))
+    assert.ok(ctx.replies[0].text.endsWith('CUT'))
+    // Its own buttons stay: they act on that sticker.
+    assert.ok(buttons(ctx.replies[0]).some((data) => data.startsWith('delete_sticker:')))
   })
 
   const telegramError = (description) => ({ error: { telegram: { description } } })

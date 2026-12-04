@@ -20,7 +20,9 @@ const metrics = require('../utils/metrics')
 const { failureReason } = require('../utils/failure-reason')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
-const { freeTitle, stripBotSuffix } = require('../utils/auto-pack-title')
+const autoPackTitle = require('../utils/auto-pack-title')
+const { freeTitle, stripBotSuffix } = autoPackTitle
+const { MIN_ACCOUNT_AGE_MS } = require('./news-channel')
 const handleError = require('./catch')
 
 // Adds for a boosted pack may run side by side ("multiple stickers at once");
@@ -46,6 +48,12 @@ const SERIES_QUIET_MS = parseInt(process.env.FORWARD_SERIES_QUIET_MS, 10) || 150
 // same burst get a 🤷 reaction instead of a reply of their own, so none is
 // dropped without a sign.
 const QUEUE_FULL_QUIET_MS = 60 * 1000
+// A pack being made in one tap (or for the very first file) holds further
+// files for this long instead of making a second pack.
+const QUICK_PACK_MS = 60 * 1000
+// "Where to add?" lists this many packs, "Other packs" this many more.
+const WHERE_PACKS = 3
+const MORE_PACKS = 10
 
 // A custom emoji arrives as a text message; the file behind it is a sticker.
 const resolveCustomEmoji = async (ctx, message) => {
@@ -219,7 +227,7 @@ const maybeOfferCatalog = async (ctx, stickerSet, added) => {
     link: packLink(stickerSet)
   }), {
     reply_markup: Markup.inlineKeyboard([
-      { ...Markup.callbackButton(ctx.i18n.t('callback.pack.btn.catalog_add'), `catalog:publish:${stickerSet.id}`), style: 'primary' }
+      Markup.callbackButton(ctx.i18n.t('callback.pack.btn.catalog_add'), `catalog:publish:${stickerSet.id}`)
     ])
   }).catch(() => {})
 }
@@ -231,7 +239,26 @@ const rememberSticker = (ctx, sticker, own) => {
   if (sticker?._id) ctx.session.previousSticker = { id: String(sticker._id), own, at: Date.now() }
 }
 
-const addSingle = async (ctx, stickerSet, item, stickerSetInfo) => {
+// [Open pack] [Manage] — what the "pack is ready" card carried, for the one
+// reply that replaces it when files were already waiting for the pack.
+const packButtons = (ctx, stickerSet) => [
+  stickerSet.inline
+    ? Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
+    : Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(stickerSet)}`),
+  Markup.callbackButton(ctx.i18n.t('callback.pack.btn.manage'), `pack_menu:${stickerSet.id}`)
+]
+
+const createdText = (ctx, stickerSet) => ctx.i18n.t('scenes.new_pack.ok_held', {
+  title: escapeHTML(stripBotSuffix(stickerSet.title)),
+  link: packLink(stickerSet)
+})
+
+const isOwnPack = (ctx, stickerSet) => coedit.idOf(stickerSet.owner) === coedit.idOf(ctx.session.userInfo)
+
+// `created` ({ note }) marks the first add into a pack made a moment ago for
+// these files: its reply is the only one, so it carries the pack's buttons
+// and the card's note. Returns true when the file is in the pack.
+const addSingle = async (ctx, stickerSet, item, stickerSetInfo, created) => {
   let notice = null
   const result = await addOne(ctx, stickerSet, item.file, {
     stickerSetInfo,
@@ -242,30 +269,53 @@ const addSingle = async (ctx, stickerSet, item, stickerSetInfo) => {
   })
   if (notice) ctx.telegram.deleteMessage(ctx.chat.id, notice.message_id).catch(() => {})
 
-  // Queued for conversion: the worker replies when the video is ready.
-  if (result.wait) return
+  const note = created?.note ? '\n' + created.note : ''
 
-  if (await rescue(ctx, stickerSet, result, [item.source || item], item.replyTo)) return
+  // Queued for conversion: the worker replies when the video is ready. A pack
+  // made for it says it's there meanwhile.
+  if (result.wait) {
+    if (created) {
+      await reply(ctx, createdText(ctx, stickerSet) + note, item.replyTo, {
+        reply_markup: Markup.inlineKeyboard([packButtons(ctx, stickerSet)])
+      }).catch(() => {})
+    }
+    return false
+  }
+
+  if (await rescue(ctx, stickerSet, result, [item.source || item], item.replyTo)) return false
 
   if (result.ok) rememberSticker(ctx, result.ok.sticker, true)
   else rememberSticker(ctx, result.error?.sticker, false)
 
-  const { messageText, replyMarkup } = addStickerText(result, ctx.i18n.locale(), {
+  let { messageText, replyMarkup } = addStickerText(result, ctx.i18n.locale(), {
     userId: ctx.from?.id,
     where: 'sticker',
-    private: ctx.chat.type === 'private'
+    private: ctx.chat.type === 'private',
+    // Only an owner's emoji change always goes through (handlers/sticker-update.js).
+    emojiHint: ctx.chat.type === 'private' && !stickerSet.inline && isOwnPack(ctx, stickerSet)
   })
+  if (created) {
+    if (result.ok) {
+      replyMarkup = Markup.inlineKeyboard([packButtons(ctx, stickerSet)])
+    } else {
+      // The pack is there even though the file didn't make it in.
+      messageText = createdText(ctx, stickerSet) + '\n\n' + messageText
+      if (!replyMarkup?.inline_keyboard) replyMarkup = Markup.inlineKeyboard([packButtons(ctx, stickerSet)])
+    }
+    messageText += note
+  }
   if (messageText) await reply(ctx, messageText, item.replyTo, { reply_markup: replyMarkup })
 
   if (result.ok) {
     coedit.track(ctx.db, stickerSet, ctx.from, 'add', { count: 1 })
     await maybeOfferCatalog(ctx, stickerSet, 1)
   }
+  return !!result.ok
 }
 
 // An album gets one progress message and one summary instead of a reply per
 // file — ten "Added to pack" messages in a row buried the chat.
-const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
+const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
   const total = items.length
   metrics.track('album')
   const counts = { added: 0, converting: 0, duplicates: 0, failed: 0 }
@@ -342,21 +392,30 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
   if (counts.converting) lines.push(ctx.i18n.t('sticker.add.album_converting', { count: counts.converting }))
   if (counts.duplicates) lines.push(ctx.i18n.t('sticker.add.album_duplicates', { count: counts.duplicates }))
   if (counts.failed) lines.push(ctx.i18n.t('sticker.add.album_failed', { count: counts.failed }) + '\n' + (failReason || '').trim())
+  if (created?.note) lines[0] += '\n' + created.note
 
-  const button = stickerSet.inline
-    ? Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
-    : Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(stickerSet)}`)
-
+  const buttons = packButtons(ctx, stickerSet)
   await reply(ctx, lines.join('\n\n'), items[0].replyTo, {
-    reply_markup: Markup.inlineKeyboard([button])
+    // A pack made for these files: the summary replaces its card.
+    reply_markup: Markup.inlineKeyboard([created ? buttons : buttons.slice(0, 1)])
   })
 
   if (counts.added) coedit.track(ctx.db, stickerSet, ctx.from, 'add', { count: counts.added })
   await maybeOfferCatalog(ctx, stickerSet, counts.added)
   if (stopped) await rescue(ctx, stickerSet, stopped.result, stopped.items, items[0].replyTo)
+  return counts.added > 0
 }
 
-const addItems = async (ctx, stickerSet, items) => {
+// GramAds (ru, packs without boost): only after the result is on screen, and
+// not for people new to the bot — the same age the channel invite waits for.
+const maybeShowAds = (ctx, stickerSet) => {
+  const user = ctx.session.userInfo
+  if (user?.locale !== 'ru' || stickerSet.boost) return
+  if (!user.createdAt || new Date(user.createdAt).getTime() > Date.now() - MIN_ACCOUNT_AGE_MS) return
+  showGramAds(ctx.chat.id)
+}
+
+const addItems = async (ctx, stickerSet, items, { created } = {}) => {
   const sorted = [...items].sort((a, b) => a.messageId - b.messageId)
   // An album has one caption, on one of its messages; it applies to all. A
   // forwarded series is separate messages, each with its own caption.
@@ -367,14 +426,15 @@ const addItems = async (ctx, stickerSet, items) => {
     file: prepareFile(item.file, item.caption || sharedCaption, stickerSet)
   }))
 
-  if (ctx.session.userInfo?.locale === 'ru' && !stickerSet.boost) showGramAds(ctx.chat.id)
   ctx.telegram.sendChatAction(ctx.chat.id, 'choose_sticker').catch(() => {})
 
   const isGroup = ctx.chat.type !== 'private'
   const stickerSetInfo = !isGroup && !stickerSet.inline ? await syncPackTitle(ctx, stickerSet) : null
 
-  if (prepared.length === 1) return addSingle(ctx, stickerSet, prepared[0], stickerSetInfo)
-  return addAlbum(ctx, stickerSet, prepared, stickerSetInfo)
+  const added = prepared.length === 1
+    ? await addSingle(ctx, stickerSet, prepared[0], stickerSetInfo, created)
+    : await addAlbum(ctx, stickerSet, prepared, stickerSetInfo, created)
+  if (added) maybeShowAds(ctx, stickerSet)
 }
 
 // Reserve the user's place in the queue now and add once it's their turn.
@@ -389,14 +449,14 @@ const mayStillAdd = async (ctx, stickerSet) => {
 }
 
 // `after` runs once the files are in (or refused), in the user's queue.
-const schedule = (ctx, stickerSet, getItems, replyTo, { after } = {}) => {
+const schedule = (ctx, stickerSet, getItems, replyTo, { after, created } = {}) => {
   let reacted = null
 
   const queued = userQueue.enqueue(ctx.from.id, async () => {
     if (reacted) await reacted.then(() => setReaction(ctx, replyTo, null))
     try {
       if (!await mayStillAdd(ctx, stickerSet)) return reply(ctx, ctx.i18n.t('coedit.no_access'), replyTo)
-      await addItems(ctx, stickerSet, await getItems())
+      await addItems(ctx, stickerSet, await getItems(), { created })
       if (after) await after()
     } catch (err) {
       await handleError(err, ctx).catch((e) => log.error('handleError failed:', e))
@@ -465,8 +525,11 @@ const hasPending = (ctx) => {
 /**
  * Add the files a user sent before they had a pack, now that they do.
  * No-op when there is nothing pending (or it went stale); true when it added.
+ * @param {Object} [options]
+ * @param {Object} [options.created] the pack was just made for these files
+ *   and said nothing yet: `{ note }`, a line for the add reply (see addSingle)
  */
-const flushPendingStickers = (ctx, stickerSet) => {
+const flushPendingStickers = (ctx, stickerSet, { created } = {}) => {
   const pending = ctx.session.pendingStickers
   ctx.session.pendingStickers = null
   if (!pending || Date.now() - pending.at > PENDING_TTL_MS || !pending.items.length) return
@@ -484,7 +547,7 @@ const flushPendingStickers = (ctx, stickerSet) => {
   for (const item of pending.items) {
     if (item.held) setReaction(ctx, item.messageId, null)
   }
-  schedule(ctx, stickerSet, () => items, items[0].replyTo)
+  schedule(ctx, stickerSet, () => items, items[0].replyTo, { created })
   return true
 }
 
@@ -517,9 +580,10 @@ const holdForNewPack = (ctx) => {
 
 const sameId = (a, b) => String(a?._id || a || '') === String(b?._id || b || '')
 
-// The user's own packs a file may go to, most recently used first. A custom
-// emoji goes to emoji packs first, anything else to sticker packs first.
-const recentPacks = async (ctx, { exclude, file } = {}) => {
+// The user's own packs a file may go to, most recently used first, at most
+// `max`. A custom emoji goes to emoji packs first, anything else to sticker
+// packs first.
+const recentPacks = async (ctx, { exclude, file, max = WHERE_PACKS * 2 } = {}) => {
   const query = {
     owner: ctx.session.userInfo.id,
     create: true,
@@ -528,11 +592,18 @@ const recentPacks = async (ctx, { exclude, file } = {}) => {
     inline: { $ne: true }
   }
   if (exclude) query._id = { $ne: exclude._id || exclude }
-  const packs = await ctx.db.StickerSet.find(query).sort({ updatedAt: -1 }).limit(6)
+  const packs = await ctx.db.StickerSet.find(query).sort({ updatedAt: -1 }).limit(max)
   const wantEmoji = file?.type === 'custom_emoji'
   const rank = (pack) => ((pack.packType === 'custom_emoji') === wantEmoji ? 0 : 1)
-  return packs.sort((x, y) => rank(x) - rank(y)).slice(0, 3)
+  return packs.sort((x, y) => rank(x) - rank(y))
 }
+
+// Any pack of the user's own, hidden and inline ones included.
+const ownsAnyPack = (ctx) => ctx.db.StickerSet.exists({
+  owner: ctx.session.userInfo.id,
+  create: true,
+  deleted: { $ne: true }
+})
 
 // Make `pack` the one files go to, as picking it in /packs does.
 const selectPack = async (ctx, pack) => {
@@ -551,7 +622,36 @@ const packButtonTexts = (packs) => {
     : `${text} · ${String(packs[index].name || '').replace(/_by_\w+$/, '')}`)
 }
 
-// No pack at all: one tap makes one and adds the held files (quick_pack in
+// The type of pack a held file asks for when one is made in one tap.
+const quickPackType = (file) => (file?.type === 'custom_emoji' ? 'custom_emoji' : 'regular')
+
+// Mark the held files of this message as waiting (👀), so the flush clears it.
+const markHeld = (ctx, messageId) => {
+  for (const item of ctx.session.pendingStickers?.items || []) {
+    if (item.messageId === messageId) item.held = true
+  }
+  setReaction(ctx, messageId, '👀')
+}
+
+// The first file of someone with no pack at all: no question — a sticker pack
+// named after them ("Lina — stickers") is made and the file added, with one
+// reply "Added to …" (scenes/pack-new.js, newPackConfirm with `quick`).
+// Emoji packs are made from /new or the Emoji tab.
+const autoFirstPack = async (ctx, replyTo) => {
+  // Another file of the same burst is making the pack: this one goes in with it.
+  if (Date.now() - (ctx.session.quickPackAt || 0) < QUICK_PACK_MS) return markHeld(ctx, replyTo)
+  ctx.session.quickPackAt = Date.now()
+  metrics.track('first_pack_auto')
+  try {
+    const title = await autoPackTitle(ctx, 'regular')
+    ctx.session.scene = { newPack: { packType: 'regular', title, quick: true } }
+    await ctx.scene.enter('newPackConfirm')
+  } finally {
+    ctx.session.quickPackAt = 0
+  }
+}
+
+// No pack to offer: one tap makes one and adds the held files (quick_pack in
 // bot/commands.js). `lead` says why, when there was a pack a moment ago.
 const offerNewPack = (ctx, replyTo, lead = '') => {
   metrics.track('no_pack_prompt')
@@ -572,9 +672,15 @@ const offerNewPack = (ctx, replyTo, lead = '') => {
  */
 const routeHeld = async (ctx, replyTo, { lead, exclude, file } = {}) => {
   const prefix = lead ? lead + '\n\n' : ''
-  const packs = await recentPacks(ctx, { exclude, file })
+  const ranked = await recentPacks(ctx, { exclude, file })
+  const packs = ranked.slice(0, WHERE_PACKS)
 
-  if (packs.length === 0) return offerNewPack(ctx, replyTo, prefix)
+  if (packs.length === 0) {
+    // Without a reason (a pack that just went away) and for a file that makes
+    // a sticker, the very first one needs no question.
+    if (!lead && quickPackType(file) === 'regular' && !await ownsAnyPack(ctx)) return autoFirstPack(ctx, replyTo)
+    return offerNewPack(ctx, replyTo, prefix)
+  }
 
   if (packs.length === 1) {
     const [pack] = packs
@@ -592,11 +698,30 @@ const routeHeld = async (ctx, replyTo, { lead, exclude, file } = {}) => {
 
   metrics.track('where_prompt')
   return reply(ctx, prefix + ctx.i18n.t('sticker.add.where.text'), replyTo, {
-    reply_markup: Markup.inlineKeyboard([
-      ...packButtonTexts(packs).map((text, index) => [Markup.callbackButton(text, `add_to:${packs[index].id}`)]),
-      [Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:null')]
-    ])
+    reply_markup: whereKeyboard(ctx, packs, { more: ranked.length > WHERE_PACKS, file })
   })
+}
+
+// One row per pack, then [Other packs] (when there are more) [New pack]. The
+// new pack is made in one tap, like the one offered when there is none.
+const whereKeyboard = (ctx, packs, { more, file }) => {
+  const last = [Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), `quick_pack:${quickPackType(file)}`)]
+  if (more) last.unshift(Markup.callbackButton(ctx.i18n.t('sticker.add.where.btn_more'), 'add_to:more'))
+  return Markup.inlineKeyboard([
+    ...packButtonTexts(packs).map((text, index) => [Markup.callbackButton(text, `add_to:${packs[index].id}`)]),
+    last
+  ])
+}
+
+// "Other packs" under "Where to add?": the same question, in place, with more
+// of the user's packs. A tap on one adds the held files (add_to:<id>).
+const showMorePacks = async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {})
+  if (!ctx.session.userInfo) ctx.session.userInfo = await ctx.db.User.getData(ctx.from)
+  const file = ctx.session.pendingStickers?.items?.[0]?.file
+  const packs = (await recentPacks(ctx, { file, max: MORE_PACKS }))
+  if (!packs.length) return
+  await ctx.editMessageReplyMarkup(whereKeyboard(ctx, packs, { more: false, file })).catch(() => {})
 }
 
 // A pack Telegram no longer has (deleted via @Stickers or a client): taken out
@@ -801,5 +926,6 @@ module.exports.flushPendingStickers = flushPendingStickers
 module.exports.hasPending = hasPending
 module.exports.holdForNewPack = holdForNewPack
 module.exports.selectPack = selectPack
+module.exports.showMorePacks = showMorePacks
 // For scripts/test-sticker-routing.js.
 module.exports._test = { routeHeld, rescue, noteForeignSticker }
