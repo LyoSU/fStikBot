@@ -39,35 +39,23 @@ cmd:
     commands:
       ss: '➕ Grup paketine ekle'
       start: '📜 Menü'
-      help: '❓ Yardım'
       packs: '📁 Paketlerim'
       new: '➕ Yeni paket'
       search_catalog: '🌐 Katalog'
       catalog: '🌐 Katalog'
       publish: '📤 Yayınla'
-      delete: '🗑 Çıkartmayı sil'
       original: '🔎 Çıkartmanın kaynağı'
-      restore: '♻️ Paketi geri yükle'
-      copy: '📋 Paketi kopyala'
-      emoji: '😀 İfadeyi değiştir'
       round: '⭕ Görüntülü mesaj'
       clear: '✂️ Arka planı kaldır'
       info: '🔎 Çıkartma kimin'
-      user_about: '👤 Sahibi hakkında'
       lang: '🌐 Dil'
-      report: '🚨 Şikayet et'
       donate: '⭐ Destekle'
       add_to_group: '👥 Gruba ekle'
-      privacy: '🔒 Gizlilik'
       guide: '❓ Yardım'
     btn:
       new: '➕ Yeni paket'
       catalog: '🔍 Katalog'
-      catalog_mini: '🔍 Katalog'
-      catalog_browser: 'Tarayıcıda aç'
-      catalog_browser_mini: '🌐 Tarayıcıda'
       catalog_app: '📱 Android''e indir'
-      catalog_app_mini: '📱 Android'
     current_pack: '📦 Çıkartmalar buraya ekleniyor: <a href="${link}">${title}</a>'
     hint: 'Fotoğraf, video, GIF veya çıkartma gönder — <a href="${link}">${title}</a> paketine eklerim.'
   guide:
@@ -79,112 +67,8 @@ cmd:
       3. /packs — paketlerin ve ayarları
 
       Rehberler, ipuçları ve SSS web sitesinde.
-    menu: |
-      <b>❓ Yardım</b>
-
-      Bir konu seç:
-    create: |
-      <b>🎨 Çıkartma oluşturma</b>
-
-      1. Paket oluşturmak için /new gönder
-      2. Türü seç: normal, video veya ifade
-      3. Fotoğraf, video veya GIF gönder
-      4. Bitti! Bot her şeyi kendisi dönüştürür
-
-      <b>Faydalı komutlar:</b>
-      • /clear — fotoğrafın arka planını kaldır
-      • /round — videoyu görüntülü mesaja dönüştür
-      • /frame — video çıkartma şekli:
-        └ lite, medium, rounded, square, circle
-
-      <b>💡 İpucu:</b> Şeffaflığı korumak için PNG'yi <b>Dosya</b> (📎) olarak gönder. "Fotoğraf" modu görseli sıkıştırır ve şeffaflığı kaldırır.
-    manage: |
-      <b>📁 Paket yönetimi</b>
-
-      <b>Komutlar:</b>
-      • /packs — paketlerinin listesi
-      • /delete — çıkartma sil
-      • /copy — paketi kopyala
-      • /restore — gizlenen paketleri geri yükle
-      • /original — çıkartmanın orijinalini bul
-      • /about — paket ve sahibi hakkında bilgi
-
-      <b>İfade değiştirme:</b>
-      Çıkartmayı gönder → yeni ifadeyi gönder.
-      Ya da ekledikten hemen sonra ifadeyi gönder.
-
-      <b>Varsayılan ifade:</b>
-      /emoji 🔥 — tüm yeni çıkartmalar bu ifadeyi alır.
-
-      <b>Gruplarda:</b>
-      /ss (bir medyaya yanıt olarak) — grup paketine hızlıca ekle.
-
-      <b>Satır içi paketler:</b>
-      Kişisel koleksiyonun: kaydettiğin çıkartmaları, GIF'leri, fotoğrafları ve videoları herhangi bir sohbette gönder — @bot_adı yaz ve istediğini seç.
-      • Telegram çıkartmalarına hiçbir şey eklenmez — her şey botta saklanır
-      • Çıkartma, fotoğraf, GIF ve video içerebilir
-      • /packs → "Satır içi" sekmesinden oluştur
-      • GIF arama modu da var (Tenor üzerinden)
-
-      <b>Ortak düzenleme:</b>
-      Pakete dokun → Ortak düzenleme → bağlantıyı al.
-      Bağlantıya sahip herkes çıkartma ekleyip silebilir.
-      Tüm düzenleyenlerin erişimini kaldırmak için bağlantıyı sıfırla.
-
-      <b>Paket seçenekleri:</b>
-      /packs içinde bir pakete dokun → yeniden adlandır, Boost, ortak düzenleme, sil.
-    catalog: |
-      <b>🔍 Katalog</b>
-
-      • /catalog — popüler paketler
-      • /publish — kendi paketini yayınla
-      • Harika paketleri öne çıkarmak için puan ver
-    boost: |
-      <b>⚡ Boost</b>
-
-      • Paket adında "${titleSuffix}" eki olmaz
-      • Videolar öncelikli işlenir
-      • 35 saniyeye kadar videolar
-      • Aynı anda birden fazla çıkartma
-
-      <b>🎨 Uyarlanabilir ifade</b> — /new içinde ayrı bir paket türü: ifadeler metin rengine uyum sağlar
-
-      Almak için → /donate
-    problems: |
-      <b>❓ SSS</b>
-
-      <b>⚫ Arka plan siyah mı oldu?</b>
-      "Fotoğraf" olarak gönderdiğinde Telegram şeffaflığı kaldırır.
-      → PNG'yi <b>Dosya</b> (📎 ataş) olarak gönder.
-
-      <b>🔄 Değişiklikler görünmüyor mu?</b>
-      Telegram çıkartmaları önbelleğe alır. ~1 saat bekle veya uygulamayı yeniden başlat.
-
-      <b>📹 Video oynamıyor mu?</b>
-      Muhtemelen alışılmadık bir format. MP4'e dönüştürmeyi dene ya da Video yerine Dosya olarak gönder.
-
-      <b>🗑 Çıkartma nasıl silinir?</b>
-      /delete gönder, ardından çıkartmaya dokun.
-
-      <b>🤏 Çıkartma çok mu küçük?</b>
-      Göndermeden önce görseli kare (1:1) olacak şekilde kırp.
-
-      <b>🔗 Bağlantıdaki "_by_fStikBot" nasıl kaldırılır?</b>
-      Kaldırılamaz. Telegram, paketi hangi botun oluşturduğunu belirlemek için bu eki zorunlu tutar. Bu bizim değil, platformun kuralı.
-
-      <b>💎 Premium gerekli mi?</b>
-      • Paket oluşturmak: ücretsiz
-      • Çıkartma kullanmak: ücretsiz
-      • Özel ifade göndermek: yalnızca Premium (Telegram kuralı)
-
-      <b>Başka soruların mı var?</b> @fStikCommunity
     btn:
       open: '📖 Rehberi aç'
-      create: '🎨 Çıkartma oluştur'
-      manage: '📁 Paket yönetimi'
-      catalog: '🔍 Ara ve yayınla'
-      boost: '⚡ Boost özellikleri'
-      problems: '❓ Sorun mu var?'
       back: '← Geri'
   inline:
     switch_pm: '📁 Paket seç'
@@ -237,11 +121,6 @@ cmd:
       Önce /packs ile bir paket seç — sonra /emoji 🌟
     done: İfade başarıyla değiştirildi.
     error: İfade değiştirilirken bir hata oluştu!
-  round_video:
-    enabled: |
-      Videolar artık yuvarlak köşeli olacak
-    disabled: |
-      Videolar artık yuvarlak köşeli olmayacak
   paysupport: |
     <b>💳 Ödeme soruları</b>
 
@@ -305,10 +184,6 @@ donate:
 
     <b>Kaç kredi almak istersin?</b>
   invoice_title: '${amount} Kredi'
-  btn:
-    donate: '☕ Bağış yap'
-  topup: |
-    <b>Satın almak istediğin kredi miktarını gir:</b>
   description: |
     Kredi satın alarak botun geliştirilmesine destek olur ve ek özelliklerin kilidini açarsın
   update: |
@@ -318,13 +193,8 @@ donate:
   error:
     already_donated: |
       Bu ödeme için kredilerini zaten aldın
-    already_paid: Ödeme zaten tamamlandı
-    not_found: Ödeme bulunamadı
-    user_not_found: Kullanıcı bulunamadı
     error: |
       Ödeme işlenirken bir hata oluştu
-    canceled: |
-      Ödeme iptal edildi
 coedit:
   info: |
     <b>👥 Ortak düzenleme</b> <a href="${link}">${title}</a>
@@ -334,8 +204,6 @@ coedit:
 
     <b>Yeni üyeler:</b> ${defaultRole}
     <b>Üyeler:</b> ${count}
-  no_editors: |
-    yok
   btn:
     send: '📤 Bağlantıyı paylaş'
     reset: '🔁 Yeni bağlantı'
@@ -434,16 +302,6 @@ callback:
       catalog_open: '📂 Katalogda aç'
       mosaic: '🧩 Mozaik'
     error:
-      not_found: |
-        Çıkartma bulunamadı.
-      invalid_png: |
-        Dosya geçerli bir PNG görseli değil. Göndermeden önce PNG formatına dönüştür.
-      invalid_dimensions: |
-        Çıkartma boyutu geçersiz. Çıkartmalar 512x512 piksel olmalı.
-      invalid_animated: |
-        Telegram animasyonlu çıkartmaları yalnızca TGS formatında kabul eder. GIF veya MP4'ü video olarak gönder — bot onları video çıkartmaya dönüştürür.
-      invalid_video: |
-        Video dosyasının formatı hatalı (WEBM gerekli).
       restore: |
         Paket geri yüklenemedi.
       copy: |
@@ -474,14 +332,6 @@ callback:
     error:
       not_found: |
         Çıkartma bulunamadı.
-      invalid_png: |
-        Dosya geçerli bir PNG görseli değil. Göndermeden önce PNG formatına dönüştür.
-      invalid_dimensions: |
-        Çıkartma boyutu geçersiz. Çıkartmalar 512x512 piksel olmalı.
-      invalid_animated: |
-        Telegram animasyonlu çıkartmaları yalnızca TGS formatında kabul eder. GIF veya MP4'ü video olarak gönder — bot onları video çıkartmaya dönüştürür.
-      invalid_video: |
-        Video dosyasının formatı hatalı (WEBM gerekli).
   group_settings:
     success: |
       Grup ayarları güncellendi.
@@ -498,7 +348,6 @@ sticker:
     ok_repainting_notice: |
       ⚠️ Bu tek renkli bir ifade: normal bir pakette beyaz kalır ve açık arka planda neredeyse görünmez.
       Metin rengine uyum sağlaması için /new ile ayrı bir "🎨 Uyarlanabilir ifade" paketi oluştur.
-    send_emoji: Bu çıkartma için ifade gönder
     converting_process: |
       ⏳ Dönüştürülüyor: ${progress}/${total}
 
@@ -554,8 +403,6 @@ sticker:
           Bu dosya türü desteklenmiyor.
 
           Fotoğraf, video, GIF, çıkartma veya dosya olarak bir görsel gönder.
-      wait_load: |
-        ⏳ Önceki dosya hâlâ işleniyor...
       timeout: |
         ⚠️ Şu anda yoğunluk çok fazla. Birkaç dakika sonra tekrar dene.
       convert: |
@@ -588,15 +435,8 @@ news:
   join: |
     📢 <a href="${link}">Kanala abone ol</a> — haberler, güncellemeler, yeni özellikler.
   join_btn: '📢 Abone ol'
-  not_joined: '🙅 Kanala abone değilsin'
   continue: '✅ Devam et'
 userAbout:
-  help: |
-    <b>🧑‍🎨 Kullanıcı hakkında</b>
-
-    Bu menüden bir kullanıcı ve çıkartma paketleri hakkında bilgi alabilirsin
-
-    Kullanıcı hakkında bilgi almak için aşağıdaki düğmeyi kullan veya mesajını ilet
   result: |
     <b>🧑‍🎨 Kullanıcı bilgisi</b>
     <b>🆔 Kullanıcı ID:</b> <code>${userId}</code>
@@ -604,8 +444,6 @@ userAbout:
     ${packs}
   no_packs: |
     <i>Bu kullanıcının paketleri hakkında bilgi bulunmuyor</i>
-  forward_hidden: |
-    Kullanıcı mesajlarının iletilmesini kısıtlamış. Çıkartma paketlerini görmek için aşağıdaki düğmeyi kullan.
   select_user: '🧑‍🎨 Kullanıcı seç'
 scenes:
   new_pack:
@@ -632,8 +470,6 @@ scenes:
 
       Eklemek için fotoğraf, video veya çıkartma gönder.
     error:
-      title_long: Paket adı en fazla ${max} karakter olabilir.
-      name_long: Bağlantı en fazla ${max} karakter olabilir.
       inline_exists: |
         Zaten bir satır içi paketin var — <b>${title}</b>.
 
@@ -650,8 +486,6 @@ scenes:
       custom_link: '🔗 Kendi bağlantım'
     custom_link_on: 'Tamam — önce adı gönder, ardından bağlantıyı soracağım.'
   copy:
-    enter: |
-      Önce kopya için yeni bir paket oluşturalım.
     progress: |
       ⏳ Kopyalanıyor: ${current}/${total}
     done: |
@@ -682,10 +516,6 @@ scenes:
         ❌ <a href="${originalLink}">${originalTitle}</a> paketinden hiçbir çıkartma kopyalanamadı.
 
         Paket oluşturulmadı.
-      premium: |
-        Üzgünüm, bu özellik yalnızca bota destek olanlar içindir.
-
-        Bunu /donate komutunu göndererek yapabilirsin.
     title: |
       <b>📋 <a href="${originalLink}">${originalTitle}</a> kopyalanıyor</b> (${count})
 
@@ -712,11 +542,6 @@ scenes:
       <b>🗑 Çıkartmayı sil</b>
 
       Bir çıkartma gönder — onu hemen paketinden silerim (geri yükleyebilirsin). İstediğin kadar gönderebilirsin.
-    confirm: |
-      Bu çıkartma paketten silinsin mi?
-    error:
-      not_found: |
-        Çıkartma veritabanında bulunamadı. Bu bot aracılığıyla oluşturulmamış olabilir.
   rename:
     enter_name: |
       <a href="${link}">${title}</a> için yeni ad:
@@ -805,7 +630,6 @@ scenes:
         • Yalnızca geniş kitleye hitap eden kaliteli paketler
         • Kişisel fotoğraf veya özel içerik olmamalı
         • Yasa dışı içerik olmamalı
-      continue_button: Devam et
       enter_description: |
         <b>Başkalarının bulabilmesi için paketini kısaca açıkla</b>
 
@@ -820,12 +644,6 @@ scenes:
         <i>Birden fazla seçebilirsin</i>
       button_all_languages: Tüm diller
       button_confirm_language: Onayla
-      set_safe: |
-        <b>Paketin herkes için güvenli mi?</b>
-        <i>Yani erotizm, şiddet veya başka 18+ içerik barındırmıyor</i>
-      button_safe:
-        safe: '✅ Evet, 18+ yok'
-        not_safe: '🔞 Hayır, 18+ var'
       no_tags: belirtilmedi
       confirm: |
         <b>"<a href="${link}">${title}</a>" çıkartma paketini yayınlamayı onayla</b>
@@ -852,13 +670,9 @@ scenes:
     confirm: Evet, sil
     success: |
       🗑 Paket silindi
-    error:
-      - Bir şeyler ters gitti.
   frame:
     no_sticker_set: |
       Henüz bir paket seçmedin. /packs ile bir paket seç ve komutu tekrarla.
-    no_video: |
-      Şekil yalnızca video paketlerinde değiştirilebilir.
     select_type: |
       <a href="${example}">&#8203;</a><b>Çıkartma şeklini seç:</b>
 
@@ -883,14 +697,6 @@ scenes:
 
       Bir fotoğraf gönder — arka planı temizlenmiş bir PNG alırsın.
       <i>Fotoğrafların için model:</i>
-    enter_anime: |
-      <b>✂️ Arka planı kaldır</b>
-
-      Bir fotoğraf gönder — arka planı temizlenmiş bir PNG alırsın.
-      <i>Anime görsellerinde daha iyi çalışır.</i>
-    choose_model: |
-      <b>Modeli seçin:</b>
-    web_app: WebApp — insan fotoğrafları için
     model:
       ordinary: Standart — insan fotoğrafları için
       general: Genel — her tür fotoğraf için
@@ -921,14 +727,6 @@ scenes:
       <i>Boost = öncelik → /donate</i>
     file_too_big: |
       Dosya çok büyük (en fazla 20 MB). Daha küçük bir video gönder.
-  search:
-    error:
-      not_found: |
-        Hiçbir şey bulunamadı. Başka anahtar kelimeler dene.
-    enter: |
-      <b>🔍 Çıkartma ara</b>
-
-      Anahtar kelimeleri gir — katalogdaki paketleri bulayım.
   error:
     notFound: Paket bulunamadı
   leave: |
@@ -936,6 +734,7 @@ scenes:
   btn:
     cancel: '← İptal et'
   unexpected: 'Şu anda başka bir şey bekliyorum — yukarıdaki adımı izle veya «← İptal et» düğmesine dokun.'
+  expired: '⌛ ${command} modu bir süre işlem yapılmadığı için kapandı. Devam etmek için ${command} gönder ve tekrar dene.'
 error:
   stickerset_invalid: |
     Paket kullanılamıyor. Telegram'da silinmiş olabilir.
