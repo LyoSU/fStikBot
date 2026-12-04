@@ -35,6 +35,9 @@ const loadOwned = async (ctx, id) => {
   return pack
 }
 
+// A role as shown everywhere: the same word in the text and on the buttons.
+const roleButtonText = (t, role) => `${ROLE_ICON[role] || ROLE_ICON.editor} ${coedit.roleLabel(t, role)}`
+
 // Users who got in through the link before the member list existed.
 const adoptLegacyEditors = async (ctx, pack) => {
   if (pack.coedit?.migrated) return
@@ -75,7 +78,6 @@ const renderMenu = async (ctx, pack, notice) => {
     t('coedit.info', {
       title: escapeHTML(stripBotSuffix(pack.title)),
       link: packLink(pack),
-      colink: coeditLink(ctx, pack),
       defaultRole: coedit.roleLabel(t, defaultRole),
       count: members.length
     })
@@ -107,7 +109,7 @@ const renderMember = async (ctx, pack, member) => {
   const t = (key, params) => ctx.i18n.t(key, params)
   const actions = await ctx.db.PackActivity.countDocuments({ stickerSet: pack._id, 'actor.telegramId': member.telegramId })
   const role = member.role || coedit.DEFAULT_ROLE
-  const mark = (value) => (role === value ? '✅ ' : '')
+  const mark = (value) => (role === value ? '✓ ' : '')
 
   return show(ctx, t('coedit.member', {
     name: escapeHTML(member.name),
@@ -116,8 +118,8 @@ const renderMember = async (ctx, pack, member) => {
     actions
   }), [
     [
-      Markup.callbackButton(mark('editor') + t('coedit.btn.role_editor'), `ce:r:${pack._id}:${member.user}:e`),
-      Markup.callbackButton(mark('contributor') + t('coedit.btn.role_contributor'), `ce:r:${pack._id}:${member.user}:c`)
+      Markup.callbackButton(mark('editor') + roleButtonText(t, 'editor'), `ce:r:${pack._id}:${member.user}:e`),
+      Markup.callbackButton(mark('contributor') + roleButtonText(t, 'contributor'), `ce:r:${pack._id}:${member.user}:c`)
     ],
     [{ ...Markup.callbackButton(t('coedit.btn.remove'), `ce:rm:${pack._id}:${member.user}`), style: 'danger' }],
     [Markup.callbackButton(t('coedit.btn.back'), `coedit:${pack._id}`)]
@@ -282,8 +284,12 @@ composer.action(/^ce:leave:(\w+)$/, async (ctx) => {
   })
 
   await ctx.answerCbQuery()
-  return ctx.editMessageText(ctx.i18n.t('coedit.left', { title: escapeHTML(stripBotSuffix(pack.title)) }), { parse_mode: 'HTML' })
-    .catch(() => ctx.replyWithHTML(ctx.i18n.t('coedit.left', { title: escapeHTML(stripBotSuffix(pack.title)) })))
+  const extra = {
+    parse_mode: 'HTML',
+    reply_markup: Markup.inlineKeyboard([[Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')]])
+  }
+  const text = ctx.i18n.t('coedit.left', { title: escapeHTML(stripBotSuffix(pack.title)) })
+  return ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
 })
 
 module.exports = composer

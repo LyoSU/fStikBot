@@ -156,8 +156,9 @@ const track = (...args) => {
   logActivity(...args).catch((err) => log.warn('activity log failed:', err.message))
 }
 
-// A message to another user, in their own language.
-async function notify (db, telegram, userRef, key, params) {
+// A message to another user, in their own language. `buttons` (a function of
+// the recipient's t()) gives inline keyboard rows.
+async function notify (db, telegram, userRef, key, params, buttons) {
   const query = typeof userRef === 'number' ? { telegram_id: userRef } : { _id: idOf(userRef) }
   const user = await db.User.findOne(query).select('telegram_id locale blocked').lean().catch(() => null)
   if (!user || user.blocked) return
@@ -165,10 +166,12 @@ async function notify (db, telegram, userRef, key, params) {
   // `params` may be a function of the recipient's t(), for values that are
   // themselves translated (a role name): the sender's language isn't theirs.
   const locale = user.locale || 'en'
-  const values = typeof params === 'function' ? params((k, p) => i18n.t(locale, k, p)) : params
+  const t = (k, p) => i18n.t(locale, k, p)
+  const values = typeof params === 'function' ? params(t) : params
   await telegram.sendMessage(user.telegram_id, i18n.t(locale, key, values), {
     parse_mode: 'HTML',
-    disable_web_page_preview: true
+    disable_web_page_preview: true,
+    ...(buttons ? { reply_markup: { inline_keyboard: buttons(t) } } : {})
   }).catch(() => {})
 }
 

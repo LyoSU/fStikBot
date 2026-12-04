@@ -1,6 +1,5 @@
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
-const I18n = require('telegraf-i18n')
 const { getGridSuggestions } = require('../utils/mosaic-grid')
 const { generatePreview } = require('../utils/mosaic-preview')
 const { splitImage, checkMinCellSize } = require('../utils/mosaic-split')
@@ -12,8 +11,7 @@ const { resolveOwnerId } = require('../utils/add-sticker')
 const coedit = require('../utils/coedit')
 const sharp = require('sharp')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
-
-const { match } = I18n
+const { doneKeyboard, replyAfterExit } = require('../utils/scene-exit')
 
 const mosaic = new Scene('mosaic')
 
@@ -42,15 +40,10 @@ const buildGridKeyboard = (ctx, suggestions) => {
     ))
   }
 
-  // Row 3: custom + cancel
+  // Row 3: custom size. The way out is the one "Done" under the input field;
+  // another photo simply replaces this one.
   buttons.push([
-    Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.custom'), 'mosaic:custom'),
-    Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.cancel'), 'mosaic:cancel')
-  ])
-
-  // Row 4: exit
-  buttons.push([
-    Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.exit'), 'mosaic:exit')
+    Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.custom'), 'mosaic:custom')
   ])
 
   return Markup.inlineKeyboard(buttons)
@@ -112,10 +105,14 @@ mosaic.enter(async (ctx) => {
     // nothing while the scene was already active, with no exit keyboard.
     packTitle: escapeHTML(stripBotSuffix(stickerSet.title))
   }), {
-    reply_markup: Markup.keyboard([
-      [{ text: ctx.i18n.t('cmd.mosaic.btn.exit') }]
-    ]).resize()
+    reply_markup: doneKeyboard(ctx)
   })
+})
+
+// Asked again when something else arrives (scenes/index.js guard).
+mosaic.prompt = (ctx) => ({
+  text: ctx.i18n.t(ctx.session.scene?.mosaic?.waitingCustom ? 'cmd.mosaic.custom_prompt' : 'cmd.mosaic.prompt'),
+  extra: { reply_markup: doneKeyboard(ctx) }
 })
 
 // Normalize any accepted message into { fileId, width, height } or { error: <i18n-key> }.
@@ -271,7 +268,7 @@ const processMosaic = async (ctx, rows, cols) => {
   }
 
   if (!state.photoFileId) {
-    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.wait_photo'))
+    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.prompt'))
     return
   }
 
@@ -470,9 +467,6 @@ const processMosaic = async (ctx, rows, cols) => {
     state.lastMosaicIds = certain ? uploadedFileIds : []
     state.lastMosaicCount = total
     state.waitingCustom = false
-
-    // Ready for next photo
-    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.wait_photo'))
   } finally {
     state.uploading = false
     activeUploads.delete(ctx.from.id)
@@ -513,14 +507,14 @@ mosaic.action('mosaic:custom', async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.custom_prompt'))
 })
 
-// Cancel current photo
+// "Cancel" under previews sent before it was removed: forget the photo.
 mosaic.action('mosaic:cancel', async (ctx) => {
   if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
   const state = ctx.session.scene.mosaic
   await ctx.answerCbQuery()
+  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
   state.photoFileId = null
   state.waitingCustom = false
-  await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.wait_photo'))
 })
 
 // Undo: remove last mosaic from pack
@@ -558,31 +552,20 @@ mosaic.action('mosaic:undo', async (ctx) => {
   }
 })
 
-// Exit scene
-// Leaving used to be silent and kept the "Exit mosaic" keyboard on screen.
-const exitMosaic = async (ctx) => {
-  if (ctx.session.scene) delete ctx.session.scene.mosaic
-  await ctx.scene.leave()
-  return ctx.reply(ctx.i18n.t('scenes.leave'), { reply_markup: { remove_keyboard: true } })
-}
-
+// "Exit" under previews sent before it was removed. The reply keyboard's
+// "Done" is handled by scenes/index.js like every mode's.
 mosaic.action('mosaic:exit', async (ctx) => {
   await ctx.answerCbQuery()
-  return exitMosaic(ctx)
+  if (ctx.session.scene) delete ctx.session.scene.mosaic
+  await ctx.scene.leave()
+  return replyAfterExit(ctx)
 })
-
-// --- Exit via keyboard button ---
-//
-// Must be registered BEFORE the text handler below: that handler doesn't call
-// next(), so while it sat first the exit button text was swallowed (or parsed
-// as an invalid "3x4" size) and the button never worked.
-
-mosaic.hears(match('cmd.mosaic.btn.exit'), exitMosaic)
 
 // --- Text handler for custom size ---
 
-mosaic.on('text', async (ctx) => {
-  if (!ctx.session.scene?.mosaic?.waitingCustom) return
+// Other text goes on to the guard, which asks for a photo again.
+mosaic.on('text', async (ctx, next) => {
+  if (!ctx.session.scene?.mosaic?.waitingCustom) return next()
 
   const text = ctx.message.text.trim()
 

@@ -30,21 +30,24 @@ module.exports = async (ctx) => {
     return require('./start')(ctx)
   }
 
-  let notice
+  let joinedText
   if (!isOwner(ctx, stickerSet) && passcode !== 'public') {
     const role = stickerSet.coedit?.defaultRole || coedit.DEFAULT_ROLE
-    const joined = await coedit.addMember(ctx.db, stickerSet, ctx.from, userInfo._id, role)
+    const added = await coedit.addMember(ctx.db, stickerSet, ctx.from, userInfo._id, role)
 
-    if (joined) {
+    if (added) {
       stickerSet = await ctx.db.StickerSet.findById(stickerSet._id)
       coedit.track(ctx.db, stickerSet, ctx.from, 'join')
       coedit.notify(ctx.db, ctx.telegram, stickerSet.owner, 'coedit.joined_notice', {
         name: escapeHTML(coedit.displayName(ctx.from)),
         title: escapeHTML(stripBotSuffix(stickerSet.title)),
         link: packLink(stickerSet)
-      })
-      notice = ctx.i18n.t('coedit.joined', {
+      }, (t) => [[{ text: t('coedit.btn.manage'), callback_data: `coedit:${stickerSet._id}` }]])
+      // One line in place of the menu's text: it used to repeat the role
+      // under "You joined…, your role: …".
+      joinedText = ctx.i18n.t('coedit.joined', {
         title: escapeHTML(stripBotSuffix(stickerSet.title)),
+        link: packLink(stickerSet),
         role: coedit.roleLabel((key) => ctx.i18n.t(key), role)
       })
     }
@@ -53,6 +56,6 @@ module.exports = async (ctx) => {
   if (stickerSet.inline) userInfo.inlineStickerSet = stickerSet
   userInfo.stickerSet = stickerSet
 
-  await sendPackMenu(ctx, stickerSet, { notice })
+  await sendPackMenu(ctx, stickerSet, { text: joinedText })
   flushPendingStickers(ctx, stickerSet)
 }

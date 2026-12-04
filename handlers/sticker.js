@@ -38,6 +38,13 @@ const MAX_PENDING_ITEMS = 10
 const RATE_WAIT_MAX_S = 90
 // Stickers-in-pack counts at which an unpublished pack is offered the catalog.
 const CATALOG_OFFER_AT = [50, 90]
+// Forwarded files arriving this close together are one series: one progress
+// message and one summary, as for an album. Forty forwarded stickers used to
+// get forty replies, and every one past the queue cap its own "too many files".
+const SERIES_QUIET_MS = parseInt(process.env.FORWARD_SERIES_QUIET_MS, 10) || 1500
+// "Too many files" is said once per burst; the files refused after it in the
+// same burst go without a reply of their own.
+const QUEUE_FULL_QUIET_MS = 60 * 1000
 
 // A custom emoji arrives as a text message; the file behind it is a sticker.
 const resolveCustomEmoji = async (ctx, message) => {
@@ -350,8 +357,9 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
 
 const addItems = async (ctx, stickerSet, items) => {
   const sorted = [...items].sort((a, b) => a.messageId - b.messageId)
-  // An album has one caption, on one of its messages; it applies to all.
-  const sharedCaption = sorted.find((item) => item.caption)?.caption
+  // An album has one caption, on one of its messages; it applies to all. A
+  // forwarded series is separate messages, each with its own caption.
+  const sharedCaption = sorted[0]?.series ? null : sorted.find((item) => item.caption)?.caption
   const prepared = sorted.map((item) => ({
     ...item,
     source: item,
@@ -396,6 +404,8 @@ const schedule = (ctx, stickerSet, getItems, replyTo, { after } = {}) => {
 
   if (!queued) {
     metrics.track('queue_full')
+    if (Date.now() - (ctx.session.queueFullAt || 0) < QUEUE_FULL_QUIET_MS) return
+    ctx.session.queueFullAt = Date.now()
     return reply(ctx, ctx.i18n.t('sticker.add.error.queue_full'), replyTo)
   }
 
@@ -718,8 +728,15 @@ module.exports = async (ctx, next) => {
     messageId: source.message_id,
     chatId: ctx.chat.id
   }
-  const albumId = !ctx.callbackQuery && !isSsCommand && ctx.chat.type === 'private' && source.media_group_id
-  const album = albumId ? mediaGroup.collect(`${ctx.chat.id}:${albumId}`, item) : null
+  // A real album, or a quick series of forwarded files: both are collected
+  // and handled as one batch (one queue slot, one summary).
+  const batchable = !ctx.callbackQuery && !isSsCommand && ctx.chat.type === 'private'
+  const albumId = batchable && source.media_group_id
+  const forwarded = batchable && !albumId && !!(source.forward_origin || source.forward_date)
+  if (forwarded) item.series = true
+  const album = albumId
+    ? mediaGroup.collect(`${ctx.chat.id}:${albumId}`, item)
+    : (forwarded ? mediaGroup.collect(`${ctx.chat.id}:forwarded`, item, SERIES_QUIET_MS) : null)
 
   if (ctx.chat.type === 'private') {
     const { stickerSet } = ctx.session.userInfo
@@ -762,7 +779,11 @@ module.exports = async (ctx, next) => {
 
     if (album) {
       if (!album.first) return
-      return schedule(ctx, stickerSet, () => album.items, replyTo)
+      // A forwarded series still counts toward the "copy the whole pack" offer.
+      const after = forwarded && !stickerSet.inline
+        ? async () => { for (const it of await album.items) await noteForeignSticker(ctx, it.file, stickerSet) }
+        : null
+      return schedule(ctx, stickerSet, () => album.items, replyTo, { after })
     }
     return schedule(ctx, stickerSet, () => [item], replyTo, {
       after: stickerSet.inline ? null : () => noteForeignSticker(ctx, item.file, stickerSet)

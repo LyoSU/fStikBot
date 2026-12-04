@@ -2,6 +2,7 @@ const Scene = require('telegraf/scenes/base')
 const { showGramAds } = require('../utils')
 const { videoNoteQueue } = require('../utils/queues')
 const { runQueueJob } = require('../utils/queue-job')
+const { doneKeyboard } = require('../utils/scene-exit')
 
 const TIMEOUT_MS = 2 * 60 * 1000
 const POSITION_REFRESH_MS = 5000
@@ -15,11 +16,14 @@ videoRound.enter(async (ctx) => {
   }
 
   await ctx.replyWithHTML(ctx.i18n.t('scenes.videoRound.enter'), {
-    reply_markup: {
-      keyboard: [[ctx.i18n.t('scenes.btn.cancel')]],
-      resize_keyboard: true
-    }
+    reply_markup: doneKeyboard(ctx)
   })
+})
+
+// Asked again when something else arrives (scenes/index.js guard).
+videoRound.prompt = (ctx) => ({
+  text: ctx.i18n.t('scenes.videoRound.not_video'),
+  extra: { reply_markup: doneKeyboard(ctx) }
 })
 
 // Waiting job ids, in queue order, shared by everyone waiting and read at most

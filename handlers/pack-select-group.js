@@ -2,6 +2,7 @@ const Markup = require('telegraf/markup')
 const { escapeHTML } = require('../utils')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { rightsKeyboard } = require('./group-settings')
 
 // /pack <name> in a group — an admin picks one of their packs for the group.
 module.exports = async (ctx, next) => {
@@ -52,10 +53,8 @@ module.exports = async (ctx, next) => {
     link: packLink(stickerSet),
     title: escapeHTML(stripBotSuffix(stickerSet.title))
   }), {
-    reply_markup: Markup.inlineKeyboard([
-      [Markup.switchToCurrentChatButton(ctx.i18n.t('callback.pack.select_group.access_rights.add'), 'group_settings add')],
-      [Markup.switchToCurrentChatButton(ctx.i18n.t('callback.pack.select_group.access_rights.delete'), 'group_settings delete')]
-    ]),
+    // Who may add and delete: two toggles, flipped in place.
+    reply_markup: rightsKeyboard(ctx, group),
     disable_web_page_preview: true
   })
 }

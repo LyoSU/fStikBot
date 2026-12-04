@@ -139,42 +139,6 @@ composer.on('inline_query', async (ctx, next) => {
 })
 
 /**
- * Handle group settings inline query
- */
-composer.on('inline_query', async (ctx, next) => {
-  const { query } = ctx.inlineQuery
-  if (!query || !query.includes('group_settings')) return next()
-
-  const type = query.split(' ')[1]
-
-  const results = [
-    {
-      type: 'article',
-      id: 'everyone',
-      title: ctx.i18n.t('callback.pack.select_group.access_rights.rights.all'),
-      input_message_content: {
-        message_text: `/group_settings ${type} all`,
-        parse_mode: 'HTML'
-      }
-    },
-    {
-      type: 'article',
-      id: 'admins',
-      title: ctx.i18n.t('callback.pack.select_group.access_rights.rights.admins'),
-      input_message_content: {
-        message_text: `/group_settings ${type} admins`,
-        parse_mode: 'HTML'
-      }
-    }
-  ]
-
-  await ctx.answerInlineQuery(results, {
-    is_personal: true,
-    cache_time: 30
-  })
-})
-
-/**
  * Main sticker/GIF inline query handler
  */
 composer.on('inline_query', async (ctx) => {

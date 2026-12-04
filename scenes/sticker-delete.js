@@ -1,14 +1,18 @@
 const Scene = require('telegraf/scenes/base')
-const Markup = require('telegraf/markup')
 const { deleteSticker } = require('../handlers/sticker-delete')
+const { doneKeyboard } = require('../utils/scene-exit')
 
 const deleteStickerScene = new Scene('deleteSticker')
 
 deleteStickerScene.enter((ctx) => ctx.replyWithHTML(ctx.i18n.t('scenes.delete.enter'), {
-  reply_markup: Markup.keyboard([
-    [{ text: ctx.i18n.t('scenes.btn.cancel') }]
-  ]).resize()
+  reply_markup: doneKeyboard(ctx)
 }))
+
+// Asked again when something else arrives (scenes/index.js guard).
+deleteStickerScene.prompt = (ctx) => ({
+  text: ctx.i18n.t('scenes.delete.prompt'),
+  extra: { reply_markup: doneKeyboard(ctx) }
+})
 
 // Every sticker sent here is deleted right away; the reply carries "Restore"
 // as the undo. It used to ask "Delete?" with a button for each one.

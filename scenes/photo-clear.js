@@ -24,11 +24,13 @@ const modelButtons = (ctx, callbackPrefix, { markCurrent }) => Object.keys(MODEL
 }])
 
 // The first message carries the model buttons, so its way out is an inline
-// "Cancel" (scenes/index.js) rather than the reply keyboard other modes use.
+// "Done" (scenes/index.js) rather than the reply keyboard other modes use.
+const doneRow = (ctx) => [{ text: ctx.i18n.t('scenes.btn.done'), callback_data: 'scene:cancel' }]
+
 const enterKeyboard = (ctx) => ({
   inline_keyboard: [
     ...modelButtons(ctx, 'clear_model', { markCurrent: true }),
-    [{ text: ctx.i18n.t('scenes.btn.cancel'), callback_data: 'scene:cancel' }]
+    doneRow(ctx)
   ]
 })
 
@@ -45,6 +47,12 @@ photoClear.enter(async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('scenes.photoClear.enter'), {
     reply_markup: enterKeyboard(ctx)
   })
+})
+
+// Asked again when something else arrives (scenes/index.js guard).
+photoClear.prompt = (ctx) => ({
+  text: ctx.i18n.t('scenes.photoClear.not_image'),
+  extra: { reply_markup: { inline_keyboard: [doneRow(ctx)] } }
 })
 
 photoClear.action(/^clear_model:(\w+)$/, async (ctx) => {
