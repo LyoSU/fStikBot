@@ -1,265 +1,300 @@
+// "🔎 About a sticker" (/about, /original): one card with the sticker's pack,
+// where it was copied from, its author when they show their profile, their
+// other packs, and the file. /original used to be a separate mode giving half
+// of this, and the card carried debug fields (set id, DC region, owner id, "?").
+//
+// The card's buttons keep what they need in the message itself: "File" reads
+// the sticker the card replies to, "All packs" carries the owner in
+// callback_data. Both used to live in the session and died with a restart.
 const Scene = require('telegraf/scenes/base')
-const packLink = require('../utils/pack-link')
 const Markup = require('telegraf/markup')
-const { sendBanner } = require('../banners')
-const {
-  escapeHTML,
-  telegramApi,
-  showGramAds
-} = require('../utils')
-const {
-  db
-} = require('../database')
+const packLink = require('../utils/pack-link')
+const escapeHTML = require('../utils/html-escape')
+const { telegramApi, showGramAds } = require('../utils')
 const decodeStickerSetId = require('../utils/decode-sticker-set-id')
 const { formatOwnerPacks } = require('../utils/owner-packs')
+const sendStickerAsDocument = require('../utils/send-sticker-as-document')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { doneKeyboard } = require('../utils/scene-exit')
 
-// One reply per lookup; the rest stays behind the "show all packs" button.
-const USER_PACKS_CHUNK = 70
-// The sticker lookup reply carries a lot of other text, so its pack list is
-// kept shorter to stay under Telegram's message-length limit.
-const OTHER_PACKS_CHUNK = 20
+// Packs listed on the card itself; the rest are behind "All packs".
+const CARD_PACKS = 15
+// Packs per message for the user lookup and "All packs".
+const PACKS_CHUNK = 70
 
-// Remembered for the "show all packs" button (bot/commands.js), which sends
-// every chunk after the first.
-const rememberShowAllPacks = (ctx, ownerId, excludeSetId, chunkSize) => {
-  ctx.session.showAllPacksData = { ownerId, excludeSetId, chunkSize }
+const ownerPacks = (ctx, ownerId) => ctx.db.StickerSet.find({ ownerTelegramId: ownerId })
+  .select('name public packType')
+  .sort({ _id: 1 })
+  .limit(500)
+  .lean()
+
+// Links to the packs this viewer may see; unpublished packs of other people
+// are left out rather than shown as "[hidden]".
+const visiblePackLinks = (ctx, packs, ownerId) => {
+  const hidden = ctx.i18n.t('scenes.packAbout.hidden')
+  return (formatOwnerPacks(ctx, packs, ownerId, Infinity)[0] || []).filter((entry) => entry !== hidden)
 }
 
-const showAllPacksKeyboard = (ctx, total) => Markup.inlineKeyboard([[
-  Markup.callbackButton(ctx.i18n.t('scenes.packAbout.btn.show_all_packs', { count: total }), 'show_all_packs')
-]]).extra()
+const allPacksButton = (ctx, ownerId, count, skip) => Markup.callbackButton(
+  ctx.i18n.t('scenes.packAbout.btn.show_all_packs', { count }),
+  `about_packs:${ownerId}:${skip}`
+)
 
-// "Whose packs are these?" for a user picked via request_users or a forward.
-const replyWithUserPacks = async (ctx, ownerId) => {
-  if (ctx.session.userInfo.locale === 'ru' && !ctx.session.userInfo?.stickerSet?.boost) {
+const maybeAds = (ctx) => {
+  if (ctx.session.userInfo?.locale === 'ru' && !ctx.session.userInfo?.stickerSet?.boost) {
     showGramAds(ctx.chat.id)
   }
+}
 
-  // Only the first ~500 are ever rendered, so there is no reason to hydrate
-  // every pack a prolific user ever made.
-  const packs = await ctx.db.StickerSet.find({ ownerTelegramId: ownerId })
-    .select('name public packType')
-    .limit(500)
-    .lean()
-
-  const chunks = formatOwnerPacks(ctx, packs, ownerId, USER_PACKS_CHUNK)
-  const hasMore = chunks.length > 1
-  if (hasMore) rememberShowAllPacks(ctx, ownerId, null, USER_PACKS_CHUNK)
+// "Whose packs are these?" for a user picked via request_users or a forward.
+const replyWithUserPacks = async (ctx, user) => {
+  maybeAds(ctx)
+  const links = visiblePackLinks(ctx, await ownerPacks(ctx, user.id), user.id)
+  const name = escapeHTML(user.first_name || '') || ctx.i18n.t('userAbout.unnamed')
 
   return ctx.replyWithHTML(ctx.i18n.t('userAbout.result', {
-    userId: ownerId,
-    packs: chunks.length > 0 ? chunks[0].join(', ') : ctx.i18n.t('userAbout.no_packs')
+    user: `<a href="tg://user?id=${user.id}">${name}</a>`,
+    packs: links.length ? links.slice(0, PACKS_CHUNK).join(', ') : ctx.i18n.t('userAbout.no_packs')
   }), {
     disable_web_page_preview: true,
-    ...(hasMore ? showAllPacksKeyboard(ctx, packs.length) : {})
+    reply_to_message_id: ctx.message.message_id,
+    allow_sending_without_reply: true,
+    ...(links.length > PACKS_CHUNK
+      ? Markup.inlineKeyboard([[allPacksButton(ctx, user.id, links.length, PACKS_CHUNK)]]).extra()
+      : {})
   })
 }
 
-// Telegram datacenter regions
-const DC_REGIONS = {
-  1: '🇺🇸 USA',
-  2: '🇪🇺 Europe',
-  3: '🇺🇸 USA',
-  4: '🇪🇺 Europe',
-  5: '🇸🇬 Asia',
-  7: '🇺🇸 USA'
+// The sticker a message carries: itself, or the first custom emoji in it.
+const stickerOf = async (ctx, message) => {
+  if (message?.sticker) return message.sticker
+  const entity = message?.entities?.find((e) => e.type === 'custom_emoji')
+  if (!entity) return null
+  const stickers = await ctx.telegram.callApi('getCustomEmojiStickers', {
+    custom_emoji_ids: [entity.custom_emoji_id]
+  }).catch(() => null)
+  return stickers?.[0] || null
+}
+
+// The record of a copy made by the bot, which knows the file it came from.
+const findCopy = (ctx, sticker) => ctx.db.Sticker.findOne({
+  fileUniqueId: sticker.file_unique_id,
+  $or: [
+    { 'original.fileId': { $ne: null } },
+    { 'file.file_id': { $ne: null } }
+  ]
+})
+
+// The pack a copied sticker came from, when the bot has seen that pack.
+const sourcePackOf = async (ctx, copy, setName) => {
+  const sourceUid = copy?.hasOriginal() && copy.getOriginalFileUniqueId()
+  if (!sourceUid) return null
+  const source = await ctx.db.Sticker.findOne({
+    fileUniqueId: sourceUid,
+    stickerSet: { $ne: copy.stickerSet }
+  }).populate('stickerSet')
+  const pack = source?.stickerSet
+  if (!pack || pack.deleted || !pack.name || !pack.title || pack.name === setName) return null
+  return pack
+}
+
+// Owner from the database, or decoded from the set id via MTProto (and saved).
+const resolveOwner = async (ctx, sticker, stickerSet, setInfo) => {
+  if (stickerSet?.ownerTelegramId) return stickerSet.ownerTelegramId
+
+  const mtproto = await telegramApi.getClient()
+  if (!mtproto) return null
+  try {
+    const result = await mtproto.invoke(new telegramApi.Api.messages.GetStickerSet({
+      stickerset: new telegramApi.Api.InputStickerSetShortName({ shortName: sticker.set_name }),
+      hash: 0
+    }))
+    if (!result) return null
+    const { ownerId } = decodeStickerSetId(result.set.id.value)
+
+    if (!stickerSet) {
+      await ctx.db.StickerSet.create({
+        ownerTelegramId: ownerId,
+        name: sticker.set_name,
+        title: setInfo?.title || result.set.title,
+        animated: sticker.is_animated,
+        video: sticker.is_video,
+        packType: sticker.type,
+        thirdParty: true
+      })
+    } else {
+      stickerSet.ownerTelegramId = ownerId
+      await stickerSet.save()
+    }
+    return ownerId
+  } catch (err) {
+    // MTProto unavailable: the card goes without the author.
+    return null
+  }
+}
+
+const fileButton = (ctx) => Markup.callbackButton(ctx.i18n.t('scenes.packAbout.btn.download'), 'about_file')
+
+const replyWithStickerCard = async (ctx, sticker) => {
+  const replyExtra = {
+    reply_to_message_id: ctx.message.message_id,
+    allow_sending_without_reply: true,
+    disable_web_page_preview: true
+  }
+
+  if (!sticker.set_name) {
+    return ctx.replyWithHTML(ctx.i18n.t('scenes.packAbout.no_pack'), {
+      ...replyExtra,
+      ...Markup.inlineKeyboard([[fileButton(ctx)]]).extra()
+    })
+  }
+
+  maybeAds(ctx)
+
+  const [setInfo, stickerSet, copy] = await Promise.all([
+    ctx.telegram.getStickerSet(sticker.set_name).catch(() => null),
+    ctx.db.StickerSet.findOne({ name: sticker.set_name }),
+    findCopy(ctx, sticker)
+  ])
+  const [ownerId, sourcePack] = await Promise.all([
+    resolveOwner(ctx, sticker, stickerSet, setInfo),
+    sourcePackOf(ctx, copy, sticker.set_name)
+  ])
+
+  const title = stripBotSuffix(setInfo?.title || stickerSet?.title || sticker.set_name)
+  const lines = [ctx.i18n.t(setInfo ? 'scenes.packAbout.pack_count' : 'scenes.packAbout.pack', {
+    link: `https://${packLink({ name: sticker.set_name, sticker_type: sticker.type })}`,
+    title: escapeHTML(title),
+    count: setInfo?.stickers?.length
+  })]
+
+  if (sourcePack) {
+    lines.push(ctx.i18n.t('scenes.packAbout.source', {
+      link: `https://${packLink(sourcePack)}`,
+      title: escapeHTML(stripBotSuffix(sourcePack.title))
+    }))
+  }
+
+  const keyboard = [[fileButton(ctx)]]
+
+  if (ownerId) {
+    // Named only when the person shows their profile in forwards.
+    const owner = await ctx.telegram.getChat(ownerId).catch(() => null)
+    if (owner?.first_name && owner.has_private_forwards !== true) {
+      lines.push(ctx.i18n.t('scenes.packAbout.author', {
+        mention: `<a href="tg://user?id=${ownerId}">${escapeHTML(owner.first_name)}</a>`
+      }))
+    }
+
+    const all = await ownerPacks(ctx, ownerId)
+    const links = visiblePackLinks(ctx, all.filter((pack) => pack.name !== sticker.set_name), ownerId)
+    if (links.length) {
+      lines.push(ctx.i18n.t('scenes.packAbout.other_packs', {
+        packs: links.slice(0, CARD_PACKS).join(', ') + (links.length > CARD_PACKS ? '…' : '')
+      }))
+    }
+    if (links.length > CARD_PACKS) keyboard.push([allPacksButton(ctx, ownerId, visiblePackLinks(ctx, all, ownerId).length, 0)])
+  }
+
+  return ctx.replyWithHTML(lines.join('\n'), {
+    ...replyExtra,
+    ...Markup.inlineKeyboard(keyboard).extra()
+  })
 }
 
 const packAbout = new Scene('packAbout')
 
-packAbout.enter(async (ctx) => {
-  await sendBanner(ctx, 'origin', ctx.i18n.t('scenes.packAbout.enter'), {
-    reply_markup: {
-      keyboard: [
-        [{
-          text: ctx.i18n.t('userAbout.select_user'),
-          request_users: {
-            request_id: 1,
-            user_is_bot: false,
-            max_quantity: 1
-          }
-        }],
-        [
-          ctx.i18n.t('scenes.btn.cancel')
-        ]
-      ],
-      resize_keyboard: true
-    }
-  })
+const enterKeyboard = (ctx) => doneKeyboard(ctx, [[{
+  text: ctx.i18n.t('userAbout.select_user'),
+  request_users: {
+    request_id: 1,
+    user_is_bot: false,
+    max_quantity: 1,
+    request_name: true
+  }
+}]])
+
+packAbout.enter((ctx) => ctx.replyWithHTML(ctx.i18n.t('scenes.packAbout.enter'), {
+  reply_markup: enterKeyboard(ctx)
+}))
+
+// Asked again when something else arrives (scenes/index.js guard).
+packAbout.prompt = (ctx) => ({
+  text: ctx.i18n.t('scenes.packAbout.prompt'),
+  extra: { reply_markup: enterKeyboard(ctx) }
 })
 
-// Handle user selection via users_shared
+// A user picked with the "Pick a person" button.
 packAbout.use((ctx, next) => {
-  if (ctx?.message?.users_shared) {
-    const sharedUserId = ctx.message.users_shared.user_ids[0]
+  const shared = ctx.message?.users_shared
+  if (!shared) return next()
+  const user = shared.users?.[0] || (shared.user_ids?.[0] && { id: shared.user_ids[0] })
+  if (!user?.user_id && !user?.id) return next()
+  return replyWithUserPacks(ctx, { id: user.user_id || user.id, first_name: user.first_name })
+})
 
-    if (!sharedUserId) return next()
+packAbout.on('message', async (ctx, next) => {
+  const message = ctx.message
+  const sticker = await stickerOf(ctx, message)
+  if (sticker) return replyWithStickerCard(ctx, sticker)
 
-    return replyWithUserPacks(ctx, sharedUserId)
+  if (message.forward_from) return replyWithUserPacks(ctx, message.forward_from)
+
+  // A person who hides their account in forwards: only the picker finds them.
+  if (message.forward_origin?.type === 'hidden_user' || message.forward_sender_name) {
+    return ctx.replyWithHTML(ctx.i18n.t('userAbout.forward_hidden', { button: ctx.i18n.t('userAbout.select_user') }), {
+      reply_to_message_id: message.message_id,
+      allow_sending_without_reply: true,
+      reply_markup: enterKeyboard(ctx)
+    })
   }
+
   return next()
 })
 
-packAbout.on(['sticker', 'text', 'forward'], async (ctx, next) => {
-  // Handle forwarded message for user info
-  if (ctx.message.forward_from) {
-    await replyWithUserPacks(ctx, ctx.message.forward_from.id)
-    return
-  }
-  if (!ctx.message) return
+/**
+ * "File" under the card: the original the bot copied the sticker from, else
+ * the sticker itself as a file. The sticker is the message the card replies
+ * to; cards from before had it in the session only.
+ */
+const sendFile = async (ctx) => {
+  const target = ctx.callbackQuery.message?.reply_to_message
+  const sticker = (target && await stickerOf(ctx, target)) || ctx.session?.lastStickerForDownload
+  if (!sticker) return ctx.answerCbQuery(ctx.i18n.t('scenes.packAbout.file_gone'), true)
+  await ctx.answerCbQuery()
 
-  let sticker
-
-  if (ctx.message.entities && ctx.message.entities[0] && ctx.message.entities[0].type === 'custom_emoji') {
-    const customEmoji = ctx.message.entities.find((e) => e.type === 'custom_emoji')
-
-    if (!customEmoji) return
-
-    const emojiStickers = await ctx.telegram.callApi('getCustomEmojiStickers', {
-      custom_emoji_ids: [customEmoji.custom_emoji_id]
-    })
-
-    if (!emojiStickers) return
-
-    sticker = emojiStickers[0]
-  } else if (ctx.message.sticker) {
-    sticker = ctx.message.sticker
-  } else {
-    return next()
+  const replyExtra = {
+    reply_to_message_id: ctx.callbackQuery.message.message_id,
+    allow_sending_without_reply: true
   }
 
-  if (!sticker) {
-    return ctx.replyWithHTML(ctx.i18n.t('scenes.packAbout.not_found'))
-  }
-
-  if (!sticker.set_name) {
-    return ctx.replyWithHTML(ctx.i18n.t('scenes.packAbout.not_found'))
-  }
-
-  // First check database
-  let stickerSet = await db.StickerSet.findOne({
-    name: sticker.set_name
-  })
-
-  let ownerId = stickerSet?.ownerTelegramId || null
-  let setId = null
-  let dcId = null
-  let stickerCount = null
-
-  // Only use MTProto if we don't have owner info in database
-  const mtproto = ownerId ? null : await telegramApi.getClient()
-  if (mtproto) {
+  const copy = await findCopy(ctx, sticker)
+  if (copy?.hasOriginal()) {
+    // Echoing the original as a sticker is cheap and keeps the animation; on
+    // any failure (expired file_id, emoji/regular mismatch) it goes as a
+    // document. Never sendPhoto/sendVideo: Telegram rejects sticker file_ids.
     try {
-      const stickerSetInfo = await mtproto.invoke(new telegramApi.Api.messages.GetStickerSet({
-        stickerset: new telegramApi.Api.InputStickerSetShortName({
-          shortName: sticker.set_name
-        }),
-        hash: 0
-      }))
-
-      if (stickerSetInfo) {
-        const decoded = decodeStickerSetId(stickerSetInfo.set.id.value)
-        ownerId = decoded.ownerId
-        setId = decoded.setId
-        dcId = decoded.dcId
-        stickerCount = stickerSetInfo.set.count
-
-        // Save to database for future requests
-        if (!stickerSet) {
-          stickerSet = await db.StickerSet.create({
-            ownerTelegramId: ownerId,
-            name: sticker.set_name,
-            title: stickerSetInfo.set.title,
-            animated: sticker.is_animated,
-            video: sticker.is_video,
-            packType: sticker.type,
-            thirdParty: true
-          })
-        } else if (!stickerSet.ownerTelegramId) {
-          // Update existing record with owner info
-          stickerSet.ownerTelegramId = ownerId
-          await stickerSet.save()
-        }
-      }
-    } catch (err) {
-      // MTProto API unavailable, continue without owner info
-    }
+      await ctx.replyWithSticker(copy.getOriginalFileId(), { ...replyExtra, caption: copy.emojis })
+      return
+    } catch (_) { /* document below */ }
+    return sendStickerAsDocument(ctx, copy.getOriginalFileId(), copy.getOriginalFileUniqueId(), replyExtra)
   }
 
-  const actualOwnerId = ownerId
+  return sendStickerAsDocument(ctx, sticker.file_id, sticker.file_unique_id, replyExtra)
+}
 
-  // get all stickerset owners from database (only if we have owner info)
-  const packs = actualOwnerId
-    ? await db.StickerSet.find({
-      ownerTelegramId: actualOwnerId,
-      _id: { $ne: stickerSet?._id || null }
-    }).select('name public packType').limit(500).lean()
-    : []
-
-  const chunkedPacks = formatOwnerPacks(ctx, packs, actualOwnerId, OTHER_PACKS_CHUNK)
-
-  if (ctx.session.userInfo.locale === 'ru' && !ctx.session.userInfo?.stickerSet?.boost) {
-    showGramAds(ctx.chat.id)
+// "All packs": every pack of the owner after the first `skip`, in messages
+// of PACKS_CHUNK.
+const sendAllPacks = async (ctx) => {
+  await ctx.answerCbQuery()
+  const ownerId = parseInt(ctx.match[1], 10)
+  const skip = parseInt(ctx.match[2], 10) || 0
+  const links = visiblePackLinks(ctx, await ownerPacks(ctx, ownerId), ownerId).slice(skip)
+  for (let i = 0; i < links.length; i += PACKS_CHUNK) {
+    await ctx.replyWithHTML(links.slice(i, i + PACKS_CHUNK).join(', '), { disable_web_page_preview: true })
   }
-
-  let ownerChat = null
-  let mention = ctx.i18n.t('scenes.packAbout.unknown_owner')
-
-  if (actualOwnerId) {
-    ownerChat = await ctx.telegram.getChat(actualOwnerId).catch(() => null)
-    mention = (!ownerChat || ownerChat?.has_private_forwards === true) ? undefined : `<a href="tg://user?id=${actualOwnerId}">${escapeHTML(ownerChat?.first_name) || 'unknown'}</a>`
-    if (!mention) mention = `<a href="tg://openmessage?user_id=${actualOwnerId}">[🤖]</a>, <a href="https://t.me/@id${actualOwnerId}">[🍏]</a>`
-  }
-
-  let otherPacks
-
-  if (chunkedPacks.length > 0) {
-    otherPacks = chunkedPacks.shift()
-  }
-
-  // Save sticker for download button
-  ctx.session.lastStickerForDownload = {
-    file_id: sticker.file_id,
-    file_unique_id: sticker.file_unique_id,
-    is_video: sticker.is_video,
-    is_animated: sticker.is_animated
-  }
-
-  // Save data for "show all packs" button
-  const totalOtherPacks = packs.length
-  if (chunkedPacks.length > 0) {
-    rememberShowAllPacks(ctx, actualOwnerId, stickerSet?._id || null, OTHER_PACKS_CHUNK)
-  }
-
-  // Build keyboard
-  const keyboard = [[Markup.callbackButton(ctx.i18n.t('scenes.packAbout.btn.download'), 'download_original')]]
-  if (chunkedPacks.length > 0) {
-    keyboard.push([Markup.callbackButton(
-      ctx.i18n.t('scenes.packAbout.btn.show_all_packs', { count: totalOtherPacks }),
-      'show_all_packs'
-    )])
-  }
-
-  const otherPacksText = otherPacks
-    ? otherPacks.slice(0, 15).join(', ') + (otherPacks.length > 15 ? '...' : '')
-    : ctx.i18n.t('scenes.packAbout.no_other_packs')
-
-  const dcRegion = dcId ? DC_REGIONS[dcId] || '?' : null
-  const dcDisplay = dcId ? `${dcRegion}` : '?'
-
-  await ctx.replyWithHTML(ctx.i18n.t('scenes.packAbout.result', {
-    link: `https://${packLink({ name: sticker.set_name, sticker_type: sticker.type })}`,
-    name: escapeHTML(sticker.set_name),
-    ownerId: actualOwnerId ?? '?',
-    mention,
-    setId: setId ?? '?',
-    dcId: dcDisplay,
-    stickerCount: stickerCount ?? '?',
-    otherPacks: otherPacksText
-  }), {
-    disable_web_page_preview: true,
-    ...Markup.inlineKeyboard(keyboard).extra()
-  })
-})
+}
 
 module.exports = packAbout
+module.exports.sendFile = sendFile
+module.exports.sendAllPacks = sendAllPacks

@@ -16,10 +16,11 @@ const groups = new Map()
 /**
  * @param {string} key unique per chat + media_group_id
  * @param {*} item stored as-is
+ * @param {number} [quietMs] how long the group stays open after its last item
  * @returns {{first: boolean, items: Promise<Array>}} `first` is true for the
  *   message that opened the album — only that caller should act on `items`
  */
-function collect (key, item) {
+function collect (key, item, quietMs = QUIET_MS) {
   let group = groups.get(key)
   const first = !group
 
@@ -34,7 +35,7 @@ function collect (key, item) {
   group.timer = setTimeout(() => {
     groups.delete(key)
     group.resolve(group.items)
-  }, QUIET_MS)
+  }, quietMs)
 
   return { first, items: group.done }
 }

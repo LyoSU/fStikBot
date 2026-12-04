@@ -2,12 +2,12 @@
 // order from the original bot.js — order matters for the
 // addstickers/addemoji restore→copy chain and for /start payload routing.
 const Composer = require('telegraf/composer')
-const sendStickerAsDocument = require('../utils/send-sticker-as-document')
 const escapeHTML = require('../utils/html-escape')
 const autoPackTitle = require('../utils/auto-pack-title')
 const { selectPack, flushPendingStickers } = require('../handlers/sticker')
 const { sendPackMenu } = require('../handlers/pack-menu')
-const { formatOwnerPacks } = require('../utils/owner-packs')
+const packAbout = require('../scenes/pack-about')
+const isServiceMessage = require('../utils/service-message')
 
 // Pack links: `t.me/addstickers/<name>` or `t.me/addemoji/<name>`. `[^\s/?#]+`
 // stops at whitespace and URL punctuation — `(.*)` used to swallow
@@ -63,6 +63,14 @@ module.exports = (bot, privateMessage, {
   // The Stars are already taken when this arrives, so it goes before the scenes:
   // a scene with a catch-all on('message') would swallow it and credit nothing.
   bot.on('successful_payment', handleDonate.onSuccessfulPayment)
+
+  // Service messages in a private chat (a pinned message, new wallpaper, the
+  // auto-delete timer): nothing was asked, so nothing is answered. They used
+  // to get the "send a photo" hint, or a mode's question.
+  bot.use((ctx, next) => {
+    if (ctx.chat?.type === 'private' && isServiceMessage(ctx.message)) return
+    return next()
+  })
 
   // Scenes (Stage) mount — must come before any composer that uses ctx.scene.enter.
   // The guard right behind it catches what the current scene didn't handle.
@@ -215,69 +223,14 @@ module.exports = (bot, privateMessage, {
   privateMessage.command('emoji', handleEmoji)
   privateMessage.command('copy', (ctx) => ctx.replyWithHTML(ctx.i18n.t('cmd.copy')))
   privateMessage.command('restore', (ctx) => ctx.replyWithHTML(ctx.i18n.t('cmd.restore')))
-  privateMessage.command('original', (ctx) => ctx.scene.enter('originalSticker'))
-  privateMessage.action(/^original$/, (ctx) => ctx.scene.enter('originalSticker'))
-  privateMessage.command('about', (ctx) => ctx.scene.enter('packAbout'))
-  privateMessage.action(/^(about|pack_about)$/, (ctx) => ctx.scene.enter('packAbout'))
-
-  // Download-original — used by the /about scene's "Download original" button.
-  // Tries to resend the stored original sticker directly; on any failure
-  // (expired file_id, emoji/regular mismatch, etc.) re-uploads via URL as a
-  // document. Never falls back to sendPhoto/sendVideo — Telegram rejects
-  // sticker file_ids there with "can't use file of type Sticker as Photo".
-  privateMessage.action(/^download_original$/, async (ctx) => {
-    await ctx.answerCbQuery()
-
-    const sticker = ctx.session?.lastStickerForDownload
-    if (!sticker) {
-      return ctx.replyWithHTML(ctx.i18n.t('scenes.original.error.not_found'))
-    }
-
-    // Query supports both new (original) and legacy (file) schema
-    const stickerInfo = await db.Sticker.findOne({
-      fileUniqueId: sticker.file_unique_id,
-      $or: [
-        { 'original.fileId': { $ne: null } },
-        { 'file.file_id': { $ne: null } }
-      ]
-    })
-
-    if (stickerInfo && stickerInfo.hasOriginal()) {
-      const originalFileId = stickerInfo.getOriginalFileId()
-      const originalFileUniqueId = stickerInfo.getOriginalFileUniqueId()
-
-      try {
-        await ctx.replyWithSticker(originalFileId, { caption: stickerInfo.emojis })
-        return
-      } catch (_) { /* fall through to document fallback */ }
-
-      await sendStickerAsDocument(ctx, originalFileId, originalFileUniqueId)
-      return
-    }
-
-    await sendStickerAsDocument(ctx, sticker.file_id, sticker.file_unique_id)
-  })
-
-  // Show-all-packs — companion to /about scene. Chunks responses to 70 packs
-  // per message to stay under Telegram's message-length limit.
-  privateMessage.action(/^show_all_packs$/, async (ctx) => {
-    await ctx.answerCbQuery()
-
-    const data = ctx.session?.showAllPacksData
-    if (!data) return
-
-    const packs = await db.StickerSet.find({
-      ownerTelegramId: data.ownerId,
-      _id: { $ne: data.excludeSetId }
-    }).select('name public packType').limit(500).lean()
-
-    // The first chunk was already shown by the /about reply; send the rest.
-    const chunks = formatOwnerPacks(ctx, packs, data.ownerId, data.chunkSize).slice(1)
-
-    for (const chunk of chunks) {
-      await ctx.replyWithHTML(chunk.join(', '), { disable_web_page_preview: true })
-    }
-  })
+  // /original and /about open one "About a sticker" mode (scenes/pack-about.js).
+  privateMessage.command(['original', 'about'], (ctx) => ctx.scene.enter('packAbout'))
+  privateMessage.action(/^(about|pack_about|original)$/, (ctx) => ctx.scene.enter('packAbout'))
+  // The card's buttons; download_original and show_all_packs are the same
+  // buttons under cards sent before they carried their data.
+  privateMessage.action(/^(about_file|download_original)$/, (ctx) => packAbout.sendFile(ctx))
+  privateMessage.action(/^about_packs:(\d+):(\d+)$/, (ctx) => packAbout.sendAllPacks(ctx))
+  privateMessage.action(/^show_all_packs$/, (ctx) => ctx.answerCbQuery().catch(() => {}))
 
   // Media-edit scenes
   privateMessage.command('clear', (ctx) => ctx.scene.enter('photoClear'))

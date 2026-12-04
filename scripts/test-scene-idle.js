@@ -106,6 +106,45 @@ async function main () {
     assert.ok(ctx.replies.some((r) => r.text === 'scenes.leave' && r.extra.reply_markup.remove_keyboard))
   })
 
+  // The guard runs right behind the stage (bot/commands.js).
+  const runWithGuard = async (ctx) => {
+    let reachedNext = false
+    await stage.middleware()(ctx, () => stage.guard(ctx, async () => { reachedNext = true }))
+    return reachedNext
+  }
+
+  await test('unexpected text in /delete repeats the mode\'s question with "Done"', async () => {
+    const session = { __scenes: { current: 'deleteSticker', expires: now() + 60 } }
+    const ctx = makeCtx(session, { message: { message_id: 9, text: 'hello' } })
+    const reachedNext = await runWithGuard(ctx)
+    assert.strictEqual(reachedNext, false, 'the text must not reach other handlers')
+    assert.strictEqual(ctx.replies.length, 1)
+    assert.strictEqual(ctx.replies[0].text, 'scenes.delete.prompt')
+    assert.deepStrictEqual(ctx.replies[0].extra.reply_markup.keyboard.flat().map((b) => b.text), ['scenes.btn.done'])
+  })
+
+  await test('a photo during /round is not passed on: the guard asks for a video', async () => {
+    const session = { __scenes: { current: 'videoRound', expires: now() + 60 } }
+    const ctx = makeCtx(session, { message: { message_id: 10, photo: [{ file_id: 'p' }] } })
+    const reachedNext = await runWithGuard(ctx)
+    assert.strictEqual(reachedNext, false)
+    assert.strictEqual(ctx.replies[0].text, 'scenes.videoRound.not_video')
+  })
+
+  await test('"Done" leaves a tool mode with where the next file goes, no "Cancelled"', async () => {
+    const session = {
+      __scenes: { current: 'deleteSticker', expires: now() + 60 },
+      userInfo: { stickerSet: { name: 'cats_by_bot', title: 'Cats :: @bot', packType: 'regular' } }
+    }
+    const ctx = makeCtx(session, { message: { message_id: 11, text: 'scenes.btn.done' } })
+    await runWithGuard(ctx)
+    assert.strictEqual(session.__scenes, undefined)
+    assert.strictEqual(ctx.replies.length, 1)
+    assert.ok(ctx.replies[0].text.startsWith('cmd.start.hint'))
+    assert.ok(ctx.replies[0].text.includes('"title":"Cats"'))
+    assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true })
+  })
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) process.exit(1)
   console.log('scene idle test OK')

@@ -65,20 +65,22 @@ function main () {
     ['publish', '/^publish$/'],
     ['catalog:publish:65f0000000000000000000aa', '/^catalog:publish:(.*)$/'],
     ['catalog:unpublish:65f0000000000000000000aa', '/^catalog:unpublish:(.*)$/'],
-    ['pack_about', '/^(about|pack_about)$/'],
+    ['pack_about', '/^(about|pack_about|original)$/'],
     ['set_frame', '/^(frame|set_frame)(?::([0-9a-f]{24}))?$/'],
     ['set_frame:65f0000000000000000000aa', '/^(frame|set_frame)(?::([0-9a-f]{24}))?$/'],
     ['search_catalog', '/^(catalog|search_catalog)$/'],
     ['add_sticker', '/^add_sticker$/'],
     ['delete_sticker', '/^delete_sticker$/'],
-    ['original', '/^original$/'],
+    ['original', '/^(about|pack_about|original)$/'],
     ['catalog', '/^(catalog|search_catalog)$/'],
     ['packs:null', '/^packs:/'],
     ['packs:type:custom_emoji', '/^packs:/'],
     ['packs:hidden:regular:0', '/^packs:/'],
     ['set_pack:65f0000000000000000000aa', '/(set_pack):(.*)/'],
     ['hide_pack:65f0000000000000000000aa', '/(hide_pack):(.*)/'],
-    ['download_original', '/^download_original$/'],
+    ['download_original', '/^(about_file|download_original)$/'],
+    ['about_file', '/^(about_file|download_original)$/'],
+    ['about_packs:384920175:15', '/^about_packs:(\\d+):(\\d+)$/'],
     ['show_all_packs', '/^show_all_packs$/'],
     ['new_pack:inline', '/new_pack:(.*)/'],
     ['new_pack:null', '/new_pack:(.*)/'],
@@ -140,7 +142,7 @@ function main () {
 
   if (safeMatch) {
     const safeRe = toRegExp(safeMatch[1])
-    const keeps = ['delete_sticker:abc', 'restore_sticker:abc', 'donate:buy:5', 'news:close', 'add_sticker', 'download_original', 'show_all_packs']
+    const keeps = ['delete_sticker:abc', 'restore_sticker:abc', 'donate:buy:5', 'news:close', 'add_sticker', 'download_original', 'show_all_packs', 'about_file', 'about_packs:1:0']
     const leaves = ['packs:null', 'set_pack:abc', 'new_pack:null', 'delete_stickers:x', 'boost:abc']
 
     for (const data of keeps) {

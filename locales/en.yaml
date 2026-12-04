@@ -42,7 +42,7 @@ cmd:
       search_catalog: '🌐 Catalog'
       catalog: '🌐 Catalog'
       publish: '📤 Publish'
-      original: '🔎 Find source'
+      original: "🔎 About a sticker"
       round: '⭕ Video message'
       clear: '✂️ Remove background'
       info: '🔎 Sticker info'
@@ -138,8 +138,6 @@ cmd:
       recommended: "✅ ${rows}×${cols}"
       option: "${rows}×${cols} · ${total} emoji"
       custom: "✏️ Custom size"
-      cancel: "← Cancel"
-      exit: "🚪 Exit"
       undo: "🗑 Delete mosaic"
     custom_prompt: |
       Enter grid size (e.g. 3x4):
@@ -158,14 +156,13 @@ cmd:
       🗑 Mosaic deleted (${count} emoji removed from the pack).
     undo_failed: |
       ❌ Couldn't delete some emoji. Try removing them manually.
-    wait_photo: |
-      Send another photo or tap "Exit".
     reject_animated: |
       Animated and video stickers aren't supported. Send a static sticker, a photo, or a PNG/JPEG/WebP file.
     reject_document: |
       Only images are supported (JPEG/PNG/WebP). Send a file in one of these formats.
     reject_media: |
       Animations and videos aren't supported. Send a static sticker, a photo, or a PNG/JPEG/WebP file.
+    prompt: "Send a photo — I'll cut it into a grid of emoji."
 donate:
   menu: |
     <b>⭐ Support the bot</b>
@@ -201,8 +198,7 @@ coedit:
   info: |
     <b>👥 Collaborators</b> — <a href="${link}">${title}</a>
 
-    Anyone with this link can collaborate:
-    <code>${colink}</code>
+    Send the link with the button below: whoever opens it joins the pack.
 
     <b>New collaborators:</b> ${defaultRole}
     <b>Collaborators:</b> ${count}
@@ -213,11 +209,10 @@ coedit:
     default_role: '⚙️ New: ${role}'
     clear: '🧹 Remove all'
     clear_confirm: '⚠️ Yes, remove all'
-    role_editor: '✏️ Editor'
-    role_contributor: '➕ Add only'
     remove: '🚫 Remove access'
     leave: '🚪 Leave pack'
     back: '‹ Back'
+    manage: "👥 Manage access"
   roles:
     editor: editor
     contributor: can only add
@@ -234,11 +229,8 @@ coedit:
   clear_confirm: |
     Remove all collaborators (${count}) from <b>${title}</b>? The invite link will be reset too.
   cleared: 'All collaborators were removed, and the invite link was reset.'
-  joined: '👥 You joined <b>${title}</b>. Your role: ${role}.'
-  joined_notice: |
-    👥 ${name} joined <a href="${link}">${title}</a> via the invite link.
-
-    Manage collaborators: /packs → the pack → 👥 Collaborate
+  joined: "👥 You're in <a href=\"${link}\">${title}</a> — ${role}. Send photos or stickers and I'll add them here."
+  joined_notice: "👥 ${name} joined <a href=\"${link}\">${title}</a>."
   left: '🚪 You left <b>${title}</b>.'
   left_notice: '🚪 ${name} left <b>${title}</b>.'
   removed_notice: 'Your access to <b>${title}</b> was removed.'
@@ -306,11 +298,11 @@ callback:
       success: |
         Pack <a href="${link}">${title}</a> selected for the group.
       access_rights:
-        add: Who can add stickers to the group pack?
-        delete: Who can delete stickers from the group pack?
+        add: "➕ Can add: ${who}"
+        delete: "🗑 Can delete: ${who}"
         rights:
-          all: Everyone
-          admins: Admins only
+          all: "everyone"
+          admins: "admins only"
       error: |
         Pack not found.
   sticker:
@@ -329,8 +321,7 @@ callback:
       not_found: |
         Couldn't find the sticker.
   group_settings:
-    success: |
-      Group settings updated.
+    title: "Who can add and delete stickers in the group's pack:"
 sticker:
   add:
     no_pack:
@@ -415,7 +406,7 @@ sticker:
 
         Couldn't process this image. Try sending a different file or format.
       queue_full: '⏳ Too many files at once. Wait until current files are processed, then send the rest.'
-    album_progress: '⏳ Adding album: ${current}/${total}'
+    album_progress: "⏳ Adding: ${current}/${total}"
     album_done: '✅ Added ${added} of ${total} to <a href="${link}">${title}</a>'
     album_converting: '⏳ ${count} more are videos: converting now, I''ll reply to each when it''s ready.'
     album_duplicates: '♻️ Already in the pack: ${count}.'
@@ -434,13 +425,12 @@ news:
   continue: '✅ Continue'
 userAbout:
   result: |
-    <b>🧑‍🎨 User info</b>
-    <b>🆔 User ID:</b> <code>${userId}</code>
-    <b>🎨 Packs by this user:</b>
+    <b>🎨 Packs — ${user}</b>
     ${packs}
-  no_packs: |
-    <i>No packs found for this user</i>
+  no_packs: "<i>I don't know any packs by this person.</i>"
   select_user: '🧑‍🎨 Select user'
+  unnamed: "no name"
+  forward_hidden: "This person hides their account in forwarded messages. Tap «${button}» and pick them."
 scenes:
   new_pack:
     auto_title:
@@ -518,22 +508,12 @@ scenes:
       ✅ Pack created: <a href="${link}">${title}</a>
 
       Copying the stickers — I'll let you know when it's done.
-  original:
-    enter: |
-      <b>🔎 Find source</b>
-
-      Send a sticker — I'll show which pack it was copied from.
-      If the original pack isn't found, you'll get the original file (PNG/WEBM).
-    source_found: |
-      🔎 Copied from: <a href="${link}">${title}</a>
-    error:
-      not_found: |
-        Original pack not found. Here's the original file:
   delete:
     enter: |
       <b>🗑 Delete sticker</b>
 
       Send a sticker — I'll delete it from its pack right away (you can restore it). Send as many as you like.
+    prompt: "Send a sticker — I'll delete it from the pack."
   rename:
     enter_name: |
       New title for <a href="${link}">${title}</a>:
@@ -543,28 +523,22 @@ scenes:
       Boost removes "${titleSuffix}" → /donate
   packAbout:
     enter: |
-      <b>🔎 Sticker info</b>
+      <b>🔎 About a sticker</b>
 
-      Send a sticker — I'll show the pack, its creator, and their other packs.
-      Or forward a message — I'll show that person's packs.
-    not_found: |
-      Sticker not found.
+      Send a sticker — I'll show its pack and author and give you the file.
+      Or forward someone's message — I'll show their packs.
     btn:
-      download: '📎 Original file'
-      show_all_packs: '📦 All packs (${count})'
-    result: |
-      <b>📦 Pack:</b> <a href="${link}">${name}</a>
-      🔢 Stickers: <code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
-
-      🧑‍🎨 Owner ID: <code>${ownerId}</code>
-      ${mention}
-
-      <b>🎨 Other packs by this owner:</b>
-      ${otherPacks}
-    no_other_packs: |
-      <i>No other packs found for this creator</i>
-    unknown_owner: '<i>Unknown</i>'
+      download: "📎 File"
+      show_all_packs: "📦 All author's packs (${count})"
     hidden: '<i>[hidden]</i>'
+    prompt: "Send a sticker or forward someone's message."
+    no_pack: "This sticker isn't from a pack."
+    file_gone: "I can't see the sticker — send it again."
+    pack: "📦 <a href=\"${link}\">${title}</a>"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> · ${count} stickers"
+    source: "🔁 Copied from <a href=\"${link}\">${title}</a>"
+    author: "👤 Author: ${mention}"
+    other_packs: "🎨 Author's other packs: ${packs}"
   boost:
     sure: |
       Boost <a href="${link}">${title}</a>?
@@ -718,10 +692,10 @@ scenes:
       The file is too big (max 20 MB). Send a smaller video.
   error:
     notFound: Pack not found
-  leave: |
-    Canceled
+  leave: "Send a photo, video or GIF — I'll make a sticker."
   btn:
     cancel: '← Cancel'
+    done: "Done"
   unexpected: 'I''m waiting for something else right now — follow the step above, or tap "← Cancel".'
   expired: '⌛ ${command} mode turned off after a while without activity. To continue, send ${command} and try again.'
 error:

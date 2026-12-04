@@ -2,12 +2,12 @@ const Stage = require('telegraf/stage')
 const Markup = require('telegraf/markup')
 const I18n = require('telegraf-i18n')
 const metrics = require('../utils/metrics')
+const { replyAfterExit, clearKeyboard } = require('../utils/scene-exit')
 
 const { match } = I18n
 
 const broadcast = require('./broadcast')
 const sceneNewPack = require('./pack-new')
-const originalSticker = require('./sticker-original')
 const deleteSticker = require('./sticker-delete')
 const packEdit = require('./admin-pack')
 const adminPackBulkDelete = require('./admin-pack-bulk-delete')
@@ -23,7 +23,6 @@ const mosaic = require('./mosaic')
 
 const stage = new Stage([].concat(
   sceneNewPack,
-  originalSticker,
   deleteSticker,
   broadcast,
   packEdit,
@@ -45,7 +44,6 @@ const stage = new Stage([].concat(
 // with no activity; every update inside the mode restarts the clock.
 const IDLE_TTL = {
   deleteSticker: 5 * 60,
-  originalSticker: 15 * 60,
   packAbout: 15 * 60,
   photoClear: 15 * 60,
   videoRound: 15 * 60,
@@ -53,7 +51,6 @@ const IDLE_TTL = {
 }
 const SCENE_COMMAND = {
   deleteSticker: '/delete',
-  originalSticker: '/original',
   packAbout: '/about',
   photoClear: '/clear',
   videoRound: '/round',
@@ -66,6 +63,45 @@ const nowSeconds = () => Math.floor(Date.now() / 1000)
 const leaveScene = async (ctx) => {
   ctx.session.scene = null
   await ctx.scene.leave()
+}
+
+// Modes that never show a reply keyboard: leaving them has nothing to clear.
+const NO_REPLY_KEYBOARD = /^(photoClear|donate|broadcast|admin)/
+
+// A mode opened from a pack card returns to that card when cancelled.
+const PACK_OF_SCENE = {
+  packRename: (ctx) => ctx.session.scene?.rename?.id,
+  packDelete: (ctx) => ctx.session.scene?.data?.id,
+  packFrame: (ctx) => ctx.scene.state?.packId
+}
+
+const cardToReturnTo = (ctx) => {
+  const id = ctx.scene?.current?.id
+  return (PACK_OF_SCENE[id] && PACK_OF_SCENE[id](ctx)) || null
+}
+
+// The answer to "Cancel"/"Done": the pack card the mode came from, or a line
+// saying where the next file goes. Either way the mode's keyboard goes. There
+// used to be a bare "Cancelled".
+const backFromScene = async (ctx, packId, extra = {}) => {
+  if (packId) {
+    const pack = await ctx.db.StickerSet.findById(packId).catch(() => null)
+    if (pack && !pack.deleted) {
+      await clearKeyboard(ctx)
+      // Required here: handlers/pack-menu.js pulls in half the bot.
+      const { sendPackMenu } = require('../handlers/pack-menu')
+      return sendPackMenu(ctx, pack)
+    }
+  }
+  return replyAfterExit(ctx, extra)
+}
+
+// Left by a command or a button under another message: whatever answers that
+// is the next message, so the keyboard just goes, without a word.
+const leaveSilently = async (ctx) => {
+  const id = ctx.scene.current?.id
+  await leaveScene(ctx)
+  if (ctx.chat?.type === 'private' && id && !NO_REPLY_KEYBOARD.test(id)) await clearKeyboard(ctx)
 }
 
 // Runs before telegraf reads the scene: its getter drops an expired scene
@@ -100,24 +136,20 @@ stage.use((ctx, next) => {
   return next()
 })
 
-stage.hears([/^\/cancel(@\w+)?$/, match('scenes.btn.cancel')], async (ctx) => {
+stage.hears([/^\/cancel(@\w+)?$/, match('scenes.btn.cancel'), match('scenes.btn.done')], async (ctx) => {
+  const packId = cardToReturnTo(ctx)
   await leaveScene(ctx)
-
-  // One short message. It used to be followed by the whole welcome banner.
-  return ctx.reply(ctx.i18n.t('scenes.leave'), {
-    reply_markup: { remove_keyboard: true },
-    reply_to_message_id: ctx.message.message_id,
-    allow_sending_without_reply: true
-  })
+  return backFromScene(ctx, packId)
 })
 
-// An inline "Cancel" for scenes whose first message already carries inline
+// An inline "Done" for scenes whose first message already carries inline
 // buttons and so can't show the reply-keyboard one (/clear).
 stage.action('scene:cancel', async (ctx) => {
   await ctx.answerCbQuery().catch(() => {})
+  const packId = cardToReturnTo(ctx)
   await leaveScene(ctx)
   await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
-  return ctx.reply(ctx.i18n.t('scenes.leave'), { reply_markup: { remove_keyboard: true } })
+  return backFromScene(ctx, packId)
 })
 
 // Any command abandons the running scene and is then handled as usual. This
@@ -126,7 +158,7 @@ stage.action('scene:cancel', async (ctx) => {
 stage.use(async (ctx, next) => {
   const entity = ctx.message?.entities?.[0]
   if (entity?.type === 'bot_command' && entity.offset === 0 && ctx.scene.current) {
-    await leaveScene(ctx)
+    await leaveSilently(ctx)
   }
   return next()
 })
@@ -134,25 +166,38 @@ stage.use(async (ctx, next) => {
 // Buttons that work the same inside a scene, so pressing one doesn't abandon it
 // — including the ones scenes put on their own results (/about's download and
 // "all packs", /clear's and /round's "Add to pack").
-const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs)(:|$)/
+const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs|about_file|about_packs)(:|$)/
 
 // Runs after the stage (see bot/commands.js): whatever the current scene didn't
 // handle arrives here. Telegraf would pass it on to the global handlers while
 // the scene stays active — a photo sent during /round went into the pack, and
 // a menu button pressed during /new left the next message to be read as the
 // pack title.
+//
+// What the scene didn't take gets the scene's own question again (a scene
+// sets `scene.prompt = (ctx) => ({ text, extra })`), so the person sees what
+// is expected right now; the message itself is never passed on.
 stage.guard = async (ctx, next) => {
   if (ctx.chat?.type !== 'private' || !ctx.scene?.current) return next()
 
   if (ctx.callbackQuery) {
     // A button from another message: the user moved on.
-    if (!SCENE_SAFE_CALLBACK.test(ctx.callbackQuery.data || '')) await leaveScene(ctx)
+    if (!SCENE_SAFE_CALLBACK.test(ctx.callbackQuery.data || '')) await leaveSilently(ctx)
     return next()
   }
 
   if (!ctx.message || ctx.message.successful_payment) return next()
 
-  metrics.track(`scene_hint_${ctx.scene.current.id}`)
+  const scene = ctx.scene.current
+  metrics.track(`scene_hint_${scene.id}`)
+  const replyTo = {
+    reply_to_message_id: ctx.message.message_id,
+    allow_sending_without_reply: true
+  }
+
+  const prompt = typeof scene.prompt === 'function' ? await scene.prompt(ctx) : null
+  if (prompt) return ctx.replyWithHTML(prompt.text, { ...replyTo, ...prompt.extra })
+
   return ctx.replyWithHTML(ctx.i18n.t('scenes.unexpected'), {
     reply_to_message_id: ctx.message.message_id,
     allow_sending_without_reply: true,
