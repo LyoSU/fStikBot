@@ -337,6 +337,22 @@ callback:
       Pengaturan grup berhasil diperbarui.
 sticker:
   add:
+    no_pack:
+      text: "<b>Jadikan stiker?</b>"
+      btn_sticker: "Buat stiker"
+      btn_emoji: "Buat emoji"
+    where:
+      text: "<b>Tambahkan ke mana?</b>"
+      moved: "Menambahkan ke <a href=\"${link}\">${title}</a>."
+      gone: "Paket <b>${title}</b> sudah tidak ada di Telegram."
+      no_access: "Kamu tidak lagi punya akses ke <b>${title}</b>."
+    full:
+      text: "<a href=\"${link}\">${title}</a> sudah penuh."
+      btn_next: "Buat “${title}”"
+    copy_offer:
+      text: "Salin seluruh paket <b>${title}</b>?"
+      btn: "Salin"
+    public_one: "Paket demo menerima satu file per menit: menambahkan yang pertama. Kirim ${count} lainnya nanti."
     rate_limit_wait: |
       ⏳ Telegram meminta menunggu ${seconds} detik. Aku akan menambahkannya sendiri — tidak perlu mengirim lagi.
     ok: |
@@ -366,10 +382,6 @@ sticker:
         ⚠️ Telegram tidak mengonfirmasi penambahan — stiker mungkin sudah ada di paketmu. Periksa paketnya sebelum mengirim file lagi.
       reply: |
         Balas ke sebuah stiker.
-      no_selected_pack: |
-        <b>Pertama, buat paket untuk stikermu</b>
-
-        Buat satu — nanti langsung kutambahkan berkas ini ke sana.
       no_selected_group_pack: |
         <b>Kamu belum memilih paket grup</b>
 
@@ -447,24 +459,20 @@ userAbout:
   select_user: '🧑‍🎨 Pilih pengguna'
 scenes:
   new_pack:
-    pack_type: |
-      <b>Mau buat paket apa?</b>
-
-      <b>🖼 Stiker</b> — stiker klasik untuk chat.
-      <b>✨ Emoji</b> — emoji kustom di dalam teks. Khusus pengguna Telegram Premium yang bisa mengirimnya.
-      <b>🎨 Emoji adaptif</b> — monokrom: digambar dengan satu warna dan otomatis menyesuaikan warna teks.
+    auto_title:
+      regular: "Stiker ${name}"
+      custom_emoji: "Emoji ${name}"
+    pack_type: "<b>Mau buat apa?</b>"
     regular: '🖼 Stiker'
     custom_emoji: '🌟Emoji (premium)'
-    custom_emoji_adaptive: '🎨 Emoji adaptif'
     pack_title: |
-      <b>Nama paket</b>
-
-      Nama ini bisa dilihat semua orang. Tulis sendiri atau pilih dari saran di bawah.
-      <i>Tautan paket akan dibuat dari namanya.</i>
+      <b>Apa nama paketnya?</b>
+      Ketik nama atau pilih di bawah.
     pack_name: |
       <b>Tautan paket</b>
 
       Hanya huruf Latin, angka, dan <code>_</code>. Contoh: t.me/addstickers/<u>StikerKu</u>
+    ok_held: '✅ Paket dibuat: <a href="${link}">${title}</a>'
     ok: |
       ✅ Paket dibuat: <a href="${link}">${title}</a>
 
