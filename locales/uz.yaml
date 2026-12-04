@@ -337,6 +337,22 @@ callback:
       Guruh sozlamalari yangilandi.
 sticker:
   add:
+    no_pack:
+      text: "<b>Bundan stiker qilaylikmi?</b>"
+      btn_sticker: "Stiker yaratish"
+      btn_emoji: "Emoji qilish"
+    where:
+      text: "<b>Qayerga qoʻshamiz?</b>"
+      moved: "<a href=\"${link}\">${title}</a> toʻplamiga qoʻshyapman."
+      gone: "<b>${title}</b> toʻplami endi Telegram'da yoʻq."
+      no_access: "<b>${title}</b> toʻplamiga endi ruxsating yoʻq."
+    full:
+      text: "<a href=\"${link}\">${title}</a> toʻplami toʻldi."
+      btn_next: "“${title}” yaratish"
+    copy_offer:
+      text: "<b>${title}</b> toʻplamini butunlay nusxalaymizmi?"
+      btn: "Nusxalash"
+    public_one: "Demo toʻplam daqiqada bitta fayl oladi: birinchisini qoʻshyapman. Qolgan ${count} tasini keyinroq yubor."
     rate_limit_wait: |
       ⏳ Telegram ${seconds} soniya kutishni soʻramoqda. Oʻzim qoʻshaman — qayta yuborish shart emas.
     ok: |
@@ -366,10 +382,6 @@ sticker:
         ⚠️ Telegram qoʻshilganini tasdiqlamadi — stiker toʻplamda allaqachon boʻlishi mumkin. Faylni qayta yuborishdan oldin toʻplamni tekshiring.
       reply: |
         Stikerga javob yozing.
-      no_selected_pack: |
-        <b>Avval stikerlaringiz uchun toʻplam kerak</b>
-
-        Uni yarating — bu faylni darhol unga qoʻshaman.
       no_selected_group_pack: |
         <b>Siz guruh toʻplamini tanlamadingiz</b>
 
@@ -447,24 +459,20 @@ userAbout:
   select_user: '🧑‍🎨 Foydalanuvchini tanlash'
 scenes:
   new_pack:
-    pack_type: |
-      <b>Qanday toʻplam yaratamiz?</b>
-
-      <b>🖼 Stikerlar</b> — chatdagi odatiy stikerlar.
-      <b>✨ Emoji</b> — matn ichidagi maxsus emoji. Ularni faqat Telegram Premium foydalanuvchilari yubora oladi.
-      <b>🎨 Adaptiv emoji</b> — monoxrom: bitta rangda chiziladi va matn rangiga oʻzi moslashadi.
+    auto_title:
+      regular: "${name} — stikerlar"
+      custom_emoji: "${name} — emojilar"
+    pack_type: "<b>Nima yaratamiz?</b>"
     regular: '🖼 Stikerlar'
     custom_emoji: '🌟 Emoji (premium)'
-    custom_emoji_adaptive: '🎨 Adaptiv emoji'
     pack_title: |
-      <b>Toʻplam nomi</b>
-
-      Uni hamma koʻradi. Oʻzingiz yozing yoki quyidagi takliflardan tanlang.
-      <i>Toʻplam havolasini nomidan tuzaman.</i>
+      <b>Toʻplamni qanday nomlaymiz?</b>
+      Nom yoz yoki pastdan tanla.
     pack_name: |
       <b>Toʻplam havolasi</b>
 
       Faqat lotin harflari, raqamlar va <code>_</code>. Masalan: t.me/addstickers/<u>MeningStikerlarim</u>
+    ok_held: '✅ Toʻplam yaratildi: <a href="${link}">${title}</a>'
     ok: |
       ✅ Toʻplam yaratildi: <a href="${link}">${title}</a>
 
