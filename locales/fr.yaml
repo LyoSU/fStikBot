@@ -475,7 +475,15 @@ scenes:
     cancel: '← Annuler'
     done: "Terminé"
   unexpected: 'J''attends autre chose pour l''instant — suis l''étape ci-dessus ou appuie sur « ← Annuler ».'
-  expired: '⌛ Le mode ${command} s’est désactivé après un moment d’inactivité. Pour continuer, envoie ${command} et recommence.'
+  expired: "⌛ Le mode ${command} s'est désactivé. Envoie ${command} et réessaie."
+  reset: "🔄 Le bot a été mis à jour et cette étape a été réinitialisée. Recommence : ${command}"
+  offer_delete: "Supprimer ce sticker ?"
+  offer_delete_btn: "🗑 Retirer du pack"
+  offer_clear: "Retirer le fond de cette photo ?"
+  offer_clear_btn: "✂️ Retirer le fond"
+  offer_round: "Faire une vidéo ronde avec cette vidéo ?"
+  offer_round_btn: "⭕ Faire une vidéo ronde"
+  stale: "Ce bouton ne fonctionne plus"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram a des soucis en ce moment, le fichier n'a pas été ajouté. Réessaie dans une minute."
