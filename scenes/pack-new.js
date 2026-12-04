@@ -579,7 +579,7 @@ const createdCard = (ctx, stickerSet, { copy, note, removeKeyboard: remove }) =>
   let text = ctx.i18n.t(key, {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: packLink(stickerSet)
-  })
+  }).trimEnd()
   if (note) text += '\n' + note
   if (remove) return [text, removeKeyboard]
 

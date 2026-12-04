@@ -3,7 +3,7 @@
     "id": "pack-new-stickers",
     "group": "Створення паку",
     "title": "/new — новий пак стікерів",
-    "summary": "Тип → назва → коротка картка «✅ Пак готовий»",
+    "summary": "Тип → назва → коротка картка «✅ Пак готовий» (або одразу «Додано», якщо файли вже чекали)",
     "source": [
       "scenes/pack-new.js"
     ],
@@ -93,16 +93,16 @@
       },
       {
         "bot": {
-          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час стає попередженням",
+          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час каже, скільки чекати, і що бот продовжить сам",
           "edit": true,
           "text": {
-            "t": "error.rate_limit_seconds",
+            "t": "sticker.add.rate_limit_wait",
             "vars": {
               "seconds": 12
             }
           },
           "temp": "коли заглушку завантажено",
-          "source": "scenes/pack-new.js:127"
+          "source": "scenes/pack-new.js:129"
         }
       },
       {
@@ -127,11 +127,46 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:736"
+          "source": "scenes/pack-new.js:750"
         }
       },
       {
-        "note": "Замість усього меню паку — коротка картка: «📦 Відкрити пак» і «⚙️ Керувати» (меню паку в цьому ж повідомленні). Клавіатуру майстра забрало «⏳», окремого «👌» більше немає. Новий пак одразу вибраний; стікери, надіслані до створення, додаються в нього (тоді текст — scenes.new_pack.ok_held, без другого рядка). Назва довша за 30 символів мовчки обрізається."
+        "note": "Замість усього меню паку — коротка картка: «📦 Відкрити пак» і «⚙️ Керувати» (меню паку в цьому ж повідомленні). Клавіатуру майстра забрало «⏳», окремого «👌» більше немає. Новий пак одразу вибраний. Якщо до створення вже чекали файли — картки немає зовсім: їхня відповідь «✅ Додано до …» несе ці дві кнопки (edge-wizard-type-media)."
+      },
+      {
+        "bot": {
+          "condition": "назва довша за 30 символів — обрізана, і картка про це каже",
+          "text": [
+            {
+              "t": "scenes.new_pack.ok",
+              "vars": {
+                "title": "Котики Ліни — найкращі котики ",
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
+              }
+            },
+            "\n",
+            {
+              "t": "scenes.rename.cut",
+              "vars": {
+                "max": 30
+              }
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.pack.btn.manage",
+                "cb": "pack_menu:65f1c0ffee0000000000a1b2",
+                "go": "pack-menu-owner"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:568"
+        }
       },
       {
         "tap": {
@@ -153,9 +188,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -175,14 +208,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -339,16 +379,16 @@
       },
       {
         "bot": {
-          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час стає попередженням",
+          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час каже, скільки чекати, і що бот продовжить сам",
           "edit": true,
           "text": {
-            "t": "error.rate_limit_seconds",
+            "t": "sticker.add.rate_limit_wait",
             "vars": {
               "seconds": 12
             }
           },
           "temp": "коли заглушку завантажено",
-          "source": "scenes/pack-new.js:127"
+          "source": "scenes/pack-new.js:129"
         }
       },
       {
@@ -488,16 +528,16 @@
       },
       {
         "bot": {
-          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час стає попередженням",
+          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час каже, скільки чекати, і що бот продовжить сам",
           "edit": true,
           "text": {
-            "t": "error.rate_limit_seconds",
+            "t": "sticker.add.rate_limit_wait",
             "vars": {
               "seconds": 12
             }
           },
           "temp": "коли заглушку завантажено",
-          "source": "scenes/pack-new.js:127"
+          "source": "scenes/pack-new.js:129"
         }
       },
       {

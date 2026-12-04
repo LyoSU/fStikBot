@@ -259,7 +259,8 @@ catalogPublish.enter(async (ctx) => {
   // CastError on a malformed id — treat that as "not found".
   const stickerSet = await ctx.db.StickerSet.findById(stickerSetId).catch(() => null)
 
-  if (!stickerSet) {
+  // A deleted pack's old menu still carries the button.
+  if (!stickerSet || stickerSet.deleted) {
     await answer()
     await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return ctx.scene.leave()

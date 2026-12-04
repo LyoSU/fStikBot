@@ -253,6 +253,14 @@ actions.action(/^catalog:republish:([0-9a-f]{24})$/, async (ctx) => {
   }
   if (!stickerSet.public && !stickerSet.about?.description) return ctx.scene.enter('catalogPublish')
 
+  // The same floor as publishing: stickers may have been deleted since.
+  if (!stickerSet.public) {
+    const count = await ctx.db.Sticker.countDocuments({ stickerSet: stickerSet._id, deleted: false })
+    if (count < CATALOG_MIN_STICKERS) {
+      return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.catalog_min', { min: CATALOG_MIN_STICKERS, count }))
+    }
+  }
+
   if (!stickerSet.public) {
     stickerSet.public = true
     // The page goes up again: it is dated, as on the first publish.

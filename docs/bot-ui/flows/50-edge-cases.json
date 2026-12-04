@@ -137,38 +137,14 @@
           "text": {
             "t": "scenes.photoClear.enter"
           },
-          "keyboard": [
+          "reply_keyboard": [
             [
               {
-                "cb": "clear_model:general",
-                "label": [
-                  "✓ ",
-                  {
-                    "t": "scenes.photoClear.model.general"
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "t": "scenes.photoClear.model.ordinary",
-                "cb": "clear_model:ordinary"
-              }
-            ],
-            [
-              {
-                "t": "scenes.photoClear.model.anime",
-                "cb": "clear_model:anime"
-              }
-            ],
-            [
-              {
-                "t": "scenes.btn.done",
-                "cb": "scene:cancel"
+                "t": "scenes.btn.done"
               }
             ]
           ],
-          "source": "scenes/photo-clear.js:45"
+          "source": "scenes/photo-clear.js:26"
         }
       },
       {
@@ -197,7 +173,7 @@
               }
             ]
           ],
-          "source": "handlers/sticker.js:251"
+          "source": "handlers/sticker.js:307"
         }
       },
       {
@@ -382,12 +358,11 @@
             [
               {
                 "t": "cmd.start.btn.new",
-                "cb": "new_pack:null",
-                "go": "pack-new-stickers"
+                "cb": "quick_pack:regular"
               }
             ]
           ],
-          "source": "handlers/sticker.js:routeHeld"
+          "source": "handlers/sticker.js:700"
         }
       },
       {
@@ -519,7 +494,7 @@
         "note": "holdForNewPack (handlers/sticker.js) кладе фото в pendingStickers; майстер нічого не перепитує — екран вибору типу лишається вище. Текст, що не є кнопкою, як і раніше, показує вибір типу ще раз."
       },
       {
-        "note": "Після вибору типу й назви пак створюється: картка лише «✅ Пак «…» готовий» (scenes.new_pack.ok_held), без «надішли фото» — фото вже додається, з звичайною відповіддю «Додано» (див. sticker-add-photo)."
+        "note": "Після вибору типу й назви пак створюється: окремої картки «✅ Пак готовий» немає — фото додається, і його відповідь «✅ Додано до …» несе кнопки картки «📦 Відкрити пак» і «⚙️ Керувати» (як у sticker-add-first-pack)."
       },
       {
         "note": "Висновок: OK — фото не губиться. Так само на кроках назви й адреси."
@@ -543,17 +518,26 @@
         "user": "Найкращі котики, яких я знімала цілий рік у Львові та Карпатах і хочу показати всім друзям (200 символів…)"
       },
       {
-        "note": "newPackTitle.on('text') мовчки обрізає назву до config.charTitleMax = 30 символів (scenes/pack-new.js:289) і одразу створює пак. Telegram дозволяє 64 — з суфіксом « :: @fStikBot» (13) влізло б ~50."
+        "note": "newPackTitle.on('text') обрізає назву до config.charTitleMax = 30 символів (scenes/pack-new.js:303) і одразу створює пак — тепер картка «готовий» каже, що назву скорочено (scenes.rename.cut). Telegram дозволяє 64 — з суфіксом « :: @fStikBot» (13) влізло б ~50."
       },
       {
         "bot": {
-          "text": {
-            "t": "scenes.new_pack.ok",
-            "vars": {
-              "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_by_fStikBot"
+          "text": [
+            {
+              "t": "scenes.new_pack.ok",
+              "vars": {
+                "title": "Найкращі котики, яких я знімал",
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
+              }
+            },
+            "\n",
+            {
+              "t": "scenes.rename.cut",
+              "vars": {
+                "max": 30
+              }
             }
-          },
+          ],
           "keyboard": [
             [
               {
@@ -567,7 +551,7 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:736"
+          "source": "scenes/pack-new.js:750"
         }
       },
       {
@@ -587,7 +571,7 @@
         "note": "Стікер не вважається назвою: бот тримає його й додасть у пак після створення; крок назви чекає далі."
       },
       {
-        "note": "Висновок: ПРОБЛЕМА — назву обрізано без попередження, людина бачить результат лише в готовому паку. Ідея: у scenes.new_pack.pack_title назвати ліміт, а на задовгу назву перепитати («до 30 символів, ось як буде: …») замість мовчазного обрізання."
+        "note": "Висновок: ЧАСТКОВО — про обрізання тепер сказано на картці готового паку, але вже після факту. Ідея: у scenes.new_pack.pack_title назвати ліміт, а на задовгу назву перепитати замість обрізання."
       }
     ]
   },
@@ -911,7 +895,7 @@
         "bot": {
           "reply_to": true,
           "text": {
-            "t": "sticker.add.error.have_already"
+            "t": "sticker.add.error.have_already_emoji"
           },
           "keyboard": [
             [
@@ -1286,12 +1270,11 @@
             [
               {
                 "t": "cmd.start.btn.new",
-                "cb": "new_pack:null",
-                "go": "pack-new-stickers"
+                "cb": "quick_pack:regular"
               }
             ]
           ],
-          "source": "handlers/sticker.js:routeHeld"
+          "source": "handlers/sticker.js:700"
         }
       },
       {
@@ -1488,7 +1471,7 @@
     "id": "edge-language",
     "group": "Нетипові дії",
     "title": "Мова Telegram ≠ мова бота",
-    "summary": "Мова береться один раз; ціна Stars залежить від вибраної мови",
+    "summary": "Мова береться один раз; ціна Stars — з регіону, зафіксованого при першому показі цін",
     "source": [
       "utils/user-update.js",
       "bot/middleware.js",
@@ -1512,10 +1495,10 @@
         "user": "/donate"
       },
       {
-        "note": "Ціна пакета кредитів рахується від мови бота в момент натискання (scenes/donate.js:32-41): en/de/fr/ja ×1.3, uk/ru/… ×0.6. Тобто 1 кредит = 33 ⭐ англійською і 15 ⭐ українською — різниця ×2,2 лише через /lang."
+        "note": "Регіон ціни фіксується при першому показі цін (scenes/donate.js priceLocale: language_code Telegram, без нього — мова бота) і зберігається в користувача (priceLocale). /lang далі змінює лише мову інтерфейсу: ціну зміною мови вже не знизити. Рахунки зі Студії беруть той самий регіон (utils/studio-invoices.js)."
       },
       {
-        "note": "Висновок: ПРОБЛЕМА — дві різні мови інтерфейсу (меню «/» та бот) плутають; і ціну можна знизити вдвічі зміною мови. Ідея: для цін брати регіон з першого language_code (зберегти окремо, не змінювати /lang); при зміні мови клієнта один раз запропонувати перемкнути мову бота."
+        "note": "Висновок: ЧАСТКОВО — ціну виправлено (регіон зафіксовано); дві різні мови інтерфейсу (меню «/» та бот) ще можуть плутати. Ідея: при зміні мови клієнта один раз запропонувати перемкнути мову бота."
       }
     ]
   },
@@ -1523,7 +1506,7 @@
     "id": "edge-stars-double",
     "group": "Нетипові дії",
     "title": "Двічі натиснув «купити», закрив рахунок",
-    "summary": "Кожен тап — новий рахунок; оплата одного рахунку двічі неможлива",
+    "summary": "Подвійний тап — один рахунок; оплата одного рахунку двічі неможлива",
     "source": [
       "handlers/donate.js"
     ],
@@ -1540,7 +1523,7 @@
         }
       },
       {
-        "note": "Кожен тап donate:buy:5 створює окремий Payment і надсилає новий рахунок (handlers/donate.js:21-37)."
+        "note": "Перший тап відповідає на callback і створює Payment з рахунком. Другий тап на той самий пакет протягом 5 с — лише відповідь на callback, без другого рахунку (handlers/donate.js:53)."
       },
       {
         "bot": {
@@ -1571,46 +1554,14 @@
               }
             ]
           ],
-          "source": "handlers/donate.js:30"
+          "source": "handlers/donate.js:72"
         }
       },
       {
-        "bot": {
-          "media": {
-            "invoice": "Другий такий самий рахунок, 60 ⭐"
-          },
-          "text": [
-            "<b>",
-            {
-              "t": "donate.invoice_title",
-              "vars": {
-                "amount": 5
-              }
-            },
-            "</b>\n",
-            {
-              "t": "donate.description",
-              "vars": {
-                "amount": 5
-              }
-            }
-          ],
-          "keyboard": [
-            [
-              {
-                "raw": "Сплатити ⭐️60",
-                "pay": true
-              }
-            ]
-          ],
-          "source": "handlers/donate.js:30"
-        }
+        "note": "Тап на інший пакет або той самий через 5+ с — окремий рахунок (окрема покупка); сплатити обидва можна — обидва зарахуються. Той самий рахунок удруге — pre_checkout відмовляє donate.error.already_donated (див. donate-errors). Закрив форму оплати — бот мовчить, Payment лишається pending назавжди (не шкодить)."
       },
       {
-        "note": "Сплатити обидва можна — і обидва зарахуються (це дві покупки). Той самий рахунок удруге — pre_checkout відмовляє donate.error.already_donated (див. donate-errors). Закрив форму оплати — бот мовчить, Payment лишається pending назавжди (не шкодить)."
-      },
-      {
-        "note": "Висновок: OK — подвійного списання за одну покупку не буває. Дрібниця: подвійний тап дає два однакові рахунки підряд — можна пропускати повторний тап протягом кількох секунд."
+        "note": "Висновок: OK — подвійний тап більше не дає двох однакових рахунків (перевірка в межах одного процесу)."
       }
     ]
   },

@@ -546,11 +546,11 @@
       },
       {
         "bot": {
-          "condition": "інша помилка Telegram",
+          "condition": "інша помилка Telegram (раніше тут був текст про невдале /undo)",
           "text": {
-            "t": "cmd.mosaic.undo_failed"
+            "t": "error.unknown"
           },
-          "source": "scenes/mosaic.js:383"
+          "source": "scenes/mosaic.js:374"
         }
       },
       {
@@ -586,7 +586,7 @@
     "id": "photo-clear",
     "group": "Інструменти",
     "title": "/clear — видалення фону",
-    "summary": "Фото → PNG без фону, можна перезапустити іншою моделлю",
+    "summary": "Фото → PNG без фону одразу, без вибору моделі; «Інший варіант» пробує наступну модель",
     "source": [
       "scenes/photo-clear.js",
       "bot/commands.js"
@@ -601,88 +601,18 @@
           "text": {
             "t": "scenes.photoClear.enter"
           },
-          "keyboard": [
+          "reply_keyboard": [
             [
               {
-                "cb": "clear_model:general",
-                "label": [
-                  "✓ ",
-                  {
-                    "t": "scenes.photoClear.model.general"
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "t": "scenes.photoClear.model.ordinary",
-                "cb": "clear_model:ordinary"
-              }
-            ],
-            [
-              {
-                "t": "scenes.photoClear.model.anime",
-                "cb": "clear_model:anime"
-              }
-            ],
-            [
-              {
-                "t": "scenes.btn.done",
-                "cb": "scene:cancel"
+                "t": "scenes.btn.done"
               }
             ]
           ],
-          "source": "scenes/photo-clear.js:47"
+          "source": "scenes/photo-clear.js:26"
         }
       },
       {
-        "note": "Підпис «✓ » + scenes.photoClear.model.general. «Готово» тут інлайн-кнопкою, бо повідомлення вже має кнопки моделей."
-      },
-      {
-        "tap": {
-          "t": "scenes.photoClear.model.anime"
-        }
-      },
-      {
-        "bot": {
-          "edit": true,
-          "condition": "змінюються лише кнопки — галочка переходить",
-          "text": {
-            "t": "scenes.photoClear.enter"
-          },
-          "keyboard": [
-            [
-              {
-                "t": "scenes.photoClear.model.general",
-                "cb": "clear_model:general"
-              }
-            ],
-            [
-              {
-                "t": "scenes.photoClear.model.ordinary",
-                "cb": "clear_model:ordinary"
-              }
-            ],
-            [
-              {
-                "cb": "clear_model:anime",
-                "label": [
-                  "✓ ",
-                  {
-                    "t": "scenes.photoClear.model.anime"
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "t": "scenes.btn.done",
-                "cb": "scene:cancel"
-              }
-            ]
-          ],
-          "source": "scenes/photo-clear.js:54"
-        }
+        "note": "Без вибору моделі наперед: перша модель (isnet-general-use) підходить більшості фото. «Готово» — у клавіатурі під полем вводу, як в інших інструментах, тож лишається під рукою під кожним результатом."
       },
       {
         "user": {
@@ -693,104 +623,60 @@
         "bot": {
           "reply_to": true,
           "media": {
-            "document": "anime_AQADc2kxG.png — зображення без фону"
+            "document": "isnet-general-use_AQADc2kxG.png — зображення без фону"
           },
           "keyboard": [
             [
               {
                 "t": "callback.sticker.btn.add_to_pack",
                 "cb": "add_sticker",
+                "style": "primary",
                 "go": "sticker-add-photo"
-              }
-            ],
-            [
+              },
               {
-                "cb": "clear_retry:general",
-                "label": [
-                  "↻ ",
-                  {
-                    "t": "scenes.photoClear.model.general"
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "cb": "clear_retry:ordinary",
-                "label": [
-                  "↻ ",
-                  {
-                    "t": "scenes.photoClear.model.ordinary"
-                  }
-                ]
+                "t": "scenes.photoClear.retry",
+                "cb": "clear_retry:1"
               }
             ]
           ],
           "chat_action": "надсилає файл",
-          "source": "scenes/photo-clear.js:116"
+          "source": "scenes/photo-clear.js:87"
         }
       },
       {
-        "note": "GramAds: якщо мова бота — ru і вибраний пак без бусту (або пака немає), на кожне фото (і на кожен перезапуск з іншою моделлю) бот просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням."
-      },
-      {
-        "note": "Кнопки «↻ …» — інші дві моделі (без поточної); перезапуск надсилає новий PNG у відповідь на те саме фото. Можна одразу надіслати наступне фото — сцена лишається активною."
+        "note": "«➕ Додати до паку» синя — головна дія; «↻ Інший варіант» перезапускає те саме фото наступною моделлю по колу (isnet-general-use → silueta → isnet-anime → знову перша) і надсилає новий PNG у відповідь на те саме фото. Реклами GramAds в інструментах немає. Можна одразу надіслати наступне фото — режим лишається."
       },
       {
         "tap": {
-          "label": [
-            "↻ ",
-            {
-              "t": "scenes.photoClear.model.ordinary"
-            }
-          ]
+          "t": "scenes.photoClear.retry"
         }
       },
       {
         "bot": {
           "reply_to": true,
           "media": {
-            "document": "ordinary_AQADc2kxG.png"
+            "document": "silueta_AQADc2kxG.png"
           },
           "keyboard": [
             [
               {
                 "t": "callback.sticker.btn.add_to_pack",
                 "cb": "add_sticker",
+                "style": "primary",
                 "go": "sticker-add-photo"
-              }
-            ],
-            [
+              },
               {
-                "cb": "clear_retry:general",
-                "label": [
-                  "↻ ",
-                  {
-                    "t": "scenes.photoClear.model.general"
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "cb": "clear_retry:anime",
-                "label": [
-                  "↻ ",
-                  {
-                    "t": "scenes.photoClear.model.anime"
-                  }
-                ]
+                "t": "scenes.photoClear.retry",
+                "cb": "clear_retry:2"
               }
             ]
           ],
           "chat_action": "надсилає файл",
-          "source": "scenes/photo-clear.js:116"
+          "source": "scenes/photo-clear.js:87"
         }
       },
       {
-        "tap": {
-          "t": "scenes.btn.done"
-        }
+        "user": "Готово"
       },
       {
         "bot": {
@@ -807,7 +693,7 @@
         }
       },
       {
-        "note": "Кнопки під першим повідомленням гаснуть; відповідь каже, куди піде наступний файл (без вибраного паку — scenes.leave)."
+        "note": "Відповідь каже, куди піде наступний файл (без вибраного паку — scenes.leave)."
       }
     ]
   },
@@ -833,7 +719,7 @@
           "text": {
             "t": "scenes.photoClear.not_image"
           },
-          "source": "scenes/photo-clear.js:133"
+          "source": "scenes/photo-clear.js:102"
         }
       },
       {
@@ -848,7 +734,7 @@
           "text": {
             "t": "error.file_too_big"
           },
-          "source": "scenes/photo-clear.js:94"
+          "source": "scenes/photo-clear.js:65"
         }
       },
       {
@@ -858,7 +744,7 @@
           "text": {
             "t": "error.download"
           },
-          "source": "scenes/photo-clear.js:94"
+          "source": "scenes/photo-clear.js:65"
         }
       },
       {
@@ -868,7 +754,7 @@
           "text": {
             "t": "scenes.photoClear.error_queue_disabled"
           },
-          "source": "scenes/photo-clear.js:107"
+          "source": "scenes/photo-clear.js:78"
         }
       },
       {
@@ -878,7 +764,7 @@
           "text": {
             "t": "scenes.photoClear.error_timeout"
           },
-          "source": "scenes/photo-clear.js:107"
+          "source": "scenes/photo-clear.js:78"
         }
       },
       {
@@ -888,7 +774,7 @@
           "text": {
             "t": "error.unknown"
           },
-          "source": "scenes/photo-clear.js:107"
+          "source": "scenes/photo-clear.js:78"
         }
       },
       {
@@ -900,19 +786,18 @@
           "text": {
             "t": "scenes.photoClear.not_image"
           },
-          "keyboard": [
+          "source": "scenes/index.js:212",
+          "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.done",
-                "cb": "scene:cancel"
+                "t": "scenes.btn.done"
               }
             ]
-          ],
-          "source": "scenes/index.js:199"
+          ]
         }
       },
       {
-        "note": "Текст, стікер, відео тощо в /clear — бот повторює, що чекає зображення, з інлайн-кнопкою «Готово»."
+        "note": "Текст, стікер, відео тощо в /clear — бот повторює, що чекає зображення, і знову показує «Готово» під полем вводу."
       }
     ]
   },
@@ -979,7 +864,7 @@
         }
       },
       {
-        "note": "GramAds: якщо мова бота — ru і вибраний пак без бусту (або пака немає), на кожне відео бот просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням."
+        "note": "Реклами GramAds тут більше немає: результат інструмента — те, по що людина прийшла."
       },
       {
         "bot": {
@@ -992,12 +877,16 @@
               {
                 "t": "callback.sticker.btn.add_to_pack",
                 "cb": "add_sticker",
-                "go": "sticker-add-video"
+                "go": "sticker-add-video",
+                "style": "primary"
               }
             ]
           ],
-          "source": "scenes/video-round.js:86"
+          "source": "scenes/video-round.js:82"
         }
+      },
+      {
+        "note": "«➕ Додати до паку» синя — додає кружок у вибраний пак круглим відеостікером. «Готово» лишається під полем вводу."
       },
       {
         "note": "Сцена лишається активною — можна надсилати наступне відео. Приймає відео, кружок, GIF, відеостікер і файли video/*, GIF, WebP, APNG, PNG."
@@ -1217,7 +1106,7 @@
             {
               "t": "scenes.packAbout.other_packs",
               "vars": {
-                "packs": "<a href=\"https://t.me/addemoji/emodzi_liny_by_fStikBot\">emodzi_liny_by_fStikBot</a>"
+                "packs": "\n<blockquote expandable>🔒 <a href=\"https://t.me/addemoji/emodzi_liny_by_fStikBot\">Емодзі Ліни</a></blockquote>"
               }
             }
           ],
@@ -1229,14 +1118,14 @@
               }
             ]
           ],
-          "source": "scenes/pack-about.js:199"
+          "source": "scenes/pack-about.js:200"
         }
       },
       {
-        "note": "Рядки з’являються лише ті, що відомі: «Скопійовано з» — коли стікер копія і бот бачив пак-джерело; «Автор» — коли людина не ховає профіль у пересланих; «Інші паки» — коли вони є. Без технічних полів (ID набору, регіон, ID власника, «?»). Чужі неопубліковані паки не показуються зовсім."
+        "note": "Рядки з’являються лише ті, що відомі: «Скопійовано з» — коли стікер копія і бот бачив пак-джерело; «Автор» — коли людина не ховає профіль у пересланих; «Інші паки» — коли вони є: назвами паків (не адресами), по одному в рядку, у цитаті, що згортається після кількох рядків. Свої неопубліковані паки власник бачить із 🔒; чужі неопубліковані не показуються зовсім. Без технічних полів (ID набору, регіон, ID власника, «?»)."
       },
       {
-        "note": "GramAds: якщо мова бота — ru і вибраний пак без бусту (або пака немає), на кожен стікер бот просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням."
+        "note": "Реклами GramAds тут більше немає: /about — інструмент, його картка — те, по що людина прийшла."
       },
       {
         "user": {
@@ -1260,7 +1149,7 @@
             {
               "t": "scenes.packAbout.other_packs",
               "vars": {
-                "packs": "<a href=\"https://t.me/addstickers/memesua_1\">memesua_1</a>, <a href=\"https://t.me/addstickers/memesua_2\">memesua_2</a>, <a href=\"https://t.me/addstickers/memesua_3\">memesua_3</a>, <a href=\"https://t.me/addstickers/memesua_4\">memesua_4</a>, <a href=\"https://t.me/addstickers/memesua_5\">memesua_5</a>, <a href=\"https://t.me/addstickers/memesua_6\">memesua_6</a>, <a href=\"https://t.me/addstickers/memesua_7\">memesua_7</a>, <a href=\"https://t.me/addstickers/memesua_8\">memesua_8</a>, <a href=\"https://t.me/addstickers/memesua_9\">memesua_9</a>, <a href=\"https://t.me/addstickers/memesua_10\">memesua_10</a>, <a href=\"https://t.me/addstickers/memesua_11\">memesua_11</a>, <a href=\"https://t.me/addstickers/memesua_12\">memesua_12</a>, <a href=\"https://t.me/addstickers/memesua_13\">memesua_13</a>, <a href=\"https://t.me/addstickers/memesua_14\">memesua_14</a>, <a href=\"https://t.me/addstickers/memesua_15\">memesua_15</a>…"
+                "packs": "\n<blockquote expandable><a href=\"https://t.me/addstickers/memesua_1\">MemesUA 1</a>\n<a href=\"https://t.me/addstickers/memesua_2\">MemesUA 2</a>\n<a href=\"https://t.me/addstickers/memesua_3\">MemesUA 3</a>\n<a href=\"https://t.me/addstickers/memesua_4\">MemesUA 4</a>\n<a href=\"https://t.me/addstickers/memesua_5\">MemesUA 5</a>\n<a href=\"https://t.me/addstickers/memesua_6\">MemesUA 6</a>\n<a href=\"https://t.me/addstickers/memesua_7\">MemesUA 7</a>\n<a href=\"https://t.me/addstickers/memesua_8\">MemesUA 8</a>\n<a href=\"https://t.me/addstickers/memesua_9\">MemesUA 9</a>\n<a href=\"https://t.me/addstickers/memesua_10\">MemesUA 10</a>\n<a href=\"https://t.me/addstickers/memesua_11\">MemesUA 11</a>\n<a href=\"https://t.me/addstickers/memesua_12\">MemesUA 12</a>\n<a href=\"https://t.me/addstickers/memesua_13\">MemesUA 13</a>\n<a href=\"https://t.me/addstickers/memesua_14\">MemesUA 14</a>\n<a href=\"https://t.me/addstickers/memesua_15\">MemesUA 15</a></blockquote>"
               }
             }
           ],
@@ -1281,7 +1170,7 @@
               }
             ]
           ],
-          "source": "scenes/pack-about.js:199"
+          "source": "scenes/pack-about.js:200"
         }
       },
       {
@@ -1312,9 +1201,9 @@
       {
         "bot": {
           "text": {
-            "raw": "<a href=\"https://t.me/addstickers/memesua_1\">memesua_1</a>, <a href=\"https://t.me/addstickers/memesua_2\">memesua_2</a>, … (усі 46, по 70 в повідомленні)"
+            "raw": "<blockquote expandable><a href=\"https://t.me/addstickers/memesua_1\">MemesUA 1</a>\n<a href=\"https://t.me/addstickers/memesua_2\">MemesUA 2</a>\n… (усі 46, по 70 в повідомленні)</blockquote>"
           },
-          "source": "scenes/pack-about.js:294"
+          "source": "scenes/pack-about.js:302"
         }
       },
       {
@@ -1385,10 +1274,10 @@
             "t": "userAbout.result",
             "vars": {
               "user": "<a href=\"tg://user?id=502938471\">Остап</a>",
-              "packs": "<a href=\"https://t.me/addstickers/ostap_memy_by_fStikBot\">ostap_memy_by_fStikBot</a>, <a href=\"https://t.me/addemoji/ostap_emoji_by_fStikBot\">ostap_emoji_by_fStikBot</a>"
+              "packs": "<blockquote expandable><a href=\"https://t.me/addstickers/ostap_memy_by_fStikBot\">Меми Остапа</a>\n<a href=\"https://t.me/addemoji/ostap_emoji_by_fStikBot\">Емодзі Остапа</a></blockquote>"
             }
           },
-          "source": "scenes/pack-about.js:55"
+          "source": "scenes/pack-about.js:52"
         }
       },
       {
@@ -1404,7 +1293,7 @@
             "t": "userAbout.result",
             "vars": {
               "user": "<a href=\"tg://user?id=611204987\">Марко</a>",
-              "packs": "<a href=\"https://t.me/addstickers/marko_1\">marko_1</a>, … (70)"
+              "packs": "<blockquote expandable><a href=\"https://t.me/addstickers/marko_1\">Марко 1</a>\n… (70)</blockquote>"
             }
           },
           "keyboard": [
@@ -1418,7 +1307,7 @@
               }
             ]
           ],
-          "source": "scenes/pack-about.js:55"
+          "source": "scenes/pack-about.js:52"
         }
       },
       {
@@ -1434,7 +1323,7 @@
               }
             }
           },
-          "source": "scenes/pack-about.js:55"
+          "source": "scenes/pack-about.js:52"
         }
       },
       {
@@ -1562,9 +1451,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -1584,14 +1471,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [

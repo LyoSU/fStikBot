@@ -52,13 +52,14 @@ const discountLabel = (amount) => {
 }
 
 // The price region is fixed the first time prices are shown and kept on the
-// user: /lang changes the interface, not the price (it used to, 15 ⭐ in
-// Ukrainian against 33 ⭐ in English). Telegram's own language comes first,
-// as /lang can't change it; the saved interface language stands in without.
+// user: a later /lang changes the interface, not the price (it used to, 15 ⭐
+// in Ukrainian against 33 ⭐ in English). It is seeded with the interface
+// language — the price this person has been seeing — so nobody's price jumps
+// on the first /donate after this change; Studio reads the same field.
 const priceLocale = (ctx) => {
   const user = ctx.session.userInfo
   if (!user.priceLocale) {
-    user.priceLocale = String(ctx.from?.language_code || user.locale || 'en').split('-')[0].toLowerCase()
+    user.priceLocale = String(ctx.i18n?.locale() || user.locale || 'en').split('-')[0].toLowerCase()
   }
   return user.priceLocale
 }

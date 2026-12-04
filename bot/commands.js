@@ -238,6 +238,8 @@ module.exports = (bot, privateMessage, {
   privateMessage.command('round', (ctx) => ctx.scene.enter('videoRound'))
   privateMessage.command('mosaic', (ctx) => ctx.scene.enter('mosaic'))
   privateMessage.action(/^clear$/, (ctx) => ctx.scene.enter('photoClear'))
+  // "Another variant" under a /clear result after the mode has ended.
+  privateMessage.action(/^clear_retry:(\d+)$/, require('../scenes/photo-clear').retry)
   privateMessage.action(/^catalog:publish:(.*)$/, (ctx) => ctx.scene.enter('catalogPublish'))
   privateMessage.action(/^catalog:unpublish:(.*)$/, (ctx) => ctx.scene.enter('catalogUnpublish'))
 

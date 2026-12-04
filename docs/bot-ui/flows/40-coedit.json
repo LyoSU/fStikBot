@@ -25,28 +25,24 @@
             "t": "coedit.info",
             "vars": {
               "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_by_fStikBot",
-              "defaultRole": "редактор",
-              "count": 0
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
           "keyboard": [
             [
               {
                 "t": "coedit.btn.send",
-                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_9f2c4e7a1b3d5f6081a2c3d4e5f60718&text=…"
+                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_9f2c4e7a1b3d5f6081a2c3d4e5f60718&text=…",
+                "style": "primary"
               }
             ],
             [
               {
-                "t": "coedit.btn.activity",
-                "cb": "ce:log:<packId>:0",
-                "go": "coedit-activity"
-              },
-              {
                 "t": "coedit.btn.default_role",
                 "vars": {
-                  "role": "редактор"
+                  "role": {
+                    "t": "coedit.roles.editor"
+                  }
                 },
                 "cb": "ce:def:<packId>",
                 "go": "coedit-default-role"
@@ -67,8 +63,11 @@
               }
             ]
           ],
-          "source": "handlers/coedit.js:100"
+          "source": "handlers/coedit.js:107"
         }
+      },
+      {
+        "note": "Текст — лише пак і що робить посилання: кількість учасників і роль для нових видно на кнопках нижче. «📤 Надіслати посилання» синя — головна дія. «🧾 Історія дій» з’являється, коли в журналі щось є. «🧹 Закрити всім доступ» — лише коли є учасники, і не червона: червона тільки кнопка остаточного підтвердження."
       },
       {
         "note": "Посилання більше не показується текстом у повідомленні (його легко було переслати не тому). «📤 Надіслати посилання» відкриває вибір чату Telegram; у вибраний чат іде повідомлення від імені людини з посиланням і готовим текстом:"
@@ -82,7 +81,7 @@
               "title": "Котики Ліни"
             }
           },
-          "source": "handlers/coedit.js:83"
+          "source": "handlers/coedit.js:89"
         }
       },
       {
@@ -122,27 +121,36 @@
             "t": "coedit.info",
             "vars": {
               "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_by_fStikBot",
-              "defaultRole": "редактор",
-              "count": 2
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
           "keyboard": [
             [
               {
                 "t": "coedit.btn.send",
-                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_9f2c4e7a1b3d5f6081a2c3d4e5f60718&text=…"
+                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_9f2c4e7a1b3d5f6081a2c3d4e5f60718&text=…",
+                "style": "primary"
               }
             ],
             [
               {
-                "raw": "✏️ Олена Коваль",
+                "label": [
+                  "Олена Коваль · ",
+                  {
+                    "t": "coedit.roles.editor"
+                  }
+                ],
                 "cb": "ce:u:<packId>:<userId>"
               }
             ],
             [
               {
-                "raw": "➕ Тарас",
+                "label": [
+                  "Тарас · ",
+                  {
+                    "t": "coedit.roles.contributor"
+                  }
+                ],
                 "cb": "ce:u:<packId>:<userId2>"
               }
             ],
@@ -155,7 +163,9 @@
               {
                 "t": "coedit.btn.default_role",
                 "vars": {
-                  "role": "редактор"
+                  "role": {
+                    "t": "coedit.roles.editor"
+                  }
                 },
                 "cb": "ce:def:<packId>",
                 "go": "coedit-default-role"
@@ -166,12 +176,13 @@
                 "t": "coedit.btn.reset",
                 "cb": "coedit:reset:<packId>",
                 "go": "coedit-reset"
-              },
+              }
+            ],
+            [
               {
                 "t": "coedit.btn.clear",
                 "cb": "ce:clear:<packId>",
-                "go": "coedit-clear",
-                "style": "danger"
+                "go": "coedit-clear"
               }
             ],
             [
@@ -182,15 +193,20 @@
               }
             ]
           ],
-          "source": "handlers/coedit.js:100"
+          "source": "handlers/coedit.js:107"
         }
       },
       {
-        "note": "Учасник — кнопка з іконкою ролі (✏️ редактор, ➕ лише додає). Показано до 20 учасників."
+        "note": "Учасник — кнопка «Ім’я · роль»: раніше «➕ Тарас» читалось як «додати Тараса». Показано до 20 учасників."
       },
       {
         "tap": {
-          "raw": "✏️ Олена Коваль"
+          "label": [
+            "Олена Коваль · ",
+            {
+              "t": "coedit.roles.editor"
+            }
+          ]
         }
       },
       {
@@ -234,14 +250,14 @@
               }
             ]
           ],
-          "source": "handlers/coedit.js:111"
+          "source": "handlers/coedit.js:128"
         }
       },
       {
         "note": "Ролі на кнопках названо тими самими словами, що й у тексті (coedit.roles.*), поточна — з «✓ »."
       },
       {
-        "note": "«Дій за останні 30 днів» насправді рахує всі дії учасника в історії паку, без обмеження за датою."
+        "note": "«Дій за 30 днів» — сума дій учасниці в журналі паку (він зберігає 30 днів); кілька додавань поспіль, злиті в один запис, рахуються кожне."
       },
       {
         "tap": {
@@ -289,7 +305,7 @@
               }
             ]
           ],
-          "source": "handlers/coedit.js:111"
+          "source": "handlers/coedit.js:128"
         }
       },
       {
@@ -307,21 +323,25 @@
             "t": "coedit.info",
             "vars": {
               "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_by_fStikBot",
-              "defaultRole": "редактор",
-              "count": 1
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
           "keyboard": [
             [
               {
                 "t": "coedit.btn.send",
-                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_9f2c4e7a1b3d5f6081a2c3d4e5f60718&text=…"
+                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_9f2c4e7a1b3d5f6081a2c3d4e5f60718&text=…",
+                "style": "primary"
               }
             ],
             [
               {
-                "raw": "➕ Тарас",
+                "label": [
+                  "Тарас · ",
+                  {
+                    "t": "coedit.roles.contributor"
+                  }
+                ],
                 "cb": "ce:u:<packId>:<userId2>"
               }
             ],
@@ -334,7 +354,9 @@
               {
                 "t": "coedit.btn.default_role",
                 "vars": {
-                  "role": "редактор"
+                  "role": {
+                    "t": "coedit.roles.editor"
+                  }
                 },
                 "cb": "ce:def:<packId>",
                 "go": "coedit-default-role"
@@ -345,12 +367,13 @@
                 "t": "coedit.btn.reset",
                 "cb": "coedit:reset:<packId>",
                 "go": "coedit-reset"
-              },
+              }
+            ],
+            [
               {
                 "t": "coedit.btn.clear",
                 "cb": "ce:clear:<packId>",
-                "go": "coedit-clear",
-                "style": "danger"
+                "go": "coedit-clear"
               }
             ],
             [
@@ -361,11 +384,11 @@
               }
             ]
           ],
-          "source": "handlers/coedit.js:100"
+          "source": "handlers/coedit.js:107"
         }
       },
       {
-        "note": "Вилучення — без підтвердження. Посилання не скидається: вилучена людина може знову приєднатися за тим самим посиланням. Вона отримує coedit.removed_notice."
+        "note": "Вилучення — без підтвердження. Посилання не скидається, але вилучена людина вже не приєднається за ним (coedit-removed-refused) — лише за новим, якщо власник його надішле. Вона отримує coedit.removed_notice."
       }
     ]
   },
@@ -405,30 +428,27 @@
             "t": "coedit.info",
             "vars": {
               "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_by_fStikBot",
-              "defaultRole": "лише додає",
-              "count": 0
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
           "keyboard": [
             [
               {
                 "t": "coedit.btn.send",
-                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_9f2c4e7a1b3d5f6081a2c3d4e5f60718&text=…"
+                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_9f2c4e7a1b3d5f6081a2c3d4e5f60718&text=…",
+                "style": "primary"
               }
             ],
             [
               {
-                "t": "coedit.btn.activity",
-                "cb": "ce:log:<packId>:0",
-                "go": "coedit-activity"
-              },
-              {
                 "t": "coedit.btn.default_role",
                 "vars": {
-                  "role": "лише додає"
+                  "role": {
+                    "t": "coedit.roles.contributor"
+                  }
                 },
-                "cb": "ce:def:<packId>"
+                "cb": "ce:def:<packId>",
+                "go": "coedit-default-role"
               }
             ],
             [
@@ -446,7 +466,7 @@
               }
             ]
           ],
-          "source": "handlers/coedit.js:100"
+          "source": "handlers/coedit.js:107"
         }
       },
       {
@@ -457,8 +477,8 @@
   {
     "id": "coedit-reset",
     "group": "Спільний доступ",
-    "title": "Спільний доступ — скинути посилання",
-    "summary": "Нове посилання, старе перестає працювати, учасники лишаються",
+    "title": "Спільний доступ — нове посилання",
+    "summary": "«🔁 Нове посилання»: старе перестає працювати, учасники лишаються, вилучені можуть повернутись за новим",
     "source": [
       "handlers/coedit.js"
     ],
@@ -471,32 +491,38 @@
       },
       {
         "bot": {
+          "toast": {
+            "t": "coedit.reset"
+          },
+          "source": "handlers/coedit.js:155"
+        }
+      },
+      {
+        "bot": {
           "edit": true,
-          "text": [
-            {
-              "t": "coedit.reset"
-            },
-            "\n\n",
-            {
-              "t": "coedit.info",
-              "vars": {
-                "title": "Котики Ліни",
-                "link": "t.me/addstickers/kotyky_by_fStikBot",
-                "defaultRole": "редактор",
-                "count": 1
-              }
+          "text": {
+            "t": "coedit.info",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
-          ],
+          },
           "keyboard": [
             [
               {
                 "t": "coedit.btn.send",
-                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_04be7d1c9a8f2e3b6c5d4a3f2e1d0c9b&text=…"
+                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_04be7d1c9a8f2e3b6c5d4a3f2e1d0c9b&text=…",
+                "style": "primary"
               }
             ],
             [
               {
-                "raw": "✏️ Олена Коваль",
+                "label": [
+                  "Олена Коваль · ",
+                  {
+                    "t": "coedit.roles.editor"
+                  }
+                ],
                 "cb": "ce:u:<packId>:<userId>"
               }
             ],
@@ -509,7 +535,9 @@
               {
                 "t": "coedit.btn.default_role",
                 "vars": {
-                  "role": "редактор"
+                  "role": {
+                    "t": "coedit.roles.editor"
+                  }
                 },
                 "cb": "ce:def:<packId>",
                 "go": "coedit-default-role"
@@ -518,13 +546,15 @@
             [
               {
                 "t": "coedit.btn.reset",
-                "cb": "coedit:reset:<packId>"
-              },
+                "cb": "coedit:reset:<packId>",
+                "go": "coedit-reset"
+              }
+            ],
+            [
               {
                 "t": "coedit.btn.clear",
                 "cb": "ce:clear:<packId>",
-                "go": "coedit-clear",
-                "style": "danger"
+                "go": "coedit-clear"
               }
             ],
             [
@@ -535,11 +565,11 @@
               }
             ]
           ],
-          "source": "handlers/coedit.js:100"
+          "source": "handlers/coedit.js:157"
         }
       },
       {
-        "note": "Скидання без підтвердження."
+        "note": "Без підтвердження. Про нове посилання каже спливаюча підказка: рядок над карткою лишався там і після прочитання. «🔁 Нове посилання» — окремим рядом. Список вилучених очищається: їх можна знову запросити новим посиланням."
       }
     ]
   },
@@ -553,6 +583,9 @@
     ],
     "chat": "private",
     "steps": [
+      {
+        "note": "У меню спільного доступу (coedit-members); кнопка «🧹 Закрити всім доступ» звичайна — червона лише остаточна в підтвердженні."
+      },
       {
         "tap": {
           "t": "coedit.btn.clear"
@@ -583,7 +616,7 @@
               }
             ]
           ],
-          "source": "handlers/coedit.js:207"
+          "source": "handlers/coedit.js:228"
         }
       },
       {
@@ -603,9 +636,7 @@
               "t": "coedit.info",
               "vars": {
                 "title": "Котики Ліни",
-                "link": "t.me/addstickers/kotyky_by_fStikBot",
-                "defaultRole": "редактор",
-                "count": 0
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
               }
             }
           ],
@@ -613,7 +644,8 @@
             [
               {
                 "t": "coedit.btn.send",
-                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d&text=…"
+                "url": "https://t.me/share/url?url=t.me/fStikBot?start=s_7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d&text=…",
+                "style": "primary"
               }
             ],
             [
@@ -625,7 +657,9 @@
               {
                 "t": "coedit.btn.default_role",
                 "vars": {
-                  "role": "редактор"
+                  "role": {
+                    "t": "coedit.roles.editor"
+                  }
                 },
                 "cb": "ce:def:<packId>",
                 "go": "coedit-default-role"
@@ -932,9 +966,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/nashi_z_olenoyu_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/nashi_z_olenoyu_by_fStikBot"
@@ -945,7 +977,9 @@
                 "t": "callback.pack.btn.frame",
                 "cb": "set_frame:<packId>",
                 "go": "pack-frame"
-              },
+              }
+            ],
+            [
               {
                 "t": "coedit.btn.leave",
                 "cb": "ce:leave:<packId>"
@@ -1000,6 +1034,72 @@
     ]
   },
   {
+    "id": "coedit-removed-refused",
+    "group": "Спільний доступ",
+    "title": "Вилучений учасник відкриває старе посилання",
+    "summary": "Те саме посилання більше не впускає людину, яку власник вилучив; нове — впускає",
+    "source": [
+      "handlers/pack-select.js",
+      "utils/coedit.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "note": "Власник вилучив Тараса (coedit-members). Тарас ще має старе посилання-запрошення."
+      },
+      {
+        "user": "/start s_9f2c4e7a1b3d5f6081a2c3d4e5f60718"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "coedit.link_dead"
+          },
+          "source": "handlers/pack-select.js:31"
+        }
+      },
+      {
+        "bot": {
+          "condition": "далі — звичайне вітання /start (тут — людина зі своїм паком)",
+          "text": [
+            {
+              "t": "cmd.start.hello",
+              "vars": {
+                "name": "Тарас"
+              }
+            },
+            "\n",
+            {
+              "t": "cmd.start.hint",
+              "vars": {
+                "title": "Мемчики Тараса",
+                "link": "t.me/addstickers/memchyky_tarasa_by_fStikBot"
+              }
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              },
+              {
+                "t": "cmd.start.commands.new",
+                "cb": "new_pack:null",
+                "go": "pack-new-stickers"
+              }
+            ]
+          ],
+          "source": "handlers/start.js:55"
+        }
+      },
+      {
+        "note": "Для вилученого посилання виглядає мертвим, як скинуте: раніше він одразу повертався в пак тим самим посиланням. Учасник, що вийшов сам (coedit-leave), може повернутись. Коли власник робить «🔁 Нове посилання» або «🧹 Закрити всім доступ», список вилучених очищається — нове посилання, яке власник сам надішле, впустить."
+      }
+    ]
+  },
+  {
     "id": "coedit-leave",
     "group": "Спільний доступ",
     "title": "Учасник виходить з паку",
@@ -1010,7 +1110,7 @@
     "chat": "private",
     "steps": [
       {
-        "note": "У меню чужого паку, де користувач — учасник (pack-menu-editor)"
+        "note": "У меню чужого паку, де користувач — учасник (pack-menu-editor): «🚪 Вийти з паку» там окремим нижнім рядом."
       },
       {
         "tap": {

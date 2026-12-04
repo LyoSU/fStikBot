@@ -10,13 +10,13 @@
     "chat": "private",
     "steps": [
       {
-        "note": "Приватний чат (setMyCommands, scope all_private_chats), описи з cmd.start.commands.*:\n/start — 📜 Меню → start-returning\n/packs — 📁 Мої паки → packs-list\n/new — ➕ Новий пак → pack-new-stickers\n/catalog — 🌐 Каталог → catalog-search\n/clear — ✂️ Видалити фон → photo-clear\n/round — ⭕ Кругле відео → video-round\n/original — 🔎 Про стікер → pack-about\n/donate — ⭐ Підтримати → donate\n/lang — 🌐 Мова → language\n/group — 👥 Додати в групу → start-add-to-group\n/help — ❓ Допомога → help"
+        "note": "Приватний чат (setMyCommands, scope all_private_chats), описи з cmd.start.commands.*:\n/packs — 📁 Мої паки → packs-list\n/new — ➕ Новий пак → pack-new-stickers\n/delete — 🗑 Видалити стікер → sticker-delete\n/catalog — 🗂 Каталог → catalog-search\n/clear — ✂️ Видалити фон → photo-clear\n/round — ⭕ Кругле відео → video-round\n/original — 🔎 Про стікер → pack-about\n/donate — ⚡ Буст → donate\n/lang — 🌐 Мова → language\n/group — 👥 Додати в групу → start-add-to-group\n/help — ❓ Допомога → help"
       },
       {
         "note": "Групи (scope all_group_chats):\n/ss — ➕ Додати в пак групи\n/packs — 📁 Мої паки"
       },
       {
-        "note": "Поза меню, але працюють: /publish, /boost, /about (те саме, що /original), /delete, /frame, /emoji, /mosaic, /copy, /restore, /public, /report, /paysupport, /privacy, /cancel. /help і /group тепер у меню — їх прибрали з кнопок /start."
+        "note": "Поза меню, але працюють: /start (меню, start-returning), /publish, /boost, /about (те саме, що /original), /frame, /emoji, /mosaic, /copy, /restore, /public, /report, /paysupport, /privacy, /cancel. /delete зайняв місце /start у меню: видалити стікер інакше не було як знайти."
       }
     ]
   },
@@ -289,7 +289,7 @@
     "id": "donate",
     "group": "Підтримка й буст",
     "title": "/donate — купівля кредитів",
-    "summary": "Баланс, що дає буст, і 5 пакетів кредитів за Stars",
+    "summary": "Баланс, що дає буст, і 5 пакетів кредитів за Stars; знижка рахується з ціни за кредит",
     "source": [
       "scenes/donate.js",
       "handlers/donate.js"
@@ -320,7 +320,7 @@
             ],
             [
               {
-                "raw": "⚡ 3 — 36 ⭐",
+                "raw": "⚡ 3 — 36 ⭐ (-20%)",
                 "cb": "donate:buy:3",
                 "go": "boost-buy"
               }
@@ -347,11 +347,11 @@
               }
             ]
           ],
-          "source": "scenes/donate.js:66"
+          "source": "scenes/donate.js:90"
         }
       },
       {
-        "note": "Ціни залежать від мови інтерфейсу: тут — для uk (×0.6). Для en/de/fr/ja ×1.3: 33, 78, 130, 228, 488 ⭐; для інших ×1.0. Те саме відповідають /boost, /start donate і /start boost. З /donate кнопки «Назад» немає; з екрана бусту паку — є (boost-buy)."
+        "note": "Ціни залежать від регіону: тут — uk (×0.6). Для en/de/fr/ja ×1.3: 33, 78, 130, 228, 488 ⭐; для інших ×1.0. Регіон фіксується при першому показі цін (мова Telegram, інакше мова бота) і зберігається в користувача — /lang його вже не змінює. Знижка рахується з ціни за кредит, тож 3 і 5 кредитів обидва «-20%». Те саме відповідають /boost, /start donate і /start boost. З /donate кнопки «Назад» немає; з екрана бусту паку — є (boost-buy)."
       }
     ]
   },
@@ -391,31 +391,31 @@
             [
               {
                 "raw": "⚡ 1 — 15 ⭐",
-                "cb": "donate:buy:1"
+                "cb": "donate:buy:1:65f1c0ffee0000000000a1b2"
               }
             ],
             [
               {
-                "raw": "⚡ 3 — 36 ⭐",
-                "cb": "donate:buy:3"
+                "raw": "⚡ 3 — 36 ⭐ (-20%)",
+                "cb": "donate:buy:3:65f1c0ffee0000000000a1b2"
               }
             ],
             [
               {
                 "raw": "⚡ 5 — 60 ⭐ (-20%)",
-                "cb": "donate:buy:5"
+                "cb": "donate:buy:5:65f1c0ffee0000000000a1b2"
               }
             ],
             [
               {
                 "raw": "⚡ 10 — 105 ⭐ (-30%)",
-                "cb": "donate:buy:10"
+                "cb": "donate:buy:10:65f1c0ffee0000000000a1b2"
               }
             ],
             [
               {
                 "raw": "⚡ 25 — 225 ⭐ (-40%)",
-                "cb": "donate:buy:25"
+                "cb": "donate:buy:25:65f1c0ffee0000000000a1b2"
               }
             ],
             [
@@ -425,11 +425,11 @@
               }
             ]
           ],
-          "source": "scenes/donate.js:73"
+          "source": "scenes/donate.js:90"
         }
       },
       {
-        "note": "Екран бусту замінюється вибором кредитів; бот запам’ятовує пак. «‹ Назад» повертає меню паку. /donate без паку відкриває той самий екран без «Назад» і без пропозиції бусту."
+        "note": "Екран бусту замінюється вибором кредитів; кожен пакет несе id паку (donate:buy:<N>:<pack>), тож пак записується в сам Payment, а не лише в сесію. «‹ Назад» повертає меню паку. /donate без паку відкриває той самий екран без «Назад» і без пропозиції бусту."
       },
       {
         "tap": {
@@ -465,11 +465,11 @@
               }
             ]
           ],
-          "source": "handlers/donate.js:31"
+          "source": "handlers/donate.js:72"
         }
       },
       {
-        "note": "Рахунок — окреме нове повідомлення (sendInvoice); кнопку оплати малює Telegram. Натискання пакета не відповідає на callback — кнопка «крутиться», поки не прийде рахунок."
+        "note": "Рахунок — окреме нове повідомлення (sendInvoice); кнопку оплати малює Telegram. Натискання пакета одразу відповідає на callback (кнопка не «крутиться»); повторний тап на той самий пакет протягом 5 с другого рахунку не надсилає."
       },
       {
         "tap": {
@@ -500,7 +500,7 @@
               }
             ]
           ],
-          "source": "handlers/donate.js:165"
+          "source": "handlers/donate.js:183"
         }
       },
       {
@@ -536,9 +536,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -557,14 +555,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -793,9 +798,9 @@
         "bot": {
           "condition": "натиснув не адміністратор",
           "toast": {
-            "t": "cmd.packs.group_admin_only"
+            "t": "callback.group_settings.admin_only"
           },
-          "source": "handlers/group-settings.js:33"
+          "source": "handlers/group-settings.js:36"
         }
       },
       {

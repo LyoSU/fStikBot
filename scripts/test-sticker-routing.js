@@ -7,6 +7,7 @@
 process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
 const assert = require('assert')
 const sticker = require('../handlers/sticker')
+const { makingFirstPack } = sticker
 const { routeHeld, rescue, noteForeignSticker } = sticker._test
 const { showMorePacks } = sticker
 const { freeTitle } = require('../utils/auto-pack-title')
@@ -90,13 +91,13 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     assert.strictEqual(ctx.entered[0].newPack.quick, true)
     assert.ok(ctx.entered[0].newPack.title.includes('scenes.new_pack.auto_title.regular'))
     assert.strictEqual(ctx.session.pendingStickers.items.length, 1, 'held for the new pack')
-    assert.strictEqual(ctx.session.quickPackAt, 0, 'guard released')
+    assert.strictEqual(makingFirstPack.has(7), false, 'guard released')
   })
 
   await test('a second file while the first pack is being made waits for it', async () => {
     const ctx = makeCtx()
     held(ctx, 11)
-    ctx.session.quickPackAt = Date.now()
+    makingFirstPack.set(ctx.from.id, Date.now())
     const reactions = []
     ctx.telegram.callApi = async (method, args) => { if (method === 'setMessageReaction') reactions.push(args) }
     await routeHeld(ctx, 11)
@@ -104,6 +105,7 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     assert.strictEqual(ctx.replies.length, 0)
     assert.strictEqual(ctx.session.pendingStickers.items[0].held, true)
     assert.deepStrictEqual(reactions[0].reaction, [{ type: 'emoji', emoji: '👀' }])
+    makingFirstPack.delete(ctx.from.id)
   })
 
   await test('a custom emoji, or someone with hidden packs, still gets the question', async () => {

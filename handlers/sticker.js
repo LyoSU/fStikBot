@@ -411,6 +411,8 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
 const maybeShowAds = (ctx, stickerSet) => {
   const user = ctx.session.userInfo
   if (user?.locale !== 'ru' || stickerSet.boost) return
+  // "Add to pack" under a /clear or /round result: still inside a tool.
+  if (ctx.callbackQuery) return
   if (!user.createdAt || new Date(user.createdAt).getTime() > Date.now() - MIN_ACCOUNT_AGE_MS) return
   showGramAds(ctx.chat.id)
 }
@@ -448,6 +450,14 @@ const mayStillAdd = async (ctx, stickerSet) => {
   return coedit.allowed(ctx, coedit.idOf(stickerSet), 'add')
 }
 
+// A pack made for waiting files is announced by their "Added" reply. When
+// that reply never comes (queue full, an error), the pack is still named.
+const announceCreated = (ctx, stickerSet, created, replyTo) => created
+  ? reply(ctx, createdText(ctx, stickerSet) + (created.note || ''), replyTo, {
+    reply_markup: Markup.inlineKeyboard([packButtons(ctx, stickerSet)])
+  }).catch(() => {})
+  : null
+
 // `after` runs once the files are in (or refused), in the user's queue.
 const schedule = (ctx, stickerSet, getItems, replyTo, { after, created } = {}) => {
   let reacted = null
@@ -460,11 +470,13 @@ const schedule = (ctx, stickerSet, getItems, replyTo, { after, created } = {}) =
       if (after) await after()
     } catch (err) {
       await handleError(err, ctx).catch((e) => log.error('handleError failed:', e))
+      await announceCreated(ctx, stickerSet, created, replyTo)
     }
   }, { concurrency: stickerSet.boost ? BOOST_CONCURRENCY : 1 })
 
   if (!queued) {
     metrics.track('queue_full')
+    announceCreated(ctx, stickerSet, created, replyTo)
     if (Date.now() - (ctx.session.queueFullAt || 0) < QUEUE_FULL_QUIET_MS) return setReaction(ctx, replyTo, '🤷')
     ctx.session.queueFullAt = Date.now()
     return reply(ctx, ctx.i18n.t('sticker.add.error.queue_full'), replyTo)
@@ -637,17 +649,22 @@ const markHeld = (ctx, messageId) => {
 // named after them ("Lina — stickers") is made and the file added, with one
 // reply "Added to …" (scenes/pack-new.js, newPackConfirm with `quick`).
 // Emoji packs are made from /new or the Emoji tab.
+// Per process, not in the session: two updates that start together each get
+// a fresh session object, so a session flag let both make a pack.
+const makingFirstPack = new Map()
+
 const autoFirstPack = async (ctx, replyTo) => {
   // Another file of the same burst is making the pack: this one goes in with it.
-  if (Date.now() - (ctx.session.quickPackAt || 0) < QUICK_PACK_MS) return markHeld(ctx, replyTo)
-  ctx.session.quickPackAt = Date.now()
+  const busySince = makingFirstPack.get(ctx.from.id) || 0
+  if (Date.now() - busySince < QUICK_PACK_MS) return markHeld(ctx, replyTo)
+  makingFirstPack.set(ctx.from.id, Date.now())
   metrics.track('first_pack_auto')
   try {
     const title = await autoPackTitle(ctx, 'regular')
     ctx.session.scene = { newPack: { packType: 'regular', title, quick: true } }
     await ctx.scene.enter('newPackConfirm')
   } finally {
-    ctx.session.quickPackAt = 0
+    makingFirstPack.delete(ctx.from.id)
   }
 }
 
@@ -923,6 +940,7 @@ module.exports = async (ctx, next) => {
 }
 
 module.exports.flushPendingStickers = flushPendingStickers
+module.exports.makingFirstPack = makingFirstPack
 module.exports.hasPending = hasPending
 module.exports.holdForNewPack = holdForNewPack
 module.exports.selectPack = selectPack

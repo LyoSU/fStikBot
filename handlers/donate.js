@@ -59,6 +59,16 @@ composer.action(/^donate:buy:(\d+)(?::([0-9a-f]{24}))?$/, async (ctx) => {
 
   const price = calculateStarPrice(amount, priceLocale(ctx))
 
+  // A failed invoice must not swallow the retry tap.
+  try {
+    await sendPackageInvoice(ctx, amount, price)
+  } catch (error) {
+    lastTaps.delete(`${ctx.from.id}:${amount}`)
+    throw error
+  }
+})
+
+const sendPackageInvoice = async (ctx, amount, price) => {
   const payment = await ctx.db.Payment.create({
     user: ctx.session.userInfo._id,
     amount,
@@ -77,7 +87,7 @@ composer.action(/^donate:buy:(\d+)(?::([0-9a-f]{24}))?$/, async (ctx) => {
     currency: 'XTR',
     prices: [{ label: 'Credits', amount: price }]
   })
-})
+}
 
 async function onPreCheckout (ctx) {
   const payment = await findPendingPayment(ctx, ctx.preCheckoutQuery.invoice_payload)

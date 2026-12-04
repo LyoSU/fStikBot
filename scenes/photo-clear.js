@@ -108,12 +108,21 @@ photoClear.on(['photo', 'document'], async (ctx) => {
   return removeBackground(ctx, source, ctx.message.message_id)
 })
 
-photoClear.action(/^clear_retry:(\d+)$/, async (ctx) => {
-  const source = ctx.session.scene?.clearSource
-  if (!source) return ctx.answerCbQuery()
+// "Another variant": the result replies to the photo it came from, so the
+// source is read from there — the button works under any earlier result and
+// after a restart, not only for the latest photo held in the session.
+const retry = async (ctx) => {
+  const original = ctx.callbackQuery.message?.reply_to_message
+  const fromReply = original && resolveSource(original)
+  const source = fromReply ? { ...fromReply } : ctx.session.scene?.clearSource
+  const replyToMessageId = fromReply ? original.message_id : source?.replyToMessageId
+  if (!source) return ctx.answerCbQuery(ctx.i18n.t('scenes.photoClear.enter'))
 
   await ctx.answerCbQuery()
-  return removeBackground(ctx, source, source.replyToMessageId, parseInt(ctx.match[1], 10))
-})
+  return removeBackground(ctx, source, replyToMessageId, parseInt(ctx.match[1], 10) % MODELS.length)
+}
+
+photoClear.action(/^clear_retry:(\d+)$/, retry)
 
 module.exports = [photoClear]
+module.exports.retry = retry

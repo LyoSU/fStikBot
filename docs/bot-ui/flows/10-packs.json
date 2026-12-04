@@ -342,7 +342,7 @@
     "id": "pack-menu-owner",
     "group": "Мої паки",
     "title": "Меню паку — власник",
-    "summary": "Натиснув на свій пак у списку: пак вибрано, плоска сітка дій (до 5 рядів)",
+    "summary": "Натиснув на свій пак у списку: пак вибрано, плоска сітка дій; «Приховати» — окремим нижнім рядом",
     "source": [
       "handlers/packs.js",
       "handlers/pack-menu.js"
@@ -356,7 +356,7 @@
       },
       {
         "bot": {
-          "condition": "пак зі стікерами, без бусту, менше 10 стікерів",
+          "condition": "пак стікерів, без бусту, ще не в каталозі",
           "text": [
             {
               "t": "callback.pack.set_pack",
@@ -371,9 +371,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -389,84 +387,6 @@
                 "t": "callback.pack.btn.rename",
                 "cb": "rename_pack:65f1c0ffee0000000000a1b2",
                 "go": "pack-rename"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
-              },
-              {
-                "t": "callback.pack.btn.coedit",
-                "cb": "coedit:65f1c0ffee0000000000a1b2",
-                "go": "coedit-invite"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.hide",
-                "cb": "hide_pack:65f1c0ffee0000000000a1b2",
-                "go": "pack-hide"
-              }
-            ]
-          ],
-          "source": "handlers/pack-menu.js:110"
-        }
-      },
-      {
-        "note": "Меню приходить новим повідомленням; список паків вище тим часом редагується — ✓ переїжджає на цей пак. Потім бот додає в пак стікери, надіслані до вибору паку (якщо були). У кожної кнопки своє постійне місце; «🗂 Каталог» з’являється поруч із «Приховати», коли пак уже в каталозі або має 10+ стікерів."
-      },
-      {
-        "note": "Кнопка «🎨 Відкрити в Студії» є лише коли на сервері задано STUDIO_URL; без неї перший ряд пропадає (у паку емодзі лишається «🧩 Мозаїка»)."
-      },
-      {
-        "bot": {
-          "condition": "пак має 10+ стікерів і ще не в каталозі — «🗂 Каталог» одразу починає публікацію",
-          "text": [
-            {
-              "t": "callback.pack.set_pack",
-              "vars": {
-                "title": "Котики Ліни",
-                "link": "t.me/addstickers/kotyky_by_fStikBot"
-              }
-            }
-          ],
-          "keyboard": [
-            [
-              {
-                "t": "callback.pack.btn.use_pack",
-                "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.open_studio",
-                "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.boost",
-                "cb": "boost:65f1c0ffee0000000000a1b2",
-                "go": "pack-boost"
-              },
-              {
-                "t": "callback.pack.btn.rename",
-                "cb": "rename_pack:65f1c0ffee0000000000a1b2",
-                "go": "pack-rename"
-              }
-            ],
-            [
-              {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
-              },
-              {
-                "t": "callback.pack.btn.coedit",
-                "cb": "coedit:65f1c0ffee0000000000a1b2",
-                "go": "coedit-invite"
               }
             ],
             [
@@ -476,14 +396,55 @@
                 "go": "catalog-publish"
               },
               {
+                "t": "callback.pack.btn.coedit",
+                "cb": "coedit:65f1c0ffee0000000000a1b2",
+                "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
+              }
+            ],
+            [
+              {
                 "t": "callback.pack.btn.hide",
                 "cb": "hide_pack:65f1c0ffee0000000000a1b2",
                 "go": "pack-hide"
               }
             ]
           ],
-          "source": "handlers/pack-menu.js:110"
+          "source": "handlers/pack-menu.js:121"
         }
+      },
+      {
+        "note": "Меню приходить новим повідомленням; список паків вище тим часом редагується — ✓ переїжджає на цей пак. Потім бот додає в пак стікери, надіслані до вибору паку (якщо були). У кожної кнопки своє постійне місце; кнопка каталогу є завжди, її підпис показує стан: «🗂 У каталог» або «🗂 У каталозі ✓»."
+      },
+      {
+        "note": "Кнопка «🎨 Відкрити в Студії» є лише коли на сервері задано STUDIO_URL; без неї «📦 Відкрити пак» займає перший ряд сам."
+      },
+      {
+        "tap": {
+          "t": "callback.pack.btn.catalog"
+        }
+      },
+      {
+        "bot": {
+          "condition": "у паку менше 10 стікерів (тут — 6)",
+          "toast": {
+            "t": "callback.pack.answerCbQuer.catalog_min",
+            "vars": {
+              "min": 10,
+              "count": 6
+            }
+          },
+          "source": "scenes/pack-catalog.js:282"
+        }
+      },
+      {
+        "note": "З 10+ стікерами та сама кнопка одразу починає публікацію — див. catalog-publish. Меню лишається як було."
       },
       {
         "bot": {
@@ -502,9 +463,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -523,9 +482,9 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog_on",
+                "cb": "pack_catalog:65f1c0ffee0000000000a1b2",
+                "go": "pack-catalog-menu"
               },
               {
                 "t": "callback.pack.btn.coedit",
@@ -535,10 +494,12 @@
             ],
             [
               {
-                "t": "callback.pack.btn.catalog",
-                "cb": "pack_catalog:65f1c0ffee0000000000a1b2",
-                "go": "pack-catalog-menu"
-              },
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
+              }
+            ],
+            [
               {
                 "t": "callback.pack.btn.hide",
                 "cb": "hide_pack:65f1c0ffee0000000000a1b2",
@@ -546,7 +507,7 @@
               }
             ]
           ],
-          "source": "handlers/pack-menu.js:110"
+          "source": "handlers/pack-menu.js:121"
         }
       },
       {
@@ -559,7 +520,7 @@
           "toast": {
             "t": "callback.pack.answerCbQuer.boosted"
           },
-          "source": "handlers/pack-menu.js:192"
+          "source": "handlers/pack-menu.js:220"
         }
       },
       {
@@ -582,17 +543,10 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addemoji/emodzi_liny_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/emodzi_liny_by_fStikBot"
-              },
-              {
-                "t": "callback.pack.btn.mosaic",
-                "cb": "mosaic:enter",
-                "go": "mosaic"
               }
             ],
             [
@@ -609,14 +563,26 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000c3d4",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000c3d4",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000c3d4",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000c3d4",
+                "go": "pack-frame"
+              },
+              {
+                "t": "callback.pack.btn.mosaic",
+                "cb": "mosaic:enter",
+                "go": "mosaic"
               }
             ],
             [
@@ -627,7 +593,7 @@
               }
             ]
           ],
-          "source": "handlers/pack-menu.js:110"
+          "source": "handlers/pack-menu.js:121"
         }
       },
       {
@@ -655,7 +621,7 @@
               }
             ]
           ],
-          "source": "handlers/pack-menu.js:110"
+          "source": "handlers/pack-menu.js:121"
         }
       },
       {
@@ -690,7 +656,7 @@
               }
             ]
           ],
-          "source": "handlers/pack-menu.js:110"
+          "source": "handlers/pack-menu.js:121"
         }
       }
     ]
@@ -698,8 +664,8 @@
   {
     "id": "pack-catalog-menu",
     "group": "Мої паки",
-    "title": "«🗂 Каталог» опублікованого паку",
-    "summary": "Дії з каталогом сховані за однією кнопкою меню; «Назад» повертає меню",
+    "title": "«🗂 У каталозі ✓» — пак у каталозі",
+    "summary": "Дії з каталогом сховані за однією кнопкою меню; свій заголовок, «Прибрати з каталогу» окремим рядом",
     "source": [
       "handlers/pack-menu.js"
     ],
@@ -710,14 +676,14 @@
       },
       {
         "tap": {
-          "t": "callback.pack.btn.catalog"
+          "t": "callback.pack.btn.catalog_on"
         }
       },
       {
         "bot": {
           "edit": true,
           "text": {
-            "t": "callback.pack.set_pack",
+            "t": "callback.pack.catalog_header",
             "vars": {
               "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot"
@@ -726,24 +692,26 @@
           "keyboard": [
             [
               {
-                "t": "callback.pack.btn.catalog_edit",
-                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
-                "go": "catalog-publish-edit"
+                "t": "callback.pack.btn.catalog_open",
+                "url": "https://t.me/fStikBot/catalog?startApp=set=kotyky_by_fStikBot&startapp=set=kotyky_by_fStikBot"
               },
               {
-                "t": "callback.pack.btn.catalog_delete",
-                "cb": "catalog:unpublish:65f1c0ffee0000000000a1b2",
-                "go": "catalog-unpublish"
+                "t": "callback.pack.btn.catalog_share",
+                "url": "https://t.me/share/url?url=https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
               }
             ],
             [
               {
-                "t": "callback.pack.btn.catalog_share",
-                "url": "https://t.me/share/url?url=https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
-              },
+                "t": "callback.pack.btn.catalog_edit",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish-edit"
+              }
+            ],
+            [
               {
-                "t": "callback.pack.btn.catalog_open",
-                "url": "https://t.me/fStikBot/catalog?startApp=set=kotyky_by_fStikBot&startapp=set=kotyky_by_fStikBot"
+                "t": "callback.pack.btn.catalog_delete",
+                "cb": "catalog:unpublish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-unpublish"
               }
             ],
             [
@@ -753,7 +721,7 @@
               }
             ]
           ],
-          "source": "handlers/pack-menu.js:207"
+          "source": "handlers/pack-menu.js:236"
         }
       },
       {
@@ -776,9 +744,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -797,9 +763,9 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog_on",
+                "cb": "pack_catalog:65f1c0ffee0000000000a1b2",
+                "go": "pack-catalog-menu"
               },
               {
                 "t": "callback.pack.btn.coedit",
@@ -809,10 +775,12 @@
             ],
             [
               {
-                "t": "callback.pack.btn.catalog",
-                "cb": "pack_catalog:65f1c0ffee0000000000a1b2",
-                "go": "pack-catalog-menu"
-              },
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
+              }
+            ],
+            [
               {
                 "t": "callback.pack.btn.hide",
                 "cb": "hide_pack:65f1c0ffee0000000000a1b2",
@@ -820,11 +788,11 @@
               }
             ]
           ],
-          "source": "handlers/pack-boost.js:110"
+          "source": "handlers/pack-menu.js:121"
         }
       },
       {
-        "note": "Якщо пак тим часом зняли з каталогу, «🗂 Каталог» одразу перемальовує звичайне меню. Пак не з цього бота або чужий — тост callback.pack.answerCbQuer.not_found / not_owner."
+        "note": "Якщо пак тим часом зняли з каталогу, «🗂 У каталозі ✓» одразу перемальовує звичайне меню. Пак не з цього бота або чужий — тост callback.pack.answerCbQuer.not_found / not_owner."
       }
     ]
   },
@@ -868,9 +836,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/nashi_z_olenoyu_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/nashi_z_olenoyu_by_fStikBot"
@@ -881,14 +847,16 @@
                 "t": "callback.pack.btn.frame",
                 "cb": "set_frame:65f1c0ffee0000000000aa11",
                 "go": "pack-frame"
-              },
+              }
+            ],
+            [
               {
                 "t": "coedit.btn.leave",
                 "cb": "ce:leave:65f1c0ffee0000000000aa11"
               }
             ]
           ],
-          "source": "handlers/packs.js:207"
+          "source": "handlers/pack-menu.js:121"
         }
       },
       {
@@ -915,9 +883,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/nashi_z_olenoyu_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/nashi_z_olenoyu_by_fStikBot"
@@ -930,11 +896,11 @@
               }
             ]
           ],
-          "source": "handlers/packs.js:207"
+          "source": "handlers/pack-menu.js:121"
         }
       },
       {
-        "note": "Учасник не бачить бусту, перейменування, каталогу й приховування. Як приєднатися — див. coedit-join."
+        "note": "Учасник не бачить бусту, перейменування, каталогу й приховування. «🚪 Вийти з паку» — окремим нижнім рядом: виходить без підтвердження. Як приєднатися — див. coedit-join."
       }
     ]
   },
@@ -1080,9 +1046,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -1102,14 +1066,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -1214,7 +1185,7 @@
               }
             ]
           ],
-          "source": "handlers/packs.js:207"
+          "source": "handlers/pack-menu.js:121"
         }
       },
       {

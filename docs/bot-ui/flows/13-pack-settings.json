@@ -47,7 +47,7 @@
             {
               "t": "callback.pack.set_pack",
               "vars": {
-                "title": "Котики Ліни 2.0",
+                "title": "Котики Ліни 2.0 :: @fStikBot",
                 "link": "t.me/addstickers/kotyky_by_fStikBot"
               }
             }
@@ -57,9 +57,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -79,14 +77,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -101,7 +106,7 @@
         }
       },
       {
-        "note": "Одне повідомлення: надсилається з прибиранням клавіатури, а потім отримує кнопки меню паку. У Telegram назва без бусту лишається з суфіксом « :: @fStikBot», але бот показує її без нього."
+        "note": "Одне повідомлення: надсилається з прибиранням клавіатури, а потім отримує кнопки меню паку. Одразу після перейменування назва показана так, як її має Telegram: без бусту — з « :: @fStikBot» у кінці, щоб ніхто не подумав, що хвіст зник. В інших місцях бот показує назву без нього."
       },
       {
         "bot": {
@@ -117,7 +122,13 @@
                 "max": 30
               }
             },
-            "\n\n",
+            {
+              "t": "callback.pack.set_pack",
+              "vars": {
+                "title": "Котики Ліни — найкращі котики  :: @fStikBot",
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
+              }
+            },
             {
               "t": "callback.pack.set_pack",
               "vars": {
@@ -131,9 +142,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -153,14 +162,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -219,9 +235,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -241,14 +255,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -431,7 +452,7 @@
     "id": "pack-frame",
     "group": "Налаштування паку",
     "title": "Форма стікерів (/frame)",
-    "summary": "Заокруглення кутів для нових стікерів; поточна форма з ✓",
+    "summary": "Заокруглення кутів для нових стікерів; поточна форма з ✓; з меню паку — назад до картки",
     "source": [
       "scenes/pack-frame.js",
       "scenes/index.js"
@@ -491,14 +512,94 @@
       },
       {
         "bot": {
+          "condition": "відкрито з меню паку — назад до картки, з рядком про вибір",
+          "text": [
+            {
+              "t": "scenes.frame.selected",
+              "vars": {
+                "type": {
+                  "t": "scenes.frame.types.rounded"
+                }
+              }
+            },
+            "\n",
+            {
+              "t": "callback.pack.set_pack",
+              "vars": {
+                "title": "Котики Ліни",
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
+              }
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.pack.btn.open_studio",
+                "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.boost",
+                "cb": "boost:65f1c0ffee0000000000a1b2",
+                "go": "pack-boost"
+              },
+              {
+                "t": "callback.pack.btn.rename",
+                "cb": "rename_pack:65f1c0ffee0000000000a1b2",
+                "go": "pack-rename"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
+              },
+              {
+                "t": "callback.pack.btn.coedit",
+                "cb": "coedit:65f1c0ffee0000000000a1b2",
+                "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.hide",
+                "cb": "hide_pack:65f1c0ffee0000000000a1b2",
+                "go": "pack-hide"
+              }
+            ]
+          ],
+          "source": "scenes/pack-frame.js:94"
+        }
+      },
+      {
+        "note": "Одне повідомлення: надсилається з прибиранням клавіатури, потім отримує кнопки картки (як після перейменування)."
+      },
+      {
+        "bot": {
+          "condition": "відкрито командою /frame",
           "remove_keyboard": true,
           "text": {
             "t": "scenes.frame.selected",
             "vars": {
-              "type": "3. Заокруглена"
+              "type": {
+                "t": "scenes.frame.types.rounded"
+              }
             }
           },
-          "source": "scenes/pack-frame.js:102"
+          "source": "scenes/pack-frame.js:111"
         }
       },
       {
@@ -528,7 +629,7 @@
           "text": {
             "t": "error.unknown"
           },
-          "source": "scenes/pack-frame.js:112"
+          "source": "scenes/pack-frame.js:122"
         }
       },
       {
@@ -549,9 +650,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -571,14 +670,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -612,7 +718,7 @@
     "id": "pack-boost",
     "group": "Налаштування паку",
     "title": "Буст паку",
-    "summary": "«⚡ Буст» у меню: 1 кредит, без суфікса, довші відео",
+    "summary": "«⚡ Буст» у меню: підтвердження з одним рядком того, що дає буст",
     "source": [
       "handlers/pack-boost.js"
     ],
@@ -632,7 +738,9 @@
             "vars": {
               "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot",
-              "balance": 3
+              "balance": 3,
+              "titleSuffix": " :: @fStikBot",
+              "titleMaxBoost": 64
             }
           },
           "keyboard": [
@@ -648,7 +756,7 @@
               }
             ]
           ],
-          "source": "handlers/pack-boost.js:122"
+          "source": "handlers/pack-boost.js:137"
         }
       },
       {
@@ -681,9 +789,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -702,14 +808,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -748,9 +861,7 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
-              }
-            ],
-            [
+              },
               {
                 "t": "callback.pack.btn.open_studio",
                 "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
@@ -770,14 +881,21 @@
             ],
             [
               {
-                "t": "callback.pack.btn.frame",
-                "cb": "set_frame:65f1c0ffee0000000000a1b2",
-                "go": "pack-frame"
+                "t": "callback.pack.btn.catalog",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish"
               },
               {
                 "t": "callback.pack.btn.coedit",
                 "cb": "coedit:65f1c0ffee0000000000a1b2",
                 "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame:65f1c0ffee0000000000a1b2",
+                "go": "pack-frame"
               }
             ],
             [
@@ -800,7 +918,9 @@
             "vars": {
               "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot",
-              "balance": 0
+              "balance": 0,
+              "titleSuffix": " :: @fStikBot",
+              "titleMaxBoost": 64
             }
           },
           "keyboard": [
@@ -817,7 +937,7 @@
               }
             ]
           ],
-          "source": "handlers/pack-boost.js:118"
+          "source": "handlers/pack-boost.js:137"
         }
       },
       {

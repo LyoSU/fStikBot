@@ -21,7 +21,8 @@ const { isAnyAdmin } = require('../handlers/admin/_helpers')
 // Packs listed on the card itself; the rest are behind "All packs".
 const CARD_PACKS = 15
 // Packs per message for the user lookup and "All packs".
-const PACKS_CHUNK = 70
+// 50 titles of up to 64 characters stay under the 4096-character limit.
+const PACKS_CHUNK = 50
 
 const ownerPacks = (ctx, ownerId) => ctx.db.StickerSet.find({ ownerTelegramId: ownerId })
   .select('name title public packType')

@@ -3,7 +3,7 @@
     "id": "catalog-search",
     "group": "Каталог",
     "title": "/catalog — каталог паків",
-    "summary": "Вхід у каталог: посилання на Mini App, Android-додаток і публікацію",
+    "summary": "Вхід у каталог: посилання на Mini App і публікацію",
     "source": [
       "handlers/catalog.js",
       "bot/commands.js"
@@ -27,23 +27,17 @@
             ],
             [
               {
-                "t": "cmd.start.btn.catalog_app",
-                "url": "https://play.google.com/store/search?q=fStik&c=apps"
-              }
-            ],
-            [
-              {
                 "t": "cmd.start.commands.publish",
                 "cb": "publish",
                 "go": "catalog-publish-new"
               }
             ]
           ],
-          "source": "handlers/catalog.js:8"
+          "source": "handlers/catalog.js:6"
         }
       },
       {
-        "note": "Те саме відповідає /start catalog (діплінк). Якщо catalogUrl не налаштовано, /start catalog показує звичайне вітання."
+        "note": "Те саме відповідає /start catalog (діплінк). Якщо catalogUrl не налаштовано, /start catalog показує звичайне вітання. Кнопки Android-додатку більше немає; каталог всюди з однією іконкою 🗂."
       }
     ]
   },
@@ -59,11 +53,11 @@
     "chat": "private",
     "steps": [
       {
-        "note": "На /start новачка тепер URL-кнопка «🌐 Каталог» (одразу t.me/fStikBot/catalog), а в людини з паками кнопки каталогу немає. Цей екран лишився для callback-кнопок catalog / search_catalog під старими вітаннями."
+        "note": "На /start новачка тепер URL-кнопка «🗂 Каталог» (одразу t.me/fStikBot/catalog), а в людини з паками кнопки каталогу немає. Цей екран лишився для callback-кнопок catalog / search_catalog під старими вітаннями."
       },
       {
         "tap": {
-          "raw": "🌐 Каталог (стара кнопка)"
+          "raw": "🔍 Каталог (стара кнопка)"
         }
       },
       {
@@ -77,12 +71,6 @@
               {
                 "t": "cmd.start.btn.catalog",
                 "url": "https://t.me/fStikBot/catalog"
-              }
-            ],
-            [
-              {
-                "t": "cmd.start.btn.catalog_app",
-                "url": "https://play.google.com/store/search?q=fStik&c=apps"
               }
             ],
             [
@@ -255,7 +243,7 @@
         "note": "Після «banned» чи error.unknown режим закривається; під полем вводу нічого не лишається — у публікації інлайн-кнопки. Фото чи інше, що не стікер і не текст, отримує scenes.unexpected з клавіатурою «← Скасувати» під полем вводу (загальна відповідь, у сцен публікації немає власного питання)."
       },
       {
-        "note": "Кнопка «🗂 Каталог» неопублікованого паку чи «🗂 Додати до каталогу» з пропозиції після 50/90 стікерів (обидві — catalog:publish:<id>):"
+        "note": "Кнопка «🗂 У каталог» неопублікованого паку чи «🗂 Додати до каталогу» з пропозиції після 50/90 стікерів (обидві — catalog:publish:<id>):"
       },
       {
         "tap": {
@@ -389,15 +377,15 @@
   {
     "id": "catalog-publish",
     "group": "Каталог",
-    "title": "Публікація паку з меню паку",
-    "summary": "«🗂 Каталог» (від 10 стікерів): опис → один екран перевірки з мовами → «Опублікувати»",
+    "title": "«🗂 У каталог» (від 10 стікерів): опис → один екран перевірки з мовами → «Опублікувати»",
+    "summary": "«🗂 У каталог» (від 10 стікерів): опис → один екран перевірки з мовами → «Опублікувати»",
     "source": [
       "scenes/pack-catalog.js"
     ],
     "chat": "private",
     "steps": [
       {
-        "note": "У меню свого паку (pack-menu-owner), коли в паку ≥ 10 стікерів і він ще не в каталозі: «🗂 Каталог» одразу починає публікацію."
+        "note": "У меню свого паку (pack-menu-owner), коли пак ще не в каталозі: «🗂 У каталог» з 10+ стікерами одразу починає публікацію (з меншою кількістю — лише спливаюча підказка, скільки треба)."
       },
       {
         "tap": {
@@ -752,12 +740,12 @@
           "keyboard": [
             [
               {
-                "t": "scenes.catalog.publish.btn_open",
+                "t": "callback.pack.btn.catalog_open",
                 "url": "https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
               }
             ]
           ],
-          "source": "scenes/pack-catalog.js:505"
+          "source": "scenes/pack-catalog.js:529"
         }
       }
     ]
@@ -765,8 +753,8 @@
   {
     "id": "catalog-publish-edit",
     "group": "Каталог",
-    "title": "Редагування паку в каталозі",
-    "summary": "«📝 Змінити в каталозі»: поточний опис, «Залишити як є», той самий екран перевірки",
+    "title": "«📝 Змінити опис і мови»: одразу екран перевірки",
+    "summary": "Опублікований пак відкривається на екрані перевірки — опис і мови за один натиск, без кроку «Залишити як є»",
     "source": [
       "scenes/pack-catalog.js",
       "handlers/pack-menu.js"
@@ -774,11 +762,59 @@
     "chat": "private",
     "steps": [
       {
-        "note": "У підменю «🗂 Каталог» паку, що вже в каталозі (pack-catalog-menu)."
+        "note": "У підменю каталогу паку, що вже в каталозі (pack-catalog-menu)."
       },
       {
         "tap": {
           "t": "callback.pack.btn.catalog_edit"
+        }
+      },
+      {
+        "bot": {
+          "text": [
+            {
+              "t": "scenes.catalog.publish.review"
+            },
+            {
+              "raw": "\n\n<b><a href=\"t.me/addstickers/kotyky_by_fStikBot\">Котики Ліни</a></b>\nКотики на кожен день 🐱 #котики #cute #meme\n#котики #cute #meme\n🌐 🇺🇦 Українська"
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_save",
+                "cb": "catalog:confirm",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.catalog.publish.btn_languages",
+                "cb": "catalog:languages"
+              },
+              {
+                "t": "scenes.catalog.publish.btn_description",
+                "cb": "catalog:description"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:475",
+          "edit": true
+        }
+      },
+      {
+        "note": "Підменю стає екраном перевірки — так пак виглядає в каталозі зараз. Окремого кроку опису з «Залишити як є» на вході більше немає. «✏️ Опис» питає опис заново (з поточним і «Залишити як є», що повертає сюди); «🌐 Мови» — як у catalog-publish. Кнопка тут «Зберегти зміни»."
+      },
+      {
+        "tap": {
+          "t": "scenes.catalog.publish.btn_description"
         }
       },
       {
@@ -806,7 +842,7 @@
               }
             ]
           ],
-          "source": "scenes/pack-catalog.js:304"
+          "source": "scenes/pack-catalog.js:322"
         }
       },
       {
@@ -850,12 +886,12 @@
               }
             ]
           ],
-          "source": "scenes/pack-catalog.js:453",
+          "source": "scenes/pack-catalog.js:475",
           "edit": true
         }
       },
       {
-        "note": "Мови й опис — як у catalog-publish; кнопка тут «Зберегти зміни»."
+        "note": "«Залишити як є» перетворює питання про опис назад на екран перевірки; новий опис текстом — новий екран перевірки."
       },
       {
         "tap": {
@@ -871,12 +907,12 @@
           "keyboard": [
             [
               {
-                "t": "scenes.catalog.publish.btn_open",
+                "t": "callback.pack.btn.catalog_open",
                 "url": "https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
               }
             ]
           ],
-          "source": "scenes/pack-catalog.js:505"
+          "source": "scenes/pack-catalog.js:529"
         }
       }
     ]
@@ -885,14 +921,14 @@
     "id": "catalog-unpublish",
     "group": "Каталог",
     "title": "Видалення паку з каталогу",
-    "summary": "Одна кнопка без підтвердження, спливаюча підказка й оновлене меню",
+    "summary": "Одна кнопка без підтвердження; на місці підменю — «прибрано» і «↩️ Повернути в каталог» одним натиском",
     "source": [
       "scenes/pack-catalog.js"
     ],
     "chat": "private",
     "steps": [
       {
-        "note": "У підменю «🗂 Каталог» паку, що вже в каталозі (pack-catalog-menu)."
+        "note": "У підменю каталогу паку, що вже в каталозі (pack-catalog-menu). «Прибрати з каталогу» — окремим рядом, бо діє одразу."
       },
       {
         "tap": {
@@ -901,14 +937,36 @@
       },
       {
         "bot": {
-          "toast": {
-            "t": "scenes.catalog.unpublish.success"
+          "edit": true,
+          "text": {
+            "t": "callback.pack.catalog_removed",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
           },
-          "source": "scenes/pack-catalog.js:537"
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.catalog_return",
+                "cb": "catalog:republish:65f1c0ffee0000000000a1b2",
+                "style": "primary",
+                "go": "catalog-republish"
+              }
+            ],
+            [
+              {
+                "t": "cmd.guide.btn.back",
+                "cb": "pack_menu:65f1c0ffee0000000000a1b2",
+                "go": "pack-menu-owner"
+              }
+            ]
+          ],
+          "source": "handlers/pack-menu.js:64"
         }
       },
       {
-        "note": "Без підтвердження. Після спливаючої підказки на місці підменю з’являється меню паку, де «🗂 Каталог» знову починає публікацію — див. pack-menu-owner."
+        "note": "Без підтвердження і без спливаючої підказки: підменю саме каже, що пак прибрано. Опис, теги й мови лишаються на паку, тож «↩️ Повернути в каталог» повертає його одним натиском (catalog-republish). «‹ Назад» — меню паку, де кнопка знову «🗂 У каталог»."
       },
       {
         "bot": {
@@ -916,7 +974,127 @@
           "toast": {
             "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "scenes/pack-catalog.js:529"
+          "source": "scenes/pack-catalog.js:547"
+        }
+      }
+    ]
+  },
+  {
+    "id": "catalog-republish",
+    "group": "Каталог",
+    "title": "«↩️ Повернути в каталог» після прибирання",
+    "summary": "Пак повертається в каталог з тим самим описом і мовами — без жодного питання",
+    "source": [
+      "handlers/pack-menu.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "note": "Старт — екран «прибрано з каталогу» (catalog-unpublish)."
+      },
+      {
+        "tap": {
+          "t": "callback.pack.btn.catalog_return"
+        }
+      },
+      {
+        "bot": {
+          "toast": {
+            "t": "scenes.catalog.unpublish.returned"
+          },
+          "source": "handlers/pack-menu.js:263"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "t": "callback.pack.catalog_header",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.catalog_open",
+                "url": "https://t.me/fStikBot/catalog?startApp=set=kotyky_by_fStikBot&startapp=set=kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.pack.btn.catalog_share",
+                "url": "https://t.me/share/url?url=https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.catalog_edit",
+                "cb": "catalog:publish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-publish-edit"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.catalog_delete",
+                "cb": "catalog:unpublish:65f1c0ffee0000000000a1b2",
+                "go": "catalog-unpublish"
+              }
+            ],
+            [
+              {
+                "t": "cmd.guide.btn.back",
+                "cb": "pack_menu:65f1c0ffee0000000000a1b2"
+              }
+            ]
+          ],
+          "source": "handlers/pack-menu.js:264"
+        }
+      },
+      {
+        "note": "Пак знову публічний; дата оновлення сторінки ставиться заново, як при першій публікації. Повідомлення стає підменю каталогу (pack-catalog-menu)."
+      },
+      {
+        "bot": {
+          "condition": "у паку немає опису (ніколи не публікувався по-справжньому)",
+          "text": {
+            "t": "scenes.catalog.publish.intro",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "handlers/pack-menu.js:253"
+        }
+      },
+      {
+        "note": "Тоді — звичайна публікація з кроком опису (catalog-publish)."
+      },
+      {
+        "bot": {
+          "condition": "людині заборонено публікувати",
+          "toast": {
+            "t": "scenes.catalog.publish.banned",
+            "alert": true
+          },
+          "source": "handlers/pack-menu.js:251"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пак видалено / чужий",
+          "toast": {
+            "t": "callback.pack.answerCbQuer.not_found"
+          },
+          "source": "handlers/pack-menu.js:245"
         }
       }
     ]

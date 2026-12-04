@@ -47,7 +47,7 @@
     "id": "route-ask",
     "group": "Куди йде файл",
     "title": "Пак не вибрано, паків кілька",
-    "summary": "Одне питання «Куди додати?» з трьома останніми паками; відповідь запамʼятовується",
+    "summary": "Одне питання «Куди додати?» з трьома останніми паками, «Інші паки» і новий пак одним тапом; відповідь запамʼятовується",
     "source": [
       "handlers/sticker.js",
       "bot/commands.js"
@@ -86,17 +86,20 @@
             ],
             [
               {
+                "t": "sticker.add.where.btn_more",
+                "cb": "add_to:more"
+              },
+              {
                 "t": "cmd.start.btn.new",
-                "cb": "new_pack:null",
-                "go": "pack-new-stickers"
+                "cb": "quick_pack:regular"
               }
             ]
           ],
-          "source": "handlers/sticker.js:routeHeld"
+          "source": "handlers/sticker.js:700"
         }
       },
       {
-        "note": "Найсвіжіші паки першими (максимум три). Для кастомного емодзі першими йдуть паки емодзі (✨). Файл бот тримає до 10 хв, як і до створення паку."
+        "note": "Найсвіжіші паки першими (три). Для кастомного емодзі першими йдуть паки емодзі (✨). «Інші паки» є, коли паків більше трьох. Файл бот тримає до 10 хв, як і до створення паку."
       },
       {
         "tap": {
@@ -124,8 +127,120 @@
               }
             ]
           ],
-          "source": "handlers/sticker.js:251"
+          "source": "handlers/sticker.js:307"
         }
+      },
+      {
+        "note": "Інакше — «Інші паки»:"
+      },
+      {
+        "tap": {
+          "t": "sticker.add.where.btn_more"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "reply_to": true,
+          "text": {
+            "t": "sticker.add.where.text"
+          },
+          "keyboard": [
+            [
+              {
+                "raw": "Котики Ліни",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "raw": "Мемчики",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "raw": "✨ Емодзі Ліни",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "raw": "Старі мемчики",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "raw": "Жабки",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "raw": "Котики Ліни 2 · kotyky_2",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "quick_pack:regular"
+              }
+            ]
+          ],
+          "source": "handlers/sticker.js:718"
+        }
+      },
+      {
+        "note": "Те саме питання на місці, міняються лише кнопки: до 10 останніх своїх паків (без прихованих та інлайн). Однакові назви розрізняє адреса паку."
+      },
+      {
+        "note": "Або «➕ Новий пак» — пак створюється одним тапом, без майстра:"
+      },
+      {
+        "tap": {
+          "t": "cmd.start.btn.new"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "raw": "⏳"
+          },
+          "remove_keyboard": true,
+          "temp": "коли заглушку завантажено",
+          "source": "scenes/pack-new.js:126"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "sticker.add.ok",
+            "vars": {
+              "title": "Ліна — стікери 2",
+              "link": "t.me/addstickers/lina_stikery_2_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/lina_stikery_2_by_fStikBot"
+              },
+              {
+                "t": "callback.pack.btn.manage",
+                "cb": "pack_menu:65f1c0ffee0000000000b2c3",
+                "go": "pack-menu-owner"
+              }
+            ]
+          ],
+          "source": "handlers/sticker.js:307"
+        }
+      },
+      {
+        "note": "Кнопки питання зникають; пак отримує назву з імені («Ліна — стікери», зайнята — «… 2»), тип — за файлом (кастомний емодзі → пак емодзі). Одна відповідь «Додано» з кнопками картки нового паку. Свою назву й адресу дає /new."
       }
     ]
   },
@@ -188,7 +303,7 @@
               }
             ]
           ],
-          "source": "handlers/sticker.js:251"
+          "source": "handlers/sticker.js:307"
         }
       },
       {
@@ -223,12 +338,11 @@
             [
               {
                 "t": "cmd.start.btn.new",
-                "cb": "new_pack:null",
-                "go": "pack-new-stickers"
+                "cb": "quick_pack:regular"
               }
             ]
           ],
-          "source": "handlers/sticker.js:routeHeld"
+          "source": "handlers/sticker.js:700"
         }
       },
       {
@@ -263,7 +377,7 @@
               }
             ]
           ],
-          "source": "handlers/sticker.js:offerNewPack"
+          "source": "handlers/sticker.js:656"
         }
       },
       {
@@ -332,8 +446,9 @@
       },
       {
         "bot": {
+          "reply_to": true,
           "text": {
-            "t": "scenes.new_pack.ok_held",
+            "t": "sticker.add.ok",
             "vars": {
               "title": "Котики Ліни 2",
               "link": "t.me/addstickers/kotyky_liny_2_by_fStikBot"
@@ -352,11 +467,11 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:736"
+          "source": "handlers/sticker.js:307"
         }
       },
       {
-        "note": "Коротка картка нового паку (без усього меню; «⚙️ Керувати» відкриває меню тут же) і одразу «Додано до Котики Ліни 2». В альбомі: те, що влізло, додається, на решту — ця ж пропозиція після підсумку."
+        "note": "Одна відповідь «Додано до Котики Ліни 2» з кнопками картки нового паку («⚙️ Керувати» відкриває меню тут же); окремої картки «Пак готовий» немає. В альбомі: те, що влізло, додається, на решту — ця ж пропозиція після підсумку."
       }
     ]
   },
@@ -412,17 +527,20 @@
             ],
             [
               {
+                "t": "sticker.add.where.btn_more",
+                "cb": "add_to:more"
+              },
+              {
                 "t": "cmd.start.btn.new",
-                "cb": "new_pack:null",
-                "go": "pack-new-stickers"
+                "cb": "quick_pack:regular"
               }
             ]
           ],
-          "source": "handlers/sticker.js:routeHeld"
+          "source": "handlers/sticker.js:700"
         }
       },
       {
-        "note": "Один свій пак — файл іде туди з рядком «Додаю в …»; жодного — пропозиція створити пак одним тапом."
+        "note": "«Інші паки» — коли своїх паків більше трьох; «➕ Новий пак» створює пак одним тапом і додає файл. Один свій пак — файл іде туди з рядком «Додаю в …»; жодного — пропозиція створити пак одним тапом."
       }
     ]
   },

@@ -99,16 +99,16 @@
       },
       {
         "bot": {
-          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час стає попередженням",
+          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час каже, скільки чекати, і що бот продовжить сам",
           "edit": true,
           "text": {
-            "t": "error.rate_limit_seconds",
+            "t": "sticker.add.rate_limit_wait",
             "vars": {
               "seconds": 12
             }
           },
           "temp": "коли перша партія завантажена",
-          "source": "scenes/pack-new.js:127"
+          "source": "scenes/pack-new.js:129"
         }
       },
       {
@@ -158,13 +158,13 @@
           "condition": "Telegram тримає запит (ліміт)",
           "edit": true,
           "text": {
-            "t": "error.rate_limit_seconds",
+            "t": "sticker.add.rate_limit_wait",
             "vars": {
               "seconds": 8
             }
           },
           "temp": "коли скопійовано решту стікерів",
-          "source": "scenes/pack-new.js:461"
+          "source": "scenes/pack-new.js:486"
         }
       },
       {
@@ -376,16 +376,16 @@
       },
       {
         "bot": {
-          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час стає попередженням",
+          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час каже, скільки чекати, і що бот продовжить сам",
           "edit": true,
           "text": {
-            "t": "error.rate_limit_seconds",
+            "t": "sticker.add.rate_limit_wait",
             "vars": {
               "seconds": 12
             }
           },
           "temp": "коли заглушку завантажено",
-          "source": "scenes/pack-new.js:127"
+          "source": "scenes/pack-new.js:129"
         }
       },
       {
@@ -474,7 +474,7 @@
                 "t": "scenes.boost.btn.buy",
                 "cb": "donate:topup",
                 "go": "boost-buy",
-                "style": "success"
+                "style": "primary"
               }
             ]
           ],
