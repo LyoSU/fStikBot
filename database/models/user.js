@@ -51,6 +51,11 @@ const userSchema = mongoose.Schema({
   localeChosen: {
     type: Boolean
   },
+  // The language credit prices are taken from (scenes/donate.js), fixed the
+  // first time prices are shown: /lang changes the interface, not the price.
+  priceLocale: {
+    type: String
+  },
   blocked: {
     type: Boolean,
     default: false,

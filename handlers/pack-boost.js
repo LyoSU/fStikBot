@@ -134,10 +134,13 @@ composer.action(/^boost:(.+)$/, async (ctx) => {
         back
       ]
 
+  // One line of what the credit buys: people were asked to pay not knowing.
   const text = ctx.i18n.t('scenes.boost.sure', {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: packLink(stickerSet),
-    balance
+    balance,
+    titleSuffix: escapeHTML(` :: @${ctx.options.username}`),
+    titleMaxBoost: ctx.config.premiumCharTitleMax
   })
   const extra = {
     parse_mode: 'HTML',

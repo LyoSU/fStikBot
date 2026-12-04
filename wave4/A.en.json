@@ -1,0 +1,17 @@
+{
+  "scenes.boost.sure": "Boost <a href=\"${link}\">${title}</a>?\nTitle without “${titleSuffix}” and up to ${titleMaxBoost} characters, videos up to 35 s, priority.\n\n<b>Price:</b> 1 credit\n<b>Balance:</b> ${balance}\n",
+  "donate.menu": "⚡ 1 credit = a boost for one pack: title without “${titleSuffix}” and up to ${titleMaxBoost} characters, videos up to 35 s, priority.\n<b>Balance:</b> ${balance}\n",
+  "donate.description": "1 credit = a boost for one pack: a longer title without “ :: @fStikBot”, videos up to 35 s, priority.",
+  "callback.pack.btn.frame": "🖼 Sticker shape",
+  "callback.pack.btn.catalog": "🗂 Add to catalog",
+  "callback.pack.btn.catalog_on": "🗂 In catalog ✓",
+  "callback.pack.btn.catalog_edit": "📝 Edit description and languages",
+  "callback.pack.btn.catalog_delete": "Remove from catalog",
+  "callback.pack.btn.catalog_return": "↩️ Back to catalog",
+  "callback.pack.catalog_header": "<a href=\"${link}\">${title}</a> · in the catalog",
+  "callback.pack.catalog_removed": "<a href=\"${link}\">${title}</a> · removed from the catalog",
+  "callback.pack.answerCbQuer.catalog_min": "The catalog takes packs from ${min} stickers, this one has ${count}",
+  "scenes.catalog.unpublish.success": null,
+  "scenes.catalog.unpublish.returned": "The pack is back in the catalog",
+  "scenes.catalog.publish.btn_open": null
+}

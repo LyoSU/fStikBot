@@ -36,7 +36,6 @@ const pack = (fields = {}) => ({
 })
 
 const keyboardOf = async (ctx, stickerSet) => (await buildPackMenu(ctx, stickerSet)).extra.reply_markup.inline_keyboard
-const callbacks = (keyboard) => keyboard.flat().map((b) => b.callback_data).filter(Boolean)
 
 test('owner menu: at most 5 rows, no GIF search', async () => {
   for (const fields of [{}, { packType: 'custom_emoji' }, { boost: true, public: true }]) {
@@ -57,16 +56,43 @@ test('boost keeps its place once active', async () => {
   assert.ok(after.flat().some((b) => b.text === 'callback.pack.btn.boost_on'))
 })
 
-test('catalog: one button — submenu when published, publish when not', async () => {
-  const published = callbacks(await keyboardOf(makeCtx(), pack({ public: true })))
-  assert.ok(published.includes(`pack_catalog:${'a'.repeat(24)}`))
-  assert.ok(!published.some((c) => c.startsWith('catalog:unpublish')))
+test('catalog: one button, always there, labelled by state', async () => {
+  const published = (await keyboardOf(makeCtx(), pack({ public: true }))).flat()
+  assert.ok(published.some((b) => b.callback_data === `pack_catalog:${'a'.repeat(24)}` && b.text === 'callback.pack.btn.catalog_on'))
+  assert.ok(!published.some((b) => (b.callback_data || '').startsWith('catalog:unpublish')))
 
-  const ready = callbacks(await keyboardOf(makeCtx({ stickers: 10 }), pack()))
-  assert.ok(ready.includes(`catalog:publish:${'a'.repeat(24)}`))
+  // A small pack keeps the button too: the tap says how many stickers it needs.
+  for (const stickers of [3, 10]) {
+    const unpublished = (await keyboardOf(makeCtx({ stickers }), pack())).flat()
+    assert.ok(unpublished.some((b) => b.callback_data === `catalog:publish:${'a'.repeat(24)}` && b.text === 'callback.pack.btn.catalog'))
+  }
+})
 
-  const small = callbacks(await keyboardOf(makeCtx({ stickers: 3 }), pack()))
-  assert.ok(!small.some((c) => c.startsWith('catalog:') || c.startsWith('pack_catalog:')))
+test('hide and leave have the bottom row to themselves', async () => {
+  const owner = await keyboardOf(makeCtx(), pack())
+  assert.deepStrictEqual(owner[owner.length - 1].map((b) => b.callback_data), [`hide_pack:${'a'.repeat(24)}`])
+  assert.ok(owner[0].some((b) => b.web_app), 'Studio shares the first row')
+
+  const ctx = makeCtx()
+  ctx.session.userInfo.id = 'u2'
+  const coedit = require('../utils/coedit')
+  const getAccess = coedit.getAccess
+  coedit.getAccess = async () => ({ role: 'editor' })
+  try {
+    const member = await keyboardOf(ctx, pack())
+    assert.deepStrictEqual(member[member.length - 1].map((b) => b.callback_data), [`ce:leave:${'a'.repeat(24)}`])
+  } finally {
+    coedit.getAccess = getAccess
+  }
+})
+
+test('rawTitle keeps the bot suffix on the card', async () => {
+  const ctx = makeCtx()
+  ctx.i18n.t = (key, params) => (params?.title ? `${key}:${params.title}` : key)
+  const { text } = await buildPackMenu(ctx, pack(), { rawTitle: true })
+  assert.ok(text.includes('Cats :: @TestBot'), text)
+  const plain = await buildPackMenu(ctx, pack())
+  assert.ok(plain.text.includes('Cats') && !plain.text.includes(':: @TestBot'), plain.text)
 })
 
 test('hidden pack: restore and delete on separate rows', async () => {

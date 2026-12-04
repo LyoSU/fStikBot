@@ -18,16 +18,17 @@ const TIER_MULTIPLIERS = {
   tier3: 0.6
 }
 
-// Base star prices with volume discounts
+// Base star prices; bigger packages cost less per credit.
 const CREDIT_PACKAGES = {
-  1: { stars: 25, discount: 0 }, // $0.33 base
-  3: { stars: 60, discount: 0.20 }, // $0.78 (20% off)
-  5: { stars: 100, discount: 0.20 }, // $1.30 (20% off)
-  10: { stars: 175, discount: 0.30 }, // $2.28 (30% off)
-  25: { stars: 375, discount: 0.40 } // $4.88 (40% off)
+  1: { stars: 25 }, // $0.33 base
+  3: { stars: 60 }, // $0.78
+  5: { stars: 100 }, // $1.30
+  10: { stars: 175 }, // $2.28
+  25: { stars: 375 } // $4.88
 }
 
 const PACKAGES = Object.keys(CREDIT_PACKAGES).map(Number)
+const BASE_CREDIT_STARS = CREDIT_PACKAGES[1].stars
 
 const getPricingTier = (locale) => {
   if (PRICING_TIERS.tier1.includes(locale)) return 'tier1'
@@ -37,14 +38,29 @@ const getPricingTier = (locale) => {
 
 const calculateStarPrice = (credits, locale) => {
   const multiplier = TIER_MULTIPLIERS[getPricingTier(locale)]
-  const stars = CREDIT_PACKAGES[credits] ? CREDIT_PACKAGES[credits].stars : credits * 25
+  const stars = CREDIT_PACKAGES[credits] ? CREDIT_PACKAGES[credits].stars : credits * BASE_CREDIT_STARS
   return Math.round(stars * multiplier)
 }
 
+// The discount is worked out from the price itself, so two packages with the
+// same price per credit carry the same label: 3 for 60 and 5 for 100 used to
+// read "no discount" and "-20%". From base prices, not regional ones, whose
+// rounding would make it drift by a percent between regions.
 const discountLabel = (amount) => {
-  const { discount } = CREDIT_PACKAGES[amount]
-  // The 3-credit package has a discount on paper but was never advertised as one.
-  return discount && amount > 3 ? ` (-${Math.round(discount * 100)}%)` : ''
+  const discount = Math.round((1 - CREDIT_PACKAGES[amount].stars / (amount * BASE_CREDIT_STARS)) * 100)
+  return discount > 0 ? ` (-${discount}%)` : ''
+}
+
+// The price region is fixed the first time prices are shown and kept on the
+// user: /lang changes the interface, not the price (it used to, 15 ⭐ in
+// Ukrainian against 33 ⭐ in English). Telegram's own language comes first,
+// as /lang can't change it; the saved interface language stands in without.
+const priceLocale = (ctx) => {
+  const user = ctx.session.userInfo
+  if (!user.priceLocale) {
+    user.priceLocale = String(ctx.from?.language_code || user.locale || 'en').split('-')[0].toLowerCase()
+  }
+  return user.priceLocale
 }
 
 // The menu only offers packages. The invoice itself (and its pending Payment
@@ -54,17 +70,18 @@ const discountLabel = (amount) => {
 const donateScene = new Scene('donate')
 
 donateScene.enter(async (ctx) => {
-  const locale = ctx.i18n.locale()
-  // Opened from a pack's boost screen: the receipt offers the boost for that
-  // pack (handlers/donate.js) and "Back" returns to it. /donate clears it.
-  const packId = ctx.scene.state?.packId || null
-  ctx.session.boostAfterPay = packId
+  const locale = priceLocale(ctx)
+  // Opened from a pack's boost screen: each package carries the pack, so its
+  // Payment remembers it and the receipt offers the boost for that pack
+  // (handlers/donate.js); "Back" returns to it.
+  const packId = /^[0-9a-f]{24}$/.test(ctx.scene.state?.packId || '') ? ctx.scene.state.packId : null
+  const suffix = packId ? `:${packId}` : ''
 
   const buttons = PACKAGES.map((amount) => {
     // A credit is one boost, hence ⚡. Language-neutral — the label used to be
     // "N Credits" in English for every locale.
     const price = calculateStarPrice(amount, locale)
-    return [Markup.callbackButton(`⚡ ${amount} — ${price} ⭐${discountLabel(amount)}`, `donate:buy:${amount}`)]
+    return [Markup.callbackButton(`⚡ ${amount} — ${price} ⭐${discountLabel(amount)}`, `donate:buy:${amount}${suffix}`)]
   })
   if (packId) buttons.push([Markup.callbackButton(ctx.i18n.t('donate.btn_back'), `pack_menu:${packId}`)])
 
@@ -85,3 +102,5 @@ donateScene.enter(async (ctx) => {
 module.exports = donateScene
 module.exports.calculateStarPrice = calculateStarPrice
 module.exports.CREDIT_PACKAGES = CREDIT_PACKAGES
+module.exports.discountLabel = discountLabel
+module.exports.priceLocale = priceLocale

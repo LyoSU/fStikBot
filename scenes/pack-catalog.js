@@ -1,6 +1,6 @@
 const fs = require('fs')
 const packLink = require('../utils/pack-link')
-const { editPackMenu } = require('../handlers/pack-menu')
+const { catalogRemovedScreen, CATALOG_MIN_STICKERS } = require('../handlers/pack-menu')
 const path = require('path')
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
@@ -227,9 +227,11 @@ catalogPublishOwnerProof.on('text', async (ctx) => {
 const catalogPublish = new Scene('catalogPublish')
 
 catalogPublish.enter(async (ctx) => {
-  if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {})
+  // Every return below that doesn't toast leaves the callback to this.
+  const answer = (text) => ctx.callbackQuery ? ctx.answerCbQuery(text).catch(() => {}) : null
 
   if (ctx.session.userInfo.publicBan === true) {
+    await answer()
     await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.banned'))
     return ctx.scene.leave()
   }
@@ -248,6 +250,7 @@ catalogPublish.enter(async (ctx) => {
   } else if (ctx.session.scene?.publish?.stickerSet) {
     stickerSetId = ctx.session.scene.publish.stickerSet._id
   } else {
+    await answer()
     return ctx.scene.leave()
   }
 
@@ -257,6 +260,7 @@ catalogPublish.enter(async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(stickerSetId).catch(() => null)
 
   if (!stickerSet) {
+    await answer()
     await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return ctx.scene.leave()
   }
@@ -265,21 +269,35 @@ catalogPublish.enter(async (ctx) => {
     fromCallbackData &&
     stickerSet.owner.toString() !== ctx.session.userInfo.id.toString()
   ) {
+    await answer()
     await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
     return ctx.scene.leave()
   }
 
-  // Straight to the description (the rules come with it).
+  // The pack menu's catalog button is always there: a pack too small for the
+  // catalog says how many stickers it needs instead of hiding the button.
+  if (fromCallbackData && !stickerSet.public) {
+    const count = await ctx.db.Sticker.countDocuments({ stickerSet: stickerSet._id, deleted: false })
+    if (count < CATALOG_MIN_STICKERS) {
+      await answer(ctx.i18n.t('callback.pack.answerCbQuer.catalog_min', { min: CATALOG_MIN_STICKERS, count }))
+      return ctx.scene.leave()
+    }
+  }
+
+  await answer()
   initPublish(ctx, stickerSet)
 
+  // A published pack opens on the review, where description and languages are
+  // a tap away; a new one goes straight to the description (rules included).
+  if (ctx.session.scene.publish.editing) return ctx.scene.enter('catalogPublishConfirm')
   return ctx.scene.enter('catalogEnterDescription')
 })
 
 const catalogEnterDescription = new Scene('catalogEnterDescription')
 
 // A new pack gets three lines on what to write; a pack that already has a
-// description (editing, or "Description" on the review) gets it back with
-// "Keep as is".
+// description ("Description" on the review) gets it back with "Keep as is",
+// which returns to the review. Editing a published pack starts on the review.
 catalogEnterDescription.enter(async (ctx) => {
   const publish = ctx.session.scene?.publish
   if (!publish?.stickerSet) return ctx.scene.leave()
@@ -501,7 +519,7 @@ catalogPublishConfirm.action('catalog:confirm', async (ctx) => {
   const extra = {
     parse_mode: 'HTML',
     reply_markup: Markup.inlineKeyboard([
-      Markup.urlButton(ctx.i18n.t('scenes.catalog.publish.btn_open'), catalogLink(ctx, publish.stickerSet))
+      Markup.urlButton(ctx.i18n.t('callback.pack.btn.catalog_open'), catalogLink(ctx, publish.stickerSet))
     ])
   }
 
@@ -534,10 +552,12 @@ const unpublish = async (ctx) => {
 
   await stickerSet.save()
 
-  await ctx.answerCbQuery(ctx.i18n.t('scenes.catalog.unpublish.success'))
+  await ctx.answerCbQuery()
   await ctx.scene.leave()
-  // The menu still offered "Edit / Remove from catalog" for an unpublished pack.
-  return editPackMenu(ctx, stickerSet)
+  // In place of the submenu, saying it's done: "Back to catalog" undoes it in
+  // one tap (handlers/pack-menu.js), since the description stays on the pack.
+  const { text, extra } = catalogRemovedScreen(ctx, stickerSet)
+  return ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
 }
 
 catalogUnpublish.enter(unpublish)

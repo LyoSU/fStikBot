@@ -100,11 +100,12 @@ packRename.on('text', async (ctx) => {
 
   await ctx.scene.leave()
 
-  // Back to the pack's card, with the new title in it. A title cut to the
-  // limit says so — it used to be cut without a word.
+  // Back to the pack's card, with the new title in it as Telegram has it: an
+  // unboosted pack keeps " :: @bot", and a card without it read as if the
+  // tail were gone. A title cut to the limit says so.
   let notice = ctx.i18n.t('scenes.rename.success')
   if (cut) notice += '\n' + ctx.i18n.t('scenes.rename.cut', { max: charTitleMax })
-  const { text, extra } = await buildPackMenu(ctx, stickerSet, { notice })
+  const { text, extra } = await buildPackMenu(ctx, stickerSet, { notice, rawTitle: true })
 
   // One message does both: sent with the reply keyboard removed (a message
   // can't carry both kinds of keyboard), then given the card's buttons.

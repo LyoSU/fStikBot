@@ -39,7 +39,7 @@ function mongoRepo (db) {
       { $set: { 'invoice.state': 'creating', 'invoice.claimedAt': now } },
       { sort: { createdAt: 1 }, new: true }
     ).lean(),
-    findUser: (id) => db.User.findById(id).select('locale').lean(),
+    findUser: (id) => db.User.findById(id).select('locale priceLocale').lean(),
     // Only our own claim is settled: a request that timed out meanwhile and was
     // claimed again by another process is that process's.
     settle: (payment, set) => db.Payment.updateOne(
@@ -79,9 +79,10 @@ function createInvoiceMaker ({ repo, telegram, i18n = defaultI18n(), now = () =>
       return
     }
 
-    // As in the chat, where ctx.i18n.locale() is the user's saved language.
+    // Texts in the user's language; the price from the region fixed in the
+    // chat (scenes/donate.js priceLocale), the language until it is fixed.
     const locale = user.locale || 'en'
-    const price = calculateStarPrice(amount, locale)
+    const price = calculateStarPrice(amount, user.priceLocale || locale)
 
     try {
       const link = await telegram.callApi('createInvoiceLink', {
