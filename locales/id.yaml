@@ -39,35 +39,23 @@ cmd:
     commands:
       ss: '➕ Tambah ke paket grup'
       start: '📜 Menu'
-      help: '❓ Bantuan'
       packs: '📁 Paketku'
       new: '➕ Paket baru'
       search_catalog: '🌐 Katalog'
       catalog: '🌐 Katalog'
       publish: '📤 Publikasikan'
-      delete: '🗑 Hapus stiker'
       original: '🔎 Asal stiker'
-      restore: '♻️ Pulihkan paket'
-      copy: '📋 Salin paket'
-      emoji: '😀 Ganti emoji'
       round: '⭕ Video bulat'
       clear: '✂️ Hapus latar'
       info: '🔎 Pemilik stiker'
-      user_about: '👤 Tentang pembuat'
       lang: '🌐 Bahasa'
-      report: '🚨 Laporkan'
       donate: '⭐ Dukung'
       add_to_group: '👥 Tambah ke grup'
-      privacy: '🔒 Privasi'
       guide: '❓ Bantuan'
     btn:
       new: '➕ Paket baru'
       catalog: '🔍 Katalog'
-      catalog_mini: '🔍 Katalog'
-      catalog_browser: '🌐 Buka di browser'
-      catalog_browser_mini: '🌐 Di browser'
       catalog_app: '📱 Unduh Android'
-      catalog_app_mini: '📱 Aplikasi Android'
     current_pack: '📦 Stiker masuk ke: <a href="${link}">${title}</a>'
     hint: 'Kirim foto, video, GIF, atau stiker — akan kutambahkan ke <a href="${link}">${title}</a>.'
   guide:
@@ -79,112 +67,8 @@ cmd:
       3. /packs — paketmu dan pengaturannya
 
       Panduan, tips, dan FAQ ada di situs web.
-    menu: |
-      <b>❓ Bantuan</b>
-
-      Pilih topik:
-    create: |
-      <b>🎨 Membuat stiker</b>
-
-      1. Kirim /new untuk membuat paket
-      2. Pilih jenis: biasa, video, atau emoji
-      3. Kirim foto, video, atau GIF
-      4. Selesai! Bot akan mengonversi semuanya
-
-      <b>Perintah berguna:</b>
-      • /clear — hapus latar belakang foto
-      • /round — ubah video jadi pesan video (bulat)
-      • /frame — bentuk stiker video:
-        └ lite, medium, rounded, square, circle
-
-      <b>💡 Tip:</b> Kirim PNG sebagai <b>Berkas</b> (📎) agar transparansi terjaga. Mode "Foto" mengompres dan menghapus transparansi.
-    manage: |
-      <b>📁 Kelola paket</b>
-
-      <b>Perintah:</b>
-      • /packs — daftar paketmu
-      • /delete — hapus stiker
-      • /copy — salin paket
-      • /restore — pulihkan paket tersembunyi
-      • /original — cari asal stiker
-      • /about — info paket dan pembuatnya
-
-      <b>Ganti emoji:</b>
-      Kirim stiker → kirim emoji baru.
-      Atau kirim emoji tepat setelah menambahkan stiker.
-
-      <b>Emoji default:</b>
-      /emoji 🔥 — semua stiker baru akan memakai emoji ini.
-
-      <b>Di grup:</b>
-      /ss (balas media) — tambah cepat ke paket grup.
-
-      <b>Paket inline:</b>
-      Koleksi pribadimu: kirim stiker, GIF, foto, dan video tersimpan di chat mana pun — ketik @nama_bot lalu pilih yang kamu inginkan.
-      • Tidak ada yang ditambahkan ke stiker Telegram — semuanya disimpan di bot
-      • Bisa berisi stiker, foto, GIF, video
-      • Buat di /packs → tab "Inline"
-      • Ada juga mode pencarian GIF (lewat Tenor)
-
-      <b>Edit bersama:</b>
-      Ketuk paket → Edit bersama → dapatkan tautan.
-      Siapa pun yang punya tautan bisa menambah/menghapus stiker.
-      Setel ulang tautan untuk menghapus semua editor.
-
-      <b>Opsi paket:</b>
-      Ketuk paket di /packs → ubah nama, boost, edit bersama, hapus.
-    catalog: |
-      <b>🔍 Katalog</b>
-
-      • /catalog — paket populer
-      • /publish — publikasikan paketmu
-      • Beri penilaian paket untuk bantu mempromosikan yang keren
-    boost: |
-      <b>⚡ Boost</b>
-
-      • Tanpa "${titleSuffix}" di judul paket
-      • Prioritas pemrosesan video
-      • Video hingga 35 detik
-      • Tambah beberapa stiker sekaligus
-
-      <b>🎨 Emoji adaptif</b> — jenis paket terpisah di /new: warna emoji otomatis menyesuaikan teks
-
-      Dapatkan → /donate
-    problems: |
-      <b>❓ FAQ</b>
-
-      <b>⚫ Latar belakang jadi hitam?</b>
-      Telegram menghapus transparansi jika dikirim sebagai "Foto".
-      → Kirim PNG sebagai <b>Berkas</b> (📎 ikon klip).
-
-      <b>🔄 Perubahan tidak muncul?</b>
-      Telegram menyimpan cache stiker. Tunggu ~1 jam atau buka ulang aplikasi.
-
-      <b>📹 Video tidak bergerak?</b>
-      Kemungkinan formatnya tidak biasa. Coba konversi ke MP4 atau kirim sebagai Berkas, bukan Video.
-
-      <b>🗑 Cara menghapus stiker?</b>
-      Kirim /delete, lalu ketuk stikernya.
-
-      <b>🤏 Stiker terlalu kecil?</b>
-      Potong gambar jadi persegi (1:1) sebelum dikirim.
-
-      <b>🔗 Cara menghapus "_by_fStikBot" dari tautan?</b>
-      Tidak bisa. Telegram mewajibkan akhiran ini untuk menandai bot pembuat paket. Ini aturan platform, bukan aturan kami.
-
-      <b>💎 Perlu Premium?</b>
-      • Membuat paket: gratis
-      • Memakai stiker: gratis
-      • Mengirim emoji kustom: khusus Premium (aturan Telegram)
-
-      <b>Punya pertanyaan lain?</b> @fStikCommunity
     btn:
       open: '📖 Buka panduan'
-      create: '🎨 Buat stiker'
-      manage: '📁 Kelola paket'
-      catalog: '🔍 Cari & publikasi'
-      boost: '⚡ Boost & fitur'
-      problems: '❓ Kendala?'
       back: '← Kembali'
   inline:
     switch_pm: '📁 Pilih paket'
@@ -237,11 +121,6 @@ cmd:
       Pilih paket dulu lewat /packs — lalu /emoji 🌟
     done: Emoji berhasil diubah.
     error: Terjadi kesalahan saat mengubah emoji!
-  round_video:
-    enabled: |
-      Mulai sekarang sudut video akan membulat
-    disabled: |
-      Sudut video tidak lagi membulat
   paysupport: |
     <b>💳 Pertanyaan pembayaran</b>
 
@@ -305,10 +184,6 @@ donate:
 
     <b>Mau beli berapa kredit?</b>
   invoice_title: '${amount} Kredit'
-  btn:
-    donate: '☕ Donasi'
-  topup: |
-    <b>Masukkan jumlah Kredit yang ingin kamu beli:</b>
   description: |
     Dengan membeli Kredit, kamu mendukung pengembangan bot dan membuka fitur tambahan
   update: |
@@ -318,13 +193,8 @@ donate:
   error:
     already_donated: |
       Kamu sudah menerima Kredit untuk pembayaran ini
-    already_paid: Pembayaran sudah selesai
-    not_found: Pembayaran tidak ditemukan
-    user_not_found: Pengguna tidak ditemukan
     error: |
       Terjadi kesalahan saat memproses pembayaran
-    canceled: |
-      Pembayaran dibatalkan
 coedit:
   info: |
     <b>👥 Edit bersama</b> <a href="${link}">${title}</a>
@@ -334,8 +204,6 @@ coedit:
 
     <b>Anggota baru:</b> ${defaultRole}
     <b>Anggota:</b> ${count}
-  no_editors: |
-    tidak ada
   btn:
     send: '📤 Kirim tautan'
     reset: '🔁 Tautan baru'
@@ -434,16 +302,6 @@ callback:
       catalog_open: '📂 Buka di katalog'
       mosaic: '🧩 Mosaik'
     error:
-      not_found: |
-        Stiker tidak ditemukan.
-      invalid_png: |
-        Berkas bukan gambar PNG yang valid. Ubah ke format PNG sebelum mengirim.
-      invalid_dimensions: |
-        Ukuran stiker tidak valid. Stiker harus berukuran 512x512 piksel.
-      invalid_animated: |
-        Telegram hanya menerima stiker animasi dalam format TGS. Kirim GIF atau MP4 sebagai video — bot akan mengubahnya jadi stiker video.
-      invalid_video: |
-        Format berkas video salah (harus WEBM).
       restore: |
         Paket tidak bisa dipulihkan.
       copy: |
@@ -474,14 +332,6 @@ callback:
     error:
       not_found: |
         Stiker tidak ditemukan.
-      invalid_png: |
-        Berkas bukan gambar PNG yang valid. Ubah ke format PNG sebelum mengirim.
-      invalid_dimensions: |
-        Ukuran stiker tidak valid. Stiker harus berukuran 512x512 piksel.
-      invalid_animated: |
-        Telegram hanya menerima stiker animasi dalam format TGS. Kirim GIF atau MP4 sebagai video — bot akan mengubahnya jadi stiker video.
-      invalid_video: |
-        Format berkas video salah (harus WEBM).
   group_settings:
     success: |
       Pengaturan grup berhasil diperbarui.
@@ -498,7 +348,6 @@ sticker:
     ok_repainting_notice: |
       ⚠️ Ini emoji monokrom: di paket biasa warnanya tetap putih dan hampir tidak terlihat di latar terang.
       Agar warnanya menyesuaikan teks, buat paket terpisah "🎨 Emoji adaptif" lewat /new.
-    send_emoji: Kirim emoji untuk stiker ini
     converting_process: |
       ⏳ Mengonversi: ${progress}/${total}
 
@@ -554,8 +403,6 @@ sticker:
           Jenis berkas ini tidak didukung.
 
           Kirim foto, video, GIF, stiker, atau gambar sebagai berkas.
-      wait_load: |
-        ⏳ Masih memproses berkas sebelumnya...
       timeout: |
         ⚠️ Beban server sedang tinggi. Coba lagi dalam beberapa menit.
       convert: |
@@ -588,15 +435,8 @@ news:
   join: |
     📢 <a href="${link}">Ikuti saluran kami</a> — berita, pembaruan, fitur baru.
   join_btn: '📢 Ikuti'
-  not_joined: '🙅 Kamu belum mengikuti saluran'
   continue: '✅ Lanjutkan'
 userAbout:
-  help: |
-    <b>🧑‍🎨 Tentang pengguna</b>
-
-    Menu ini menampilkan informasi tentang pengguna dan paket stikernya.
-
-    Untuk melihat info pengguna, gunakan tombol di bawah atau teruskan salah satu pesannya.
   result: |
     <b>🧑‍🎨 Info pengguna</b>
     <b>🆔 ID pengguna:</b> <code>${userId}</code>
@@ -604,8 +444,6 @@ userAbout:
     ${packs}
   no_packs: |
     <i>Tidak ada informasi tentang paket milik pengguna ini</i>
-  forward_hidden: |
-    Pengguna ini membatasi penerusan pesan. Gunakan tombol di bawah untuk melihat paket stikernya.
   select_user: '🧑‍🎨 Pilih pengguna'
 scenes:
   new_pack:
@@ -632,8 +470,6 @@ scenes:
 
       Kirim foto, video, atau stiker untuk menambahkannya.
     error:
-      title_long: Nama tidak boleh lebih dari ${max} karakter.
-      name_long: Tautan tidak boleh lebih dari ${max} karakter.
       inline_exists: |
         Kamu sudah punya paket inline — <b>${title}</b>.
 
@@ -650,8 +486,6 @@ scenes:
       custom_link: '🔗 Tautan sendiri'
     custom_link_on: 'Oke — kirim namanya, nanti aku minta tautannya.'
   copy:
-    enter: |
-      Pertama, kita buat paket baru untuk salinannya.
     progress: |
       ⏳ Menyalin: ${current}/${total}
     done: |
@@ -682,10 +516,6 @@ scenes:
         ❌ Tidak ada stiker yang berhasil disalin dari <a href="${originalLink}">${originalTitle}</a>.
 
         Paket tidak dibuat.
-      premium: |
-        Maaf, fitur ini hanya tersedia bagi yang telah mendukung bot.
-
-        Kamu bisa mendukung bot lewat /donate.
     title: |
       <b>📋 Menyalin <a href="${originalLink}">${originalTitle}</a></b> (${count})
 
@@ -712,11 +542,6 @@ scenes:
       <b>🗑 Hapus stiker</b>
 
       Kirim stiker — langsung kuhapus dari paketnya (bisa dipulihkan). Kirim sebanyak yang kamu mau.
-    confirm: |
-      Hapus stiker ini dari paket?
-    error:
-      not_found: |
-        Stiker tidak ditemukan di database. Mungkin stiker ini tidak dibuat lewat bot ini.
   rename:
     enter_name: |
       Nama baru untuk <a href="${link}">${title}</a>:
@@ -805,7 +630,6 @@ scenes:
         • Hanya paket berkualitas untuk khalayak luas
         • Tanpa foto pribadi atau konten privat
         • Tidak melanggar hukum
-      continue_button: Lanjutkan
       enter_description: |
         <b>Jelaskan paketmu secara singkat agar orang lain bisa menemukannya</b>
 
@@ -820,12 +644,6 @@ scenes:
         <i>Bisa pilih lebih dari satu</i>
       button_all_languages: Semua bahasa
       button_confirm_language: Konfirmasi
-      set_safe: |
-        <b>Apakah paketmu aman untuk semua orang?</b>
-        <i>Artinya, tidak berisi konten erotis, kekerasan, atau konten 18+ lainnya</i>
-      button_safe:
-        safe: '✅ Ya, tanpa 18+'
-        not_safe: '🔞 Ada konten 18+'
       no_tags: tidak ditentukan
       confirm: |
         <b>Konfirmasi publikasi paket stiker "<a href="${link}">${title}</a>"</b>
@@ -852,13 +670,9 @@ scenes:
     confirm: Ya, hapus
     success: |
       🗑 Paket dihapus
-    error:
-      - Terjadi kesalahan.
   frame:
     no_sticker_set: |
       Kamu belum memilih paket. Pilih lewat /packs lalu jalankan perintah ini lagi.
-    no_video: |
-      Bingkai hanya bisa ditambahkan ke paket video.
     select_type: |
       <a href="${example}">&#8203;</a><b>Pilih bentuk stiker:</b>
 
@@ -883,14 +697,6 @@ scenes:
 
       Kirim foto — kamu akan menerima PNG tanpa latar belakang.
       <i>Model untuk fotomu:</i>
-    enter_anime: |
-      <b>✂️ Hapus latar belakang</b>
-
-      Kirim foto — kamu akan menerima PNG tanpa latar belakang.
-      <i>Paling cocok untuk anime.</i>
-    choose_model: |
-      Model:
-    web_app: WebApp — untuk foto orang
     model:
       ordinary: Standar — untuk foto orang
       general: Umum — untuk foto apa pun
@@ -921,14 +727,6 @@ scenes:
       <i>Boost = prioritas → /donate</i>
     file_too_big: |
       Berkas terlalu besar (maks. 20 MB). Kirim video yang lebih kecil.
-  search:
-    error:
-      not_found: |
-        Tidak ada hasil. Coba kata kunci lain.
-    enter: |
-      <b>🔍 Cari stiker</b>
-
-      Masukkan kata kunci — aku akan mencari paket di katalog.
   error:
     notFound: Paket tidak ditemukan
   leave: |

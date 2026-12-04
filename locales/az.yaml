@@ -39,35 +39,23 @@ cmd:
     commands:
       ss: '➕ Qrup paketinə əlavə et'
       start: '📜 Menyu'
-      help: '❓ Kömək'
       packs: '📁 Paketlərim'
       new: '➕ Yeni paket'
       search_catalog: '🌐 Kataloq'
       catalog: '🌐 Kataloq'
       publish: '📤 Dərc et'
-      delete: '🗑 Stikeri sil'
       original: '🔎 Stiker haradandır'
-      restore: '♻️ Paketi bərpa et'
-      copy: '📋 Paketi kopyala'
-      emoji: '😀 Emojini dəyiş'
       round: '⭕ Dairəvi video'
       clear: '✂️ Fonu sil'
       info: '🔎 Stiker kimindir'
-      user_about: '👤 Müəllif haqqında'
       lang: '🌐 Dil'
-      report: '🚨 Şikayət'
       donate: '⭐ Dəstək ol'
       add_to_group: '👥 Qrupa əlavə et'
-      privacy: '🔒 Məxfilik'
       guide: '❓ Kömək'
     btn:
       new: '➕ Yeni paket'
       catalog: '🔍 Kataloq'
-      catalog_mini: '🔍 Kataloq'
-      catalog_browser: '🌐 Brauzerdə aç'
-      catalog_browser_mini: '🌐 Brauzerdə'
       catalog_app: '📱 Android-ə yüklə'
-      catalog_app_mini: '📱 Android tətbiqi'
     current_pack: '📦 Stikerlər bura əlavə olunur: <a href="${link}">${title}</a>'
     hint: 'Foto, video, GIF və ya stiker göndər — onu <a href="${link}">${title}</a> paketinə əlavə edim.'
   guide:
@@ -79,112 +67,8 @@ cmd:
       3. /packs — paketlərin və onların parametrləri
 
       Bələdçilər, məsləhətlər və FAQ saytdadır.
-    menu: |
-      <b>❓ Kömək</b>
-
-      Mövzu seç:
-    create: |
-      <b>🎨 Stiker yaratmaq</b>
-
-      1. Paket yaratmaq üçün /new göndər
-      2. Növü seç: adi, video və ya emoji
-      3. Foto, video və ya GIF göndər
-      4. Hazırdır! Bot hər şeyi özü çevirir
-
-      <b>Faydalı əmrlər:</b>
-      • /clear — fotodan fonu sil
-      • /round — videodan dairəvi video mesaj düzəlt
-      • /frame — video stikerin forması:
-        └ lite, medium, rounded, square, circle
-
-      <b>💡 Məsləhət:</b> Şəffaflığı qorumaq üçün PNG-ni <b>Fayl</b> kimi (📎) göndər. «Foto» rejimi şəkli sıxır və şəffaflığı silir.
-    manage: |
-      <b>📁 Paketləri idarə etmək</b>
-
-      <b>Əmrlər:</b>
-      • /packs — paketlərinin siyahısı
-      • /delete — stikeri sil
-      • /copy — paketi kopyala
-      • /restore — gizli paketləri bərpa et
-      • /original — stikerin orijinalını tap
-      • /about — paket və müəllif haqqında məlumat
-
-      <b>Emojini dəyiş:</b>
-      Stikeri göndər → yeni emojini göndər.
-      Və ya stikeri əlavə etdikdən dərhal sonra emoji göndər.
-
-      <b>Standart emoji:</b>
-      /emoji 🔥 — bütün yeni stikerlər bu emojini alacaq.
-
-      <b>Qruplarda:</b>
-      /ss (mediaya cavab olaraq) — qrup paketinə tez əlavə et.
-
-      <b>Inline paketlər:</b>
-      Şəxsi kolleksiyan: saxlanılmış stiker, GIF, foto və videoları istənilən söhbətdə göndər — @bot_adı yaz və lazım olanı seç.
-      • Telegram stikerlərinə heç nə əlavə olunmur — hər şey botda saxlanılır
-      • Stiker, foto, GIF və video saxlaya bilər
-      • /packs → «Inline» bölməsində yarat
-      • Həmçinin GIF axtarışı rejimi var (Tenor vasitəsilə)
-
-      <b>Birgə redaktə:</b>
-      Paketə toxun → «Birgə redaktə» → link al.
-      Linki olan hər kəs stiker əlavə edə və silə bilər.
-      Bütün redaktorları çıxarmaq üçün linki sıfırla.
-
-      <b>Paket parametrləri:</b>
-      /packs bölməsində paketə toxun → adını dəyiş, Boost, birgə redaktə, sil.
-    catalog: |
-      <b>🔍 Kataloq</b>
-
-      • /catalog — populyar paketlər
-      • /publish — öz paketini dərc et
-      • Yaxşı paketləri önə çıxarmaq üçün qiymətləndir
-    boost: |
-      <b>⚡ Boost</b>
-
-      • Adda "${titleSuffix}" olmur
-      • Videolar prioritetlə emal olunur
-      • 35 saniyəyə qədər video
-      • Eyni anda bir neçə stiker
-
-      <b>🎨 Adaptiv emoji</b> — /new-da ayrıca paket növü: emojilər mətnin rənginə uyğunlaşır
-
-      Əldə et → /donate
-    problems: |
-      <b>❓ FAQ</b>
-
-      <b>⚫ Fon qara oldu?</b>
-      «Foto» kimi göndərdikdə Telegram şəffaflığı silir.
-      → PNG-ni <b>Fayl</b> kimi göndər (📎 sancaq).
-
-      <b>🔄 Dəyişikliklər görünmür?</b>
-      Telegram stikerləri keşdə saxlayır. ~1 saat gözlə və ya tətbiqi yenidən başlat.
-
-      <b>📹 Video hərəkət etmir?</b>
-      Çox güman ki, format qeyri-adidir. MP4-ə çevirməyə çalış və ya Video əvəzinə Fayl kimi göndər.
-
-      <b>🗑 Stikeri necə silmək olar?</b>
-      /delete göndər, sonra stikerə toxun.
-
-      <b>🤏 Stiker çox kiçikdir?</b>
-      Göndərməzdən əvvəl şəkli kvadrat (1:1) formasında kəs.
-
-      <b>🔗 Linkdən "_by_fStikBot" necə silinir?</b>
-      Heç cür. Telegram paketin hansı botla yaradıldığını bilmək üçün bu şəkilçini tələb edir. Bu bizim deyil, platformanın qaydasıdır.
-
-      <b>💎 Premium lazımdır?</b>
-      • Paket yaratmaq: pulsuz
-      • Stikerlərdən istifadə: pulsuz
-      • Fərdi emoji göndərmək: yalnız Premium (Telegram qaydası)
-
-      <b>Başqa sualın var?</b> @fStikCommunity
     btn:
       open: '📖 Bələdçini aç'
-      create: '🎨 Stiker yarat'
-      manage: '📁 Paket idarəsi'
-      catalog: '🔍 Axtarış və dərc'
-      boost: '⚡ Boost və imkanlar'
-      problems: '❓ Problem var?'
       back: '← Geri'
   inline:
     switch_pm: '📁 Paket seç'
@@ -237,11 +121,6 @@ cmd:
       Əvvəlcə /packs ilə paket seç — sonra /emoji 🌟
     done: Emoji dəyişdirildi.
     error: Emojini dəyişərkən xəta baş verdi!
-  round_video:
-    enabled: |
-      Bundan sonra videoların küncləri yuvarlaq olacaq
-    disabled: |
-      Videoların küncləri artıq yuvarlaq olmayacaq
   paysupport: |
     <b>💳 Ödənişlə bağlı suallar</b>
 
@@ -305,10 +184,6 @@ donate:
 
     <b>Neçə kredit almaq istəyirsən?</b>
   invoice_title: '${amount} kredit'
-  btn:
-    donate: '☕ Dəstək ol'
-  topup: |
-    <b>Almaq istədiyin kredit sayını daxil et:</b>
   description: |
     Kredit almaqla botun inkişafına dəstək olur və əlavə imkanlar əldə edirsən
   update: |
@@ -318,13 +193,8 @@ donate:
   error:
     already_donated: |
       Bu ödəniş üçün artıq kredit almısan
-    already_paid: Ödəniş artıq tamamlanıb
-    not_found: Ödəniş tapılmadı
-    user_not_found: İstifadəçi tapılmadı
     error: |
       Ödəniş emal edilərkən xəta baş verdi
-    canceled: |
-      Ödəniş ləğv edildi
 coedit:
   info: |
     <b>👥 Birgə redaktə</b> <a href="${link}">${title}</a>
@@ -334,8 +204,6 @@ coedit:
 
     <b>Yeni üzvlər:</b> ${defaultRole}
     <b>Üzvlər:</b> ${count}
-  no_editors: |
-    yoxdur
   btn:
     send: '📤 Linki göndər'
     reset: '🔁 Yeni link'
@@ -434,16 +302,6 @@ callback:
       catalog_open: '📂 Kataloqda aç'
       mosaic: '🧩 Mozaika'
     error:
-      not_found: |
-        Stikeri tapmaq alınmadı.
-      invalid_png: |
-        Fayl düzgün PNG şəkli deyil. Göndərməzdən əvvəl onu PNG formatına çevir.
-      invalid_dimensions: |
-        Stikerin ölçüləri yanlışdır. Stiker 512x512 piksel olmalıdır.
-      invalid_animated: |
-        Telegram animasiyalı stikerləri yalnız TGS formatında qəbul edir. GIF və ya MP4 fayllarını video kimi göndər — bot onlardan video stiker hazırlayacaq.
-      invalid_video: |
-        Video faylın formatı yanlışdır (WEBM tələb olunur).
       restore: |
         Paketi bərpa etmək mümkün deyil.
       copy: |
@@ -474,14 +332,6 @@ callback:
     error:
       not_found: |
         Stikeri tapmaq alınmadı.
-      invalid_png: |
-        Fayl düzgün PNG şəkli deyil. Göndərməzdən əvvəl onu PNG formatına çevir.
-      invalid_dimensions: |
-        Stikerin ölçüləri yanlışdır. Stiker 512x512 piksel olmalıdır.
-      invalid_animated: |
-        Telegram animasiyalı stikerləri yalnız TGS formatında qəbul edir. GIF və ya MP4 fayllarını video kimi göndər — bot onlardan video stiker hazırlayacaq.
-      invalid_video: |
-        Video faylın formatı yanlışdır (WEBM tələb olunur).
   group_settings:
     success: |
       Qrup parametrləri yeniləndi.
@@ -498,7 +348,6 @@ sticker:
     ok_repainting_notice: |
       ⚠️ Bu monoxrom emojidir: adi paketdə ağ rəngdə qalır və açıq fonda demək olar ki, görünmür.
       Mətnin rənginə uyğunlaşması üçün /new vasitəsilə ayrıca «🎨 Adaptiv emoji» paketi yarat.
-    send_emoji: Bu stiker üçün emoji göndər
     converting_process: |
       ⏳ Çevrilir: ${progress}/${total}
 
@@ -554,8 +403,6 @@ sticker:
           Bu fayl növü dəstəklənmir.
 
           Foto, video, GIF, stiker və ya fayl kimi şəkil göndər.
-      wait_load: |
-        ⏳ Hələ əvvəlki faylı emal edirəm...
       timeout: |
         ⚠️ Hazırda yüklənmə yüksəkdir. Bir neçə dəqiqədən sonra yenidən cəhd et.
       convert: |
@@ -588,15 +435,8 @@ news:
   join: |
     📢 <a href="${link}">Kanala abunə ol</a> — xəbərlər, yeniləmələr, yeni funksiyalar.
   join_btn: '📢 Abunə ol'
-  not_joined: '🙅 Kanala abunə deyilsən'
   continue: '✅ Davam et'
 userAbout:
-  help: |
-    <b>🧑‍🎨 İstifadəçi haqqında</b>
-
-    Bu menyu istifadəçi və onun stiker paketləri haqqında məlumat göstərir
-
-    İstifadəçi haqqında məlumat almaq üçün aşağıdakı düyməyə toxun və ya onun mesajını yönləndir
   result: |
     <b>🧑‍🎨 İstifadəçi məlumatı</b>
     <b>🆔 İstifadəçi ID-si:</b> <code>${userId}</code>
@@ -604,8 +444,6 @@ userAbout:
     ${packs}
   no_packs: |
     <i>Bu müəllifin paketləri haqqında məlumat yoxdur</i>
-  forward_hidden: |
-    İstifadəçi mesajların yönləndirilməsini məhdudlaşdırıb. Onun stiker paketlərinə baxmaq üçün aşağıdakı düymədən istifadə et.
   select_user: '🧑‍🎨 İstifadəçi seç'
 scenes:
   new_pack:
@@ -632,8 +470,6 @@ scenes:
 
       Əlavə etmək üçün foto, video və ya stiker göndər.
     error:
-      title_long: Ad ${max} simvoldan uzun ola bilməz.
-      name_long: Link ${max} simvoldan uzun ola bilməz.
       inline_exists: |
         Artıq inline paketin var — <b>${title}</b>.
 
@@ -650,8 +486,6 @@ scenes:
       custom_link: '🔗 Öz paket linkim'
     custom_link_on: 'Oldu — adı göndər, sonra linki soruşacağam.'
   copy:
-    enter: |
-      Əvvəlcə nüsxə üçün yeni paket yaradaq.
     progress: |
       ⏳ Kopyalanır: ${current}/${total}
     done: |
@@ -682,10 +516,6 @@ scenes:
         ❌ <a href="${originalLink}">${originalTitle}</a> paketindən heç bir stikeri kopyalamaq alınmadı.
 
         Paket yaradılmadı.
-      premium: |
-        Təəssüf ki, bu funksiya yalnız bota dəstək olanlar üçün əlçatandır.
-
-        Bunu /donate əmrini göndərməklə edə bilərsən.
     title: |
       <b>📋 <a href="${originalLink}">${originalTitle}</a> kopyalanır</b> (${count})
 
@@ -712,11 +542,6 @@ scenes:
       <b>🗑 Stikeri sil</b>
 
       Stiker göndər — onu dərhal paketdən silim (bərpa etmək olar). İstədiyin qədər göndərə bilərsən.
-    confirm: |
-      Bu stiker paketdən silinsin?
-    error:
-      not_found: |
-        Stiker bazada tapılmadı. Ola bilsin ki, bu botla yaradılmayıb.
   rename:
     enter_name: |
       <a href="${link}">${title}</a> üçün yeni ad:
@@ -805,7 +630,6 @@ scenes:
         • Yalnız geniş auditoriya üçün keyfiyyətli paketlər
         • Şəxsi fotolar və ya məxfi məzmun olmamalıdır
         • Qanun pozuntusu olmamalıdır
-      continue_button: Davam et
       enter_description: |
         <b>Başqalarının tapa bilməsi üçün paketini qısaca təsvir et</b>
 
@@ -820,12 +644,6 @@ scenes:
         <i>Bir neçəsini seçə bilərsən</i>
       button_all_languages: İstənilən dil
       button_confirm_language: Təsdiqlə
-      set_safe: |
-        <b>Paketin hamı üçün təhlükəsizdirmi?</b>
-        <i>Yəni onda erotika, zorakılıq və ya digər 18+ məzmun yoxdur</i>
-      button_safe:
-        safe: '✅ Bəli, 18+ yoxdur'
-        not_safe: '🔞 18+ məzmun var'
       no_tags: göstərilməyib
       confirm: |
         <b>«<a href="${link}">${title}</a>» stiker paketinin dərcini təsdiqlə</b>
@@ -852,13 +670,9 @@ scenes:
     confirm: Bəli, sil
     success: |
       🗑 Paket silindi
-    error:
-      - Nəsə səhv getdi.
   frame:
     no_sticker_set: |
       Hələ paket seçməmisən. /packs ilə seç və əmri yenidən göndər.
-    no_video: |
-      Çərçivəni yalnız video paketlərə əlavə etmək olar.
     select_type: |
       <a href="${example}">&#8203;</a><b>Stikerin formasını seç:</b>
 
@@ -883,14 +697,6 @@ scenes:
 
       Foto göndər — fonsuz PNG alacaqsan.
       <i>Fotoların üçün model:</i>
-    enter_anime: |
-      <b>✂️ Fonu sil</b>
-
-      Foto göndər — fonsuz PNG alacaqsan.
-      <i>Anime ilə daha yaxşı işləyir.</i>
-    choose_model: |
-      Model:
-    web_app: WebApp — insan fotoları üçün
     model:
       ordinary: Standart — insan fotoları üçün
       general: Ümumi — istənilən foto üçün
@@ -921,14 +727,6 @@ scenes:
       <i>Boost = prioritet → /donate</i>
     file_too_big: |
       Fayl çox böyükdür (maks. 20 MB). Daha kiçik video göndər.
-  search:
-    error:
-      not_found: |
-        Heç nə tapılmadı. Başqa açar sözləri yoxla.
-    enter: |
-      <b>🔍 Stiker axtarışı</b>
-
-      Açar sözləri daxil et — kataloqda paketləri tapım.
   error:
     notFound: Paket tapılmadı
   leave: |
