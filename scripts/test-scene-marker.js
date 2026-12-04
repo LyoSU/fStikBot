@@ -46,7 +46,8 @@ async function main () {
     const session = { __scenes: { current: 'photoClear', expires: t + 900 } }
     marker.sync(KEY, session)
     await flush()
-    assert.deepStrictEqual(redis.calls, [['set', PREFIX + KEY, 900 + REFRESH_S]])
+    // Kept as long as the session would live, the deadline inside.
+    assert.deepStrictEqual(redis.calls, [['set', PREFIX + KEY, 3600 + REFRESH_S]])
     assert.deepStrictEqual(JSON.parse(redis.data.get(PREFIX + KEY)), { c: 'photoClear', e: t + 900 + REFRESH_S })
   })
 
@@ -101,14 +102,26 @@ async function main () {
     assert.deepStrictEqual(redis.calls.map((c) => c[0]), ['set', 'del'])
   })
 
-  await test('an expired scene counts as none', async () => {
+  await test('a scene past its deadline stays marked while the session holds it', async () => {
     const redis = fakeRedis()
     const marker = make(redis)
     const session = { __scenes: { current: 'deleteSticker', expires: t + 300 } }
     marker.sync(KEY, session)
     session.__scenes.expires = t - 1
     marker.sync(KEY, session)
-    assert.deepStrictEqual(redis.calls.map((c) => c[0]), ['set', 'del'])
+    assert.deepStrictEqual(redis.calls.map((c) => c[0]), ['set', 'set'])
+    assert.ok(redis.data.has(PREFIX + KEY))
+    delete session.__scenes
+    marker.sync(KEY, session)
+    assert.deepStrictEqual(redis.calls.map((c) => c[0]), ['set', 'set', 'del'])
+  })
+
+  await test('load: a mode whose deadline passed while the bot was down comes back expired', async () => {
+    const redis = fakeRedis()
+    // /clear at T, restart at T+10m, photo at T+20m (deadline T+15m).
+    redis.data.set(PREFIX + KEY, JSON.stringify({ c: 'photoClear', e: t - 300 }))
+    const m = await make(redis).load(KEY, {})
+    assert.deepStrictEqual(m, { current: 'photoClear', expires: t - 300 })
   })
 
   await test('group sessions are not marked', async () => {
@@ -204,16 +217,38 @@ async function main () {
     assert.strictEqual(redis.calls.filter((c) => c[0] === 'get').length, 1)
   })
 
-  await test('a slow read gives up in time; the possible stale marker is deleted next', async () => {
+  await test('a slow read gives up in time and leaves the marker alone', async () => {
     const redis = fakeRedis()
+    redis.data.set(PREFIX + KEY, JSON.stringify({ c: 'deleteSticker', e: t + 200 }))
     redis.get = () => new Promise(() => {})
-    const marker = make(redis, { timeoutMs: 20 })
+    const marker = make(redis, { timeoutMs: 20, uptime: () => 1000 })
     const session = {}
     const started = Date.now()
     assert.strictEqual(await marker.load(KEY, session), null)
     assert.ok(Date.now() - started < 500)
     marker.sync(KEY, session)
+    assert.deepStrictEqual(redis.calls, [], 'not deleted: the mode is most likely still on')
+    assert.ok(redis.data.has(PREFIX + KEY))
+  })
+
+  await test('a failed read (not a slow one) marks the marker for deletion', async () => {
+    const redis = fakeRedis()
+    redis.get = () => Promise.reject(new Error('boom'))
+    const marker = make(redis)
+    const session = {}
+    assert.strictEqual(await marker.load(KEY, session), null)
+    marker.sync(KEY, session)
     assert.deepStrictEqual(redis.calls, [['del', PREFIX + KEY]])
+  })
+
+  await test('right after a start the read waits longer', async () => {
+    const redis = fakeRedis()
+    redis.data.set(PREFIX + KEY, JSON.stringify({ c: 'photoClear', e: t + 200 }))
+    const get = redis.get
+    redis.get = (key) => new Promise((resolve) => setTimeout(() => resolve(get(key)), 40))
+    const marker = make(redis, { timeoutMs: 5, startupTimeoutMs: 1000, uptime: () => 10 })
+    const m = await marker.load(KEY, {})
+    assert.strictEqual(m && m.current, 'photoClear')
   })
 
   await test('a failed write is retried on the next update', async () => {

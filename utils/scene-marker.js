@@ -6,8 +6,11 @@
 // sticker. The marker lets the first update after a restart know a mode was
 // on (scenes/index.js decides what to do with it).
 //
-// Per session key: `{ c: sceneId, e: expiresAt }` with a Redis TTL of the
-// time left. Written from the session store's set (after every update) only
+// Per session key: `{ c: sceneId, e: expiresAt }`, kept in Redis as long as
+// the in-memory session would live (sessionTtl after the last write), not
+// only until the mode's deadline: a mode that ended stays in the session
+// until the next message, which is answered instead of acted on, and after a
+// restart the same message must get the same answer. Written from the session store's set (after every update) only
 // when the scene changes or its deadline moves by more than REFRESH_S;
 // deleted when the scene is left. Read once per fresh in-memory session.
 // Without REDIS_HOST it does nothing; a Redis failure never holds an update.
@@ -20,6 +23,9 @@ const log = require('./logger').scope('scene-marker')
 const PREFIX = 'fstik:scene:'
 const REFRESH_S = 60
 const READ_TIMEOUT_MS = 300
+// Right after a start every user's first update reads at once.
+const STARTUP_READ_TIMEOUT_MS = 1500
+const STARTUP_S = 60
 // Only private-chat sessions run modes (bot/session-store.js getSessionKey).
 const KEY_RE = /^user:\d+$/
 
@@ -40,6 +46,7 @@ function createSceneMarker ({
   uptime = () => process.uptime(),
   now = nowSeconds,
   timeoutMs = READ_TIMEOUT_MS,
+  startupTimeoutMs = STARTUP_READ_TIMEOUT_MS,
   logger = log
 }) {
   let warned = false
@@ -66,13 +73,12 @@ function createSceneMarker ({
     return c && c.status === 'ready' ? c : null
   }
 
-  // What the marker should say for this session: null when no live scene.
+  // What the marker should say for this session: null when no scene. A scene
+  // past its deadline is still marked while the session holds it.
   const wanted = (session) => {
     const scenes = session?.__scenes
     if (!scenes?.current) return null
-    const t = now()
-    if (scenes.expires && scenes.expires < t) return null
-    return { current: scenes.current, expires: scenes.expires || t + sessionTtl }
+    return { current: scenes.current, expires: scenes.expires || now() + sessionTtl }
   }
 
   /**
@@ -91,8 +97,9 @@ function createSceneMarker ({
     if (!c) return
     session.__sceneMark = want
     const ahead = want && want.expires + REFRESH_S
+    const ttl = want && Math.max(1, ahead - now(), sessionTtl + REFRESH_S)
     const op = want
-      ? c.set(PREFIX + key, JSON.stringify({ c: want.current, e: ahead }), 'EX', Math.max(1, ahead - now()))
+      ? c.set(PREFIX + key, JSON.stringify({ c: want.current, e: ahead }), 'EX', ttl)
       : c.del(PREFIX + key)
     Promise.resolve(op).catch((err) => {
       warnOnce(err)
@@ -116,19 +123,28 @@ function createSceneMarker ({
     }
 
     let timer
+    const timedOut = new Error('read timeout')
     try {
       const raw = await Promise.race([
         c.get(PREFIX + key),
-        new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('read timeout')), timeoutMs) })
+        new Promise((resolve, reject) => {
+          timer = setTimeout(() => reject(timedOut), uptime() < STARTUP_S ? startupTimeoutMs : timeoutMs)
+        })
       ])
       if (!raw) return null
       const { c: current, e: expires } = JSON.parse(raw)
-      if (typeof current !== 'string' || !(expires > now())) return null
+      // A deadline in the past is returned too: the mode ended, and the
+      // message is answered as such (scenes/index.js).
+      if (typeof current !== 'string' || typeof expires !== 'number') return null
       // What sync would have written for this deadline: Redis already holds
       // it REFRESH_S ahead.
       session.__sceneMark = { current, expires: expires - REFRESH_S }
       return { current, expires }
     } catch (err) {
+      // Slow, not failing (a backlog after a restart): the marker is most
+      // likely there and right. Left alone — deleting it would lose the mode
+      // for good; a mode entered and left later overwrites and deletes it.
+      if (err === timedOut) return null
       warnOnce(err)
       // Unread, maybe there: the next sync deletes it rather than leave a
       // stale mode for the next restart.

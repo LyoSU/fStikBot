@@ -2,7 +2,7 @@ const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
 const coedit = require('../utils/coedit')
 const { buildPackMenu } = require('../handlers/pack-menu')
-const { cancelButton, ask, answerInPlace } = require('../utils/wizard-question')
+const { cancelButton, ask, answerInPlace, takeQuestion, staleToast } = require('../utils/wizard-question')
 
 // The selected pack can belong to somebody else (a co-edit link, /public).
 // Pack-wide settings need the "settings" right: the owner and editors.
@@ -53,6 +53,8 @@ packFrame.enter(async (ctx) => {
 // The answer takes the question's place: the pack card the scene was opened
 // from, or a line with the shape chosen.
 packFrame.action(new RegExp(`^wiz:frame:(${FRAME_TYPES.join('|')})$`), async (ctx) => {
+  // Once: a double tap must not write twice or build the card twice.
+  if (!takeQuestion(ctx)) return staleToast(ctx)
   await ctx.answerCbQuery().catch(() => {})
   const stickerSet = await targetPack(ctx)
   if (!stickerSet) {

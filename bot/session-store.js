@@ -53,8 +53,8 @@ const store = createMemoryStore()
 
 // The current mode (scene) also goes to Redis, so a restart doesn't drop it
 // silently (utils/scene-marker.js). The bot's Redis is Bull's: no client of
-// our own. Markers live at most SESSION_TTL_SECONDS, so after that long up
-// there is nothing left from the previous process to read.
+// our own. Markers live at most SESSION_TTL_SECONDS and a minute, so after
+// that long up there is nothing left from the previous process to read.
 const sceneMarker = createSceneMarker({
   redis: () => {
     if (!process.env.REDIS_HOST) return null

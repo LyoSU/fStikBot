@@ -122,6 +122,19 @@ const offerUnder = (sticker) => ({
     assert.deepStrictEqual(toasts, ['scenes.stale'])
   })
 
+  await test('round offer: the video gone, a stale toast; an old query does not throw', async () => {
+    const videoRound = require('../scenes/video-round')
+    const toasts = []
+    const ctx = {
+      i18n: { t: (key) => key },
+      callbackQuery: { data: 'round_make', message: { message_id: 9, reply_to_message: null } },
+      answerCbQuery: async (text) => { toasts.push(text); throw new Error('query is too old') },
+      editMessageReplyMarkup: async () => true
+    }
+    await videoRound.fromReply(ctx)
+    assert.deepStrictEqual(toasts, ['scenes.stale'])
+  })
+
   await test('routing: the offers are behind the scene guard, not stage actions', () => {
     const scenesSrc = fs.readFileSync(path.resolve(__dirname, '../scenes/index.js'), 'utf8')
     const commandsSrc = fs.readFileSync(path.resolve(__dirname, '../bot/commands.js'), 'utf8')

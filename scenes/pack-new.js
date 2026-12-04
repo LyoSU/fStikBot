@@ -21,7 +21,7 @@ const log = require('../utils/logger').scope('pack-new')
 const metrics = require('../utils/metrics')
 const { syncBalance } = require('../utils/session-balance')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
-const { cancelButton, settleQuestion, ask } = require('../utils/wizard-question')
+const { cancelButton, settleQuestion, ask, takeQuestion, staleToast } = require('../utils/wizard-question')
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -205,6 +205,9 @@ newPack.enter(async (ctx) => {
 })
 
 newPack.action(/^wiz:type:(regular|custom_emoji)$/, async (ctx) => {
+  // Each wiz: step runs once per question: two quick taps on a title made
+  // two packs (utils/wizard-question.js takeQuestion).
+  if (!takeQuestion(ctx)) return staleToast(ctx)
   await ctx.answerCbQuery().catch(() => {})
   const { newPack, copyPack } = ctx.session.scene || {}
   if (!newPack) return ctx.scene.leave()
@@ -244,6 +247,7 @@ newPackCopyPay.enter(async (ctx) => {
 })
 
 newPackCopyPay.action('wiz:pay', async (ctx) => {
+  if (!takeQuestion(ctx)) return staleToast(ctx)
   await ctx.answerCbQuery().catch(() => {})
   return ctx.scene.enter('newPackTitle')
 })
@@ -293,6 +297,7 @@ const takeTitle = (ctx, title) => {
 }
 
 newPackTitle.action(/^wiz:title:(\d+)$/, async (ctx) => {
+  if (!takeQuestion(ctx)) return staleToast(ctx)
   await ctx.answerCbQuery().catch(() => {})
   const title = ctx.session.scene?.newPack?.suggestions?.[Number(ctx.match[1])]
   if (!title) return
@@ -302,12 +307,14 @@ newPackTitle.action(/^wiz:title:(\d+)$/, async (ctx) => {
 // The address is asked right away and the title after it: a "send the title
 // first, then I'll ask for the address" message used to sit in between.
 newPackTitle.action('wiz:link', async (ctx) => {
+  if (!takeQuestion(ctx)) return staleToast(ctx)
   await ctx.answerCbQuery().catch(() => {})
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
   return ctx.scene.enter('newPackName')
 })
 
 newPackTitle.action('wiz:retype', async (ctx) => {
+  if (!takeQuestion(ctx)) return staleToast(ctx)
   await ctx.answerCbQuery().catch(() => {})
   const { newPack, copyPack } = ctx.session.scene || {}
   if (!copyPack) return ctx.scene.leave()

@@ -117,14 +117,24 @@ async function main () {
     assert.deepStrictEqual(buttonData(ctx.replies[0]), ['round_make'])
   })
 
-  await test('expired /about + a sticker: answers with the card', async () => {
+  await test('expired /about + a sticker: answers with the card and stays on', async () => {
     const session = { __scenes: { current: 'packAbout', expires: now() - 1 } }
     // No set: the shortest card, no database involved.
     const ctx = makeCtx(session, { message: { message_id: 14, sticker: { file_unique_id: 'z', file_id: 'z' } } })
     assert.strictEqual(await run(ctx), false)
     assert.strictEqual(ctx.replies.length, 1)
     assert.strictEqual(ctx.replies[0].text, 'scenes.packAbout.no_pack')
-    assert.ok(keyboardCleared(ctx))
+    assert.strictEqual(session.__scenes.current, 'packAbout', 'the next sticker is read, not copied into the pack')
+    assert.ok(session.__scenes.expires > now())
+    assert.ok(!keyboardCleared(ctx))
+  })
+
+  await test('expired /about + a text it can\'t answer: says the mode ended', async () => {
+    const session = { __scenes: { current: 'packAbout', expires: now() - 1 } }
+    const ctx = makeCtx(session, { message: { message_id: 24, text: 'hi' } })
+    assert.strictEqual(await run(ctx), false)
+    assert.ok(ctx.replies[0].text.startsWith('scenes.expired'))
+    assert.strictEqual(session.__scenes, undefined)
   })
 
   await test('expired /mosaic + a photo: says the mode ended', async () => {
@@ -273,6 +283,30 @@ async function main () {
       const second = makeCtx(session, album(51, 'g3'))
       assert.strictEqual(await runWithGuard(second), false)
       assert.strictEqual(second.replies.length, 0)
+    })
+  })
+
+  await test('restart after /clear ran out: the photo gets the offer, not the pack', async () => {
+    await withMarker({ current: 'photoClear', expires: now() - 300 }, async () => {
+      const session = {}
+      const ctx = makeCtx(session, { message: { message_id: 60, photo: [{ file_id: 'p', file_unique_id: 'pu' }] } })
+      assert.strictEqual(await runWithGuard(ctx), false)
+      assert.strictEqual(ctx.replies[0].text, 'scenes.offer_clear')
+    })
+  })
+
+  await test('restart in a wizard + a tap on its button: the reset as a toast, the next file still held', async () => {
+    await withMarker({ current: 'newPackTitle', expires: now() + 3000 }, async () => {
+      const session = {}
+      const tapCtx = makeCtx(session, { callbackQuery: { data: 'wiz:title:0', message: { message_id: 61 } }, updateType: 'callback_query' })
+      assert.strictEqual(await runWithGuard(tapCtx), false)
+      assert.ok(tapCtx.toasts[0].startsWith('scenes.reset'))
+      assert.ok(!/<[^>]*>/.test(tapCtx.toasts[0]), 'no tags in a toast')
+      const photo = makeCtx(session, { message: { message_id: 62, photo: [{ file_id: 'p' }] } })
+      assert.strictEqual(await runWithGuard(photo), false, 'the photo must not go into a pack')
+      assert.ok(photo.replies[0].text.startsWith('scenes.reset'))
+      const later = makeCtx(session, { message: { message_id: 63, photo: [{ file_id: 'p' }] } })
+      assert.strictEqual(await runWithGuard(later), true, 'said once')
     })
   })
 

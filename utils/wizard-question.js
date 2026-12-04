@@ -10,12 +10,14 @@
 // returns to the pack card the wizard was opened from. Never red.
 const cancelButton = (ctx) => ({ text: ctx.i18n.t('scenes.btn.cancel'), callback_data: 'scene:cancel' })
 
-// Takes the buttons off the question asked last, if any.
+// Takes the buttons off the question asked last (or the one just tapped),
+// if any.
 const settleQuestion = async (ctx) => {
   const data = ctx.session?.scene
-  const id = data?.askId
+  const id = data?.askId || data?.takenId
   if (!id) return
   data.askId = null
+  data.takenId = null
   if (!ctx.chat?.id) return
   await ctx.telegram.editMessageReplyMarkup(ctx.chat.id, id, null, { inline_keyboard: [] }).catch(() => {})
 }
@@ -31,15 +33,37 @@ const ask = async (ctx, text, extra = {}) => {
   return message
 }
 
+// A tap on the current question's button, taken once: the question stops
+// being current before anything is awaited, so a second tap of it (or of
+// another of its buttons) is stale and the step can't run twice. Its buttons
+// go with the next question or the wizard's end (settleQuestion), unless the
+// answer takes its place (answerInPlace). false: not the current question.
+const takeQuestion = (ctx) => {
+  const data = ctx.session?.scene
+  const tapped = ctx.callbackQuery?.message?.message_id
+  if (!data?.askId || !tapped || data.askId !== tapped) return false
+  data.askId = null
+  data.takenId = tapped
+  // A late second tap on this message must not strip what it turns into.
+  ctx.session.takenQuestionId = tapped
+  return true
+}
+
+// The answer to a stale tap: a toast only (the caller decides on buttons).
+const staleToast = (ctx) => ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
+
 // The tapped question becomes the answer (a pack card, "Deleted"): one
 // message instead of a question and a reply. A message that can't be edited
 // gets the answer as a new one.
 const answerInPlace = async (ctx, text, extra = {}) => {
-  if (ctx.session?.scene) ctx.session.scene.askId = null
+  if (ctx.session?.scene) {
+    ctx.session.scene.askId = null
+    ctx.session.scene.takenId = null
+  }
   const edited = await ctx.editMessageText(text, { parse_mode: 'HTML', ...extra }).catch(() => null)
   if (edited) return edited
   await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
   return ctx.replyWithHTML(text, extra)
 }
 
-module.exports = { cancelButton, settleQuestion, ask, answerInPlace }
+module.exports = { cancelButton, settleQuestion, ask, answerInPlace, takeQuestion, staleToast }

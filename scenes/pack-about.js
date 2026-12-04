@@ -245,6 +245,17 @@ packAbout.use((ctx, next) => {
   return replyWithUserPacks(ctx, { id: user.user_id || user.id, first_name: user.first_name })
 })
 
+// Whether this mode has an answer for a message (the handler below), told
+// without asking Telegram.
+const answers = (message) => !!(message && (
+  message.sticker ||
+  message.entities?.some((e) => e.type === 'custom_emoji') ||
+  message.forward_from ||
+  message.forward_origin?.type === 'hidden_user' ||
+  message.forward_sender_name ||
+  message.users_shared
+))
+
 packAbout.on('message', async (ctx, next) => {
   const message = ctx.message
   const sticker = await stickerOf(ctx, message)
@@ -311,4 +322,5 @@ module.exports = packAbout
 module.exports.sendFile = sendFile
 module.exports.sendAllPacks = sendAllPacks
 module.exports.stickerOf = stickerOf
+module.exports.answers = answers
 module.exports.replyWithStickerCard = replyWithStickerCard

@@ -172,12 +172,52 @@ async function main () {
     assert.ok(ctx.api.some((c) => c.method === 'editMessageReplyMarkup' && c.messageId === 7), 'the title question loses its buttons')
   })
 
-  await test('a text during the type step gets the type question again', async () => {
-    const s = { __scenes: { current: 'newPack' }, scene: { newPack: {} } }
+  await test('a text during the type step gets the type question again, and that one works', async () => {
+    const s = { __scenes: { current: 'newPack' }, scene: { newPack: {}, askId: 40 } }
     const ctx = makeCtx(s, { message: { message_id: 4, text: 'stickers' } })
     await run(ctx)
     assert.strictEqual(ctx.replies[0].text, 'scenes.new_pack.pack_type')
     assert.ok(buttonsOf(ctx.replies[0]).some((b) => b.callback_data === 'wiz:type:regular'))
+    assert.ok(ctx.api.some((c) => c.method === 'editMessageReplyMarkup' && c.messageId === 40), 'the old copy loses its buttons')
+    const asked = s.scene.askId
+    assert.notStrictEqual(asked, 40)
+    const tapNew = makeCtx(s, tap('wiz:type:regular', asked))
+    await run(tapNew)
+    assert.deepStrictEqual(tapNew.toasts.filter(Boolean), [])
+    assert.strictEqual(s.__scenes.current, 'newPackTitle')
+  })
+
+  await test('two quick taps on a type: the step runs once', async () => {
+    const s = { __scenes: { current: 'newPack' }, scene: { newPack: {}, askId: 41 } }
+    const a = makeCtx(s, tap('wiz:type:regular', 41))
+    const b = makeCtx(s, tap('wiz:type:regular', 41))
+    await Promise.all([run(a), run(b)])
+    const titleQuestions = [...a.replies, ...b.replies].filter((r) => r.text === 'scenes.new_pack.pack_title')
+    assert.strictEqual(titleQuestions.length, 1)
+    assert.deepStrictEqual([...a.toasts, ...b.toasts].filter(Boolean), ['scenes.stale'])
+  })
+
+  await test('frame: a double tap writes once, and the card it became keeps its buttons', async () => {
+    const pack = { _id: 'pf', name: 'p_by_TestBot', title: 'P', owner: 'u1', frameType: 'square' }
+    const s = { userInfo: { _id: 'u1', id: 'u1', stickerSet: pack }, __scenes: { current: 'packFrame', state: {} }, scene: { askId: 70 } }
+    let writes = 0
+    const mk = () => {
+      const c = makeCtx(s, tap('wiz:frame:rounded', 70))
+      c.db = { StickerSet: { updateOne: async () => { writes++; return { acknowledged: true } } } }
+      return c
+    }
+    const a = mk()
+    const b = mk()
+    await Promise.all([run(a), run(b)])
+    assert.strictEqual(writes, 1)
+    assert.deepStrictEqual(b.toasts, ['scenes.stale'])
+    assert.ok(!b.api.some((c) => c.method === 'editTapped'), 'the answer keeps its buttons')
+    // A late tap, after the wizard ended.
+    const late = mk()
+    await run(late)
+    assert.strictEqual(writes, 1)
+    assert.deepStrictEqual(late.toasts, ['scenes.stale'])
+    assert.ok(!late.api.some((c) => c.method === 'editTapped'))
   })
 
   await test('a command during /frame leaves it without a keyboard to clear', async () => {

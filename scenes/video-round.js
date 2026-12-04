@@ -136,9 +136,12 @@ const videoOf = (message) => {
 const fromReply = async (ctx) => {
   const original = ctx.callbackQuery.message?.reply_to_message
   const video = videoOf(original)
-  if (!video) return ctx.answerCbQuery(ctx.i18n.t('scenes.videoRound.enter'))
+  if (!video) {
+    await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+    return ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
+  }
 
-  await ctx.answerCbQuery()
+  await ctx.answerCbQuery().catch(() => {})
   await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
   const fileUrl = await fileLinkOrReply(ctx, video.file_id)
   if (fileUrl) await processVideo(ctx, fileUrl, original.message_id)

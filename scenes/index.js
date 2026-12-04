@@ -4,7 +4,7 @@ const I18n = require('telegraf-i18n')
 const metrics = require('../utils/metrics')
 const { replyAfterExit, clearKeyboard } = require('../utils/scene-exit')
 const { getSessionKey, sceneMarker } = require('../bot/session-store')
-const { settleQuestion } = require('../utils/wizard-question')
+const { settleQuestion, ask } = require('../utils/wizard-question')
 
 const { match } = I18n
 
@@ -79,8 +79,12 @@ const hasReplyKeyboard = (id) => !!id && !INLINE_ONLY_SCENE.test(id) && !NO_REPL
 // A wizard's button whose step is over: the wizard ended (a restart, a
 // command, Cancel) or moved on to another step.
 const WIZARD_CALLBACK = /^wiz:/
+// Its buttons go too — unless the message is the question tapped last, which
+// may have just become the answer (a pack card, "Deleted") and keeps its own.
 const staleButton = async (ctx) => {
   await ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
+  const tapped = ctx.callbackQuery?.message?.message_id
+  if (tapped && tapped === ctx.session?.takenQuestionId) return
   return ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
 }
 
@@ -168,25 +172,47 @@ const albumHeld = (ctx) => {
   return !!at && Date.now() - at <= ALBUM_HOLD_MS
 }
 
+// A wizard's buttons, from before the restart.
+const WIZARD_BUTTON = /^(wiz:|scene:cancel$)/
+const resetText = (ctx, sceneId) => ctx.i18n.t('scenes.reset', { command: restartCommand(sceneId) })
+
 stage.use(async (ctx, next) => {
   if (ctx.chat?.type !== 'private' || !(ctx.message || ctx.callbackQuery)) return next()
   const marker = await sceneMarker.load(getSessionKey(ctx), ctx.session)
-  if (!marker || ctx.session.__scenes?.current || !stage.scenes.has(marker.current)) return next()
-
-  if (RESTORABLE_SCENE.has(marker.current)) {
-    ctx.session.__scenes = { current: marker.current, expires: marker.expires }
-    return next()
+  if (marker && !ctx.session.__scenes?.current && stage.scenes.has(marker.current)) {
+    // A mode whose deadline passed while the bot was down is restored as
+    // expired: the expiry handler below answers, as without a restart.
+    if (RESTORABLE_SCENE.has(marker.current)) {
+      ctx.session.__scenes = { current: marker.current, expires: marker.expires }
+      return next()
+    }
+    metrics.track(`scene_reset_${marker.current}`)
+    ctx.session.sceneReset = marker.current
   }
 
   // A wizard's answers so far were in the session and are gone. Its next
   // step can't be guessed (a typed title must not become a sticker search,
   // a photo must not go into a pack, a broadcast post must not become a
-  // sticker): say so once, take the keyboard away. The marker goes with the
-  // session save (no scene now).
-  metrics.track(`scene_reset_${marker.current}`)
-  if (!ctx.message || isCommandMessage(ctx)) return next()
+  // sticker): say so once, at the first message, and take the keyboard away.
+  // A tap on the wizard's old buttons gets the same words as a toast and
+  // leaves the notice for that message. The marker goes with the session
+  // save (no scene now).
+  const reset = ctx.session.sceneReset
+  if (!reset) return next()
+  if (ctx.session.__scenes?.current) {
+    // Another mode was opened since: it reads its own messages.
+    delete ctx.session.sceneReset
+    return next()
+  }
+  if (ctx.callbackQuery) {
+    if (!WIZARD_BUTTON.test(ctx.callbackQuery.data || '')) return next()
+    await ctx.answerCbQuery(resetText(ctx, reset).replace(/<[^>]*>/g, '')).catch(() => {})
+    return ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  }
+  delete ctx.session.sceneReset
+  if (isCommandMessage(ctx)) return next()
   holdAlbum(ctx)
-  return ctx.replyWithHTML(ctx.i18n.t('scenes.reset', { command: restartCommand(marker.current) }), {
+  return ctx.replyWithHTML(resetText(ctx, reset), {
     ...replyToMessage(ctx),
     reply_markup: { remove_keyboard: true }
   })
@@ -239,19 +265,20 @@ stage.use(async (ctx, next) => {
 
   if (raw.expires && raw.expires < nowSeconds()) {
     const sceneId = raw.current
+    const message = ctx.chat?.type === 'private' && !isCommandMessage(ctx) && ctx.message
+
+    // /about only reads: what it can answer, it answers, and stays on — a
+    // card given while the mode ended silently left the next sticker to be
+    // copied into the pack.
+    if (sceneId === 'packAbout' && packAbout.answers(message)) {
+      raw.expires = nowSeconds() + ttl
+      return next()
+    }
+
     delete ctx.session.__scenes
     ctx.session.scene = null
-    if (ctx.chat?.type !== 'private' || !ctx.message || isCommandMessage(ctx)) return next()
+    if (!message) return next()
     holdAlbum(ctx)
-
-    // /about only reads: give the card it would have given.
-    if (sceneId === 'packAbout') {
-      const sticker = await packAbout.stickerOf(ctx, ctx.message)
-      if (sticker) {
-        await clearKeyboard(ctx)
-        return packAbout.replyWithStickerCard(ctx, sticker)
-      }
-    }
 
     // A message carries one keyboard: the offer's button wins, the old
     // mode's keyboard goes without a word.
@@ -384,6 +411,9 @@ stage.guard = async (ctx, next) => {
   }
 
   const prompt = typeof scene.prompt === 'function' ? await scene.prompt(ctx) : null
+  // A wizard's question asked again becomes the current one: the old copy
+  // loses its buttons, the new one's work.
+  if (prompt && INLINE_ONLY_SCENE.test(scene.id)) return ask(ctx, prompt.text, { ...replyTo, ...prompt.extra })
   if (prompt) return ctx.replyWithHTML(prompt.text, { ...replyTo, ...prompt.extra })
 
   // A wizard is inline-only: a reply keyboard would outlive it.

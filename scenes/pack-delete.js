@@ -4,7 +4,7 @@ const { escapeHTML } = require('../utils')
 const { humanizeTelegramError } = require('../utils/telegram-error')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
-const { cancelButton, ask, answerInPlace } = require('../utils/wizard-question')
+const { cancelButton, ask, answerInPlace, takeQuestion, staleToast } = require('../utils/wizard-question')
 
 // If the pack we just deleted was the selected one, drop it — otherwise the
 // next sticker is uploaded into a set that no longer exists and the user only
@@ -83,13 +83,9 @@ packDelete.enter(async (ctx) => {
 packDelete.action('wiz:delete', async (ctx) => {
   const scene = ctx.session.scene
   // Only under the question asked for this pack (scenes/index.js checks it
-  // too), and only once: the question is consumed before anything is
-  // awaited, so a second tap finds it gone.
-  if (!scene?.data || !scene.askId || scene.askId !== ctx.callbackQuery.message?.message_id) {
-    await ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
-    return ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
-  }
-  scene.askId = null
+  // too), and only once: taken before anything is awaited, so a second tap
+  // finds it gone.
+  if (!scene?.data || !takeQuestion(ctx)) return staleToast(ctx)
   await ctx.answerCbQuery().catch(() => {})
 
   const { id, name, title } = scene.data
