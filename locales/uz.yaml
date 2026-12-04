@@ -392,7 +392,7 @@ scenes:
     no_pack: "Bu stiker toʻplamdan emas."
     file_gone: "Stikerni koʻrmayapman — uni qayta yuboring."
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · stikerlar: ${count}"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> (stikerlar: ${count})"
     source: "🔁 <a href=\"${link}\">${title}</a> toʻplamidan nusxalangan"
     author: "👤 Muallif: ${mention}"
     other_packs: "🎨 Muallifning boshqa toʻplamlari: ${packs}"

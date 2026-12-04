@@ -392,7 +392,7 @@ scenes:
     no_pack: "Այս ստիկերը փաթեթից չէ։"
     file_gone: "Չեմ տեսնում ստիկերը՝ ուղարկիր այն նորից։"
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · ստիկերներ՝ ${count}"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> (ստիկերներ՝ ${count})"
     source: "🔁 Պատճենված է՝ <a href=\"${link}\">${title}</a>"
     author: "👤 Հեղինակ՝ ${mention}"
     other_packs: "🎨 Հեղինակի մյուս փաթեթները՝ ${packs}"

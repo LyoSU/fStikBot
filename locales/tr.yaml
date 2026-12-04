@@ -392,7 +392,7 @@ scenes:
     no_pack: "Bu çıkartma bir paketten değil."
     file_gone: "Çıkartmayı göremiyorum — tekrar gönder."
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · çıkartma: ${count}"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> (çıkartma: ${count})"
     source: "🔁 Kaynak: <a href=\"${link}\">${title}</a>"
     author: "👤 Sahibi: ${mention}"
     other_packs: "🎨 Sahibinin diğer paketleri: ${packs}"

@@ -392,7 +392,7 @@ scenes:
     no_pack: "هذا الملصق ليس من حزمة."
     file_gone: "لا أرى الملصق — أرسله مرة أخرى."
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · الملصقات: ${count}"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> (الملصقات: ${count})"
     source: "🔁 منسوخة من <a href=\"${link}\">${title}</a>"
     author: "👤 المنشئ: ${mention}"
     other_packs: "🎨 حزم أخرى للمنشئ: ${packs}"

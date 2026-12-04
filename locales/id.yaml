@@ -392,7 +392,7 @@ scenes:
     no_pack: "Stiker ini bukan dari paket."
     file_gone: "Aku tidak bisa melihat stikernya — kirim lagi."
     pack: "📦 <a href=\"${link}\">${title}</a>"
-    pack_count: "📦 <a href=\"${link}\">${title}</a> · ${count} stiker"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> (stiker: ${count})"
     source: "🔁 Disalin dari <a href=\"${link}\">${title}</a>"
     author: "👤 Pembuat: ${mention}"
     other_packs: "🎨 Paket lain dari pembuat: ${packs}"
