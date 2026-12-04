@@ -176,7 +176,7 @@ donate:
 
     <b>Boost nima beradi:</b>
     • Nomda "<code>${titleSuffix}</code>" boʻlmaydi
-    • 64 belgigacha nom (35 oʻrniga)
+    • ${titleMaxBoost} belgigacha nom (${titleMax} oʻrniga)
     • 35 soniyagacha videolar
     • Konvertatsiyada ustuvor navbat
     • Bir vaqtda bir nechta stiker
@@ -193,9 +193,12 @@ donate:
   error:
     already_donated: |
       Bu toʻlov uchun kreditlarni allaqachon olgansiz
-    error: |
-      Toʻlovni qayta ishlashda xatolik yuz berdi
+    not_charged: |
+      Toʻlov oʻtmadi, yulduzlar yechilmadi. Qayta urinib koʻring.
+    charged: |
+      Yulduzlar yechildi, lekin nosozlik tufayli kreditlar qoʻshilmadi. @Ly_oBot ga yozing — qoʻlda qoʻshamiz.
 coedit:
+  link_dead: Bu toʻplam havolasi endi ishlamaydi.
   info: |
     <b>👥 Birgalikda tahrirlash</b> <a href="${link}">${title}</a>
 
@@ -381,7 +384,7 @@ sticker:
       unconfirmed: |
         ⚠️ Telegram qoʻshilganini tasdiqlamadi — stiker toʻplamda allaqachon boʻlishi mumkin. Faylni qayta yuborishdan oldin toʻplamni tekshiring.
       reply: |
-        Stikerga javob yozing.
+        /ss buyrugʻini rasm, video, GIF yoki stikerga javob qilib yuboring.
       no_selected_group_pack: |
         <b>Siz guruh toʻplamini tanlamadingiz</b>
 
@@ -411,6 +414,8 @@ sticker:
       invalid_video: |
         Video fayl formati notoʻgʻri (WEBM kerak).
       file_type:
+        heic: |
+          HEIC qoʻllab-quvvatlanmaydi. Rasmni fayl emas, foto sifatida yuboring — Telegram uni JPEG ga oʻtkazadi.
         unknown: |
           Bu fayl turi qoʻllab-quvvatlanmaydi.
 
@@ -598,7 +603,7 @@ scenes:
 
       <b>Ochildi:</b>
       • «${titleSuffix}» qoʻshimchasisiz nom — qayta nomlagandan soʻng
-      • Nomda 64 belgigacha (35 oʻrniga)
+      • Nomda ${titleMaxBoost} belgigacha (${titleMax} oʻrniga)
       • 35 soniyagacha videolar
       • Konvertatsiyada ustuvorlik
       • Bir vaqtda bir nechta stiker
