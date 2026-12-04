@@ -37,10 +37,12 @@
               "count": 120
             }
           },
-          "reply_keyboard": [
+          "source": "scenes/pack-new.js:280",
+          "keyboard": [
             [
               {
-                "raw": "Коти в космосі"
+                "raw": "Коти в космосі",
+                "cb": "wiz:title:0"
               }
             ],
             [
@@ -48,30 +50,38 @@
                 "t": "scenes.new_pack.auto_title.regular",
                 "vars": {
                   "name": "Ліна"
-                }
+                },
+                "cb": "wiz:title:1"
               }
             ],
             [
               {
-                "t": "scenes.new_pack.btn.custom_link"
+                "t": "scenes.new_pack.btn.custom_link",
+                "cb": "wiz:link"
               }
             ],
             [
               {
-                "t": "scenes.copy.btn.change_type"
+                "t": "scenes.copy.btn.change_type",
+                "cb": "wiz:retype"
               }
             ],
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/pack-new.js:266"
+          ]
         }
       },
       {
-        "user": "Коти в космосі"
+        "tap": {
+          "raw": "Коти в космосі"
+        }
+      },
+      {
+        "note": "Назву можна й написати. Довга назва паку-джерела не заважає: кнопка несе лише номер варіанта, самі назви бот тримає в майстрі."
       },
       {
         "note": "Перші 50 стікерів вантажаться одним пакетом:"
@@ -81,9 +91,8 @@
           "text": {
             "raw": "⏳"
           },
-          "remove_keyboard": true,
           "temp": "коли перша партія завантажена",
-          "source": "scenes/pack-new.js:125"
+          "source": "scenes/pack-new.js:123"
         }
       },
       {
@@ -133,11 +142,11 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:736"
+          "source": "scenes/pack-new.js:762"
         }
       },
       {
-        "note": "Коротка картка замість меню паку; «⚙️ Керувати» відкриває меню в цьому ж повідомленні. Копія одразу отримує буст (boost: true), тож у меню на місці «⚡ Буст» стоїть «⚡ Буст ✓». Клавіатуру майстра забрало «⏳», окремого «👌» немає."
+        "note": "Коротка картка замість меню паку; «⚙️ Керувати» відкриває меню в цьому ж повідомленні. Копія одразу отримує буст (boost: true), тож у меню на місці «⚡ Буст» стоїть «⚡ Буст ✓». Кнопки кроку назви зникли після вибору; під полем вводу нічого не лишається."
       },
       {
         "bot": {
@@ -256,36 +265,46 @@
         "note": "Старт — крок назви копії (pack-copy)."
       },
       {
-        "user": "🔄 Змінити тип паку"
+        "tap": {
+          "t": "scenes.copy.btn.change_type"
+        }
       },
       {
         "bot": {
           "text": {
             "t": "scenes.new_pack.pack_type"
           },
-          "reply_keyboard": [
+          "source": "scenes/pack-new.js:204",
+          "keyboard": [
             [
               {
                 "t": "scenes.new_pack.regular",
-                "style": "primary"
+                "style": "primary",
+                "cb": "wiz:type:regular"
               }
             ],
             [
               {
-                "t": "scenes.new_pack.custom_emoji"
+                "t": "scenes.new_pack.custom_emoji",
+                "cb": "wiz:type:custom_emoji"
               }
             ],
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/pack-new.js:186"
+          ]
         }
       },
       {
-        "user": "✨ Емодзі"
+        "tap": {
+          "t": "scenes.new_pack.custom_emoji"
+        }
+      },
+      {
+        "note": "Кнопки під питанням зникають, щойно на нього відповіли (utils/wizard-question.js): старий крок уже не натиснути."
       },
       {
         "bot": {
@@ -296,24 +315,28 @@
               "balance": 4
             }
           },
-          "reply_keyboard": [
+          "source": "scenes/pack-new.js:238",
+          "keyboard": [
             [
               {
                 "t": "scenes.copy.pay_btn",
-                "style": "primary"
+                "style": "primary",
+                "cb": "wiz:pay"
               }
             ],
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/pack-new.js:230"
+          ]
         }
       },
       {
-        "user": "✅ Підтвердити"
+        "tap": {
+          "t": "scenes.copy.pay_btn"
+        }
       },
       {
         "bot": {
@@ -325,10 +348,12 @@
               "count": 120
             }
           },
-          "reply_keyboard": [
+          "source": "scenes/pack-new.js:280",
+          "keyboard": [
             [
               {
-                "raw": "Коти в космосі"
+                "raw": "Коти в космосі",
+                "cb": "wiz:title:0"
               }
             ],
             [
@@ -336,30 +361,35 @@
                 "t": "scenes.new_pack.auto_title.custom_emoji",
                 "vars": {
                   "name": "Ліна"
-                }
+                },
+                "cb": "wiz:title:1"
               }
             ],
             [
               {
-                "t": "scenes.new_pack.btn.custom_link"
+                "t": "scenes.new_pack.btn.custom_link",
+                "cb": "wiz:link"
               }
             ],
             [
               {
-                "t": "scenes.copy.btn.change_type"
+                "t": "scenes.copy.btn.change_type",
+                "cb": "wiz:retype"
               }
             ],
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/pack-new.js:266"
+          ]
         }
       },
       {
-        "user": "Коти в космосі"
+        "tap": {
+          "raw": "Коти в космосі"
+        }
       },
       {
         "note": "Кредит списується тут. Пак стартує із заглушки:"
@@ -369,9 +399,8 @@
           "text": {
             "raw": "⏳"
           },
-          "remove_keyboard": true,
           "temp": "коли заглушку завантажено",
-          "source": "scenes/pack-new.js:125"
+          "source": "scenes/pack-new.js:123"
         }
       },
       {
@@ -410,7 +439,7 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:736"
+          "source": "scenes/pack-new.js:762"
         }
       },
       {
@@ -478,11 +507,11 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:227"
+          "source": "scenes/pack-new.js:235"
         }
       },
       {
-        "note": "У цьому разі майстер лишається відкритим зі старою клавіатурою типів; кнопки «Підтвердити» немає, вийти можна «← Скасувати» або /cancel."
+        "note": "У цьому разі майстер лишається на кроці оплати: кнопок типу вже немає, «Підтвердити» теж; вийти можна /cancel або будь-якою командою, а текст отримає scenes.unexpected зі «Скасувати» під ним."
       },
       {
         "bot": {
@@ -490,8 +519,7 @@
           "text": {
             "t": "scenes.boost.error.not_enough_credits"
           },
-          "source": "scenes/pack-new.js:606",
-          "remove_keyboard": true
+          "source": "scenes/pack-new.js:669"
         }
       }
     ]

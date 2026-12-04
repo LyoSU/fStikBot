@@ -120,12 +120,12 @@
   {
     "id": "edge-restart-mode-lost",
     "group": "Нетипові дії",
-    "title": "Режим зник після перезапуску бота",
-    "summary": "/clear, /round, /delete, /new живуть у сесії в памʼяті — рестарт або година тиші їх стирає без слова",
+    "title": "Перезапуск бота посеред режиму",
+    "summary": "Інструмент працює далі, як без перезапуску; майстер скидається з одним поясненням",
     "source": [
+      "utils/scene-marker.js",
       "bot/session-store.js",
-      "scenes/index.js",
-      "handlers/sticker.js"
+      "scenes/index.js"
     ],
     "chat": "private",
     "steps": [
@@ -148,7 +148,7 @@
         }
       },
       {
-        "note": "Бот перезапускається (деплой, PM2, падіння по памʼяті). Сесії — у Map у процесі (bot/session-store.js:51), тож режим /clear зникає. Повідомлення «режим вимкнувся» (scenes/index.js:87) не спрацює: воно читає ту саму сесію."
+        "note": "Бот перезапускається (деплой, падіння по памʼяті). Сесії в памʼяті зникають, але який режим був увімкнений і до коли, лежить у Redis (utils/scene-marker.js). Перше повідомлення нової сесії читає цю позначку."
       },
       {
         "user": {
@@ -158,37 +158,113 @@
       {
         "bot": {
           "reply_to": true,
-          "text": {
-            "t": "sticker.add.ok",
-            "vars": {
-              "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
-            }
+          "media": {
+            "document": "isnet-general-use_AQADc2kxG.png — зображення без фону"
           },
           "keyboard": [
             [
               {
-                "t": "callback.pack.btn.use_pack",
-                "url": "https://t.me/addstickers/kotyky_liny_by_fStikBot"
+                "t": "callback.sticker.btn.add_to_pack",
+                "cb": "add_sticker",
+                "style": "primary",
+                "go": "sticker-add-photo"
+              },
+              {
+                "t": "scenes.photoClear.retry",
+                "cb": "clear_retry:1"
               }
             ]
           ],
-          "source": "handlers/sticker.js:307"
+          "chat_action": "надсилає файл",
+          "source": "scenes/photo-clear.js:87"
         }
       },
       {
-        "note": "Фото пішло в пак як є, з фоном. Так само: відео під /round стає звичайним квадратним стікером, стікер під /delete — відповіддю «вже є в паку», текст на кроці «назва паку» /new — підказкою cmd.start.hint. Кнопки режиму (reply-клавіатура /about, /round з «Готово») лишаються на екрані; «Готово» поза режимом відповідає підказкою, куди піде файл."
+        "note": "Режим просто продовжується: фото обробляє /clear, а не йде в пак. Так само /round, /delete і /about. /mosaic тримає свій пак у сесії, тож скидається як майстер (нижче). Якщо режим за цей час вимкнувся сам — відповідь як у scene-idle-expired."
       },
       {
-        "note": "Висновок: ПРОБЛЕМА — після рестарту файл, призначений для інструмента, мовчки додається в пак. Ідея: зберігати лише __scenes (id + expires) у Redis (durable :6380 уже є) або при старті позначати «режими могли скинутись» і на перший файл від людини з недавньою активністю в режимі питати, куди його."
+        "note": "Майстер — інша справа: його відповіді (тип, назва) були в сесії й пропали. Наприклад, /new на кроці назви:"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.new_pack.pack_title"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.new_pack.auto_title.regular",
+                "vars": {
+                  "name": "Ліна"
+                },
+                "cb": "wiz:title:0"
+              }
+            ],
+            [
+              {
+                "t": "scenes.new_pack.btn.custom_link",
+                "cb": "wiz:link"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:280"
+        }
+      },
+      {
+        "note": "Перезапуск."
+      },
+      {
+        "user": "Котики Ліни"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.reset",
+            "vars": {
+              "command": "/new"
+            }
+          },
+          "remove_keyboard": true,
+          "source": "scenes/index.js:170"
+        }
+      },
+      {
+        "note": "Назва не стає пошуком стікерів, фото не йде в пак: бот один раз каже, що крок скинувся, і з чого почати знову — /new для створення паку, /mosaic, /donate; для перейменування, форми, видалення й каталогу — /packs (картка паку). Команда замість повідомлення виконується як звичайно, без цього рядка. Відповідь прибирає й клавіатуру, якщо щось лишилось."
+      },
+      {
+        "tap": {
+          "raw": "Ліна — стікери"
+        }
+      },
+      {
+        "bot": {
+          "condition": "натиснуто кнопку питання, заданого до перезапуску",
+          "toast": {
+            "t": "scenes.stale"
+          },
+          "source": "scenes/index.js:83"
+        }
+      },
+      {
+        "note": "Кнопки з того питання зникають разом із підказкою."
+      },
+      {
+        "note": "Висновок: OK — після рестарту файл для інструмента більше не потрапляє в пак мовчки, а майстер не вгадує крок. Без Redis (REDIS_HOST не задано) позначки немає — поводиться як раніше."
       }
     ]
   },
   {
     "id": "edge-stale-keyboard",
     "group": "Нетипові дії",
-    "title": "Стара клавіатура після виходу з /new",
-    "summary": "Вийшов із майстра командою чи інлайн-кнопкою — клавіатура майстра зникає сама",
+    "title": "Вихід із /new командою",
+    "summary": "Майстер питає кнопками під питанням — після виходу під полем вводу нічого не лишається, старі кнопки не діють",
     "source": [
       "scenes/index.js",
       "scenes/pack-new.js",
@@ -204,32 +280,35 @@
           "text": {
             "t": "scenes.new_pack.pack_type"
           },
-          "reply_keyboard": [
+          "keyboard": [
             [
               {
                 "t": "scenes.new_pack.regular",
+                "cb": "wiz:type:regular",
                 "style": "primary"
               }
             ],
             [
               {
-                "t": "scenes.new_pack.custom_emoji"
+                "t": "scenes.new_pack.custom_emoji",
+                "cb": "wiz:type:custom_emoji"
               }
             ],
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
           ],
-          "source": "scenes/pack-new.js:186"
+          "source": "scenes/pack-new.js:204"
         }
       },
       {
         "user": "/packs"
       },
       {
-        "note": "Будь-яка команда чи кнопка з іншого повідомлення закриває майстер; тепер бот прибирає його клавіатуру службовим «⌨️», яке одразу видаляє (utils/scene-exit.js:39), і без жодного слова показує відповідь на команду."
+        "note": "Будь-яка команда чи кнопка з іншого повідомлення закриває майстер. Клавіатури під полем вводу немає, тож службового «⌨️» теж: бот лише прибирає кнопки з питання (utils/wizard-question.js) і без жодного слова показує відповідь на команду."
       },
       {
         "bot": {
@@ -271,7 +350,21 @@
         }
       },
       {
-        "note": "Висновок: OK — виправлено (leaveSilently у scenes/index.js). Під полем вводу нічого зайвого не лишається. Дрібниця: на мить у чаті блимає «⌨️»."
+        "tap": {
+          "t": "scenes.new_pack.regular"
+        }
+      },
+      {
+        "bot": {
+          "condition": "питання встигли натиснути до того, як кнопки зникли (або це старе питання з іншого дня)",
+          "toast": {
+            "t": "scenes.stale"
+          },
+          "source": "scenes/index.js:83"
+        }
+      },
+      {
+        "note": "Висновок: OK — під полем вводу нічого зайвого, «⌨️» більше не блимає."
       }
     ]
   },
@@ -462,25 +555,28 @@
           "text": {
             "t": "scenes.new_pack.pack_type"
           },
-          "reply_keyboard": [
+          "keyboard": [
             [
               {
                 "t": "scenes.new_pack.regular",
+                "cb": "wiz:type:regular",
                 "style": "primary"
               }
             ],
             [
               {
-                "t": "scenes.new_pack.custom_emoji"
+                "t": "scenes.new_pack.custom_emoji",
+                "cb": "wiz:type:custom_emoji"
               }
             ],
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
           ],
-          "source": "scenes/pack-new.js:186"
+          "source": "scenes/pack-new.js:204"
         }
       },
       {
@@ -491,7 +587,7 @@
         "reaction_until": "пак створено і фото пішло в нього"
       },
       {
-        "note": "holdForNewPack (handlers/sticker.js) кладе фото в pendingStickers; майстер нічого не перепитує — екран вибору типу лишається вище. Текст, що не є кнопкою, як і раніше, показує вибір типу ще раз."
+        "note": "holdForNewPack (handlers/sticker.js) кладе фото в pendingStickers; майстер нічого не перепитує — питання з кнопками типу лишається вище. Текст замість натиску отримує питання типу ще раз (scene.prompt), у відповідь на нього."
       },
       {
         "note": "Після вибору типу й назви пак створюється: окремої картки «✅ Пак готовий» немає — фото додається, і його відповідь «✅ Додано до …» несе кнопки картки «📦 Відкрити пак» і «⚙️ Керувати» (як у sticker-add-first-pack)."
@@ -518,7 +614,7 @@
         "user": "Найкращі котики, яких я знімала цілий рік у Львові та Карпатах і хочу показати всім друзям (200 символів…)"
       },
       {
-        "note": "newPackTitle.on('text') обрізає назву до config.charTitleMax = 30 символів (scenes/pack-new.js:303) і одразу створює пак — тепер картка «готовий» каже, що назву скорочено (scenes.rename.cut). Telegram дозволяє 64 — з суфіксом « :: @fStikBot» (13) влізло б ~50."
+        "note": "newPackTitle.on('text') обрізає назву до config.charTitleMax = 30 символів (scenes/pack-new.js:291) і одразу створює пак — тепер картка «готовий» каже, що назву скорочено (scenes.rename.cut). Telegram дозволяє 64 — з суфіксом « :: @fStikBot» (13) влізло б ~50."
       },
       {
         "bot": {
@@ -551,7 +647,7 @@
               }
             ]
           ],
-          "source": "scenes/pack-new.js:750"
+          "source": "scenes/pack-new.js:762"
         }
       },
       {
@@ -604,15 +700,16 @@
           "text": {
             "t": "scenes.new_pack.error.telegram.name_invalid"
           },
-          "source": "scenes/pack-new.js:594",
-          "reply_keyboard": [
+          "source": "scenes/pack-new.js:335",
+          "condition": "одне повідомлення: лише причина (правила вже показано)",
+          "keyboard": [
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "condition": "одне повідомлення: лише причина (правила вже показано)"
+          ]
         }
       },
       {
@@ -627,15 +724,16 @@
           "text": {
             "t": "scenes.new_pack.error.telegram.name_occupied"
           },
-          "source": "scenes/pack-new.js:366",
-          "reply_keyboard": [
+          "source": "scenes/pack-new.js:335",
+          "condition": "одне повідомлення: лише причина",
+          "keyboard": [
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "condition": "одне повідомлення: лише причина"
+          ]
         }
       },
       {
@@ -1148,7 +1246,8 @@
       "bot/commands.js",
       "handlers/packs.js",
       "scenes/pack-rename.js",
-      "handlers/sticker-delete.js"
+      "handlers/sticker-delete.js",
+      "scenes/index.js"
     ],
     "chat": "private",
     "steps": [
@@ -1219,7 +1318,21 @@
         }
       },
       {
-        "note": "Висновок: OK для /about (дані в повідомленні, а не в сесії). «Перейменувати» у меню видаленого паку тепер одразу відповідає «Пак не знайдено.» (packRename.enter перевіряє deleted)."
+        "tap": {
+          "t": "scenes.delete_pack.confirm"
+        }
+      },
+      {
+        "bot": {
+          "condition": "кнопка майстра (wiz:*) чи його «Скасувати» під питанням, яке вже не поточне",
+          "toast": {
+            "t": "scenes.stale"
+          },
+          "source": "scenes/index.js:83"
+        }
+      },
+      {
+        "note": "Висновок: OK для /about (дані в повідомленні, а не в сесії). «Перейменувати» у меню видаленого паку тепер одразу відповідає «Пак не знайдено.» (packRename.enter перевіряє deleted). Кнопки майстрів зі старих питань відповідають «Ця кнопка вже не діє» і зникають, а не падають у «не зрозумів»."
       }
     ]
   },

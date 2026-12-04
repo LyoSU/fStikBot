@@ -1433,7 +1433,7 @@
     "chat": "private",
     "steps": [
       {
-        "note": "Режим (сцена) — будь-який покроковий режим: /new, /round, /clear, /about, /mosaic, /delete, перейменування тощо. Майстри мають «← Скасувати», інструменти (/delete, /about, /round, /mosaic, /clear) — «Готово»: зроблене в них лишається."
+        "note": "Режим (сцена) — будь-який покроковий режим: /new, /round, /clear, /about, /mosaic, /delete, перейменування тощо. Майстри (/new, перейменування, форма, видалення паку) питають кнопками під питанням, зі «Скасувати» там само; інструменти (/delete, /about, /round, /mosaic, /clear) мають «Готово» під полем вводу: зроблене в них лишається."
       },
       {
         "user": "/cancel"
@@ -1526,13 +1526,13 @@
         }
       },
       {
-        "note": "Те саме — «← Скасувати» чи «Готово» під полем вводу. «Скасовано» більше не пишеться."
+        "note": "Те саме — «Готово» під полем вводу в інструменті чи «Скасувати» під питанням майстра. «Скасовано» більше не пишеться."
       },
       {
         "user": "/packs"
       },
       {
-        "note": "Будь-яка команда закриває режим і виконується як звичайно; клавіатура режиму зникає без слова (службове «⌨️» надсилається й одразу видаляється)."
+        "note": "Будь-яка команда закриває режим і виконується як звичайно. Клавіатура інструмента зникає без слова (службове «⌨️» надсилається й одразу видаляється); у майстра бот лише прибирає кнопки з питання."
       },
       {
         "tap": {
@@ -1559,24 +1559,25 @@
               }
             ]
           ],
-          "source": "scenes/index.js:199"
+          "source": "scenes/index.js:336"
         }
       },
       {
         "bot": {
-          "condition": "майстри без власного питання (/new, перейменування…)",
+          "condition": "майстри без власного питання (перейменування, адреса в /new…); крок типу в /new повторює своє питання з кнопками",
           "reply_to": true,
           "text": {
             "t": "scenes.unexpected"
           },
-          "reply_keyboard": [
+          "source": "scenes/index.js:342",
+          "keyboard": [
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/index.js:201"
+          ]
         }
       }
     ]
@@ -1798,9 +1799,11 @@
     "id": "scene-idle-expired",
     "group": "Інструменти",
     "title": "Режим вимкнувся через неактивність",
-    "summary": "/delete — через 5 хв без дій, /clear /round /about /mosaic — через 15 хв",
+    "summary": "Повідомлення після тайм-ауту не губиться: бот пропонує дію режиму однією кнопкою або каже, що режим вимкнувся",
     "source": [
-      "scenes/index.js"
+      "scenes/index.js",
+      "scenes/video-round.js",
+      "scenes/pack-about.js"
     ],
     "chat": "private",
     "steps": [
@@ -1834,17 +1837,134 @@
         "bot": {
           "reply_to": true,
           "text": {
+            "t": "scenes.offer_delete"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.offer_delete_btn",
+                "cb": "delete_sticker:AgADpl8AAkQ2yEs",
+                "go": "sticker-delete-button"
+              }
+            ]
+          ],
+          "source": "scenes/index.js:234"
+        }
+      },
+      {
+        "note": "Стікер не видалено: бот питає, у відповідь на нього, з однією кнопкою. Клавіатура «Готово» зникає без слова (службове «⌨️», scenes/index.js:233). Кнопка — та сама, що під доданим стікером: перевіряє, що пак твій. Стікер з чужого паку отримує scenes.expired. Команда після тайм-ауту виконується як звичайно, без цих повідомлень."
+      },
+      {
+        "note": "/clear вимкнувся (15 хв), потім прийшло фото чи картинка файлом:"
+      },
+      {
+        "user": {
+          "photo": "фото кота"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.offer_clear"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.offer_clear_btn",
+                "cb": "clear_retry:0",
+                "go": "photo-clear"
+              }
+            ]
+          ],
+          "source": "scenes/index.js:234"
+        }
+      },
+      {
+        "note": "Кнопка бере фото з повідомлення, на яке відповідає, і надсилає PNG без фону, як у /clear."
+      },
+      {
+        "note": "/round вимкнувся, потім прийшло відео, кружок, GIF чи відеостікер:"
+      },
+      {
+        "user": {
+          "video": "відео з котом, 12 с"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.offer_round"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.offer_round_btn",
+                "cb": "round_make",
+                "go": "video-round"
+              }
+            ]
+          ],
+          "source": "scenes/index.js:234"
+        }
+      },
+      {
+        "tap": {
+          "t": "scenes.offer_round_btn"
+        }
+      },
+      {
+        "note": "Кнопка зникає після першого натиску (один натиск — одна задача), далі — «В черзі…» і кружок у відповідь на відео, як у /round (scenes/video-round.js:136). Якщо повідомлення з відео вже видалено — підказка scenes.videoRound.enter спливає над чатом."
+      },
+      {
+        "note": "/about вимкнувся, потім прийшов стікер: /about лише читає, тож бот одразу відповідає його карткою (scenes/index.js:225), як у pack-about."
+      },
+      {
+        "user": {
+          "sticker": "стікер зі стороннього паку MemesUA"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.packAbout.pack_count",
+            "vars": {
+              "title": "MemesUA",
+              "link": "https://t.me/addstickers/MemesUA",
+              "count": "120"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.packAbout.btn.download",
+                "cb": "about_file"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:146"
+        }
+      },
+      {
+        "note": "Усе інше після тайм-ауту (текст під /delete, стікер під /clear, будь-що під /mosaic) отримує один рядок і втрачає клавіатуру:"
+      },
+      {
+        "user": "котики"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
             "t": "scenes.expired",
             "vars": {
               "command": "/delete"
             }
           },
           "remove_keyboard": true,
-          "source": "scenes/index.js:87"
+          "source": "scenes/index.js:240"
         }
-      },
-      {
-        "note": "Стікер не видалено і не додано. Команда після тайм-ауту виконується як звичайно, без цього повідомлення."
       }
     ]
   }

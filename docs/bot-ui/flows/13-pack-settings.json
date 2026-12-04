@@ -24,14 +24,15 @@
               "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
-          "reply_keyboard": [
+          "source": "scenes/pack-rename.js:48",
+          "keyboard": [
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/pack-rename.js:44"
+          ]
         }
       },
       {
@@ -102,11 +103,11 @@
               }
             ]
           ],
-          "source": "scenes/pack-rename.js:111"
+          "source": "scenes/pack-rename.js:105"
         }
       },
       {
-        "note": "Одне повідомлення: надсилається з прибиранням клавіатури, а потім отримує кнопки меню паку. Одразу після перейменування назва показана так, як її має Telegram: без бусту — з « :: @fStikBot» у кінці, щоб ніхто не подумав, що хвіст зник. В інших місцях бот показує назву без нього."
+        "note": "Нове повідомлення — картка паку з рядком про перейменування; кнопка «Скасувати» під питанням зникає. Одразу після перейменування назва показана так, як її має Telegram: без бусту — з « :: @fStikBot» у кінці, щоб ніхто не подумав, що хвіст зник. В інших місцях бот показує назву без нього."
       },
       {
         "bot": {
@@ -187,26 +188,25 @@
               }
             ]
           ],
-          "source": "scenes/pack-rename.js:111"
+          "source": "scenes/pack-rename.js:105"
         }
       },
       {
         "bot": {
-          "condition": "Telegram відхилив назву — можна надіслати іншу",
+          "condition": "Telegram відхилив назву — можна надіслати іншу (питання з «Скасувати» лишається вище)",
           "text": {
             "t": "error.unknown"
           },
-          "source": "scenes/pack-rename.js:92"
+          "source": "scenes/pack-rename.js:89"
         }
       },
       {
         "bot": {
           "condition": "пак видалено в Telegram",
-          "remove_keyboard": true,
           "text": {
             "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "scenes/pack-rename.js:86"
+          "source": "scenes/pack-rename.js:85"
         }
       },
       {
@@ -219,7 +219,9 @@
         }
       },
       {
-        "user": "← Скасувати"
+        "tap": {
+          "t": "scenes.btn.cancel"
+        }
       },
       {
         "bot": {
@@ -280,11 +282,11 @@
               }
             ]
           ],
-          "source": "scenes/index.js:92"
+          "source": "scenes/index.js:111"
         }
       },
       {
-        "note": "«Скасувати» повертає картку паку, з якого відкрито перейменування; клавіатура зникає без окремого повідомлення (службове «⌨️» надсилається й одразу видаляється)."
+        "note": "«Скасувати» прибирає кнопку з питання й надсилає картку паку, з якого відкрито перейменування. Службового «⌨️» більше немає: прибирати нічого."
       }
     ]
   },
@@ -318,27 +320,31 @@
               "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
-          "reply_keyboard": [
+          "source": "scenes/pack-delete.js:71",
+          "keyboard": [
             [
               {
                 "t": "scenes.delete_pack.confirm",
+                "cb": "wiz:delete",
                 "style": "danger"
               }
             ],
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/pack-delete.js:75"
+          ]
         }
       },
       {
-        "user": "Так, видалити"
+        "tap": {
+          "t": "scenes.delete_pack.confirm"
+        }
       },
       {
-        "note": "Клавіатура підтвердження зникає без окремого повідомлення (службове «⌨️» надсилається й одразу видаляється, utils/scene-exit.js:37)."
+        "note": "Питання стає відповіддю: те саме повідомлення змінюється на «Пак видалено» з кнопкою до списку паків."
       },
       {
         "bot": {
@@ -359,7 +365,8 @@
               }
             ]
           ],
-          "source": "scenes/pack-delete.js:131"
+          "source": "scenes/pack-delete.js:42",
+          "edit": true
         }
       },
       {
@@ -374,18 +381,19 @@
               "seconds": 20
             }
           },
-          "reply_keyboard": [
+          "source": "scenes/pack-delete.js:110",
+          "keyboard": [
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/pack-delete.js:112"
+          ]
         }
       },
       {
-        "note": "Після такої помилки можна знову натиснути «Так, видалити» — кнопка підтвердження зникла з клавіатури, але текст ще приймається."
+        "note": "Червона кнопка зникає з питання; лишається «Скасувати» під помилкою — назад до картки паку. Спробувати ще раз — знову «Видалити» в меню паку."
       },
       {
         "bot": {
@@ -406,7 +414,9 @@
         }
       },
       {
-        "user": "← Скасувати"
+        "tap": {
+          "t": "scenes.btn.cancel"
+        }
       },
       {
         "bot": {
@@ -440,11 +450,11 @@
               }
             ]
           ],
-          "source": "scenes/index.js:92"
+          "source": "scenes/index.js:111"
         }
       },
       {
-        "note": "«Скасувати» повертає картку прихованого паку замість «Скасовано»."
+        "note": "«Скасувати» прибирає кнопки з питання й надсилає картку прихованого паку замість «Скасовано»."
       }
     ]
   },
@@ -475,40 +485,53 @@
               "example": "https://telegra.ph/file/5267f02e571399ba02b84.png"
             }
           },
-          "reply_keyboard": [
+          "source": "scenes/pack-frame.js:46",
+          "keyboard": [
             [
               {
-                "t": "scenes.frame.types.lite"
+                "t": "scenes.frame.types.lite",
+                "cb": "wiz:frame:lite"
               },
               {
-                "t": "scenes.frame.types.medium"
+                "t": "scenes.frame.types.medium",
+                "cb": "wiz:frame:medium"
               },
               {
-                "t": "scenes.frame.types.rounded"
+                "t": "scenes.frame.types.rounded",
+                "cb": "wiz:frame:rounded"
               }
             ],
             [
               {
-                "raw": "✓ Квадратні"
+                "label": [
+                  "✓ ",
+                  {
+                    "t": "scenes.frame.types.square"
+                  }
+                ],
+                "cb": "wiz:frame:square"
               },
               {
-                "t": "scenes.frame.types.circle"
+                "t": "scenes.frame.types.circle",
+                "cb": "wiz:frame:circle"
               }
             ],
             [
               {
-                "t": "scenes.btn.cancel"
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
               }
             ]
-          ],
-          "source": "scenes/pack-frame.js:47"
+          ]
         }
       },
       {
-        "note": "Підписи без кодів (lite/medium…) і без нумерації; поточна форма позначена «✓ » (без власної — «Квадратні»). У повідомленні — прев’ю картинки з прикладами форм (невидиме посилання)."
+        "note": "Кнопки під питанням. Підписи без кодів (lite/medium…) і без нумерації; поточна форма позначена «✓ » (без власної — «Квадратні»). У повідомленні — прев’ю картинки з прикладами форм (невидиме посилання)."
       },
       {
-        "user": "Дуже округлі"
+        "tap": {
+          "t": "scenes.frame.types.rounded"
+        }
       },
       {
         "bot": {
@@ -581,16 +604,16 @@
               }
             ]
           ],
-          "source": "scenes/pack-frame.js:94"
+          "source": "scenes/pack-frame.js:93",
+          "edit": true
         }
       },
       {
-        "note": "Одне повідомлення: надсилається з прибиранням клавіатури, потім отримує кнопки картки (як після перейменування)."
+        "note": "Питання стає відповіддю: те саме повідомлення змінюється на картку паку з рядком про вибір (як після перейменування, але без нового повідомлення)."
       },
       {
         "bot": {
           "condition": "відкрито командою /frame",
-          "remove_keyboard": true,
           "text": {
             "t": "scenes.frame.selected",
             "vars": {
@@ -599,41 +622,43 @@
               }
             }
           },
-          "source": "scenes/pack-frame.js:111"
+          "source": "scenes/pack-frame.js:88",
+          "edit": true
         }
       },
       {
         "bot": {
-          "condition": "пак не вибрано",
-          "remove_keyboard": true,
+          "condition": "пак не вибрано (замість питання)",
           "text": {
             "t": "cmd.emoji.no_pack_selected"
           },
-          "source": "scenes/pack-frame.js:37"
+          "source": "scenes/pack-frame.js:43"
         }
       },
       {
         "bot": {
           "condition": "вибраний чужий пак з роллю «лише додає»",
-          "remove_keyboard": true,
           "text": {
             "t": "coedit.no_rights"
           },
-          "source": "scenes/pack-frame.js:71"
+          "source": "scenes/pack-frame.js:65",
+          "edit": true
         }
       },
       {
         "bot": {
           "condition": "не вдалося зберегти",
-          "remove_keyboard": true,
           "text": {
             "t": "error.unknown"
           },
-          "source": "scenes/pack-frame.js:122"
+          "source": "scenes/pack-frame.js:85",
+          "edit": true
         }
       },
       {
-        "user": "← Скасувати"
+        "tap": {
+          "t": "scenes.btn.cancel"
+        }
       },
       {
         "bot": {
@@ -695,7 +720,7 @@
               }
             ]
           ],
-          "source": "scenes/index.js:92"
+          "source": "scenes/index.js:111"
         }
       },
       {
@@ -711,6 +736,9 @@
           "remove_keyboard": true,
           "source": "utils/scene-exit.js:18"
         }
+      },
+      {
+        "note": "«Скасувати» прибирає кнопки з питання; відповідь — новим повідомленням."
       }
     ]
   },
