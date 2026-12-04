@@ -119,13 +119,14 @@ const uploadSourceSticker = async (ctx, sticker, onWait) => {
   return { sticker: uploaded.file_id, format: stickerFormat, emoji_list: emojiListOf(sticker) }
 }
 
-// A "⏳" message that turns into "rate limit, N seconds" while Telegram makes
-// a call wait, and goes away when the step is done.
+// A "⏳" message that turns into "wait N s — I'll go on myself" while
+// Telegram makes a call wait (the bot waits, the person does nothing), and
+// goes away when the step is done.
 const startWaitMessage = async (ctx) => {
   const message = await ctx.replyWithHTML('⏳', { reply_markup: { remove_keyboard: true } })
   const edit = (text) => ctx.telegram.editMessageText(message.chat.id, message.message_id, null, text).catch(() => {})
   return {
-    onWait: (seconds) => edit(ctx.i18n.t('error.rate_limit_seconds', { seconds })),
+    onWait: (seconds) => edit(ctx.i18n.t('sticker.add.rate_limit_wait', { seconds })),
     progress: (text) => edit(text),
     done: () => ctx.telegram.deleteMessage(ctx.chat.id, message.message_id).catch(() => {})
   }
@@ -298,9 +299,9 @@ newPackTitle.on('text', async (ctx) => {
   const { newPack } = ctx.session.scene
 
   let title = ctx.message.text
-  if (countUncodeChars(title) > ctx.config.charTitleMax) {
-    title = substrUnicode(title, 0, ctx.config.charTitleMax)
-  }
+  // Cut to the limit, and said so on the "ready" card (cutNote).
+  newPack.cut = countUncodeChars(title) > ctx.config.charTitleMax
+  if (newPack.cut) title = substrUnicode(title, 0, ctx.config.charTitleMax)
   newPack.title = title
 
   return ctx.scene.enter('newPackConfirm')
@@ -479,10 +480,10 @@ const copyRemaining = async (ctx, { copyPack, userStickerSet, seeded, seedAttemp
     const message = await ctx.replyWithHTML(progressText())
 
     // While Telegram makes us wait out a rate limit, say so on the progress
-    // message so the copy doesn't look frozen.
+    // message so the copy doesn't look frozen — and that it goes on by itself.
     const onWait = (seconds) => ctx.telegram.editMessageText(
       message.chat.id, message.message_id, null,
-      ctx.i18n.t('error.rate_limit_seconds', { seconds })
+      ctx.i18n.t('sticker.add.rate_limit_wait', { seconds })
     ).catch(() => {})
 
     for (const [index, sticker] of remaining.entries()) {
@@ -564,15 +565,22 @@ const uploadSeed = async (ctx, copyPack, packType) => {
   return { stickers, attempted: batch.length, reupload }
 }
 
+// "The title was cut to N characters", when it was.
+const cutNote = (ctx, newPack) => newPack.cut
+  ? ctx.i18n.t('scenes.rename.cut', { max: ctx.config.charTitleMax })
+  : ''
+
 // "✅ Pack «X» is ready" — not the whole pack menu: one button opens the pack,
-// one opens its menu (pack_menu:<id>, edited in place). With files already
-// waiting, "send a photo to add" is old news: they're added right after this.
-const createdCard = (ctx, stickerSet, { copy, held, removeKeyboard: remove }) => {
-  const key = copy ? 'scenes.copy.created' : held ? 'scenes.new_pack.ok_held' : 'scenes.new_pack.ok'
-  const text = ctx.i18n.t(key, {
+// one opens its menu (pack_menu:<id>, edited in place). Not sent when files
+// are already waiting: the reply to the first of them says "Added to «X»"
+// with these buttons instead (handlers/sticker.js addSingle).
+const createdCard = (ctx, stickerSet, { copy, note, removeKeyboard: remove }) => {
+  const key = copy ? 'scenes.copy.created' : 'scenes.new_pack.ok'
+  let text = ctx.i18n.t(key, {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: packLink(stickerSet)
   })
+  if (note) text += '\n' + note
   if (remove) return [text, removeKeyboard]
 
   const open = stickerSet.inline
@@ -733,13 +741,20 @@ newPackConfirm.enter(async (ctx) => {
     ctx.session.userInfo.inlineType = 'packs'
   }
 
-  await ctx.replyWithHTML(...createdCard(ctx, userStickerSet, {
-    copy: !!copyPack,
-    held: hasPending(ctx),
-    // An inline pack is made without a "⏳", which took the keyboard away for
-    // the rest; the one-tap pack (quick_pack) never showed one.
-    removeKeyboard: inline && isCurrent() && !newPack.quick
-  }))
+  // Files already waiting for this pack: their "Added to «X»" is the one
+  // reply — "pack is ready" right before it was a second success in a row.
+  // An inline pack still gets the card: it takes the wizard's keyboard away.
+  const note = cutNote(ctx, newPack)
+  const held = !copyPack && !inline && hasPending(ctx)
+  if (!held) {
+    await ctx.replyWithHTML(...createdCard(ctx, userStickerSet, {
+      copy: !!copyPack,
+      note,
+      // An inline pack is made without a "⏳", which took the keyboard away for
+      // the rest; the one-tap pack (quick_pack) never showed one.
+      removeKeyboard: inline && isCurrent() && !newPack.quick
+    }))
+  }
 
   // The wizard is done — unless the user already moved on to something else.
   if (isCurrent()) {
@@ -747,7 +762,7 @@ newPackConfirm.enter(async (ctx) => {
     await ctx.scene.leave()
   }
 
-  if (!copyPack) return flushPendingStickers(ctx, userStickerSet)
+  if (!copyPack) return flushPendingStickers(ctx, userStickerSet, held ? { created: { note } } : {})
 
   return copyRemaining(ctx, { copyPack, userStickerSet, seeded, seedAttempted, hasPlaceholder, charged })
 })

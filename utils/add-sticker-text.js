@@ -37,7 +37,8 @@ const logUnknown = (error, meta) => logError(error?.telegram || error?.message |
 /**
  * @param {Object} [meta] who and where, for the log line when the user gets
  *   the generic error: `userId` (hashed), `where`, `format`; `private` when the
- *   reply goes to a private chat (enables the "new pack / my packs" buttons)
+ *   reply goes to a private chat (enables the "new pack / my packs" buttons);
+ *   `emojiHint` when the user may change the emoji of a sticker already there
  */
 module.exports = (addStickerResult, lang, meta = {}) => {
   let messageText = ''
@@ -81,7 +82,10 @@ module.exports = (addStickerResult, lang, meta = {}) => {
       // The same file is still on its way into this pack (a video converting).
       messageText = i18n.t(lang, 'sticker.add.error.in_progress')
     } else if (addStickerResult.error.type === 'duplicate') {
-      messageText = i18n.t(lang, 'sticker.add.error.have_already')
+      // The one way to change an older sticker's emoji is to send it and then
+      // the emoji (handlers/sticker-update.js) — said only here, where it
+      // applies, and only to whoever may do it.
+      messageText = i18n.t(lang, meta.emojiHint ? 'sticker.add.error.have_already_emoji' : 'sticker.add.error.have_already')
 
       if (addStickerResult.error.sticker) {
         // Neither is the expected answer to "already there", so neither is

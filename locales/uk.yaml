@@ -256,6 +256,7 @@ sticker:
       moved: "Додаю в <a href=\"${link}\">${title}</a>."
       gone: "Паку <b>${title}</b> більше немає в Telegram."
       no_access: "До паку <b>${title}</b> більше немає доступу."
+      btn_more: "Інші паки"
     full:
       text: "Пак <a href=\"${link}\">${title}</a> заповнений."
       btn_next: "Створити «${title}»"
@@ -291,6 +292,7 @@ sticker:
       too_big: "Відео завелике: до 15 МБ і 65 с."
       queue_full: "⏳ Черга заповнена. Дочекайся цих і надішли решту."
       invalid_file: "Не вдалося обробити цей файл. Спробуй інший."
+      have_already_emoji: "Уже є в паку. Надішли емодзі — зміню."
     album_progress: "⏳ Додаю: ${current}/${total}"
     album_done: '✅ Додано ${added} з ${total} до <a href="${link}">${title}</a>'
     album_converting: "⏳ Ще ${count} відео в обробці — відповім, коли будуть готові."
