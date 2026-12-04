@@ -20,6 +20,7 @@ const metrics = require('../utils/metrics')
 const { failureReason } = require('../utils/failure-reason')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
+const { freeTitle, stripBotSuffix } = require('../utils/auto-pack-title')
 const handleError = require('./catch')
 
 // Adds for a boosted pack may run side by side ("multiple stickers at once");
@@ -223,7 +224,7 @@ const maybeOfferCatalog = async (ctx, stickerSet, added) => {
 // user just added, as opposed to one recognised as already in the pack: a
 // contributor may only re-emoji their own (handlers/sticker-update.js).
 const rememberSticker = (ctx, sticker, own) => {
-  if (sticker?._id) ctx.session.previousSticker = { id: String(sticker._id), own }
+  if (sticker?._id) ctx.session.previousSticker = { id: String(sticker._id), own, at: Date.now() }
 }
 
 const addSingle = async (ctx, stickerSet, item, stickerSetInfo) => {
@@ -239,6 +240,8 @@ const addSingle = async (ctx, stickerSet, item, stickerSetInfo) => {
 
   // Queued for conversion: the worker replies when the video is ready.
   if (result.wait) return
+
+  if (await rescue(ctx, stickerSet, result, [item.source || item], item.replyTo)) return
 
   if (result.ok) rememberSticker(ctx, result.ok.sticker, true)
   else rememberSticker(ctx, result.error?.sticker, false)
@@ -264,6 +267,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
   const counts = { added: 0, converting: 0, duplicates: 0, failed: 0 }
   let failReason = null
   let lastSticker = null
+  let stopped = null
 
   const progress = await reply(ctx, ctx.i18n.t('sticker.add.album_progress', { current: 0, total }), items[0].replyTo)
     .catch(() => null)
@@ -282,6 +286,12 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
         )
       }
     })
+
+    // The pack can't take this file nor any after it: they go elsewhere.
+    if (rescuable(ctx, stickerSet, result)) {
+      stopped = { result, items: items.slice(index).map((it) => it.source || it) }
+      break
+    }
 
     if (result.ok) {
       counts.added++
@@ -316,6 +326,9 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
 
   rememberSticker(ctx, lastSticker, true)
 
+  const attempted = counts.added + counts.converting + counts.duplicates + counts.failed
+  if (stopped && attempted === 0) return rescue(ctx, stickerSet, stopped.result, stopped.items, items[0].replyTo)
+
   const lines = [ctx.i18n.t('sticker.add.album_done', {
     added: counts.added,
     total,
@@ -336,6 +349,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
 
   if (counts.added) coedit.track(ctx.db, stickerSet, ctx.from, 'add', { count: counts.added })
   await maybeOfferCatalog(ctx, stickerSet, counts.added)
+  if (stopped) await rescue(ctx, stickerSet, stopped.result, stopped.items, items[0].replyTo)
 }
 
 const addItems = async (ctx, stickerSet, items) => {
@@ -344,6 +358,7 @@ const addItems = async (ctx, stickerSet, items) => {
   const sharedCaption = sorted.find((item) => item.caption)?.caption
   const prepared = sorted.map((item) => ({
     ...item,
+    source: item,
     file: prepareFile(item.file, item.caption || sharedCaption, stickerSet)
   }))
 
@@ -368,7 +383,8 @@ const mayStillAdd = async (ctx, stickerSet) => {
   return coedit.allowed(ctx, coedit.idOf(stickerSet), 'add')
 }
 
-const schedule = (ctx, stickerSet, getItems, replyTo) => {
+// `after` runs once the files are in (or refused), in the user's queue.
+const schedule = (ctx, stickerSet, getItems, replyTo, { after } = {}) => {
   let reacted = null
 
   const queued = userQueue.enqueue(ctx.from.id, async () => {
@@ -376,6 +392,7 @@ const schedule = (ctx, stickerSet, getItems, replyTo) => {
     try {
       if (!await mayStillAdd(ctx, stickerSet)) return reply(ctx, ctx.i18n.t('coedit.no_access'), replyTo)
       await addItems(ctx, stickerSet, await getItems())
+      if (after) await after()
     } catch (err) {
       await handleError(err, ctx).catch((e) => log.error('handleError failed:', e))
     }
@@ -390,6 +407,38 @@ const schedule = (ctx, stickerSet, getItems, replyTo) => {
   if (!queued.started) reacted = setReaction(ctx, replyTo, '👀')
 }
 
+// Several stickers in a row from one pack that isn't the user's: they are
+// probably collecting it, so copying the whole pack is offered — once.
+const COPY_OFFER_AFTER = 3
+const COPY_STREAK_MS = 10 * 60 * 1000
+
+const noteForeignSticker = async (ctx, file, stickerSet) => {
+  const name = file.stickerType === 'sticker' && file.set_name
+  if (!name || name === stickerSet.name) return
+
+  const streak = ctx.session.foreignStreak
+  const same = streak && streak.name === name && Date.now() - streak.at < COPY_STREAK_MS
+  const next = { name, count: same ? streak.count + 1 : 1, at: Date.now(), offered: same && streak.offered }
+  ctx.session.foreignStreak = next
+  if (next.count < COPY_OFFER_AFTER || next.offered) return
+  next.offered = true
+
+  if (await ctx.db.StickerSet.exists({ name, owner: ctx.session.userInfo.id })) return
+  const source = await ctx.telegram.getStickerSet(name).catch(() => null)
+  if (!source || source.stickers.length <= COPY_OFFER_AFTER) return
+
+  metrics.track('copy_offer')
+  ctx.session.copyOfferName = name
+  await ctx.replyWithHTML(ctx.i18n.t('sticker.add.copy_offer.text', {
+    title: escapeHTML(source.title),
+    count: source.stickers.length
+  }), {
+    reply_markup: Markup.inlineKeyboard([
+      [Markup.callbackButton(ctx.i18n.t('sticker.add.copy_offer.btn'), 'copy_offer')]
+    ])
+  }).catch(() => {})
+}
+
 const rememberPending = (ctx, item) => {
   const pending = ctx.session.pendingStickers
   const fresh = pending && Date.now() - pending.at < PENDING_TTL_MS
@@ -399,9 +448,16 @@ const rememberPending = (ctx, item) => {
   }
 }
 
+// Files are held for this chat and still fresh: flushPendingStickers will add them.
+const hasPending = (ctx) => {
+  const pending = ctx.session.pendingStickers
+  return !!pending && Date.now() - pending.at <= PENDING_TTL_MS &&
+    pending.items.length > 0 && pending.items[0].chatId === ctx.chat?.id
+}
+
 /**
  * Add the files a user sent before they had a pack, now that they do.
- * No-op when there is nothing pending (or it went stale).
+ * No-op when there is nothing pending (or it went stale); true when it added.
  */
 const flushPendingStickers = (ctx, stickerSet) => {
   const pending = ctx.session.pendingStickers
@@ -417,19 +473,184 @@ const flushPendingStickers = (ctx, stickerSet) => {
   }
 
   metrics.track('pending_flushed')
+  // The 👀 put on files held during the new-pack wizard has done its job.
+  for (const item of pending.items) {
+    if (item.held) setReaction(ctx, item.messageId, null)
+  }
   schedule(ctx, stickerSet, () => items, items[0].replyTo)
+  return true
 }
 
-const replyNoPack = async (ctx, replyTo) => {
-  metrics.track('no_pack_prompt')
-  const hasPacks = await ctx.db.StickerSet.exists({ owner: ctx.session.userInfo.id, create: true, deleted: { $ne: true } })
-
-  const buttons = [Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:null')]
-  if (hasPacks) buttons.push(Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null'))
-
-  return reply(ctx, ctx.i18n.t('sticker.add.error.no_selected_pack'), replyTo, {
-    reply_markup: Markup.inlineKeyboard([buttons])
+/**
+ * A file sent while the new-pack wizard is open: kept and added once the pack
+ * exists, instead of the wizard asking its question again. False when the
+ * message carries no file.
+ */
+const holdForNewPack = (ctx) => {
+  const file = extractMedia(ctx.message)
+  if (!file) return false
+  const messageId = ctx.message.message_id
+  rememberPending(ctx, {
+    file,
+    caption: ctx.message.caption,
+    replyTo: messageId,
+    messageId,
+    chatId: ctx.chat.id,
+    held: true
   })
+  setReaction(ctx, messageId, '👀')
+  return true
+}
+
+// ── Where a file goes when there is no pack to take it ──────────────────────
+// One rule for every such case: when there is one obvious pack, use it and say
+// so; when there are several, ask once — the answer becomes the selected pack,
+// so the question doesn't come back; when there is none, offer to make one.
+// The file is held meanwhile (pendingStickers) and added as soon as it's known.
+
+const sameId = (a, b) => String(a?._id || a || '') === String(b?._id || b || '')
+
+// The user's own packs a file may go to, most recently used first. A custom
+// emoji goes to emoji packs first, anything else to sticker packs first.
+const recentPacks = async (ctx, { exclude, file } = {}) => {
+  const query = {
+    owner: ctx.session.userInfo.id,
+    create: true,
+    deleted: { $ne: true },
+    hide: { $ne: true },
+    inline: { $ne: true }
+  }
+  if (exclude) query._id = { $ne: exclude._id || exclude }
+  const packs = await ctx.db.StickerSet.find(query).sort({ updatedAt: -1 }).limit(6)
+  const wantEmoji = file?.type === 'custom_emoji'
+  const rank = (pack) => ((pack.packType === 'custom_emoji') === wantEmoji ? 0 : 1)
+  return packs.sort((x, y) => rank(x) - rank(y)).slice(0, 3)
+}
+
+// Make `pack` the one files go to, as picking it in /packs does.
+const selectPack = async (ctx, pack) => {
+  pack.updatedAt = new Date()
+  await ctx.db.StickerSet.updateOne({ _id: pack._id }, { updatedAt: pack.updatedAt })
+  ctx.session.userInfo.stickerSet = pack
+}
+
+// Button labels for `packs`. Two packs with one title (made before titles were
+// numbered, or named so by hand) get their address after it, which is unique.
+const packButtonTexts = (packs) => {
+  const label = (pack) => (pack.packType === 'custom_emoji' ? '✨ ' : '') + stripBotSuffix(pack.title)
+  const labels = packs.map(label)
+  return labels.map((text, index) => labels.indexOf(text) === labels.lastIndexOf(text)
+    ? text
+    : `${text} · ${String(packs[index].name || '').replace(/_by_\w+$/, '')}`)
+}
+
+// No pack at all: one tap makes one and adds the held files (quick_pack in
+// bot/commands.js). `lead` says why, when there was a pack a moment ago.
+const offerNewPack = (ctx, replyTo, lead = '') => {
+  metrics.track('no_pack_prompt')
+  return reply(ctx, lead + ctx.i18n.t('sticker.add.no_pack.text'), replyTo, {
+    reply_markup: Markup.inlineKeyboard([
+      [{ ...Markup.callbackButton(ctx.i18n.t('sticker.add.no_pack.btn_sticker'), 'quick_pack:regular'), style: 'primary' }],
+      [Markup.callbackButton(ctx.i18n.t('sticker.add.no_pack.btn_emoji'), 'quick_pack:custom_emoji')]
+    ])
+  })
+}
+
+/**
+ * Send the held files (pendingStickers) where they most likely belong.
+ * @param {Object} [options]
+ * @param {string} [options.lead] HTML line saying why the usual pack is out
+ * @param {Object} [options.exclude] a pack not to offer (the one that failed)
+ * @param {Object} [options.file] the first held file, to prefer packs of its kind
+ */
+const routeHeld = async (ctx, replyTo, { lead, exclude, file } = {}) => {
+  const prefix = lead ? lead + '\n\n' : ''
+  const packs = await recentPacks(ctx, { exclude, file })
+
+  if (packs.length === 0) return offerNewPack(ctx, replyTo, prefix)
+
+  if (packs.length === 1) {
+    const [pack] = packs
+    await selectPack(ctx, pack)
+    metrics.track('where_auto')
+    // Without a reason there's nothing to explain: "Added to <pack>" follows.
+    if (lead) {
+      await reply(ctx, prefix + ctx.i18n.t('sticker.add.where.moved', {
+        title: escapeHTML(stripBotSuffix(pack.title)),
+        link: packLink(pack)
+      }), replyTo).catch(() => {})
+    }
+    return flushPendingStickers(ctx, pack)
+  }
+
+  metrics.track('where_prompt')
+  return reply(ctx, prefix + ctx.i18n.t('sticker.add.where.text'), replyTo, {
+    reply_markup: Markup.inlineKeyboard([
+      ...packButtonTexts(packs).map((text, index) => [Markup.callbackButton(text, `add_to:${packs[index].id}`)]),
+      [Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:null')]
+    ])
+  })
+}
+
+// A pack Telegram no longer has (deleted via @Stickers or a client): taken out
+// of the list and the selection, like any deleted pack, so the next file
+// doesn't hit it again. `deletedAt` is what the API stamps for a pack gone in
+// Telegram; `ownerDeletedAt` (restorable) stays unset.
+const dropGonePack = async (ctx, stickerSet) => {
+  await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { deleted: true, deletedAt: new Date() }).catch(() => {})
+  if (sameId(ctx.session.userInfo.stickerSet, stickerSet)) ctx.session.userInfo.stickerSet = null
+  metrics.track('pack_gone')
+}
+
+// The continuation of a full pack is offered by name: "Cats" → "Cats 2", or
+// the first number the user doesn't have yet.
+const offerNextPack = async (ctx, stickerSet, replyTo) => {
+  metrics.track('pack_full_prompt')
+  const nextTitle = await freeTitle(ctx, stickerSet.title, { next: true })
+  const type = stickerSet.packType === 'custom_emoji' ? 'custom_emoji' : 'regular'
+  return reply(ctx, ctx.i18n.t('sticker.add.full.text', {
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
+    link: packLink(stickerSet)
+  }), replyTo, {
+    reply_markup: Markup.inlineKeyboard([
+      [{
+        ...Markup.callbackButton(ctx.i18n.t('sticker.add.full.btn_next', {
+          title: substrUnicode(nextTitle, 0, 40)
+        }), `quick_pack:${type}:${stickerSet.id}`),
+        style: 'primary'
+      }],
+      [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')]
+    ])
+  })
+}
+
+// Only in private chats, and not for inline packs (they live in our DB only).
+const rescuable = (ctx, stickerSet, result) => {
+  if (ctx.chat.type !== 'private' || stickerSet.inline || !result?.error?.telegram) return false
+  const reason = matchTelegramErrorReason(result.error.telegram)
+  return reason === 'pack_invalid' || reason === 'pack_full'
+}
+
+/**
+ * The pack refused the files for good (gone or full): hold them and find them
+ * a pack instead of an error the user has to work around. True when handled.
+ */
+const rescue = async (ctx, stickerSet, result, items, replyTo) => {
+  if (!rescuable(ctx, stickerSet, result)) return false
+  for (const item of items) rememberPending(ctx, item)
+
+  if (matchTelegramErrorReason(result.error.telegram) === 'pack_full') {
+    await offerNextPack(ctx, stickerSet, replyTo)
+    return true
+  }
+
+  await dropGonePack(ctx, stickerSet)
+  await routeHeld(ctx, replyTo, {
+    lead: ctx.i18n.t('sticker.add.where.gone', { title: escapeHTML(stripBotSuffix(stickerSet.title)) }),
+    exclude: stickerSet,
+    file: items[0]?.file
+  })
+  return true
 }
 
 const resolveGroupPack = async (ctx, replyTo) => {
@@ -507,7 +728,9 @@ module.exports = async (ctx, next) => {
     if (!stickerSet) {
       rememberPending(ctx, item)
       if (album && !album.first) return
-      return replyNoPack(ctx, replyTo)
+      // The whole album is held before it's routed.
+      if (album) await album.items
+      return routeHeld(ctx, replyTo, { file: item.file })
     }
 
     // Someone else's pack: members can be removed or limited at any time.
@@ -516,7 +739,12 @@ module.exports = async (ctx, next) => {
       const access = await coedit.getAccess(ctx, stickerSet)
       if (!coedit.can(access, 'add')) {
         ctx.session.userInfo.stickerSet = null
-        return reply(ctx, ctx.i18n.t('coedit.no_access'), replyTo)
+        for (const held of album ? await album.items : [item]) rememberPending(ctx, held)
+        return routeHeld(ctx, replyTo, {
+          lead: ctx.i18n.t('sticker.add.where.no_access', { title: escapeHTML(stripBotSuffix(stickerSet.title)) }),
+          exclude: stickerSet,
+          file: item.file
+        })
       }
     }
 
@@ -526,14 +754,20 @@ module.exports = async (ctx, next) => {
     if (publicPackLimit.isPublic(stickerSet)) {
       if (album && !album.first) return
       if (!publicPackLimit.take(ctx.from.id)) return reply(ctx, ctx.i18n.t('ratelimit'), replyTo)
-      return schedule(ctx, stickerSet, () => [item], replyTo)
+      schedule(ctx, stickerSet, () => [item], replyTo)
+      // The rest of an album used to vanish without a word.
+      const rest = album ? (await album.items).length - 1 : 0
+      if (rest > 0) await reply(ctx, ctx.i18n.t('sticker.add.public_one', { count: rest }), replyTo).catch(() => {})
+      return
     }
 
     if (album) {
       if (!album.first) return
       return schedule(ctx, stickerSet, () => album.items, replyTo)
     }
-    return schedule(ctx, stickerSet, () => [item], replyTo)
+    return schedule(ctx, stickerSet, () => [item], replyTo, {
+      after: stickerSet.inline ? null : () => noteForeignSticker(ctx, item.file, stickerSet)
+    })
   }
 
   const stickerSet = await resolveGroupPack(ctx, replyTo)
@@ -543,3 +777,8 @@ module.exports = async (ctx, next) => {
 }
 
 module.exports.flushPendingStickers = flushPendingStickers
+module.exports.hasPending = hasPending
+module.exports.holdForNewPack = holdForNewPack
+module.exports.selectPack = selectPack
+// For scripts/test-sticker-routing.js.
+module.exports._test = { routeHeld, rescue, noteForeignSticker }

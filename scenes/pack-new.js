@@ -3,7 +3,6 @@ const path = require('path')
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
 const I18n = require('telegraf-i18n')
-const { generateStrings } = require('sticker-pack-names')
 
 const { sendBanner } = require('../banners')
 const {
@@ -13,13 +12,14 @@ const {
   substrUnicode
 } = require('../utils')
 const packLink = require('../utils/pack-link')
+const autoPackTitle = require('../utils/auto-pack-title')
 const { normalizeName, fitName, autoNameCandidates, NAME_REJECTED } = require('../pack-ops/names')
 const { humanizeTelegramError } = require('../utils/telegram-error')
 const { runInCopyScope } = require('../utils/retry-api')
 const { buildSeedPlan, isFileRejectionError, stickerFormatOf, emojiListOf } = require('../utils/file-id-reuse')
 const { removePlaceholderIfPending } = require('../utils/placeholder')
 const { sendPackMenu } = require('../handlers/pack-menu')
-const { flushPendingStickers } = require('../handlers/sticker')
+const { flushPendingStickers, hasPending, holdForNewPack } = require('../handlers/sticker')
 const log = require('../utils/logger').scope('pack-new')
 const metrics = require('../utils/metrics')
 const { syncBalance } = require('../utils/session-balance')
@@ -154,6 +154,11 @@ const removeReplyKeyboard = async (ctx) => {
 // wizard only cleans up after itself while it is still the current one.
 const wizardOf = (ctx) => ctx.session.scene?.newPack
 
+// A file sent mid-wizard is kept for the new pack. Not in a copy: a copy ends
+// by copying the source, not by adding files held for it.
+const holdFile = (ctx) => !ctx.session.scene?.copyPack && holdForNewPack(ctx)
+const holdOrNext = (ctx, next) => (holdFile(ctx) ? undefined : next())
+
 const abandon = async (ctx, newPack) => {
   if (wizardOf(ctx) !== newPack) return
   ctx.session.scene = {}
@@ -176,18 +181,26 @@ newPack.enter(async (ctx) => {
   if (!enterState.chooseType) metrics.track(enterState.copyPack ? 'copy_started' : 'new_pack_started')
 
   const args = ctx.message?.text?.split(' ') || []
-  if (['fill', 'adaptive'].includes(args[1])) ctx.session.scene.newPack.fillColor = true
+  // Adaptive emoji (repainted in the text colour) are rare and the word means
+  // nothing to most people, so the type step doesn't offer them: `/new adaptive`
+  // makes one, and a copy of an adaptive pack stays adaptive.
+  if (['fill', 'adaptive'].includes(args[1])) {
+    Object.assign(ctx.session.scene.newPack, { packType: 'custom_emoji', fillColor: true })
+  }
 
   if (ctx.session.scene.newPack.inline) return ctx.scene.enter('newPackTitle')
 
   // A copy keeps the source's type unless the user asks to change it.
   if (ctx.session.scene.copyPack && !enterState.chooseType) return ctx.scene.enter('newPackTitle')
 
+  // Started from a /packs tab: the type is already chosen.
+  if (ctx.session.scene.newPack.packType && !ctx.session.scene.copyPack) return ctx.scene.enter('newPackTitle')
+
   await sendBanner(ctx, 'new-pack', ctx.i18n.t('scenes.new_pack.pack_type'), {
     reply_markup: Markup.keyboard([
+      // One primary choice: most people make stickers.
       [{ text: ctx.i18n.t('scenes.new_pack.regular'), style: 'primary' }],
-      [{ text: ctx.i18n.t('scenes.new_pack.custom_emoji'), style: 'primary' }],
-      [{ text: ctx.i18n.t('scenes.new_pack.custom_emoji_adaptive'), style: 'primary' }],
+      [ctx.i18n.t('scenes.new_pack.custom_emoji')],
       [cancelButton(ctx)]
     ]).resize()
   })
@@ -195,15 +208,14 @@ newPack.enter(async (ctx) => {
 
 newPack.on('message', async (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
+  if (holdFile(ctx)) return
   const { text } = ctx.message
   const { newPack } = ctx.session.scene
 
-  if (text === ctx.i18n.t('scenes.new_pack.custom_emoji_adaptive')) {
+  if (text === ctx.i18n.t('scenes.new_pack.custom_emoji')) {
     newPack.packType = 'custom_emoji'
-    newPack.fillColor = true
-  } else if (text === ctx.i18n.t('scenes.new_pack.custom_emoji')) {
-    newPack.packType = 'custom_emoji'
-    newPack.fillColor = false
+    // A copy of an adaptive emoji pack stays adaptive.
+    newPack.fillColor = !!(ctx.session.scene.copyPack && newPack.fillColor)
   } else if (text === ctx.i18n.t('scenes.new_pack.regular')) {
     newPack.packType = 'regular'
     newPack.fillColor = false
@@ -243,14 +255,14 @@ newPackTitle.enter(async (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
   const { newPack, copyPack } = ctx.session.scene
 
-  const suggestions = generateStrings({ count: 3 })
+  // One suggestion in the user's language ("Lina — stickers"); random English
+  // names read as noise to most people.
+  const suggestions = [await autoPackTitle(ctx, newPack.packType)]
   let text = ctx.i18n.t('scenes.new_pack.pack_title')
 
   if (copyPack) {
     // The source's own title is the most likely choice for a copy.
-    const sourceTitle = copyPack.title.replace(/ :: @\w+$/, '')
-    suggestions.unshift(substrUnicode(sourceTitle, 0, ctx.config.charTitleMax))
-    suggestions.length = 3
+    suggestions.unshift(await autoPackTitle.freeTitle(ctx, copyPack.title))
     text = ctx.i18n.t('scenes.copy.title', {
       originalTitle: escapeHTML(copyPack.title),
       originalLink: packLink(copyPack),
@@ -295,6 +307,8 @@ newPackTitle.on('text', async (ctx) => {
   return ctx.scene.enter('newPackConfirm')
 })
 
+newPackTitle.on('message', holdOrNext)
+
 const newPackName = new Scene('newPackName')
 
 newPackName.enter((ctx) => ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.pack_name'), {
@@ -308,6 +322,8 @@ newPackName.on('text', (ctx) => {
   ctx.session.scene.newPack.name = ctx.message.text
   return ctx.scene.enter('newPackConfirm')
 })
+
+newPackName.on('message', holdOrNext)
 
 // createNewStickerSet under the first name Telegram accepts. For a pack the
 // user named that's their name or nothing.
@@ -690,9 +706,15 @@ newPackConfirm.enter(async (ctx) => {
     ctx.session.userInfo.inlineType = 'packs'
   }
 
-  if (isCurrent()) await removeReplyKeyboard(ctx)
+  // The one-tap pack (quick_pack) never showed a reply keyboard.
+  if (isCurrent() && !newPack.quick) await removeReplyKeyboard(ctx)
+  // With files already waiting, "send a photo to add" is old news: they're
+  // being added right after this.
+  const createdKey = copyPack
+    ? 'scenes.copy.created'
+    : hasPending(ctx) ? 'scenes.new_pack.ok_held' : 'scenes.new_pack.ok'
   await sendPackMenu(ctx, userStickerSet, {
-    text: ctx.i18n.t(copyPack ? 'scenes.copy.created' : 'scenes.new_pack.ok', {
+    text: ctx.i18n.t(createdKey, {
       title: escapeHTML(userStickerSet.title),
       link: packLink(userStickerSet)
     })

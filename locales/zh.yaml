@@ -337,6 +337,22 @@ callback:
       群组设置已更新。
 sticker:
   add:
+    no_pack:
+      text: "<b>把它做成贴纸？</b>"
+      btn_sticker: "创建贴纸"
+      btn_emoji: "做成表情"
+    where:
+      text: "<b>添加到哪里？</b>"
+      moved: "正在添加到 <a href=\"${link}\">${title}</a>。"
+      gone: "贴纸包 <b>${title}</b> 在 Telegram 中已不存在。"
+      no_access: "你已无法访问 <b>${title}</b>。"
+    full:
+      text: "<a href=\"${link}\">${title}</a> 已满。"
+      btn_next: "创建「${title}」"
+    copy_offer:
+      text: "复制整个贴纸包 <b>${title}</b>？"
+      btn: "复制"
+    public_one: "演示贴纸包每分钟只接收一个文件：先添加第一个。其余 ${count} 个请稍后发送。"
     rate_limit_wait: |
       ⏳ Telegram 要求等待 ${seconds} 秒。我会自动添加，无需再次发送。
     ok: |
@@ -366,10 +382,6 @@ sticker:
         ⚠️ Telegram 没有确认添加成功——贴纸可能已经在贴纸包里了。再次发送文件前，请先查看贴纸包。
       reply: |
         请回复一张贴纸。
-      no_selected_pack: |
-        <b>先创建一个贴纸包吧</b>
-
-        创建后，我会立即把该文件添加进去。
       no_selected_group_pack: |
         <b>你还没有选择群组贴纸包</b>
 
@@ -447,24 +459,20 @@ userAbout:
   select_user: '🧑‍🎨 选择用户'
 scenes:
   new_pack:
-    pack_type: |
-      <b>要创建哪种类型的贴纸包？</b>
-
-      <b>🖼 贴纸</b> — 经典贴纸，直接在聊天中发送。
-      <b>✨ 表情</b> — 自定义表情，可在文字中嵌入。仅限 Telegram Premium 用户发送。
-      <b>🎨 自适应表情</b> — 单色表情：以单色绘制，会自动随文字颜色变化。
+    auto_title:
+      regular: "${name}的贴纸"
+      custom_emoji: "${name}的表情"
+    pack_type: "<b>创建什么？</b>"
     regular: '🖼 贴纸'
     custom_emoji: '✨ 表情'
-    custom_emoji_adaptive: '🎨 自适应表情'
     pack_title: |
-      <b>贴纸包名称</b>
-
-      所有人都能看到。可以自己输入，也可以从下方建议中选择。
-      <i>我会根据名称自动生成贴纸包链接。</i>
+      <b>贴纸包叫什么名字？</b>
+      输入名称或在下方选择。
     pack_name: |
       <b>贴纸包链接</b>
 
       仅限英文字母、数字和 <code>_</code>。例如：t.me/addstickers/<u>MyStickers</u>
+    ok_held: '✅ 贴纸包已创建：<a href="${link}">${title}</a>'
     ok: |
       ✅ 贴纸包已创建：<a href="${link}">${title}</a>
 

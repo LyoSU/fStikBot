@@ -223,17 +223,13 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.new_pack.regular"
+                "t": "scenes.new_pack.regular",
+                "style": "primary"
               }
             ],
             [
               {
                 "t": "scenes.new_pack.custom_emoji"
-              }
-            ],
-            [
-              {
-                "t": "scenes.new_pack.custom_emoji_adaptive"
               }
             ],
             [
@@ -439,7 +435,7 @@
     "id": "edge-pack-gone-telegram",
     "group": "Нетипові дії",
     "title": "Пак видалено через @Stickers",
-    "summary": "Пак зник у Telegram, але лишається вибраним і в списку",
+    "summary": "Пак прибирається з вибору й списку, файл іде в інший пак",
     "source": [
       "utils/add-sticker.js",
       "utils/add-sticker-text.js",
@@ -456,36 +452,52 @@
         }
       },
       {
-        "note": "getStickerSet у utils/add-sticker.js:150 повертає STICKERSET_INVALID → результат з error.telegram."
+        "note": "getStickerSet у utils/add-sticker.js повертає STICKERSET_INVALID → handlers/sticker.js rescue()."
       },
       {
         "bot": {
           "reply_to": true,
-          "text": {
-            "t": "sticker.add.error.stickerset_invalid"
-          },
+          "text": [
+            {
+              "t": "sticker.add.where.gone",
+              "vars": {
+                "title": "Котики Ліни"
+              }
+            },
+            "\n\n",
+            {
+              "t": "sticker.add.where.text"
+            }
+          ],
           "keyboard": [
+            [
+              {
+                "raw": "Мемчики",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "raw": "✨ Емодзі Ліни",
+                "cb": "add_to:…"
+              }
+            ],
             [
               {
                 "t": "cmd.start.btn.new",
                 "cb": "new_pack:null",
                 "go": "pack-new-stickers"
-              },
-              {
-                "t": "cmd.start.commands.packs",
-                "cb": "packs:null",
-                "go": "packs-list"
               }
             ]
           ],
-          "source": "handlers/sticker.js:251"
+          "source": "handlers/sticker.js:routeHeld"
         }
       },
       {
-        "note": "Кнопки дає utils/add-sticker-text.js:118. Але пак не позначається видаленим і не знімається з вибору: наступне фото — та сама відповідь; у /packs він далі стоїть з ✅. Емодзі-повідомлення в цей час мовчки ігнорується (handlers/sticker-update.js:83 → next → підказка cmd.start.hint з посиланням на мертвий пак)."
+        "note": "Пак позначено видаленим і знято з вибору; файл чекає вибору. Варіанти з одним паком і без паків — у route-pack-gone."
       },
       {
-        "note": "Висновок: ПРОБЛЕМА — людина отримує ту саму помилку на кожен файл, а мертвий пак лишається в списку й у підказках. Ідея: на STICKERSET_INVALID при додаванні позначати пак deleted, знімати з вибору й кешу packsCount (як робить placeholder-sweeper, utils/placeholder-sweeper.js:32), а відповідь робити одноразовою."
+        "note": "Висновок: OK — помилка не повторюється, файл не губиться."
       }
     ]
   },
@@ -558,7 +570,7 @@
     "id": "edge-wizard-type-media",
     "group": "Нетипові дії",
     "title": "/new: замість типу паку надіслав фото",
-    "summary": "На кроці вибору типу будь-що, крім кнопки, мовчки перезапускає крок",
+    "summary": "Фото посеред майстра бот тримає і додає в пак після створення",
     "source": [
       "scenes/pack-new.js"
     ],
@@ -576,17 +588,13 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.new_pack.regular"
+                "t": "scenes.new_pack.regular",
+                "style": "primary"
               }
             ],
             [
               {
                 "t": "scenes.new_pack.custom_emoji"
-              }
-            ],
-            [
-              {
-                "t": "scenes.new_pack.custom_emoji_adaptive"
               }
             ],
             [
@@ -601,47 +609,18 @@
       {
         "user": {
           "photo": "фото кота"
-        }
+        },
+        "reaction": "👀",
+        "reaction_until": "пак створено і фото пішло в нього"
       },
       {
-        "note": "newPack.on('message') ловить усе; не кнопка → ctx.scene.reenter() (scenes/pack-new.js:211)."
+        "note": "holdForNewPack (handlers/sticker.js) кладе фото в pendingStickers; майстер нічого не перепитує — екран вибору типу лишається вище. Текст, що не є кнопкою, як і раніше, показує вибір типу ще раз."
       },
       {
-        "bot": {
-          "banner": "new-pack",
-          "text": {
-            "t": "scenes.new_pack.pack_type"
-          },
-          "reply_keyboard": [
-            [
-              {
-                "t": "scenes.new_pack.regular"
-              }
-            ],
-            [
-              {
-                "t": "scenes.new_pack.custom_emoji"
-              }
-            ],
-            [
-              {
-                "t": "scenes.new_pack.custom_emoji_adaptive"
-              }
-            ],
-            [
-              {
-                "t": "scenes.btn.cancel"
-              }
-            ]
-          ],
-          "source": "scenes/pack-new.js:186"
-        }
+        "note": "Після вибору типу й назви пак створюється: повідомлення лише «✅ Пак створено: …», без «надішли фото» — фото вже додається, з звичайною відповіддю «Додано» (див. sticker-add-photo)."
       },
       {
-        "note": "Той самий банер ще раз, без жодного пояснення. Фото не запамʼятовується як «додати після створення» (на відміну від фото, надісланого до /new — handlers/sticker.js:508). Те саме, якщо написати «стікери» текстом чи надіслати стікер."
-      },
-      {
-        "note": "Висновок: ПРОБЛЕМА — повтор банера виглядає як збій, фото губиться. Ідея: на не-кнопку відповідати scenes.unexpected (як інші кроки) і складати медіа в pendingStickers, щоб воно додалось у щойно створений пак."
+        "note": "Висновок: OK — фото не губиться. Так само на кроках назви й адреси."
       }
     ]
   },
@@ -649,7 +628,7 @@
     "id": "edge-wizard-title-odd",
     "group": "Нетипові дії",
     "title": "/new: дивна назва паку",
-    "summary": "Задовга назва, HTML, стікер замість назви",
+    "summary": "Задовга назва, HTML, стікер замість назви (його бот притримає для паку)",
     "source": [
       "scenes/pack-new.js"
     ],
@@ -685,23 +664,12 @@
       {
         "user": {
           "sticker": "стікер замість назви"
-        }
+        },
+        "reaction": "👀",
+        "reaction_until": "пак створено"
       },
       {
-        "bot": {
-          "reply_to": true,
-          "text": {
-            "t": "scenes.unexpected"
-          },
-          "reply_keyboard": [
-            [
-              {
-                "t": "scenes.btn.cancel"
-              }
-            ]
-          ],
-          "source": "scenes/index.js:156"
-        }
+        "note": "Стікер не вважається назвою: бот тримає його й додасть у пак після створення; крок назви чекає далі."
       },
       {
         "note": "Висновок: ПРОБЛЕМА — назву обрізано без попередження, людина бачить результат лише в готовому паку. Ідея: у scenes.new_pack.pack_title назвати ліміт, а на задовгу назву перепитати («до 30 символів, ось як буде: …») замість мовчазного обрізання."
@@ -1140,30 +1108,17 @@
       },
       {
         "bot": {
-          "condition": "у паку було 117 зі 120 — на 4-му файлі Telegram відповідає STICKERS_TOO_MUCH, решта не пробуються",
+          "condition": "у паку було 117 зі 120 — на 4-му файлі Telegram відповідає STICKERS_TOO_MUCH",
           "reply_to": true,
-          "text": [
-            {
-              "t": "sticker.add.album_done",
-              "vars": {
-                "added": 3,
-                "total": 10,
-                "title": "Котики Ліни :: @fStikBot",
-                "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
-              }
-            },
-            "\n\n",
-            {
-              "t": "sticker.add.album_failed",
-              "vars": {
-                "count": 7
-              }
-            },
-            "\n",
-            {
-              "t": "sticker.add.error.stickers_too_much"
+          "text": {
+            "t": "sticker.add.album_done",
+            "vars": {
+              "added": 3,
+              "total": 10,
+              "title": "Котики Ліни :: @fStikBot",
+              "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
-          ],
+          },
           "keyboard": [
             [
               {
@@ -1172,11 +1127,44 @@
               }
             ]
           ],
-          "source": "handlers/sticker.js:333"
+          "source": "handlers/sticker.js:addAlbum"
         }
       },
       {
-        "note": "Висновок: OK — переповнення пояснено, решта альбому не мучить Telegram. Дрібниця: у підсумку альбому немає кнопки «➕ Новий пак», яку дає одиночна відповідь про переповнений пак (utils/add-sticker-text.js:118); а відео конвертуються до відмови Telegram, тобто марно (ліміт не перевіряється заздалегідь)."
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "sticker.add.full.text",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "sticker.add.full.btn_next",
+                "vars": {
+                  "title": "Котики Ліни 2"
+                },
+                "cb": "quick_pack:regular:…",
+                "style": "primary",
+                "go": "route-pack-full"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/sticker.js:offerNextPack"
+        }
+      },
+      {
+        "note": "Висновок: OK — 7 файлів, що не влізли, бот тримає; один тап створює «Котики Ліни 2» і додає їх туди."
       }
     ]
   },
@@ -1396,14 +1384,44 @@
       {
         "bot": {
           "reply_to": true,
-          "text": {
-            "t": "coedit.no_access"
-          },
-          "source": "handlers/sticker.js:519"
+          "text": [
+            {
+              "t": "sticker.add.where.no_access",
+              "vars": {
+                "title": "Мемний пак Олега"
+              }
+            },
+            "\n\n",
+            {
+              "t": "sticker.add.where.text"
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "raw": "Котики Ліни",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "raw": "Мемчики",
+                "cb": "add_to:…"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "new_pack:null",
+                "go": "pack-new-stickers"
+              }
+            ]
+          ],
+          "source": "handlers/sticker.js:routeHeld"
         }
       },
       {
-        "note": "Вибір паку знімається (handlers/sticker.js:518). Файл, що вже чекав у черзі, перевіряється ще раз перед додаванням (handlers/sticker.js:377)."
+        "note": "Вибір паку знімається, фото бот тримає. Файл, що вже чекав у черзі, перевіряється ще раз перед додаванням."
       },
       {
         "tap": {

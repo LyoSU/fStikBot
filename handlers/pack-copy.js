@@ -30,7 +30,7 @@ module.exports = async (ctx) => {
     : ctx.i18n.t('callback.pack.error.copy')
 
   await ctx.replyWithHTML(errorText, {
-    reply_to_message_id: ctx.message.message_id,
+    reply_to_message_id: ctx.message?.message_id,
     allow_sending_without_reply: true
   })
 }

@@ -337,6 +337,22 @@ callback:
       Ajustes del grupo actualizados.
 sticker:
   add:
+    no_pack:
+      text: "<b>¿Hacemos un sticker con esto?</b>"
+      btn_sticker: "Crear sticker"
+      btn_emoji: "Hacer emoji"
+    where:
+      text: "<b>¿Dónde lo añado?</b>"
+      moved: "Lo añado a <a href=\"${link}\">${title}</a>."
+      gone: "El pack <b>${title}</b> ya no existe en Telegram."
+      no_access: "Ya no tienes acceso a <b>${title}</b>."
+    full:
+      text: "<a href=\"${link}\">${title}</a> está lleno."
+      btn_next: "Crear «${title}»"
+    copy_offer:
+      text: "¿Copiar todo el pack <b>${title}</b>?"
+      btn: "Copiar"
+    public_one: "El pack demo acepta un archivo por minuto: añado el primero. Envía los otros ${count} más tarde."
     rate_limit_wait: |
       ⏳ Telegram pide esperar ${seconds} s. Lo añadiré yo mismo; no hace falta enviarlo de nuevo.
     ok: |
@@ -366,10 +382,6 @@ sticker:
         ⚠️ Telegram no confirmó que se añadiera: puede que el sticker ya esté en el paquete. Revisa el paquete antes de volver a enviar el archivo.
       reply: |
         Responde a un sticker.
-      no_selected_pack: |
-        <b>Primero, un pack para tus stickers</b>
-
-        Crea uno y añadiré este archivo enseguida.
       no_selected_group_pack: |
         <b>No has elegido un pack de grupo</b>
 
@@ -447,24 +459,20 @@ userAbout:
   select_user: '🧑‍🎨 Elegir usuario'
 scenes:
   new_pack:
-    pack_type: |
-      <b>¿Qué pack creamos?</b>
-
-      <b>🖼 Stickers</b> — los clásicos, para enviar en el chat.
-      <b>✨ Emojis</b> — emojis personalizados dentro del texto. Solo los usuarios de Telegram Premium pueden enviarlos.
-      <b>🎨 Emojis adaptativos</b> — monocromos: se dibujan en un solo color y se adaptan solos al color del texto.
+    auto_title:
+      regular: "Stickers de ${name}"
+      custom_emoji: "Emojis de ${name}"
+    pack_type: "<b>¿Qué creamos?</b>"
     regular: '🖼 Stickers'
     custom_emoji: '✨ Emojis'
-    custom_emoji_adaptive: '🎨 Emojis adaptativos'
     pack_title: |
-      <b>Nombre del pack</b>
-
-      Lo verán todos. Escribe uno o elige una de las sugerencias de abajo.
-      <i>El enlace del pack se creará a partir del nombre.</i>
+      <b>¿Cómo se llamará el pack?</b>
+      Escribe un nombre o elige uno abajo.
     pack_name: |
       <b>Enlace del pack</b>
 
       Solo letras latinas, números y <code>_</code>. Por ejemplo: t.me/addstickers/<u>MisStickers</u>
+    ok_held: '✅ Pack creado: <a href="${link}">${title}</a>'
     ok: |
       ✅ Pack creado: <a href="${link}">${title}</a>
 

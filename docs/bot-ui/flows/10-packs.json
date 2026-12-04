@@ -1260,19 +1260,28 @@
       },
       {
         "bot": {
-          "reply_to": true,
-          "text": {
-            "t": "callback.pack.restored",
-            "vars": {
-              "title": "Котики Ліни :: @fStikBot",
-              "link": "t.me/addstickers/kotyky_by_fStikBot"
+          "text": [
+            {
+              "t": "callback.pack.restored",
+              "vars": {
+                "title": "Котики Ліни :: @fStikBot",
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
+              }
+            },
+            "\n\n",
+            {
+              "t": "callback.pack.set_pack",
+              "vars": {
+                "title": "Котики Ліни :: @fStikBot",
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
+              }
             }
-          },
-          "source": "handlers/pack-restore.js:132"
+          ],
+          "source": "handlers/pack-restore.js"
         }
       },
       {
-        "note": "Працює й без /restore — достатньо надіслати посилання. Пак, що належить боту, але не цьому користувачу, обробляється як копіювання (pack-copy)."
+        "note": "Пак відновлено й вибрано — далі меню паку (кнопки як у pack-menu-owner). Працює й без /restore — достатньо надіслати посилання. Пак, що належить боту, але не цьому користувачу, обробляється як копіювання (pack-copy)."
       },
       {
         "bot": {

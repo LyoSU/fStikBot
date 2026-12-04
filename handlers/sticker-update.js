@@ -28,7 +28,11 @@ const replyTo = (ctx) => ({
 })
 
 module.exports = async (ctx, next) => {
-  if (ctx.session.previousSticker && ctx.session?.userInfo?.stickerSet?.inline) {
+  // In an inline pack any text captions the file just added — only one that
+  // just landed: a message hours later is a message, not a caption.
+  const previous = ctx.session.previousSticker
+  const fresh = previous && Date.now() - (previous.at || 0) < RECENT_STICKER_MS
+  if (fresh && ctx.session?.userInfo?.stickerSet?.inline) {
     if (ctx.message.text.startsWith('/')) {
       ctx.session.previousSticker = null
       return next()

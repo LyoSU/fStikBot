@@ -4,6 +4,9 @@
 const Composer = require('telegraf/composer')
 const sendStickerAsDocument = require('../utils/send-sticker-as-document')
 const escapeHTML = require('../utils/html-escape')
+const autoPackTitle = require('../utils/auto-pack-title')
+const { selectPack, flushPendingStickers } = require('../handlers/sticker')
+const { sendPackMenu } = require('../handlers/pack-menu')
 const { formatOwnerPacks } = require('../utils/owner-packs')
 
 // Pack links: `t.me/addstickers/<name>` or `t.me/addemoji/<name>`. `[^\s/?#]+`
@@ -135,14 +138,65 @@ module.exports = (bot, privateMessage, {
     // Pass the seed through scene state instead of pre-writing session.scene:
     // newPack.enter rebuilds its state from ctx.scene.state on every enter, so
     // an abandoned wizard can't leak `inline: true` into the next /new.
-    const state = packType === 'inline'
-      ? { newPack: { inline: true, packType: 'regular' } }
-      : {}
+    // From a /packs tab the type is already known, so the wizard doesn't ask it.
+    let state = {}
+    if (packType === 'inline') state = { newPack: { inline: true, packType: 'regular' } }
+    else if (['regular', 'custom_emoji'].includes(packType)) state = { newPack: { packType } }
     // Scene sends its own new-pack banner below (reply keyboards can't
     // attach via editMessageMedia, so we don't swap the /start message —
     // user keeps their welcome banner in history + sees the scene flow
     // as the next message).
     return ctx.scene.enter('newPack', state)
+  })
+  // The first file without a pack: one tap makes a pack named after the user
+  // and adds the file (handlers/sticker.js holds it). The title can be changed
+  // later from the pack menu.
+  // With a pack id it's the next pack after a full one: "Cats" → "Cats 2".
+  privateMessage.action(/^quick_pack:(regular|custom_emoji)(?::([a-f0-9]{24}))?$/, async (ctx) => {
+    await ctx.answerCbQuery().catch(() => {})
+    await ctx.editMessageReplyMarkup().catch(() => {})
+    // A second tap while the first is still creating.
+    if (Date.now() - (ctx.session.quickPackAt || 0) < 60 * 1000) return
+    ctx.session.quickPackAt = Date.now()
+
+    const packType = ctx.match[1]
+    const full = ctx.match[2] && await ctx.db.StickerSet.findOne({ _id: ctx.match[2], owner: ctx.session.userInfo.id })
+    const title = full
+      ? await autoPackTitle.freeTitle(ctx, full.title, { next: true })
+      : await autoPackTitle(ctx, packType)
+
+    ctx.session.scene = { newPack: { packType, title, quick: true } }
+    try {
+      await ctx.scene.enter('newPackConfirm')
+    } finally {
+      ctx.session.quickPackAt = 0
+    }
+  })
+  // "Where should this go?" — the pack picked becomes the selected one, so the
+  // question doesn't come back, and the held files go into it.
+  privateMessage.action(/^add_to:([a-f0-9]{24})$/, async (ctx) => {
+    await ctx.answerCbQuery().catch(() => {})
+    const pack = await ctx.db.StickerSet.findOne({
+      _id: ctx.match[1],
+      owner: ctx.session.userInfo.id,
+      create: true,
+      deleted: { $ne: true }
+    })
+    if (!pack) return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
+
+    // The answer is the "Added to …" that follows; the question can go.
+    await ctx.deleteMessage().catch(() => ctx.editMessageReplyMarkup().catch(() => {}))
+    await selectPack(ctx, pack)
+    if (!flushPendingStickers(ctx, pack)) return sendPackMenu(ctx, pack)
+  })
+  // Offered after a few stickers from one pack (handlers/sticker.js).
+  privateMessage.action(/^copy_offer$/, async (ctx) => {
+    await ctx.answerCbQuery().catch(() => {})
+    await ctx.editMessageReplyMarkup().catch(() => {})
+    const name = ctx.session.copyOfferName
+    if (!name) return
+    ctx.match = [null, 'addstickers', name]
+    return handleCopyPack(ctx)
   })
   privateMessage.hears(PACK_LINK_RE, handleCopyPack)
 

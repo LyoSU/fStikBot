@@ -1,5 +1,7 @@
 const { escapeHTML } = require('../utils')
 const packLink = require('../utils/pack-link')
+const { sendPackMenu } = require('./pack-menu')
+const { flushPendingStickers } = require('./sticker')
 
 module.exports = async (ctx, next) => {
   let messageText = ctx.i18n.t('callback.pack.error.restore')
@@ -127,6 +129,14 @@ module.exports = async (ctx, next) => {
         link: packLink(findStickerSet)
       })
     }
+  }
+
+  // Sending your own pack's link means "this one": restored and selected, the
+  // pack menu says so, and files held for a pack go into it.
+  if (restored && !findStickerSet.deleted && !findStickerSet.inline) {
+    ctx.session.userInfo.stickerSet = findStickerSet
+    await sendPackMenu(ctx, findStickerSet, { notice: messageText })
+    return flushPendingStickers(ctx, findStickerSet)
   }
 
   await ctx.replyWithHTML(messageText, {

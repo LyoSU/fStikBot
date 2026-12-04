@@ -337,6 +337,22 @@ callback:
       グループ設定を更新しました。
 sticker:
   add:
+    no_pack:
+      text: "<b>これをステッカーにしますか？</b>"
+      btn_sticker: "ステッカーを作成"
+      btn_emoji: "絵文字にする"
+    where:
+      text: "<b>どこに追加しますか？</b>"
+      moved: "<a href=\"${link}\">${title}</a> に追加します。"
+      gone: "パック <b>${title}</b> はTelegramにもうありません。"
+      no_access: "<b>${title}</b> へのアクセス権がなくなりました。"
+    full:
+      text: "<a href=\"${link}\">${title}</a> はいっぱいです。"
+      btn_next: "「${title}」を作成"
+    copy_offer:
+      text: "パック <b>${title}</b> をまるごとコピーしますか？"
+      btn: "コピー"
+    public_one: "デモパックは1分に1ファイルまでです。最初のファイルを追加します。残りの ${count} 件は後で送ってください。"
     rate_limit_wait: |
       ⏳ Telegramから${seconds}秒待つよう求められています。自動で追加するので、もう一度送る必要はありません。
     ok: |
@@ -366,10 +382,6 @@ sticker:
         ⚠️ Telegramが追加を確認できませんでした。ステッカーはすでにパックに入っているかもしれません。ファイルを送り直す前にパックを確認してください。
       reply: |
         ステッカーに返信してください。
-      no_selected_pack: |
-        <b>まずはステッカー用のパックを選びましょう</b>
-
-        新規作成すると、すぐにこのファイルが追加されます。
       no_selected_group_pack: |
         <b>グループパックが選択されていません</b>
 
@@ -447,24 +459,20 @@ userAbout:
   select_user: '🧑‍🎨 ユーザーを選択'
 scenes:
   new_pack:
-    pack_type: |
-      <b>どの種類のパックを作成しますか？</b>
-
-      <b>🖼 ステッカー</b> — チャットで送信する通常のステッカーです。
-      <b>✨ 絵文字</b> — テキスト内で使用できるカスタム絵文字です。送信できるのはTelegram Premiumユーザーのみです。
-      <b>🎨 アダプティブ絵文字</b> — 単色で描かれ、テキストの色に合わせて自動で色が変わる絵文字です。
+    auto_title:
+      regular: "${name}のステッカー"
+      custom_emoji: "${name}の絵文字"
+    pack_type: "<b>何を作りますか？</b>"
     regular: '🖼 ステッカー'
     custom_emoji: '✨ 絵文字'
-    custom_emoji_adaptive: '🎨 アダプティブ絵文字'
     pack_title: |
-      <b>パックの名前</b>
-
-      全員に公開されます。名前を入力するか、下の候補から選んでください。
-      <i>この名前をもとにパックのリンクを生成します。</i>
+      <b>パックの名前は？</b>
+      名前を入力するか、下から選んでください。
     pack_name: |
       <b>パックのリンク</b>
 
       半角英数字と <code>_</code> のみ使用できます。例：t.me/addstickers/<u>MyStickers</u>
+    ok_held: '✅ パックを作成しました：<a href="${link}">${title}</a>'
     ok: |
       ✅ パックを作成しました：<a href="${link}">${title}</a>
 

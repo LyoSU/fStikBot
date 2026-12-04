@@ -198,27 +198,161 @@
   {
     "id": "sticker-add-no-pack",
     "group": "Додавання стікерів",
-    "title": "Файл, коли пак не вибрано",
-    "summary": "Бот запамʼятовує файли (до 10, на 10 хв) і додає їх, щойно людина створить або вибере пак",
-    "source": ["handlers/sticker.js"],
+    "title": "Перший файл, коли паку ще немає",
+    "summary": "Один тап — і пак створено з назвою від імені людини, а фото вже в ньому",
+    "source": [
+      "handlers/sticker.js",
+      "bot/commands.js",
+      "scenes/pack-new.js"
+    ],
     "chat": "private",
     "steps": [
-      { "user": { "photo": "фото собаки" } },
-      { "bot": {
-        "condition": "у людини ще немає жодного паку",
-        "reply_to": true,
-        "text": { "t": "sticker.add.error.no_selected_pack" },
-        "keyboard": [ [ { "t": "cmd.start.btn.new", "cb": "new_pack:null", "go": "pack-new-stickers" } ] ],
-        "source": "handlers/sticker.js:430"
-      } },
-      { "bot": {
-        "condition": "паки є, але жоден не вибрано",
-        "reply_to": true,
-        "text": { "t": "sticker.add.error.no_selected_pack" },
-        "keyboard": [ [ { "t": "cmd.start.btn.new", "cb": "new_pack:null", "go": "pack-new-stickers" }, { "t": "cmd.start.commands.packs", "cb": "packs:null", "go": "packs-list" } ] ],
-        "source": "handlers/sticker.js:430"
-      } },
-      { "note": "Після створення чи вибору паку відкладені файли додаються самі — з тими ж відповідями, що й у sticker-add-photo. Для спільного демо-паку — лише перший файл." }
+      {
+        "user": {
+          "photo": "фото собаки"
+        }
+      },
+      {
+        "bot": {
+          "condition": "у людини ще немає жодного паку",
+          "reply_to": true,
+          "text": {
+            "t": "sticker.add.no_pack.text"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "sticker.add.no_pack.btn_sticker",
+                "cb": "quick_pack:regular",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "sticker.add.no_pack.btn_emoji",
+                "cb": "quick_pack:custom_emoji"
+              }
+            ]
+          ],
+          "source": "handlers/sticker.js:452"
+        }
+      },
+      {
+        "bot": {
+          "condition": "паки є, але жоден не вибрано",
+          "reply_to": true,
+          "text": {
+            "t": "sticker.add.no_pack.text"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "sticker.add.no_pack.btn_sticker",
+                "cb": "quick_pack:regular",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "sticker.add.no_pack.btn_emoji",
+                "cb": "quick_pack:custom_emoji"
+              },
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/sticker.js:452"
+        }
+      },
+      {
+        "user": "Створити стікер"
+      },
+      {
+        "note": "Кнопки під повідомленням зникають (другий тап нічого не робить). Пак отримує назву з імені: «Оля — стікери» (якщо така вже є — «Оля — стікери 2»); змінити її можна в меню паку → «Перейменувати». Без питань про тип і назву."
+      },
+      {
+        "bot": {
+          "text": {
+            "raw": "⏳"
+          },
+          "remove_keyboard": true,
+          "temp": "коли заглушку завантажено",
+          "source": "scenes/pack-new.js:125"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.new_pack.ok_held",
+            "vars": {
+              "title": "Оля — стікери :: @fStikBot",
+              "link": "t.me/addstickers/olya_stikery_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/kotyky_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.open_studio",
+                "webapp": "https://studio.fstik.app/pack/kotyky_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.boost",
+                "cb": "boost:65f1c0ffee0000000000a1b2",
+                "go": "pack-boost"
+              },
+              {
+                "t": "callback.pack.btn.rename",
+                "cb": "rename_pack:65f1c0ffee0000000000a1b2",
+                "go": "pack-rename"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame",
+                "go": "pack-frame"
+              },
+              {
+                "t": "callback.pack.btn.search_gif",
+                "switch_inline_current": "",
+                "go": "inline-query"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.coedit",
+                "cb": "coedit:65f1c0ffee0000000000a1b2",
+                "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.hide",
+                "cb": "hide_pack:65f1c0ffee0000000000a1b2",
+                "go": "pack-hide"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:694"
+        }
+      },
+      {
+        "note": "Одразу після цього фото додається в пак — з тими ж відповідями, що й у sticker-add-photo (сам стікер і кнопки під ним). Бот тримає до 10 файлів 10 хв; для спільного демо-паку — лише перший."
+      },
+      {
+        "note": "«Зробити емодзі» — те саме, але пак емодзі: «Оля — емодзі»."
+      }
     ]
   },
   {
@@ -267,12 +401,7 @@
         "text": { "t": "sticker.add.error.queue_full" },
         "source": "handlers/sticker.js:386"
       } },
-      { "bot": {
-        "condition": "вибрано чужий пак, а власник прибрав людину з редакторів або обмежив права",
-        "reply_to": true,
-        "text": { "t": "coedit.no_access" },
-        "source": "handlers/sticker.js:519"
-      } },
+      { "note": "Вибрано чужий пак, а власник прибрав людину з редакторів: файл іде в її власний пак або бот питає «Куди додати?» — див. route-no-access." },
       { "bot": {
         "condition": "спільний демо-пак: не частіше одного файлу на хвилину",
         "reply_to": true,
@@ -671,20 +800,7 @@
     "chat": "private",
     "steps": [
       { "user": { "photo": "файл" } },
-      { "bot": {
-        "condition": "пак заповнений (120 стікерів / 200 емодзі)",
-        "reply_to": true,
-        "text": { "t": "sticker.add.error.stickers_too_much" },
-        "keyboard": [ [ { "t": "cmd.start.btn.new", "cb": "new_pack:null", "go": "pack-new-stickers" }, { "t": "cmd.start.commands.packs", "cb": "packs:null", "go": "packs-list" } ] ],
-        "source": "utils/add-sticker-text.js:119"
-      } },
-      { "bot": {
-        "condition": "пак видалили в Telegram",
-        "reply_to": true,
-        "text": { "t": "sticker.add.error.stickerset_invalid" },
-        "keyboard": [ [ { "t": "cmd.start.btn.new", "cb": "new_pack:null", "go": "pack-new-stickers" }, { "t": "cmd.start.commands.packs", "cb": "packs:null", "go": "packs-list" } ] ],
-        "source": "utils/add-sticker-text.js:119"
-      } },
+      { "note": "Заповнений пак і пак, видалений у Telegram, — не помилки, а інший шлях файлу: див. route-pack-full і route-pack-gone. Ці тексти лишились лише для груп." },
       { "bot": {
         "condition": "Telegram не підтвердив додавання",
         "reply_to": true,

@@ -337,6 +337,22 @@ callback:
       Grup ayarları güncellendi.
 sticker:
   add:
+    no_pack:
+      text: "<b>Bundan çıkartma yapalım mı?</b>"
+      btn_sticker: "Çıkartma oluştur"
+      btn_emoji: "İfade yap"
+    where:
+      text: "<b>Nereye ekleyelim?</b>"
+      moved: "<a href=\"${link}\">${title}</a> paketine ekliyorum."
+      gone: "<b>${title}</b> paketi artık Telegram'da yok."
+      no_access: "<b>${title}</b> paketine artık erişimin yok."
+    full:
+      text: "<a href=\"${link}\">${title}</a> paketi dolu."
+      btn_next: "“${title}” oluştur"
+    copy_offer:
+      text: "<b>${title}</b> paketinin tamamını kopyalayalım mı?"
+      btn: "Kopyala"
+    public_one: "Demo paket dakikada bir dosya alır: ilkini ekliyorum. Diğer ${count} dosyayı sonra gönder."
     rate_limit_wait: |
       ⏳ Telegram ${seconds} sn. beklemeni istiyor. Kendim ekleyeceğim — tekrar göndermene gerek yok.
     ok: |
@@ -366,10 +382,6 @@ sticker:
         ⚠️ Telegram eklemeyi onaylamadı — çıkartma zaten pakette olabilir. Dosyayı tekrar göndermeden önce paketi kontrol et.
       reply: |
         Bir çıkartmayı yanıtla.
-      no_selected_pack: |
-        <b>Önce çıkartmaların için bir paket</b>
-
-        Bir paket oluştur — bu dosyayı hemen içine eklerim.
       no_selected_group_pack: |
         <b>Grup paketi seçmedin</b>
 
@@ -447,24 +459,20 @@ userAbout:
   select_user: '🧑‍🎨 Kullanıcı seç'
 scenes:
   new_pack:
-    pack_type: |
-      <b>Ne tür bir paket oluşturuyoruz?</b>
-
-      <b>🖼 Çıkartmalar</b> — sohbetlerde kullanılan klasik çıkartmalar.
-      <b>✨ İfade</b> — metnin içinde kullanılan özel ifadeler. Bunları yalnızca Telegram Premium kullanıcıları gönderebilir.
-      <b>🎨 Uyarlanabilir ifade</b> — tek renkli: tek bir renkle çizilir ve metin rengine kendiliğinden uyum sağlar.
+    auto_title:
+      regular: "${name} — çıkartmalar"
+      custom_emoji: "${name} — ifadeler"
+    pack_type: "<b>Ne oluşturuyoruz?</b>"
     regular: '🖼 Çıkartmalar'
     custom_emoji: '✨ İfade'
-    custom_emoji_adaptive: '🎨 Uyarlanabilir ifade'
     pack_title: |
-      <b>Paket adı</b>
-
-      Bu adı herkes görecek. Kendin yaz veya aşağıdaki önerilerden birini seç.
-      <i>Paket bağlantısını bu addan oluşturacağım.</i>
+      <b>Pakete ne ad verelim?</b>
+      Bir ad yaz veya aşağıdan seç.
     pack_name: |
       <b>Paket bağlantısı</b>
 
       Yalnızca Latin harfleri, rakamlar ve <code>_</code>. Örneğin: t.me/addstickers/<u>Cikartmalarim</u>
+    ok_held: '✅ Paket oluşturuldu: <a href="${link}">${title}</a>'
     ok: |
       ✅ Paket oluşturuldu: <a href="${link}">${title}</a>
 

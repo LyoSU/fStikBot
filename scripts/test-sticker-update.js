@@ -204,6 +204,27 @@ const tgError = (description) => {
     assert.deepStrictEqual(ctx.replies, ['coedit.no_rights'])
   })
 
+  await test('inline pack: text captions a sticker added a moment ago', async () => {
+    const sticker = { _id: 's1', stickerSet: 'p', deleted: false, async save () { this.saved = true } }
+    const ctx = makeCtx({ previousSticker: { id: 's1', own: true, at: Date.now() }, byId: sticker })
+    ctx.session.userInfo.stickerSet.inline = true
+    ctx.message.text = 'funny cat'
+    await handler(ctx, async () => { throw new Error('next() must not be called') })
+    assert.strictEqual(sticker.emojis, 'funny cat')
+    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
+  })
+
+  await test('inline pack: text an hour later is a message, not a caption', async () => {
+    const sticker = { _id: 's1', stickerSet: 'p', deleted: false, async save () { this.saved = true } }
+    const ctx = makeCtx({ previousSticker: { id: 's1', own: true, at: Date.now() - 60 * 60 * 1000 }, byId: sticker })
+    ctx.session.userInfo.stickerSet.inline = true
+    ctx.message.text = 'hello'
+    let passedOn = false
+    await handler(ctx, async () => { passedOn = true })
+    assert.strictEqual(passedOn, true)
+    assert.strictEqual(sticker.saved, undefined)
+  })
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) process.exit(1)
   console.log('sticker-update test OK')
