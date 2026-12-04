@@ -3,6 +3,7 @@ const Markup = require('telegraf/markup')
 const I18n = require('telegraf-i18n')
 const metrics = require('../utils/metrics')
 const { replyAfterExit, clearKeyboard } = require('../utils/scene-exit')
+const { settleQuestion } = require('../utils/wizard-question')
 
 const { match } = I18n
 
@@ -61,13 +62,26 @@ for (const [id, ttl] of Object.entries(IDLE_TTL)) stage.scenes.get(id).ttl = ttl
 const nowSeconds = () => Math.floor(Date.now() / 1000)
 
 const leaveScene = async (ctx) => {
+  // A wizard's open question loses its buttons with the wizard.
+  await settleQuestion(ctx)
   ctx.session.scene = null
   await ctx.scene.leave()
 }
 
 // Modes that never show a reply keyboard: leaving them has nothing to clear.
-const INLINE_ONLY_SCENE = /^catalog/
+// The wizards ask with buttons under the question (utils/wizard-question.js);
+// the tool modes (/delete, /about, /clear, /round, /mosaic) keep a reply "Done".
+const INLINE_ONLY_SCENE = /^(catalog|newPack|packRename|packFrame|packDelete)/
 const NO_REPLY_KEYBOARD = /^(donate|broadcast|admin)/
+const hasReplyKeyboard = (id) => !!id && !INLINE_ONLY_SCENE.test(id) && !NO_REPLY_KEYBOARD.test(id)
+
+// A wizard's button whose step is over: the wizard ended (a restart, a
+// command, Cancel) or moved on to another step.
+const WIZARD_CALLBACK = /^wiz:/
+const staleButton = async (ctx) => {
+  await ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
+  return ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+}
 
 // A mode opened from a pack card returns to that card when cancelled.
 const PACK_OF_SCENE = {
@@ -86,11 +100,11 @@ const cardToReturnTo = (ctx) => {
 // The answer to "Cancel"/"Done": the pack card the mode came from, or a line
 // saying where the next file goes. Either way the mode's keyboard goes. There
 // used to be a bare "Cancelled".
-const backFromScene = async (ctx, packId, extra = {}) => {
+const backFromScene = async (ctx, packId, { keyboard = true, ...extra } = {}) => {
   if (packId) {
     const pack = await ctx.db.StickerSet.findById(packId).catch(() => null)
     if (pack && !pack.deleted) {
-      await clearKeyboard(ctx)
+      if (keyboard) await clearKeyboard(ctx)
       // Required here: handlers/pack-menu.js pulls in half the bot.
       const { sendPackMenu } = require('../handlers/pack-menu')
       return sendPackMenu(ctx, pack)
@@ -104,7 +118,7 @@ const backFromScene = async (ctx, packId, extra = {}) => {
 const leaveSilently = async (ctx) => {
   const id = ctx.scene.current?.id
   await leaveScene(ctx)
-  if (ctx.chat?.type === 'private' && id && !NO_REPLY_KEYBOARD.test(id)) await clearKeyboard(ctx)
+  if (ctx.chat?.type === 'private' && hasReplyKeyboard(id)) await clearKeyboard(ctx)
 }
 
 // Runs before telegraf reads the scene: its getter drops an expired scene
@@ -141,8 +155,9 @@ stage.use((ctx, next) => {
 
 const exitScene = async (ctx) => {
   const packId = cardToReturnTo(ctx)
+  const keyboard = hasReplyKeyboard(ctx.scene.current?.id)
   await leaveScene(ctx)
-  return backFromScene(ctx, packId)
+  return backFromScene(ctx, packId, { keyboard })
 }
 
 stage.hears(/^\/cancel(@\w+)?$/, exitScene)
@@ -156,13 +171,17 @@ stage.hears([match('scenes.btn.cancel'), match('scenes.btn.done')], async (ctx, 
   return exitScene(ctx)
 })
 
-// An inline "Done"/"Cancel" for inline-only scenes (the catalog flow).
+// An inline "Done"/"Cancel" for inline-only scenes (the wizards, the catalog
+// flow). Under a question of a mode that has already ended it does nothing.
 stage.action('scene:cancel', async (ctx) => {
+  if (!ctx.scene.current) return staleButton(ctx)
   await ctx.answerCbQuery().catch(() => {})
   const packId = cardToReturnTo(ctx)
+  const keyboard = hasReplyKeyboard(ctx.scene.current.id)
+  const asked = ctx.session.scene?.askId
   await leaveScene(ctx)
-  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
-  return backFromScene(ctx, packId)
+  if (ctx.callbackQuery.message?.message_id !== asked) await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  return backFromScene(ctx, packId, { keyboard })
 })
 
 // Any command abandons the running scene and is then handled as usual. This
@@ -191,7 +210,10 @@ const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|restore_sticker|donat
 // sets `scene.prompt = (ctx) => ({ text, extra })`), so the person sees what
 // is expected right now; the message itself is never passed on.
 stage.guard = async (ctx, next) => {
-  if (ctx.chat?.type !== 'private' || !ctx.scene?.current) return next()
+  if (ctx.chat?.type !== 'private') return next()
+  // The current step would have taken it.
+  if (WIZARD_CALLBACK.test(ctx.callbackQuery?.data || '')) return staleButton(ctx)
+  if (!ctx.scene?.current) return next()
 
   if (ctx.callbackQuery) {
     // A button from another message: the user moved on.
@@ -211,7 +233,7 @@ stage.guard = async (ctx, next) => {
   const prompt = typeof scene.prompt === 'function' ? await scene.prompt(ctx) : null
   if (prompt) return ctx.replyWithHTML(prompt.text, { ...replyTo, ...prompt.extra })
 
-  // The catalog flow is inline-only: a reply keyboard would outlive it.
+  // A wizard is inline-only: a reply keyboard would outlive it.
   const cancel = INLINE_ONLY_SCENE.test(scene.id)
     ? Markup.inlineKeyboard([[Markup.callbackButton(ctx.i18n.t('scenes.btn.cancel'), 'scene:cancel')]])
     : Markup.keyboard([[{ text: ctx.i18n.t('scenes.btn.cancel') }]]).resize()

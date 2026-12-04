@@ -476,6 +476,7 @@ scenes:
     done: "Done"
   unexpected: 'I''m waiting for something else right now — follow the step above, or tap "← Cancel".'
   expired: '⌛ ${command} mode turned off after a while without activity. To continue, send ${command} and try again.'
+  stale: "This button no longer works"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram is having trouble, the file wasn't added. Try again in a minute."

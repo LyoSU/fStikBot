@@ -2,9 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
-const I18n = require('telegraf-i18n')
 
-const { sendBanner } = require('../banners')
 const {
   escapeHTML,
   addSticker,
@@ -23,8 +21,7 @@ const log = require('../utils/logger').scope('pack-new')
 const metrics = require('../utils/metrics')
 const { syncBalance } = require('../utils/session-balance')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
-
-const { match } = I18n
+const { cancelButton, settleQuestion, ask } = require('../utils/wizard-question')
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -123,7 +120,7 @@ const uploadSourceSticker = async (ctx, sticker, onWait) => {
 // Telegram makes a call wait (the bot waits, the person does nothing), and
 // goes away when the step is done.
 const startWaitMessage = async (ctx) => {
-  const message = await ctx.replyWithHTML('⏳', { reply_markup: { remove_keyboard: true } })
+  const message = await ctx.replyWithHTML('⏳')
   const edit = (text) => ctx.telegram.editMessageText(message.chat.id, message.message_id, null, text).catch(() => {})
   return {
     onWait: (seconds) => edit(ctx.i18n.t('sticker.add.rate_limit_wait', { seconds })),
@@ -131,9 +128,6 @@ const startWaitMessage = async (ctx) => {
     done: () => ctx.telegram.deleteMessage(ctx.chat.id, message.message_id).catch(() => {})
   }
 }
-
-// Never red: red is kept for what can't be undone (deleting a pack).
-const cancelButton = (ctx) => ({ text: ctx.i18n.t('scenes.btn.cancel') })
 
 const buyCreditsKeyboard = (ctx) => Markup.inlineKeyboard([
   { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), 'donate:topup'), style: 'primary' }
@@ -143,12 +137,6 @@ const replyTo = (ctx) => ({
   reply_to_message_id: ctx.message?.message_id,
   allow_sending_without_reply: true
 })
-
-// A reply keyboard can only be removed by a message. The wizard's keyboard
-// goes with the "⏳" that every pack creation starts with (startWaitMessage);
-// before that point, the message that ends the wizard removes it itself.
-// There used to be a "👌" sent and deleted just for this.
-const removeKeyboard = { reply_markup: { remove_keyboard: true } }
 
 // Everything after the first slow call may run when the user has already moved
 // on (/cancel, another command or a new wizard replace session.scene), so the
@@ -167,6 +155,22 @@ const abandon = async (ctx, newPack) => {
 }
 
 const newPack = new Scene('newPack')
+
+// The type question; a typed answer gets it again (the guard asks
+// `scene.prompt`), a file is held for the pack.
+const typeQuestion = (ctx) => ({
+  text: ctx.i18n.t('scenes.new_pack.pack_type'),
+  extra: {
+    reply_markup: Markup.inlineKeyboard([
+      // One primary choice: most people make stickers.
+      [{ ...Markup.callbackButton(ctx.i18n.t('scenes.new_pack.regular'), 'wiz:type:regular'), style: 'primary' }],
+      [Markup.callbackButton(ctx.i18n.t('scenes.new_pack.custom_emoji'), 'wiz:type:custom_emoji')],
+      [cancelButton(ctx)]
+    ])
+  }
+})
+
+newPack.prompt = typeQuestion
 
 newPack.enter(async (ctx) => {
   if (!ctx.session.scene) ctx.session.scene = {}
@@ -196,38 +200,30 @@ newPack.enter(async (ctx) => {
   // Started from a /packs tab: the type is already chosen.
   if (ctx.session.scene.newPack.packType && !ctx.session.scene.copyPack) return ctx.scene.enter('newPackTitle')
 
-  await sendBanner(ctx, 'new-pack', ctx.i18n.t('scenes.new_pack.pack_type'), {
-    reply_markup: Markup.keyboard([
-      // One primary choice: most people make stickers.
-      [{ text: ctx.i18n.t('scenes.new_pack.regular'), style: 'primary' }],
-      [ctx.i18n.t('scenes.new_pack.custom_emoji')],
-      [cancelButton(ctx)]
-    ]).resize()
-  })
+  const { text, extra } = typeQuestion(ctx)
+  await ask(ctx, text, extra)
 })
 
-newPack.on('message', async (ctx) => {
-  if (!ctx.session.scene?.newPack) return ctx.scene.leave()
-  if (holdFile(ctx)) return
-  const { text } = ctx.message
-  const { newPack } = ctx.session.scene
+newPack.action(/^wiz:type:(regular|custom_emoji)$/, async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {})
+  const { newPack, copyPack } = ctx.session.scene || {}
+  if (!newPack) return ctx.scene.leave()
 
-  if (text === ctx.i18n.t('scenes.new_pack.custom_emoji')) {
+  if (ctx.match[1] === 'custom_emoji') {
     newPack.packType = 'custom_emoji'
     // A copy of an adaptive emoji pack stays adaptive.
-    newPack.fillColor = !!(ctx.session.scene.copyPack && newPack.fillColor)
-  } else if (text === ctx.i18n.t('scenes.new_pack.regular')) {
+    newPack.fillColor = !!(copyPack && newPack.fillColor)
+  } else {
     newPack.packType = 'regular'
     newPack.fillColor = false
-  } else {
-    return ctx.scene.reenter()
   }
 
-  const { copyPack } = ctx.session.scene
   if (copyPack && copyPack.sticker_type !== newPack.packType) return ctx.scene.enter('newPackCopyPay')
 
   return ctx.scene.enter('newPackTitle')
 })
+
+newPack.on('message', holdOrNext)
 
 const newPackCopyPay = new Scene('newPackCopyPay')
 
@@ -239,15 +235,18 @@ newPackCopyPay.enter(async (ctx) => {
     return ctx.replyWithHTML(text, { reply_markup: buyCreditsKeyboard(ctx) })
   }
 
-  await ctx.replyWithHTML(text, {
-    reply_markup: Markup.keyboard([
-      [{ text: ctx.i18n.t('scenes.copy.pay_btn'), style: 'primary' }],
+  await ask(ctx, text, {
+    reply_markup: Markup.inlineKeyboard([
+      [{ ...Markup.callbackButton(ctx.i18n.t('scenes.copy.pay_btn'), 'wiz:pay'), style: 'primary' }],
       [cancelButton(ctx)]
-    ]).resize()
+    ])
   })
 })
 
-newPackCopyPay.hears(match('scenes.copy.pay_btn'), (ctx) => ctx.scene.enter('newPackTitle'))
+newPackCopyPay.action('wiz:pay', async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {})
+  return ctx.scene.enter('newPackTitle')
+})
 
 const newPackTitle = new Scene('newPackTitle')
 
@@ -270,41 +269,54 @@ newPackTitle.enter(async (ctx) => {
     })
   }
 
-  const keyboard = suggestions.map((name) => [name])
-  if (!newPack.inline && !newPack.name) keyboard.push([ctx.i18n.t('scenes.new_pack.btn.custom_link')])
-  if (copyPack) keyboard.push([ctx.i18n.t('scenes.copy.btn.change_type')])
+  // A title can be longer than callback_data allows: the button carries its
+  // index, the titles stay with the wizard.
+  newPack.suggestions = suggestions
+  const keyboard = suggestions.map((name, index) => [Markup.callbackButton(name, `wiz:title:${index}`)])
+  if (!newPack.inline && !newPack.name) keyboard.push([Markup.callbackButton(ctx.i18n.t('scenes.new_pack.btn.custom_link'), 'wiz:link')])
+  if (copyPack) keyboard.push([Markup.callbackButton(ctx.i18n.t('scenes.copy.btn.change_type'), 'wiz:retype')])
   keyboard.push([cancelButton(ctx)])
 
-  await ctx.replyWithHTML(text, {
+  await ask(ctx, text, {
     disable_web_page_preview: true,
-    reply_markup: Markup.keyboard(keyboard).resize()
+    reply_markup: Markup.inlineKeyboard(keyboard)
   })
+})
+
+// A suggestion tapped or a title typed: cut to the limit, and said so on the
+// "ready" card (cutNote).
+const takeTitle = (ctx, title) => {
+  const { newPack } = ctx.session.scene
+  newPack.cut = countUncodeChars(title) > ctx.config.charTitleMax
+  newPack.title = newPack.cut ? substrUnicode(title, 0, ctx.config.charTitleMax) : title
+  return ctx.scene.enter('newPackConfirm')
+}
+
+newPackTitle.action(/^wiz:title:(\d+)$/, async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {})
+  const title = ctx.session.scene?.newPack?.suggestions?.[Number(ctx.match[1])]
+  if (!title) return
+  return takeTitle(ctx, title)
 })
 
 // The address is asked right away and the title after it: a "send the title
 // first, then I'll ask for the address" message used to sit in between.
-newPackTitle.hears(match('scenes.new_pack.btn.custom_link'), (ctx) => {
+newPackTitle.action('wiz:link', async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {})
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
   return ctx.scene.enter('newPackName')
 })
 
-newPackTitle.hears(match('scenes.copy.btn.change_type'), (ctx) => {
+newPackTitle.action('wiz:retype', async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {})
   const { newPack, copyPack } = ctx.session.scene || {}
   if (!copyPack) return ctx.scene.leave()
   return ctx.scene.enter('newPack', { copyPack, newPack: { fillColor: newPack?.fillColor }, chooseType: true })
 })
 
-newPackTitle.on('text', async (ctx) => {
+newPackTitle.on('text', (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
-  const { newPack } = ctx.session.scene
-
-  let title = ctx.message.text
-  // Cut to the limit, and said so on the "ready" card (cutNote).
-  newPack.cut = countUncodeChars(title) > ctx.config.charTitleMax
-  if (newPack.cut) title = substrUnicode(title, 0, ctx.config.charTitleMax)
-  newPack.title = title
-
-  return ctx.scene.enter('newPackConfirm')
+  return takeTitle(ctx, ctx.message.text)
 })
 
 newPackTitle.on('message', holdOrNext)
@@ -320,10 +332,10 @@ newPackName.enter((ctx) => {
   let text = ctx.i18n.t('scenes.new_pack.pack_name')
   if (error) text = ownName ? ctx.i18n.t(error) : `${ctx.i18n.t(error)}\n\n${text}`
 
-  return ctx.replyWithHTML(text, {
+  return ask(ctx, text, {
     ...replyTo(ctx),
     disable_web_page_preview: true,
-    reply_markup: Markup.keyboard([[cancelButton(ctx)]]).resize()
+    reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
   })
 })
 
@@ -574,14 +586,13 @@ const cutNote = (ctx, newPack) => newPack.cut
 // one opens its menu (pack_menu:<id>, edited in place). Not sent when files
 // are already waiting: the reply to the first of them says "Added to «X»"
 // with these buttons instead (handlers/sticker.js addSingle).
-const createdCard = (ctx, stickerSet, { copy, note, removeKeyboard: remove }) => {
+const createdCard = (ctx, stickerSet, { copy, note }) => {
   const key = copy ? 'scenes.copy.created' : 'scenes.new_pack.ok'
   let text = ctx.i18n.t(key, {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: packLink(stickerSet)
   }).trimEnd()
   if (note) text += '\n' + note
-  if (remove) return [text, removeKeyboard]
 
   const open = stickerSet.inline
     ? Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
@@ -599,6 +610,8 @@ const newPackConfirm = new Scene('newPackConfirm')
 
 newPackConfirm.enter(async (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
+  // The last question (title or address) is answered: its buttons go.
+  await settleQuestion(ctx)
   if (!ctx.session.userInfo) ctx.session.userInfo = await ctx.db.User.getData(ctx.from)
 
   const { copyPack, newPack } = ctx.session.scene
@@ -626,10 +639,9 @@ newPackConfirm.enter(async (ctx) => {
       ctx.session.userInfo.inlineStickerSet = existingInline
       ctx.session.userInfo.inlineType = 'packs'
 
-      // The text says how to use it; the message also takes the keyboard away.
       await ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.error.inline_exists', {
         title: escapeHTML(stripBotSuffix(existingInline.title))
-      }), removeKeyboard)
+      }))
 
       ctx.session.scene = {}
       return ctx.scene.leave()
@@ -652,9 +664,9 @@ newPackConfirm.enter(async (ctx) => {
   if (copyPack && copyPack.sticker_type !== packType) {
     charged = await chargeCopy(ctx)
     if (!charged) {
-      // Before any "⏳": this message takes the keyboard away. The text links
-      // to /donate, so the buy button isn't needed for this rare race.
-      await ctx.replyWithHTML(ctx.i18n.t('scenes.boost.error.not_enough_credits'), removeKeyboard)
+      // The text links to /donate, so the buy button isn't needed for this
+      // rare race.
+      await ctx.replyWithHTML(ctx.i18n.t('scenes.boost.error.not_enough_credits'))
       return abandon(ctx, newPack)
     }
   }
@@ -743,17 +755,11 @@ newPackConfirm.enter(async (ctx) => {
 
   // Files already waiting for this pack: their "Added to «X»" is the one
   // reply — "pack is ready" right before it was a second success in a row.
-  // An inline pack still gets the card: it takes the wizard's keyboard away.
+  // An inline pack always gets the card.
   const note = cutNote(ctx, newPack)
   const held = !copyPack && !inline && hasPending(ctx)
   if (!held) {
-    await ctx.replyWithHTML(...createdCard(ctx, userStickerSet, {
-      copy: !!copyPack,
-      note,
-      // An inline pack is made without a "⏳", which took the keyboard away for
-      // the rest; the one-tap pack (quick_pack) never showed one.
-      removeKeyboard: inline && isCurrent() && !newPack.quick
-    }))
+    await ctx.replyWithHTML(...createdCard(ctx, userStickerSet, { copy: !!copyPack, note }))
   }
 
   // The wizard is done — unless the user already moved on to something else.

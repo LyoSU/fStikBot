@@ -1,11 +1,10 @@
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
-const { match } = require('telegraf-i18n')
 const { escapeHTML } = require('../utils')
 const { humanizeTelegramError } = require('../utils/telegram-error')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
-const { clearKeyboard } = require('../utils/scene-exit')
+const { cancelButton, settleQuestion, ask, answerInPlace } = require('../utils/wizard-question')
 
 // If the pack we just deleted was the selected one, drop it — otherwise the
 // next sticker is uploaded into a set that no longer exists and the user only
@@ -38,16 +37,13 @@ const packOrder = async (ctx, id, name) => {
   }
 }
 
-// The confirm keyboard goes away, and the way on is the list of the packs
+// The question becomes the answer, and the way on is the list of the packs
 // that are left.
-const replyDeleted = async (ctx, text) => {
-  await clearKeyboard(ctx)
-  return ctx.replyWithHTML(text, {
-    reply_markup: Markup.inlineKeyboard([
-      [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')]
-    ])
-  })
-}
+const replyDeleted = (ctx, text) => answerInPlace(ctx, text, {
+  reply_markup: Markup.inlineKeyboard([
+    [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')]
+  ])
+})
 
 const packDelete = new Scene('packDelete')
 
@@ -72,20 +68,20 @@ packDelete.enter(async (ctx) => {
     }
   }
 
-  await ctx.replyWithHTML(ctx.i18n.t('scenes.delete_pack.enter', {
+  await ask(ctx, ctx.i18n.t('scenes.delete_pack.enter', {
     link: packLink(stickerSet),
     title: escapeHTML(stripBotSuffix(stickerSet.title))
   }), {
     disable_web_page_preview: true,
-    // The confirmation used to be typed by hand; the keyboard had only Cancel.
-    reply_markup: Markup.keyboard([
-      [{ text: ctx.i18n.t('scenes.delete_pack.confirm'), style: 'danger' }],
-      [{ text: ctx.i18n.t('scenes.btn.cancel') }]
-    ]).resize()
+    reply_markup: Markup.inlineKeyboard([
+      [{ ...Markup.callbackButton(ctx.i18n.t('scenes.delete_pack.confirm'), 'wiz:delete'), style: 'danger' }],
+      [cancelButton(ctx)]
+    ])
   })
 })
 
-packDelete.hears(match('scenes.delete_pack.confirm'), async (ctx) => {
+packDelete.action('wiz:delete', async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {})
   if (!ctx.session.scene?.data) return ctx.scene.leave()
 
   const { id, name, title } = ctx.session.scene.data
@@ -109,12 +105,10 @@ packDelete.hears(match('scenes.delete_pack.confirm'), async (ctx) => {
       return ctx.scene.leave()
     }
 
+    // The confirm button goes with the question; Cancel goes back to the card.
+    await settleQuestion(ctx)
     return ctx.replyWithHTML(humanizeTelegramError(ctx, error), {
-      reply_markup: Markup.keyboard([
-        [
-          { text: ctx.i18n.t('scenes.btn.cancel') }
-        ]
-      ]).resize()
+      reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
     })
   }
 

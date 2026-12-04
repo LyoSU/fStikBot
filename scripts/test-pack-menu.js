@@ -1,13 +1,13 @@
 // The owner's pack menu: a flat grid of at most five rows, every button in a
 // fixed place (boost stays, as "Boost ✓", once active), catalog behind one
-// button. Also the /frame button matcher with its "✓" mark.
+// button. Also the /frame buttons with the "✓" mark on the current shape.
 // Runs without a DB or Telegram: ctx is a stub.
 
 const assert = require('assert')
 
 process.env.STUDIO_URL = 'https://studio.example'
 const { buildPackMenu } = require('../handlers/pack-menu')
-const { frameOf } = require('../scenes/pack-frame')
+const { frameKeyboard } = require('../scenes/pack-frame')
 
 let passed = 0
 let failed = 0
@@ -102,11 +102,14 @@ test('hidden pack: restore and delete on separate rows', async () => {
   assert.ok(keyboard[2][0].callback_data.startsWith('delete_pack:'))
 })
 
-test('frame buttons match with and without the ✓ mark', () => {
+test('frame buttons: inline, the current shape marked, Cancel last', () => {
   const ctx = { i18n: { t: (key) => ({ 'scenes.frame.types.square': 'Square', 'scenes.frame.types.circle': 'Circle' })[key] || key } }
-  assert.strictEqual(frameOf(ctx, 'Square'), 'square')
-  assert.strictEqual(frameOf(ctx, '✓ Circle'), 'circle')
-  assert.strictEqual(frameOf(ctx, 'Triangle'), null)
+  const rows = frameKeyboard(ctx, 'circle').inline_keyboard
+  const buttons = rows.flat()
+  assert.strictEqual(buttons.find((b) => b.callback_data === 'wiz:frame:circle').text, '✓ Circle')
+  assert.strictEqual(buttons.find((b) => b.callback_data === 'wiz:frame:square').text, 'Square')
+  assert.strictEqual(buttons.filter((b) => b.text.startsWith('✓')).length, 1)
+  assert.deepStrictEqual(rows[rows.length - 1], [{ text: 'scenes.btn.cancel', callback_data: 'scene:cancel' }])
 })
 
 ;(async () => {
