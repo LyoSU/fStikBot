@@ -244,7 +244,7 @@ for (const lang of langs) {
   }
   const nav = groups.map(g => `<div class="nav-g">${esc(g.name)}</div>` + g.flows.map(f => `<a href="#${esc(f.id)}">${esc(f.title)}</a>`).join('')).join('')
   const otherLangs = langs.filter(l => l !== lang).map(l => `<a href="${l}.html">${l}</a>`).join(' ')
-  const page = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>fStikBot UI — ${lang}</title><style>${CSS}${Object.entries(bannerCache).map(([n, src]) => `.bn-${n}{background-image:url(${src})}`).join('')}</style></head><body>
+  const page = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>fStikBot UI — ${lang}</title><style>${CSS}${Object.entries(bannerCache).map(([n, src]) => `.msg .banner.bn-${n}{background-image:url(${src})}`).join('')}</style></head><body>
 <nav><div class="brand">fStikBot · ${lang} ${otherLangs ? `<span class="langs">${otherLangs}</span>` : ''}</div><label class="toggle"><input type="checkbox" id="kt"> ключі i18n</label>${nav}</nav>
 <main>${body}</main>
 <script>document.getElementById('kt').onchange=e=>document.body.classList.toggle('show-keys',e.target.checked)</script></body></html>`
