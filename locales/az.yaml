@@ -14,25 +14,24 @@ cmd:
       Salam, ${groupTitle}! Mən stiker və emoji yaradıram.
 
       Qrup paketinə stiker əlavə etmək üçün foto, video, GIF və ya stikerə cavab olaraq /ss yaz.
-    catalog: "<b>🔍 Stiker kataloqu</b>"
+    catalog: "<b>🗂 Stiker kataloqu</b>"
     commands:
       ss: '➕ Qrup paketinə əlavə et'
-      start: '📜 Menyu'
       packs: '📁 Paketlərim'
       new: '➕ Yeni paket'
-      catalog: '🌐 Kataloq'
+      catalog: "🗂 Kataloq"
       publish: '📤 Dərc et'
       original: "🔎 Stiker haqqında"
       round: '⭕ Dairəvi video'
       clear: '✂️ Fonu sil'
       lang: '🌐 Dil'
-      donate: '⭐ Dəstək ol'
+      donate: "⭐ Dəstək ol"
       add_to_group: '👥 Qrupa əlavə et'
       guide: '❓ Kömək'
+      delete: "🗑 Stikeri sil"
     btn:
       new: '➕ Yeni paket'
-      catalog: '🔍 Kataloq'
-      catalog_app: '📱 Android-ə yüklə'
+      catalog: "🗂 Kataloqu aç"
     hint: 'Foto, video, GIF və ya stiker göndər — onu <a href="${link}">${title}</a> paketinə əlavə edim.'
     hello: "Salam, ${name}!"
     add_to_group: "Məni qrupa əlavə et — orada fotoya /ss ilə cavab verəndə stiker hazır olur."
@@ -111,10 +110,10 @@ cmd:
     Tam siyasət: https://telegra.ph/fStikBot-privacy-08-15 · suallar — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 kredit = bir paket üçün Boost: şəkilçisiz, ad ${titleMaxBoost} simvola qədər, 35 saniyəyə qədər video, prioritet.
+    ⚡ 1 kredit = bir paket üçün Boost: ad “${titleSuffix}” olmadan və ${titleMaxBoost} simvola qədər, 35 saniyəyə qədər video, prioritet.
     <b>Balans:</b> ${balance}
   invoice_title: "⚡ Boost krediti: ${amount}"
-  description: "1 kredit = bir paket üçün Boost: şəkilçisiz, daha uzun ad, 35 saniyəyə qədər video, prioritet."
+  description: "1 kredit = bir paket üçün Boost: “ :: @fStikBot” olmadan daha uzun ad, 35 saniyəyə qədər video, prioritet."
   update: "✅ Kredit: +${amount}, balans: ${balance}"
   error:
     already_donated: "Bu ödəniş artıq hesablanıb."
@@ -130,12 +129,9 @@ coedit:
     <b>👥 Birgə redaktə</b> <a href="${link}">${title}</a>
 
     Aşağıdakı düymə ilə linki göndər: onu açan paketə qoşulur.
-
-    <b>Yeni üzvlər:</b> ${defaultRole}
-    <b>Üzvlər:</b> ${count}
   btn:
     send: '📤 Linki göndər'
-    reset: '🔁 Yeni link'
+    reset: "🔁 Yeni link"
     activity: '🧾 Fəaliyyət'
     default_role: '⚙️ Yenilər: ${role}'
     clear: '🧹 Hamını çıxar'
@@ -155,7 +151,7 @@ coedit:
 
     <b>Rol:</b> ${role}
     <b>Qoşulub:</b> ${date}
-    <b>Əməliyyatlar:</b> ${actions}
+    <b>30 gündə əməliyyatlar:</b> ${actions}
   clear_confirm: |
     Bütün üzvlər (${count}) <b>${title}</b> paketindən çıxarılsın? Link də dəyişdiriləcək.
   cleared: 'Hamı çıxarıldı və link dəyişdirildi.'
@@ -192,6 +188,7 @@ callback:
       hidden: Paket gizlədildi
       restored: "Paket geri qaytarıldı."
       boosted: "Boost artıq aktivdir"
+      catalog_min: "Kataloq — ${min} stikerdən, indi ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ Geri qaytar"
       use_pack: "📦 Paketi aç"
       boost: '⚡ Gücləndirmə'
-      frame: '🖼 Çərçivə'
+      frame: "🖼 Stiker forması"
       rename: '✏️ Adını dəyiş'
       coedit: '👥 Birgə redaktə'
       open_studio: '🎨 Studiyada aç'
       catalog_add: '🗂 Kataloqa əlavə et'
-      catalog_edit: '📝 Kataloqda redaktə'
-      catalog_delete: '🗑 Kataloqdan sil'
+      catalog_edit: "📝 Təsviri və dilləri dəyiş"
+      catalog_delete: "Kataloqdan çıxar"
       catalog_share: '🔗️️ Paylaş'
-      catalog_open: '📂 Kataloqda aç'
+      catalog_open: "🗂 Kataloqda aç"
       mosaic: '🧩 Mozaika'
       send_to_chat: "↪ Söhbətə göndər"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 Kataloq"
+      catalog: "🗂 Kataloqa"
       manage: "⚙️ İdarə et"
+      catalog_on: "🗂 Kataloqda ✓"
+      catalog_return: "↩️ Kataloqa qaytar"
     error:
       restore: |
         Paketi bərpa etmək mümkün deyil.
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "hamı"
           admins: "yalnız adminlər"
+    catalog_header: "<a href=\"${link}\">${title}</a> · kataloqda"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · kataloqdan çıxarıldı"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "Stiker tapılmadı."
   group_settings:
     title: "Qrup paketinə kim stiker əlavə edə və silə bilər:"
+    admin_only: "Hüquqları yalnız adminlər dəyişə bilər."
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "<a href=\"${link}\">${title}</a> paketinə əlavə edirəm."
       gone: "<b>${title}</b> paketi artıq Telegram-da yoxdur."
       no_access: "<b>${title}</b> paketinə artıq girişin yoxdur."
+      btn_more: "Digər paketlər"
     full:
       text: "<a href=\"${link}\">${title}</a> paketi doludur."
       btn_next: "“${title}” yarat"
@@ -294,6 +297,7 @@ sticker:
       too_big: "Video çox böyükdür: 15 MB və 65 saniyəyə qədər."
       queue_full: "⏳ Növbə doludur. Bunların bitməsini gözlə, sonra qalanını göndər."
       invalid_file: "Bu faylı emal etmək alınmadı. Başqasını yoxla."
+      have_already_emoji: "Artıq paketdədir. Emoji göndər — dəyişərəm."
     album_progress: "⏳ Əlavə edirəm: ${current}/${total}"
     album_done: '✅ ${total} fayldan ${added} ədədi <a href="${link}">${title}</a> paketinə əlavə olundu'
     album_converting: "⏳ Daha ${count} video emal olunur — hazır olanda cavab verəcəm."
@@ -395,10 +399,11 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (stiker: ${count})"
     source: "🔁 <a href=\"${link}\">${title}</a> paketindən kopyalanıb"
     author: "👤 Müəllif: ${mention}"
-    other_packs: "🎨 Müəllifin digər paketləri: ${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">Müəllifin</a> digər paketləri: ${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> paketinə Boost tətbiq edilsin?
+      Ad “${titleSuffix}” olmadan və ${titleMaxBoost} simvola qədər, 35 saniyəyə qədər video, prioritet.
 
       <b>Qiymət:</b> 1 kredit
       <b>Balans:</b> ${balance}
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 Dillər"
       btn_description: "✏️ Təsvir"
       btn_done: "Hazırdır"
-      btn_open: "Aç ↗"
       done: "✅ «${title}» kataloqdadır"
       saved: "✅ Saxlanıldı"
     unpublish:
-      success: "Paket kataloqdan götürüldü."
+      returned: "Paket yenidən kataloqdadır"
   delete_pack:
     enter: "⚠️ <a href=\"${link}\">${title}</a> həmişəlik silinsin?"
     confirm: Bəli, sil
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>Seçilmiş çərçivə növü:</b> ${type}
   photoClear:
-    enter: |
-      Foto göndər — fonsuz PNG alacaqsan.
-      <i>Fotoların üçün model:</i>
-    model:
-      ordinary: Standart — insan fotoları üçün
-      general: Ümumi — istənilən foto üçün
-      anime: Anime — anime şəkilləri üçün
-      birefnet_general: BirefNet — istənilən foto üçün
+    enter: "✂️ Foto göndər — fonu silərəm."
     error_timeout: "Vaxtında emal etmək alınmadı. Yenidən cəhd et."
     error_queue_disabled: |
       Bu funksiya müvəqqəti olaraq əlçatan deyil. Bir az sonra yenidən cəhd et.
     not_image: 'Foto və ya fayl kimi şəkil göndər (PNG, JPEG, WebP).'
+    retry: "↻ Başqa variant"
   videoRound:
     enter: "⭕ Video göndər — dairəvi video mesaj düzəldərəm."
     not_video: |
