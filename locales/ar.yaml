@@ -14,25 +14,24 @@ cmd:
       مرحبًا ${groupTitle}! أنا أصنع الملصقات والرموز التعبيرية.
 
       لإضافة ملصق إلى حزمة المجموعة، استخدم /ss بالرد على صورة أو مقطع فيديو أو صورة متحركة أو ملصق.
-    catalog: "<b>🔍 كتالوج الملصقات</b>"
+    catalog: "<b>🗂 كتالوج الملصقات</b>"
     commands:
       ss: '➕ إضافة إلى حزمة المجموعة'
-      start: '📜 القائمة'
       packs: '📁 حزمي'
       new: '➕ حزمة جديدة'
-      catalog: '🌐 الكتالوج'
+      catalog: "🗂 الكتالوج"
       publish: '📤 نشر'
       original: "🔎 عن الملصق"
       round: '⭕ فيديو دائري'
       clear: '✂️ إزالة الخلفية'
       lang: '🌐 اللغة'
-      donate: '⭐ دعم البوت'
+      donate: "⚡ Boost"
       add_to_group: '👥 إضافة إلى مجموعة'
       guide: '❓ المساعدة'
+      delete: "🗑 حذف ملصق"
     btn:
       new: '➕ حزمة جديدة'
-      catalog: '🔍 الكتالوج'
-      catalog_app: '📱 تنزيل للأندرويد'
+      catalog: "🗂 فتح الكتالوج"
     hint: 'أرسل صورة أو مقطع فيديو أو صورة متحركة أو ملصقًا — وسأضيفه إلى <a href="${link}">${title}</a>.'
     hello: "مرحبًا ${name}!"
     add_to_group: "أضفني إلى مجموعة — هناك يُصنع الملصق بالرد على صورة بالأمر /ss."
@@ -111,10 +110,10 @@ cmd:
     السياسة الكاملة: https://telegra.ph/fStikBot-privacy-08-15 · للأسئلة — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 رصيد = Boost لحزمة واحدة: بلا لاحقة، عنوان حتى ${titleMaxBoost} حرفًا، فيديو حتى 35 ث، أولوية.
+    ⚡ 1 رصيد = Boost لحزمة واحدة: عنوان بلا «${titleSuffix}» وحتى ${titleMaxBoost} حرفًا، فيديو حتى 35 ث، أولوية.
     <b>الرصيد:</b> ${balance}
   invoice_title: "⚡ رصيد Boost: ${amount}"
-  description: "1 رصيد = Boost لحزمة واحدة: بلا لاحقة، عنوان أطول، فيديو حتى 35 ث، أولوية."
+  description: "1 رصيد = Boost لحزمة واحدة: عنوان أطول بلا « :: @fStikBot»، فيديو حتى 35 ث، أولوية."
   update: "✅ الرصيد: +${amount}، المجموع: ${balance}"
   error:
     already_donated: "تم احتساب هذه الدفعة بالفعل."
@@ -127,15 +126,12 @@ donate:
 coedit:
   link_dead: رابط الحزمة هذا لم يعد يعمل.
   info: |
-    <b>👥 التحرير المشترك</b> <a href="${link}">${title}</a>
+    <b>👥 الوصول المشترك</b> <a href="${link}">${title}</a>
 
     أرسل الرابط بالزر أدناه: كل من يفتحه ينضم إلى الحزمة.
-
-    <b>المتعاونون الجدد:</b> ${defaultRole}
-    <b>المتعاونون:</b> ${count}
   btn:
     send: '📤 مشاركة الرابط'
-    reset: '🔁 رابط جديد'
+    reset: "🔁 رابط جديد"
     activity: '🧾 سجل النشاط'
     default_role: '⚙️ الجدد: ${role}'
     clear: '🧹 إزالة الجميع'
@@ -155,7 +151,7 @@ coedit:
 
     <b>الدور:</b> ${role}
     <b>الانضمام:</b> ${date}
-    <b>الإجراءات:</b> ${actions}
+    <b>الإجراءات خلال 30 يومًا:</b> ${actions}
   clear_confirm: |
     هل تريد إزالة جميع المتعاونين (${count}) من <b>${title}</b>؟ سيتم استبدال الرابط أيضًا.
   cleared: 'تمت إزالة جميع المتعاونين واستُبدل الرابط.'
@@ -192,6 +188,7 @@ callback:
       hidden: تم إخفاء الحزمة
       restored: "تم استرجاع الحزمة."
       boosted: "Boost مفعّل بالفعل"
+      catalog_min: "الحد الأدنى للكتالوج: ${min} ملصقات، الآن: ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ استرجاع"
       use_pack: "📦 افتح الحزمة"
       boost: '⚡ Boost'
-      frame: '🖼 الإطار'
+      frame: "🖼 شكل الملصقات"
       rename: '✏️ إعادة تسمية'
       coedit: '👥 تحرير مشترك'
       open_studio: '🎨 فتح في الاستوديو'
       catalog_add: '🗂 إضافة للكتالوج'
-      catalog_edit: '📝 تعديل في الكتالوج'
-      catalog_delete: '🗑 إزالة من الكتالوج'
+      catalog_edit: "📝 تعديل الوصف واللغات"
+      catalog_delete: "إزالة من الكتالوج"
       catalog_share: '🔗️️ مشاركة'
-      catalog_open: '📂 فتح في الكتالوج'
+      catalog_open: "🗂 فتح في الكتالوج"
       mosaic: '🧩 فسيفساء'
       send_to_chat: "↪ أرسل إلى محادثة"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 الكتالوج"
+      catalog: "🗂 إضافة للكتالوج"
       manage: "⚙️ إدارة"
+      catalog_on: "🗂 في الكتالوج ✓"
+      catalog_return: "↩️ إعادة إلى الكتالوج"
     error:
       restore: |
         تعذّرت استعادة الحزمة.
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "الجميع"
           admins: "المشرفون فقط"
+    catalog_header: "<a href=\"${link}\">${title}</a> · في الكتالوج"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · أُزيلت من الكتالوج"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "لم يتم العثور على الملصق."
   group_settings:
     title: "من يمكنه إضافة الملصقات وحذفها في حزمة المجموعة:"
+    admin_only: "يمكن للمشرفين فقط تغيير الصلاحيات."
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "أضيفه إلى <a href=\"${link}\">${title}</a>."
       gone: "الحزمة <b>${title}</b> لم تعد موجودة في Telegram."
       no_access: "لم يعد لديك وصول إلى <b>${title}</b>."
+      btn_more: "حزم أخرى"
     full:
       text: "الحزمة <a href=\"${link}\">${title}</a> ممتلئة."
       btn_next: "إنشاء «${title}»"
@@ -294,6 +297,7 @@ sticker:
       too_big: "الفيديو كبير جدًا: الحد 15 ميغابايت و65 ثانية."
       queue_full: "⏳ قائمة الانتظار ممتلئة. انتظر حتى تنتهي هذه الملفات، ثم أرسل الباقي."
       invalid_file: "تعذّرت معالجة هذا الملف. جرّب ملفًا آخر."
+      have_already_emoji: "موجود بالفعل في الحزمة. أرسل رمزًا تعبيريًا وسأغيّره."
     album_progress: "⏳ جارٍ الإضافة: ${current}/${total}"
     album_done: '✅ تمت إضافة ${added} من ${total} إلى <a href="${link}">${title}</a>'
     album_converting: "⏳ ما زال ${count} فيديو قيد المعالجة — سأرد عندما تجهز."
@@ -399,6 +403,7 @@ scenes:
   boost:
     sure: |
       ترقية <a href="${link}">${title}</a> عبر Boost؟
+      عنوان بلا «${titleSuffix}» وحتى ${titleMaxBoost} حرفًا، فيديو حتى 35 ث، أولوية.
 
       <b>السعر:</b> 1 رصيد
       <b>الرصيد:</b> ${balance}
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 اللغات"
       btn_description: "✏️ الوصف"
       btn_done: "تم"
-      btn_open: "فتح ↗"
       done: "✅ «${title}» في الكتالوج"
       saved: "✅ تم الحفظ"
     unpublish:
-      success: "تمت إزالة الحزمة من الكتالوج."
+      returned: "الحزمة في الكتالوج مجددًا"
   delete_pack:
     enter: "⚠️ حذف <a href=\"${link}\">${title}</a> نهائيًا؟"
     confirm: نعم، احذف
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>نوع الإطار المختار:</b> ${type}
   photoClear:
-    enter: |
-      أرسل صورة — ستحصل على PNG بدون خلفية.
-      <i>النموذج لصورك:</i>
-    model:
-      ordinary: قياسي — لصور الأشخاص
-      general: عام — لجميع الصور
-      anime: أنمي — لصور الأنمي
-      birefnet_general: BirefNet — لجميع الصور
+    enter: "✂️ أرسل صورة — سأزيل الخلفية."
     error_timeout: "تعذّرت المعالجة في الوقت المحدد. حاول مجددًا."
     error_queue_disabled: |
       هذه الميزة غير متاحة مؤقتًا. حاول لاحقًا.
     not_image: 'أرسل صورة أو صورة كملف (PNG، JPEG، WebP).'
+    retry: "↻ خيار آخر"
   videoRound:
     enter: "⭕ أرسل فيديو — سأحوّله إلى رسالة فيديو دائرية."
     not_video: |

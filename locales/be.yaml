@@ -14,25 +14,24 @@ cmd:
       Прывітанне, ${groupTitle}! Я ствараю стыкеры і эмодзі.
 
       Каб дадаць стыкер у набор суполкі, выкарыстай /ss у адказ на фота, відэа, анімацыю ці стыкер.
-    catalog: "<b>🔍 Каталог стыкераў</b>"
+    catalog: "<b>🗂 Каталог стыкераў</b>"
     commands:
       ss: '➕ Дадаць у набор суполкі'
-      start: '📜 Меню'
       packs: '📁 Мае наборы'
       new: '➕ Новы набор'
-      catalog: '🌐 Каталог'
+      catalog: "🗂 Каталог"
       publish: '📤 Апублікаваць'
       original: "🔎 Пра стыкер"
       round: '⭕ Відэапаведамленне'
       clear: '✂️ Выдаліць фон'
       lang: '🌐 Мова'
-      donate: '⭐ Падтрымаць'
+      donate: "⚡ Буст"
       add_to_group: '👥 Дадаць у суполку'
       guide: '❓ Дапамога'
+      delete: "🗑 Выдаліць стыкер"
     btn:
       new: '➕ Новы набор'
-      catalog: '🔍 Каталог'
-      catalog_app: '📱 Спампаваць для Android'
+      catalog: "🗂 Адкрыць каталог"
     hint: 'Дашлі фота, відэа, анімацыю або стыкер — дадам у <a href="${link}">${title}</a>.'
     hello: "Прывітанне, ${name}!"
     add_to_group: "Дадай мяне ў суполку — там стыкер робіцца камандай /ss у адказ на фота."
@@ -111,10 +110,10 @@ cmd:
     Поўная палітыка: https://telegra.ph/fStikBot-privacy-08-15 · пытанні — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 крэдыт = буст аднаго набору: без суфікса, назва да ${titleMaxBoost} сімвалаў, відэа да 35 с, прыярытэт.
+    ⚡ 1 крэдыт = буст аднаго набору: назва без «${titleSuffix}» і да ${titleMaxBoost} сімвалаў, відэа да 35 с, прыярытэт.
     <b>Баланс:</b> ${balance}
   invoice_title: "⚡ Крэдыты на буст: ${amount}"
-  description: "1 крэдыт = буст аднаго набору: без суфікса, даўжэйшая назва, відэа да 35 с, прыярытэт."
+  description: "1 крэдыт = буст аднаго набору: назва без « :: @fStikBot» і даўжэйшая, відэа да 35 с, прыярытэт."
   update: "✅ Крэдыты: +${amount}, баланс: ${balance}"
   error:
     already_donated: "Гэты плацеж ужо залічаны."
@@ -130,12 +129,9 @@ coedit:
     <b>👥 Супольнае рэдагаванне</b> <a href="${link}">${title}</a>
 
     Дашлі спасылку кнопкай ніжэй: хто яе адкрые, далучыцца да набору.
-
-    <b>Новыя ўдзельнікі:</b> ${defaultRole}
-    <b>Удзельнікаў:</b> ${count}
   btn:
     send: '📤 Даслаць спасылку'
-    reset: '🔁 Новая спасылка'
+    reset: "🔁 Новая спасылка"
     activity: '🧾 Актыўнасць'
     default_role: '⚙️ Новыя: ${role}'
     clear: '🧹 Выдаліць усіх'
@@ -155,7 +151,7 @@ coedit:
 
     <b>Роля:</b> ${role}
     <b>Далучэнне:</b> ${date}
-    <b>Дзеянняў:</b> ${actions}
+    <b>Дзеянняў за 30 дзён:</b> ${actions}
   clear_confirm: |
     Выдаліць усіх удзельнікаў (${count}) з <b>${title}</b>? Спасылка таксама будзе заменена.
   cleared: 'Усіх удзельнікаў выдалена, а спасылку заменена.'
@@ -192,6 +188,7 @@ callback:
       hidden: Набор схаваны
       restored: "Набор вернуты."
       boosted: "Буст ужо дзейнічае"
+      catalog_min: "Каталог — ад ${min} стыкераў, зараз ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ Вярнуць"
       use_pack: "📦 Адкрыць набор"
       boost: '⚡ Буст'
-      frame: '🖼 Форма'
+      frame: "🖼 Форма стыкераў"
       rename: '✏️ Змяніць назву'
       coedit: '👥 Супольны доступ'
       open_studio: '🎨 Адкрыць у Студыі'
       catalog_add: '🗂 Дадаць у каталог'
-      catalog_edit: '📝 Рэдагаваць у каталогу'
-      catalog_delete: '🗑 Выдаліць з каталога'
+      catalog_edit: "📝 Змяніць апісанне і мовы"
+      catalog_delete: "Прыбраць з каталога"
       catalog_share: '🔗 Абагуліць'
-      catalog_open: '📂 Адкрыць у каталогу'
+      catalog_open: "🗂 Адкрыць у каталогу"
       mosaic: '🧩 Мазаіка'
       send_to_chat: "↪ Даслаць у чат"
       boost_on: "⚡ Буст ✓"
-      catalog: "🗂 Каталог"
+      catalog: "🗂 У каталог"
       manage: "⚙️ Кіраваць"
+      catalog_on: "🗂 У каталогу ✓"
+      catalog_return: "↩️ Вярнуць у каталог"
     error:
       restore: |
         Немагчыма аднавіць набор.
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "усе"
           admins: "толькі кіраўнікі"
+    catalog_header: "<a href=\"${link}\">${title}</a> · у каталогу"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · прыбраны з каталога"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "Стыкер не знойдзены."
   group_settings:
     title: "Хто можа дадаваць і выдаляць стыкеры ў наборы суполкі:"
+    admin_only: "Змяняць правы могуць толькі адміністратары."
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "Дадаю ў <a href=\"${link}\">${title}</a>."
       gone: "Набору <b>${title}</b> больш няма ў Telegram."
       no_access: "Да набору <b>${title}</b> больш няма доступу."
+      btn_more: "Іншыя наборы"
     full:
       text: "Набор <a href=\"${link}\">${title}</a> запоўнены."
       btn_next: "Стварыць «${title}»"
@@ -294,6 +297,7 @@ sticker:
       too_big: "Відэа завялікае: да 15 МБ і 65 с."
       queue_full: "⏳ Чарга запоўненая. Дачакайся гэтых і дашлі астатнія."
       invalid_file: "Не атрымалася апрацаваць гэты файл. Паспрабуй іншы."
+      have_already_emoji: "Ужо ёсць у наборы. Дашлі эмодзі — зменю."
     album_progress: "⏳ Дадаю: ${current}/${total}"
     album_done: '✅ Дададзена ${added} з ${total} у <a href="${link}">${title}</a>'
     album_converting: "⏳ Яшчэ ${count} відэа ў апрацоўцы — адкажу, калі будуць гатовыя."
@@ -399,6 +403,7 @@ scenes:
   boost:
     sure: |
       Бустнуць <a href="${link}">${title}</a>?
+      Назва без «${titleSuffix}» і да ${titleMaxBoost} сімвалаў, відэа да 35 с, прыярытэт.
 
       <b>Кошт:</b> 1 крэдыт
       <b>Баланс:</b> ${balance}
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 Мовы"
       btn_description: "✏️ Апісанне"
       btn_done: "Гатова"
-      btn_open: "Адкрыць ↗"
       done: "✅ «${title}» у каталогу"
       saved: "✅ Захавана"
     unpublish:
-      success: "Набор прыбраны з каталога."
+      returned: "Набор зноў у каталогу"
   delete_pack:
     enter: "⚠️ Выдаліць <a href=\"${link}\">${title}</a> назаўсёды?"
     confirm: Так, выдаліць
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>Выбрана форма стыкера:</b> ${type}
   photoClear:
-    enter: |
-      Дашлі фота — атрымаеш PNG без фону.
-      <i>Мадэль для тваіх фота:</i>
-    model:
-      ordinary: Звычайная — для фота з людзьмі
-      general: Агульная — для любых фота
-      anime: Анімэ — для анімэ-выяў
-      birefnet_general: BirefNet — для любых фота
+    enter: "✂️ Дашлі фота — прыбяру фон."
     error_timeout: "Не атрымалася апрацаваць своечасова. Паспрабуй яшчэ раз."
     error_queue_disabled: |
       Гэтая функцыя часова недаступная. Паспрабуй пазней.
     not_image: 'Дашлі фота або выяву файлам (PNG, JPEG, WebP).'
+    retry: "↻ Іншы варыянт"
   videoRound:
     enter: "⭕ Дашлі відэа — зраблю кружок."
     not_video: |

@@ -14,25 +14,24 @@ cmd:
       你好，${groupTitle}！我可以制作贴纸和表情。
 
       若要将贴纸添加到群组贴纸包，请回复照片、视频、GIF 或贴纸并发送 /ss。
-    catalog: "<b>🔍 贴纸目录</b>"
+    catalog: "<b>🗂 贴纸目录</b>"
     commands:
       ss: '➕ 添加到群组贴纸包'
-      start: '📜 菜单'
       packs: '📁 我的贴纸包'
       new: '➕ 新建贴纸包'
-      catalog: '🌐 目录'
+      catalog: "🗂 目录"
       publish: '📤 发布'
       original: "🔎 贴纸详情"
       round: '⭕ 圆形视频'
       clear: '✂️ 去除背景'
       lang: '🌐 语言'
-      donate: '⭐ 支持'
+      donate: "⚡ Boost"
       add_to_group: '👥 添加到群组'
       guide: '❓ 帮助'
+      delete: "🗑 删除贴纸"
     btn:
       new: '➕ 新建贴纸包'
-      catalog: '🔍 目录'
-      catalog_app: '📱 下载 Android 应用'
+      catalog: "🗂 打开目录"
     hint: '发送照片、视频、GIF 或贴纸，我会把它添加到 <a href="${link}">${title}</a>。'
     hello: "你好，${name}！"
     add_to_group: "把我加入群组：在群里用 /ss 回复照片即可制作贴纸。"
@@ -111,10 +110,10 @@ cmd:
     完整政策：https://telegra.ph/fStikBot-privacy-08-15 · 有问题请找 @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 积分 = 为一个贴纸包开启 Boost：无后缀，标题最长 ${titleMaxBoost} 个字符，视频最长 35 秒，优先处理。
+    ⚡ 1 积分 = 为一个贴纸包开启 Boost：标题不带“${titleSuffix}”，最长 ${titleMaxBoost} 个字符，视频最长 35 秒，优先处理。
     <b>余额：</b>${balance}
   invoice_title: "⚡ Boost 积分：${amount}"
-  description: "1 积分 = 为一个贴纸包开启 Boost：无后缀，更长的标题，视频最长 35 秒，优先处理。"
+  description: "1 积分 = 为一个贴纸包开启 Boost：标题更长且不带“ :: @fStikBot”，视频最长 35 秒，优先处理。"
   update: "✅ 积分：+${amount}，余额：${balance}"
   error:
     already_donated: "这笔付款已到账。"
@@ -127,15 +126,12 @@ donate:
 coedit:
   link_dead: 此贴纸包链接已失效。
   info: |
-    <b>👥 协作</b> <a href="${link}">${title}</a>
+    <b>👥 共享权限</b> <a href="${link}">${title}</a>
 
     用下方按钮发送链接：打开链接的人会加入贴纸包。
-
-    <b>新成员：</b>${defaultRole}
-    <b>成员：</b>${count}
   btn:
     send: '📤 发送链接'
-    reset: '🔁 重置链接'
+    reset: "🔁 新链接"
     activity: '🧾 动态'
     default_role: '⚙️ 新成员：${role}'
     clear: '🧹 移除所有人'
@@ -155,7 +151,7 @@ coedit:
 
     <b>角色：</b>${role}
     <b>加入时间：</b>${date}
-    <b>操作次数：</b>${actions}
+    <b>近 30 天操作次数：</b>${actions}
   clear_confirm: |
     要将所有成员（${count}）移出 <b>${title}</b> 吗？链接也会同时重置。
   cleared: '已移除所有成员，链接也已重置。'
@@ -192,6 +188,7 @@ callback:
       hidden: 贴纸包已隐藏
       restored: "贴纸包已找回。"
       boosted: "Boost 已开启"
+      catalog_min: "目录要求至少 ${min} 张贴纸，当前 ${count} 张"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ 找回"
       use_pack: "📦 打开贴纸包"
       boost: '⚡ Boost'
-      frame: '🖼 形状'
+      frame: "🖼 贴纸形状"
       rename: '✏️ 重命名'
       coedit: '👥 协作'
       open_studio: '🎨 在工作室中打开'
       catalog_add: '🗂 发布到目录'
-      catalog_edit: '📝 在目录中编辑'
-      catalog_delete: '🗑 从目录中移除'
+      catalog_edit: "📝 修改描述和语言"
+      catalog_delete: "从目录中移除"
       catalog_share: '🔗️️ 分享'
-      catalog_open: '📂 在目录中打开'
+      catalog_open: "🗂 在目录中打开"
       mosaic: '🧩 拼图'
       send_to_chat: "↪ 发送到聊天"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 目录"
+      catalog: "🗂 发布到目录"
       manage: "⚙️ 管理"
+      catalog_on: "🗂 已在目录中 ✓"
+      catalog_return: "↩️ 重新加入目录"
     error:
       restore: |
         无法恢复该贴纸包。
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "所有人"
           admins: "仅管理员"
+    catalog_header: "<a href=\"${link}\">${title}</a> · 已在目录中"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · 已从目录中移除"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "未找到贴纸。"
   group_settings:
     title: "谁可以在群组贴纸包中添加和删除贴纸："
+    admin_only: "只有管理员可以更改权限。"
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "正在添加到 <a href=\"${link}\">${title}</a>。"
       gone: "贴纸包 <b>${title}</b> 在 Telegram 中已不存在。"
       no_access: "你已无法访问 <b>${title}</b>。"
+      btn_more: "其他贴纸包"
     full:
       text: "<a href=\"${link}\">${title}</a> 已满。"
       btn_next: "创建「${title}」"
@@ -294,6 +297,7 @@ sticker:
       too_big: "视频太大：最大 15 MB、65 秒。"
       queue_full: "⏳ 队列已满。等这些处理完，再发送剩下的。"
       invalid_file: "无法处理这个文件，请换一个试试。"
+      have_already_emoji: "贴纸包里已经有了。发送表情，我来修改。"
     album_progress: "⏳ 正在添加：${current}/${total}"
     album_done: '✅ 已将 ${added}/${total} 个添加到 <a href="${link}">${title}</a>'
     album_converting: "⏳ 还有 ${count} 个视频正在处理，完成后我会回复。"
@@ -399,6 +403,7 @@ scenes:
   boost:
     sure: |
       要为 <a href="${link}">${title}</a> 开启 Boost 吗？
+      标题不带“${titleSuffix}”，最长 ${titleMaxBoost} 个字符，视频最长 35 秒，优先处理。
 
       <b>价格：</b>1 积分
       <b>余额：</b>${balance}
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 语言"
       btn_description: "✏️ 描述"
       btn_done: "完成"
-      btn_open: "打开 ↗"
       done: "✅ “${title}”已加入目录"
       saved: "✅ 已保存"
     unpublish:
-      success: "贴纸包已从目录中移除。"
+      returned: "贴纸包已重新加入目录"
   delete_pack:
     enter: "⚠️ 要永久删除 <a href=\"${link}\">${title}</a> 吗？"
     confirm: 是的，删除
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>已选择贴纸形状：</b>${type}
   photoClear:
-    enter: |
-      发送照片，即可获得去除背景的 PNG。
-      <i>适用于你照片的模型：</i>
-    model:
-      ordinary: 标准 — 适合人物照片
-      general: 通用 — 适合各类照片
-      anime: 动漫 — 适合动漫插画
-      birefnet_general: BiRefNet — 适合各类照片
+    enter: "✂️ 发送照片，我来去除背景。"
     error_timeout: "未能及时处理完成，请重试。"
     error_queue_disabled: |
       此功能暂时不可用，请稍后再试。
     not_image: '请发送照片，或以文件形式发送图片（PNG、JPEG、WebP）。'
+    retry: "↻ 换一种效果"
   videoRound:
     enter: "⭕ 发送视频，我来做成圆形视频消息。"
     not_video: |

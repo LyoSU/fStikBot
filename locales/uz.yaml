@@ -14,25 +14,24 @@ cmd:
       Salom, ${groupTitle}! Men stikerlar va emoji yarataman.
 
       Guruh toʻplamiga stiker qoʻshish uchun rasm, video, GIF yoki stikerga javoban /ss yuboring.
-    catalog: "<b>🔍 Stikerlar katalogi</b>"
+    catalog: "<b>🗂 Stikerlar katalogi</b>"
     commands:
       ss: '➕ Guruh toʻplamiga qoʻshish'
-      start: '📜 Menyu'
       packs: '📁 Toʻplamlarim'
       new: '➕ Yangi toʻplam'
-      catalog: '🌐 Katalog'
+      catalog: "🗂 Katalog"
       publish: '📤 Eʼlon qilish'
       original: "🔎 Stiker haqida"
       round: '⭕ Dumaloq video'
       clear: '✂️ Fonni tozalash'
       lang: '🌐 Til'
-      donate: '⭐ Qoʻllab-quvvatlash'
+      donate: "⚡ Boost"
       add_to_group: '👥 Guruhga qoʻshish'
       guide: '❓ Yordam'
+      delete: "🗑 Stikerni oʻchirish"
     btn:
       new: '➕ Yangi toʻplam'
-      catalog: '🔍 Katalog'
-      catalog_app: '📱 Androidga yuklash'
+      catalog: "🗂 Katalogni ochish"
     hint: 'Rasm, video, GIF yoki stiker yuboring — uni <a href="${link}">${title}</a> toʻplamiga qoʻshaman.'
     hello: "Salom, ${name}!"
     add_to_group: "Meni guruhga qoʻshing — u yerda rasmga /ss deb javob bersangiz, stiker tayyor boʻladi."
@@ -111,10 +110,10 @@ cmd:
     Toʻliq siyosat: https://telegra.ph/fStikBot-privacy-08-15 · savollar — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 kredit = bitta toʻplam uchun Boost: qoʻshimchasiz, nom ${titleMaxBoost} belgigacha, video 35 s gacha, ustuvorlik.
+    ⚡ 1 kredit = bitta toʻplam uchun Boost: nom “${titleSuffix}”siz va ${titleMaxBoost} belgigacha, video 35 s gacha, ustuvorlik.
     <b>Balans:</b> ${balance}
   invoice_title: "⚡ Boost uchun kreditlar: ${amount}"
-  description: "1 kredit = bitta toʻplam uchun Boost: qoʻshimchasiz, uzunroq nom, video 35 s gacha, ustuvorlik."
+  description: "1 kredit = bitta toʻplam uchun Boost: “ :: @fStikBot”siz uzunroq nom, video 35 s gacha, ustuvorlik."
   update: "✅ Kreditlar: +${amount}, balans: ${balance}"
   error:
     already_donated: "Bu toʻlov allaqachon hisoblangan."
@@ -130,12 +129,9 @@ coedit:
     <b>👥 Birgalikda tahrirlash</b> <a href="${link}">${title}</a>
 
     Quyidagi tugma orqali havolani yuboring: uni ochgan kishi toʻplamga qoʻshiladi.
-
-    <b>Yangi aʼzolar:</b> ${defaultRole}
-    <b>Aʼzolar:</b> ${count}
   btn:
     send: '📤 Havolani yuborish'
-    reset: '🔁 Yangi havola'
+    reset: "🔁 Yangi havola"
     activity: '🧾 Faoliyat'
     default_role: '⚙️ Yangilar: ${role}'
     clear: '🧹 Hammani chiqarish'
@@ -155,7 +151,7 @@ coedit:
 
     <b>Rol:</b> ${role}
     <b>Qoʻshilgan sana:</b> ${date}
-    <b>Amallar:</b> ${actions}
+    <b>30 kundagi amallar:</b> ${actions}
   clear_confirm: |
     Barcha aʼzolar (${count}) <b>${title}</b> toʻplamidan chiqarilsinmi? Havola ham almashtiriladi.
   cleared: 'Hamma chiqarildi va havola almashtirildi.'
@@ -192,6 +188,7 @@ callback:
       hidden: Toʻplam yashirildi
       restored: "Toʻplam qaytarildi."
       boosted: "Boost allaqachon yoqilgan"
+      catalog_min: "Katalog — ${min} ta stikerdan, hozir ${count} ta"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ Qaytarish"
       use_pack: "📦 Toʻplamni ochish"
       boost: '⚡ Boost'
-      frame: '🖼 Shakl'
+      frame: "🖼 Stiker shakli"
       rename: '✏️ Qayta nomlash'
       coedit: '👥 Birgalikda tahrirlash'
       open_studio: '🎨 Studiyada ochish'
       catalog_add: '🗂 Katalogga qoʻshish'
-      catalog_edit: '📝 Katalogda tahrirlash'
-      catalog_delete: '🗑 Katalogdan oʻchirish'
+      catalog_edit: "📝 Tavsif va tillarni oʻzgartirish"
+      catalog_delete: "Katalogdan olib tashlash"
       catalog_share: '🔗️️ Ulashish'
-      catalog_open: '📂 Katalogda ochish'
+      catalog_open: "🗂 Katalogda ochish"
       mosaic: '🧩 Mozaika'
       send_to_chat: "↪ Chatga yuborish"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 Katalog"
+      catalog: "🗂 Katalogga"
       manage: "⚙️ Boshqarish"
+      catalog_on: "🗂 Katalogda ✓"
+      catalog_return: "↩️ Katalogga qaytarish"
     error:
       restore: |
         Toʻplamni tiklab boʻlmadi.
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "hamma"
           admins: "faqat adminlar"
+    catalog_header: "<a href=\"${link}\">${title}</a> · katalogda"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · katalogdan olib tashlandi"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "Stiker topilmadi."
   group_settings:
     title: "Guruh toʻplamiga kim stiker qoʻsha va oʻchira oladi:"
+    admin_only: "Huquqlarni faqat adminlar oʻzgartira oladi."
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "<a href=\"${link}\">${title}</a> toʻplamiga qoʻshyapman."
       gone: "<b>${title}</b> toʻplami endi Telegram'da yoʻq."
       no_access: "<b>${title}</b> toʻplamiga endi ruxsating yoʻq."
+      btn_more: "Boshqa toʻplamlar"
     full:
       text: "<a href=\"${link}\">${title}</a> toʻplami toʻldi."
       btn_next: "“${title}” yaratish"
@@ -294,6 +297,7 @@ sticker:
       too_big: "Video juda katta: 15 MB va 65 s gacha."
       queue_full: "⏳ Navbat toʻldi. Bular tugashini kuting, keyin qolganini yuboring."
       invalid_file: "Bu faylni qayta ishlab boʻlmadi. Boshqasini sinab koʻring."
+      have_already_emoji: "Toʻplamda allaqachon bor. Emoji yuboring — oʻzgartiraman."
     album_progress: "⏳ Qoʻshilmoqda: ${current}/${total}"
     album_done: '✅ ${total} tadan ${added} tasi <a href="${link}">${title}</a> toʻplamiga qoʻshildi'
     album_converting: "⏳ Yana ${count} ta video qayta ishlanmoqda — tayyor boʻlganda javob beraman."
@@ -399,6 +403,7 @@ scenes:
   boost:
     sure: |
       <a href="${link}">${title}</a> uchun boost yoqilsinmi?
+      Nom “${titleSuffix}”siz va ${titleMaxBoost} belgigacha, video 35 s gacha, ustuvorlik.
 
       <b>Narxi:</b> 1 kredit
       <b>Balans:</b> ${balance}
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 Tillar"
       btn_description: "✏️ Tavsif"
       btn_done: "Tayyor"
-      btn_open: "Ochish ↗"
       done: "✅ «${title}» katalogda"
       saved: "✅ Saqlandi"
     unpublish:
-      success: "Toʻplam katalogdan olib tashlandi."
+      returned: "Toʻplam yana katalogda"
   delete_pack:
     enter: "⚠️ <a href=\"${link}\">${title}</a> butunlay oʻchirilsinmi?"
     confirm: Ha, oʻchirilsin
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>Tanlangan stiker shakli:</b> ${type}
   photoClear:
-    enter: |
-      Rasm yuboring — fonsiz PNG olasiz.
-      <i>Rasmlaringiz uchun model:</i>
-    model:
-      ordinary: Oddiy — odamlar tasvirlangan rasmlar uchun
-      general: Umumiy — istalgan rasmlar uchun
-      anime: Anime — anime rasmlar uchun
-      birefnet_general: BirefNet — istalgan rasmlar uchun
+    enter: "✂️ Rasm yuboring — fonini olib tashlayman."
     error_timeout: "Oʻz vaqtida qayta ishlab boʻlmadi. Qayta urinib koʻring."
     error_queue_disabled: |
       Bu funksiya vaqtincha ishlamayapti. Keyinroq urinib koʻring.
     not_image: 'Rasm yuboring yoki fayl sifatida yuboring (PNG, JPEG, WebP).'
+    retry: "↻ Boshqa variant"
   videoRound:
     enter: "⭕ Video yuboring — dumaloq videoxabar yasayman."
     not_video: |

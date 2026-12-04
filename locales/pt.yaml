@@ -14,25 +14,24 @@ cmd:
       Olá, ${groupTitle}! Eu crio stickers e emojis.
 
       Para adicionar um sticker ao pacote do grupo, use /ss em resposta a uma foto, vídeo, GIF ou sticker.
-    catalog: "<b>🔍 Catálogo de stickers</b>"
+    catalog: "<b>🗂 Catálogo de stickers</b>"
     commands:
       ss: '➕ Adicionar ao pacote do grupo'
-      start: '📜 Menu'
       packs: '📁 Meus pacotes'
       new: '➕ Novo pacote'
-      catalog: '🌐 Catálogo'
+      catalog: "🗂 Catálogo"
       publish: '📤 Publicar'
       original: "🔎 Sobre um sticker"
       round: '⭕ Vídeo redondo'
       clear: '✂️ Remover fundo'
       lang: '🌐 Idioma'
-      donate: '⭐ Apoiar'
+      donate: "⚡ Boost"
       add_to_group: '👥 Adicionar ao grupo'
       guide: '❓ Ajuda'
+      delete: "🗑 Apagar um sticker"
     btn:
       new: '➕ Novo pacote'
-      catalog: '🔍 Catálogo'
-      catalog_app: '📱 Baixar no Android'
+      catalog: "🗂 Abrir catálogo"
     hint: 'Envie uma foto, vídeo, GIF ou sticker — eu adiciono em <a href="${link}">${title}</a>.'
     hello: "Olá, ${name}!"
     add_to_group: "Adicione-me a um grupo — lá, responda /ss a uma foto para fazer um sticker."
@@ -111,10 +110,10 @@ cmd:
     Política completa: https://telegra.ph/fStikBot-privacy-08-15 · dúvidas — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 crédito = Boost para um pacote: sem sufixo, título com até ${titleMaxBoost} caracteres, vídeos de até 35 s, prioridade.
+    ⚡ 1 crédito = Boost para um pacote: título sem “${titleSuffix}” e com até ${titleMaxBoost} caracteres, vídeos de até 35 s, prioridade.
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Créditos de Boost: ${amount}"
-  description: "1 crédito = Boost para um pacote: sem sufixo, título mais longo, vídeos de até 35 s, prioridade."
+  description: "1 crédito = Boost para um pacote: título mais longo sem “ :: @fStikBot”, vídeos de até 35 s, prioridade."
   update: "✅ Créditos: +${amount}, saldo: ${balance}"
   error:
     already_donated: "Este pagamento já foi creditado."
@@ -130,12 +129,9 @@ coedit:
     <b>👥 Acesso compartilhado</b> <a href="${link}">${title}</a>
 
     Envie o link com o botão abaixo: quem abrir entra no pacote.
-
-    <b>Novos membros:</b> ${defaultRole}
-    <b>Membros:</b> ${count}
   btn:
     send: '📤 Enviar link'
-    reset: '🔁 Novo link'
+    reset: "🔁 Novo link"
     activity: '🧾 Atividade'
     default_role: '⚙️ Novos: ${role}'
     clear: '🧹 Remover todos'
@@ -155,7 +151,7 @@ coedit:
 
     <b>Função:</b> ${role}
     <b>Entrada:</b> ${date}
-    <b>Ações:</b> ${actions}
+    <b>Ações em 30 dias:</b> ${actions}
   clear_confirm: |
     Remover todos os membros (${count}) de <b>${title}</b>? O link também será substituído.
   cleared: 'Todos foram removidos e o link foi substituído.'
@@ -192,6 +188,7 @@ callback:
       hidden: Pacote ocultado
       restored: "O pacote está de volta."
       boosted: "O Boost já está ativo"
+      catalog_min: "O catálogo aceita pacotes a partir de ${min} stickers, este tem ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ Trazer de volta"
       use_pack: "📦 Abrir pacote"
       boost: '⚡ Boost'
-      frame: '🖼 Formato'
+      frame: "🖼 Formato dos stickers"
       rename: '✏️ Renomear'
       coedit: '👥 Colaboração'
       open_studio: '🎨 Abrir no Studio'
       catalog_add: '🗂 Adicionar ao catálogo'
-      catalog_edit: '📝 Editar no catálogo'
-      catalog_delete: '🗑 Remover do catálogo'
+      catalog_edit: "📝 Editar descrição e idiomas"
+      catalog_delete: "Remover do catálogo"
       catalog_share: '🔗️️ Compartilhar'
-      catalog_open: '📂 Ver no catálogo'
+      catalog_open: "🗂 Abrir no catálogo"
       mosaic: '🧩 Mosaico'
       send_to_chat: "↪ Enviar para um chat"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 Catálogo"
+      catalog: "🗂 Pôr no catálogo"
       manage: "⚙️ Gerenciar"
+      catalog_on: "🗂 No catálogo ✓"
+      catalog_return: "↩️ Voltar ao catálogo"
     error:
       restore: |
         Não é possível restaurar o pacote.
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "todos"
           admins: "só admins"
+    catalog_header: "<a href=\"${link}\">${title}</a> · no catálogo"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · removido do catálogo"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "Sticker não encontrado."
   group_settings:
     title: "Quem pode adicionar e apagar stickers no pacote do grupo:"
+    admin_only: "Só administradores podem alterar essas permissões."
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "Adicionando a <a href=\"${link}\">${title}</a>."
       gone: "O pacote <b>${title}</b> não existe mais no Telegram."
       no_access: "Você não tem mais acesso a <b>${title}</b>."
+      btn_more: "Outros pacotes"
     full:
       text: "<a href=\"${link}\">${title}</a> está cheio."
       btn_next: "Criar “${title}”"
@@ -294,6 +297,7 @@ sticker:
       too_big: "O vídeo é grande demais: até 15 MB e 65 s."
       queue_full: "⏳ A fila está cheia. Espere estes terminarem e envie o resto."
       invalid_file: "Não foi possível processar este arquivo. Tente outro."
+      have_already_emoji: "Já está no pacote. Envie um emoji e eu troco."
     album_progress: "⏳ Adicionando: ${current}/${total}"
     album_done: '✅ Adicionados ${added} de ${total} a <a href="${link}">${title}</a>'
     album_converting: "⏳ Mais ${count} vídeos em processamento — respondo quando estiverem prontos."
@@ -399,6 +403,7 @@ scenes:
   boost:
     sure: |
       Ativar Boost em <a href="${link}">${title}</a>?
+      Título sem “${titleSuffix}” e com até ${titleMaxBoost} caracteres, vídeos de até 35 s, prioridade.
 
       <b>Preço:</b> 1 crédito
       <b>Saldo:</b> ${balance}
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 Idiomas"
       btn_description: "✏️ Descrição"
       btn_done: "Pronto"
-      btn_open: "Abrir ↗"
       done: "✅ “${title}” está no catálogo"
       saved: "✅ Salvo"
     unpublish:
-      success: "Pacote removido do catálogo."
+      returned: "O pacote voltou ao catálogo"
   delete_pack:
     enter: "⚠️ Excluir <a href=\"${link}\">${title}</a> para sempre?"
     confirm: Sim, apagar
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>Formato escolhido:</b> ${type}
   photoClear:
-    enter: |
-      Envie uma foto — você recebe um PNG sem fundo.
-      <i>Modelo para suas fotos:</i>
-    model:
-      ordinary: Padrão — para fotos de pessoas
-      general: Geral — para qualquer foto
-      anime: Anime — para imagens de anime
-      birefnet_general: BiRefNet — para qualquer foto
+    enter: "✂️ Envie uma foto — eu removo o fundo."
     error_timeout: "Não deu para processar a tempo. Tente de novo."
     error_queue_disabled: |
       Este recurso está temporariamente indisponível. Tente mais tarde.
     not_image: 'Envie uma foto ou uma imagem como arquivo (PNG, JPEG, WebP).'
+    retry: "↻ Outra variante"
   videoRound:
     enter: "⭕ Envie um vídeo — eu faço uma mensagem de vídeo redonda."
     not_video: |

@@ -14,25 +14,24 @@ cmd:
       Halo ${groupTitle}! Aku bisa buat stiker dan emoji.
 
       Untuk menambahkan stiker ke paket grup, balas foto, video, GIF, atau stiker dengan /ss.
-    catalog: "<b>🔍 Katalog stiker</b>"
+    catalog: "<b>🗂 Katalog stiker</b>"
     commands:
       ss: '➕ Tambah ke paket grup'
-      start: '📜 Menu'
       packs: '📁 Paketku'
       new: '➕ Paket baru'
-      catalog: '🌐 Katalog'
+      catalog: "🗂 Katalog"
       publish: '📤 Publikasikan'
       original: "🔎 Tentang stiker"
       round: '⭕ Video bulat'
       clear: '✂️ Hapus latar'
       lang: '🌐 Bahasa'
-      donate: '⭐ Dukung'
+      donate: "⚡ Boost"
       add_to_group: '👥 Tambah ke grup'
       guide: '❓ Bantuan'
+      delete: "🗑 Hapus stiker"
     btn:
       new: '➕ Paket baru'
-      catalog: '🔍 Katalog'
-      catalog_app: '📱 Unduh Android'
+      catalog: "🗂 Buka katalog"
     hint: 'Kirim foto, video, GIF, atau stiker — akan kutambahkan ke <a href="${link}">${title}</a>.'
     hello: "Halo ${name}!"
     add_to_group: "Tambahkan aku ke grup — di sana, balas foto dengan /ss untuk membuat stiker."
@@ -111,10 +110,10 @@ cmd:
     Kebijakan lengkap: https://telegra.ph/fStikBot-privacy-08-15 · pertanyaan — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 kredit = boost untuk satu paket: tanpa akhiran, judul hingga ${titleMaxBoost} karakter, video hingga 35 dtk, prioritas.
+    ⚡ 1 kredit = boost untuk satu paket: judul tanpa “${titleSuffix}” dan hingga ${titleMaxBoost} karakter, video hingga 35 dtk, prioritas.
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Kredit boost: ${amount}"
-  description: "1 kredit = boost untuk satu paket: tanpa akhiran, judul lebih panjang, video hingga 35 dtk, prioritas."
+  description: "1 kredit = boost untuk satu paket: judul lebih panjang tanpa “ :: @fStikBot”, video hingga 35 dtk, prioritas."
   update: "✅ Kredit: +${amount}, saldo: ${balance}"
   error:
     already_donated: "Pembayaran ini sudah dikreditkan."
@@ -127,15 +126,12 @@ donate:
 coedit:
   link_dead: Tautan paket ini sudah tidak berfungsi.
   info: |
-    <b>👥 Edit bersama</b> <a href="${link}">${title}</a>
+    <b>👥 Akses bersama</b> <a href="${link}">${title}</a>
 
     Kirim tautan lewat tombol di bawah: siapa pun yang membukanya akan bergabung ke paket.
-
-    <b>Anggota baru:</b> ${defaultRole}
-    <b>Anggota:</b> ${count}
   btn:
     send: '📤 Kirim tautan'
-    reset: '🔁 Tautan baru'
+    reset: "🔁 Tautan baru"
     activity: '🧾 Aktivitas'
     default_role: '⚙️ Baru: ${role}'
     clear: '🧹 Keluarkan semua'
@@ -155,7 +151,7 @@ coedit:
 
     <b>Peran:</b> ${role}
     <b>Bergabung:</b> ${date}
-    <b>Aksi:</b> ${actions}
+    <b>Aksi dalam 30 hari:</b> ${actions}
   clear_confirm: |
     Keluarkan semua anggota (${count}) dari <b>${title}</b>? Tautannya juga akan diganti.
   cleared: 'Semua anggota sudah dikeluarkan, dan tautannya diganti.'
@@ -192,6 +188,7 @@ callback:
       hidden: Paket disembunyikan
       restored: "Paket sudah kembali."
       boosted: "Boost sudah aktif"
+      catalog_min: "Katalog mulai dari ${min} stiker, sekarang ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ Kembalikan"
       use_pack: "📦 Buka paket"
       boost: '⚡ Boost'
-      frame: '🖼 Bingkai'
+      frame: "🖼 Bentuk stiker"
       rename: '✏️ Ubah nama'
       coedit: '👥 Edit bersama'
       open_studio: '🎨 Buka di Studio'
       catalog_add: '🗂 Tambah ke katalog'
-      catalog_edit: '📝 Edit di katalog'
-      catalog_delete: '🗑 Hapus dari katalog'
+      catalog_edit: "📝 Ubah deskripsi dan bahasa"
+      catalog_delete: "Hapus dari katalog"
       catalog_share: '🔗️️ Bagi'
-      catalog_open: '📂 Buka di katalog'
+      catalog_open: "🗂 Buka di katalog"
       mosaic: '🧩 Mosaik'
       send_to_chat: "↪ Kirim ke chat"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 Katalog"
+      catalog: "🗂 Tambah ke katalog"
       manage: "⚙️ Kelola"
+      catalog_on: "🗂 Di katalog ✓"
+      catalog_return: "↩️ Kembalikan ke katalog"
     error:
       restore: |
         Paket tidak bisa dipulihkan.
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "semua orang"
           admins: "hanya admin"
+    catalog_header: "<a href=\"${link}\">${title}</a> · di katalog"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · dihapus dari katalog"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "Stiker tidak ditemukan."
   group_settings:
     title: "Siapa yang bisa menambah dan menghapus stiker di paket grup:"
+    admin_only: "Hanya admin yang bisa mengubah hak akses."
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "Menambahkan ke <a href=\"${link}\">${title}</a>."
       gone: "Paket <b>${title}</b> sudah tidak ada di Telegram."
       no_access: "Kamu tidak lagi punya akses ke <b>${title}</b>."
+      btn_more: "Paket lain"
     full:
       text: "<a href=\"${link}\">${title}</a> sudah penuh."
       btn_next: "Buat “${title}”"
@@ -294,6 +297,7 @@ sticker:
       too_big: "Videonya terlalu besar: maks. 15 MB dan 65 dtk."
       queue_full: "⏳ Antrean penuh. Tunggu yang ini selesai, lalu kirim sisanya."
       invalid_file: "File ini tidak bisa diproses. Coba file lain."
+      have_already_emoji: "Sudah ada di paket. Kirim emoji — akan kuganti."
     album_progress: "⏳ Menambahkan: ${current}/${total}"
     album_done: '✅ ${added} dari ${total} ditambahkan ke <a href="${link}">${title}</a>'
     album_converting: "⏳ ${count} video lagi sedang diproses — akan kubalas setelah siap."
@@ -399,6 +403,7 @@ scenes:
   boost:
     sure: |
       Boost <a href="${link}">${title}</a>?
+      Judul tanpa “${titleSuffix}” dan hingga ${titleMaxBoost} karakter, video hingga 35 dtk, prioritas.
 
       <b>Harga:</b> 1 kredit
       <b>Saldo:</b> ${balance}
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 Bahasa"
       btn_description: "✏️ Deskripsi"
       btn_done: "Selesai"
-      btn_open: "Buka ↗"
       done: "✅ “${title}” ada di katalog"
       saved: "✅ Tersimpan"
     unpublish:
-      success: "Paket dihapus dari katalog."
+      returned: "Paket kembali ada di katalog"
   delete_pack:
     enter: "⚠️ Hapus <a href=\"${link}\">${title}</a> selamanya?"
     confirm: Ya, hapus
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>Jenis bingkai dipilih:</b> ${type}
   photoClear:
-    enter: |
-      Kirim foto — kamu akan dapat PNG tanpa latar belakang.
-      <i>Model untuk fotomu:</i>
-    model:
-      ordinary: Standar — untuk foto orang
-      general: Umum — untuk foto apa pun
-      anime: Anime — untuk gambar anime
-      birefnet_general: BirefNet — untuk foto apa pun
+    enter: "✂️ Kirim foto — akan kuhapus latarnya."
     error_timeout: "Tidak sempat diproses tepat waktu. Coba lagi."
     error_queue_disabled: |
       Fitur ini sementara tidak tersedia. Coba lagi nanti.
     not_image: 'Kirim foto atau gambar sebagai berkas (PNG, JPEG, WebP).'
+    retry: "↻ Varian lain"
   videoRound:
     enter: "⭕ Kirim video — aku buatkan pesan video bulat."
     not_video: |
