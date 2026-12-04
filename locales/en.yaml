@@ -111,10 +111,10 @@ cmd:
     Full policy: https://telegra.ph/fStikBot-privacy-08-15 · questions — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 credit = a boost for one pack: no suffix, title up to ${titleMaxBoost} characters, videos up to 35 s, priority.
+    ⚡ 1 credit = a boost for one pack: title without “${titleSuffix}” and up to ${titleMaxBoost} characters, videos up to 35 s, priority.
     <b>Balance:</b> ${balance}
   invoice_title: "⚡ Boost credits: ${amount}"
-  description: "1 credit = a boost for one pack: no suffix, a longer title, videos up to 35 s, priority."
+  description: "1 credit = a boost for one pack: a longer title without “ :: @fStikBot”, videos up to 35 s, priority."
   update: "✅ Credits: +${amount}, balance: ${balance}"
   error:
     already_donated: "This payment is already credited."
@@ -192,6 +192,7 @@ callback:
       hidden: Pack hidden
       restored: "Pack is back."
       boosted: "Boost is on"
+      catalog_min: "The catalog takes packs from ${min} stickers, this one has ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +208,22 @@ callback:
       restore: "↩️ Bring back"
       use_pack: "📦 Open pack"
       boost: '⚡ Boost'
-      frame: '🖼 Shape'
+      frame: "🖼 Sticker shape"
       rename: '✏️ Rename'
       coedit: '👥 Collaborate'
       open_studio: '🎨 Open in Studio'
       catalog_add: '🗂 Add to catalog'
-      catalog_edit: '📝 Edit in catalog'
-      catalog_delete: '🗑 Remove from catalog'
+      catalog_edit: "📝 Edit description and languages"
+      catalog_delete: "Remove from catalog"
       catalog_share: '🔗️️ Share'
       catalog_open: '📂 Open in catalog'
       mosaic: '🧩 Mosaic'
       send_to_chat: "↪ Send to a chat"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 Catalog"
+      catalog: "🗂 Add to catalog"
       manage: "⚙️ Manage"
+      catalog_on: "🗂 In catalog ✓"
+      catalog_return: "↩️ Back to catalog"
     error:
       restore: |
         Couldn't restore the pack.
@@ -233,6 +236,8 @@ callback:
         rights:
           all: "everyone"
           admins: "admins only"
+    catalog_header: "<a href=\"${link}\">${title}</a> · in the catalog"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · removed from the catalog"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -399,6 +404,7 @@ scenes:
   boost:
     sure: |
       Boost <a href="${link}">${title}</a>?
+      Title without “${titleSuffix}” and up to ${titleMaxBoost} characters, videos up to 35 s, priority.
 
       <b>Price:</b> 1 credit
       <b>Balance:</b> ${balance}
@@ -431,11 +437,10 @@ scenes:
       btn_languages: "🌐 Languages"
       btn_description: "✏️ Description"
       btn_done: "Done"
-      btn_open: "Open ↗"
       done: "✅ “${title}” is in the catalog"
       saved: "✅ Saved"
     unpublish:
-      success: "Pack removed from the catalog."
+      returned: "The pack is back in the catalog"
   delete_pack:
     enter: "⚠️ Delete <a href=\"${link}\">${title}</a> forever?"
     confirm: Yes, delete

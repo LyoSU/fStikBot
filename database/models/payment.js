@@ -35,6 +35,13 @@ const paymentsSchema = mongoose.Schema({
   },
   // While `refunding`: the status the payment had before (utils/star-refund.js).
   refundFrom: String,
+  // The pack whose boost screen the purchase started from: the receipt offers
+  // a boost for it (handlers/donate.js). On the Payment, not in the session,
+  // so a second boost screen opened meanwhile can't swap the target.
+  packId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'StickerSet'
+  },
   // 'studio' for a purchase started in Studio, which asks for its invoice link
   // through `invoice` (utils/studio-invoices.js); absent for one from the chat.
   source: {

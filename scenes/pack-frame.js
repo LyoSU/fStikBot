@@ -1,6 +1,7 @@
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
 const coedit = require('../utils/coedit')
+const { buildPackMenu } = require('../handlers/pack-menu')
 
 // The selected pack can belong to somebody else (a co-edit link, /public).
 // Pack-wide settings need the "settings" right: the owner and editors.
@@ -88,7 +89,25 @@ packFrame.hears((text, ctx) => frameOf(ctx, text), async (ctx) => {
   const selected = ctx.session.userInfo.stickerSet
   if (selected && String(selected._id) === String(stickerSet._id)) selected.frameType = type
 
+  const fromCard = !!ctx.scene.state?.packId
   await ctx.scene.leave()
+
+  if ((updateResulet.ok || updateResulet.acknowledged) && fromCard) {
+    // Opened from the pack's card: back to it, as a rename does.
+    stickerSet.frameType = type
+    const { text, extra } = await buildPackMenu(ctx, stickerSet, {
+      notice: ctx.i18n.t('scenes.frame.selected', { type: frameLabel(ctx, type) }).trim()
+    })
+    // One message does both: sent with the reply keyboard removed, then given
+    // the card's buttons.
+    const message = await ctx.replyWithHTML(text, {
+      disable_web_page_preview: true,
+      reply_markup: { remove_keyboard: true }
+    })
+    await ctx.telegram.editMessageReplyMarkup(message.chat.id, message.message_id, null, extra.reply_markup)
+      .catch(() => {})
+    return message
+  }
 
   if (updateResulet.ok || updateResulet.acknowledged) {
     await ctx.replyWithHTML(ctx.i18n.t('scenes.frame.selected', {

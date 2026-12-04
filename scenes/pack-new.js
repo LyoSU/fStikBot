@@ -135,7 +135,7 @@ const startWaitMessage = async (ctx) => {
 const cancelButton = (ctx) => ({ text: ctx.i18n.t('scenes.btn.cancel') })
 
 const buyCreditsKeyboard = (ctx) => Markup.inlineKeyboard([
-  { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), 'donate:topup'), style: 'success' }
+  { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), 'donate:topup'), style: 'primary' }
 ])
 
 const replyTo = (ctx) => ({

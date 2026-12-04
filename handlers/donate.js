@@ -1,6 +1,6 @@
 const Composer = require('telegraf/composer')
 const Markup = require('telegraf/markup')
-const { calculateStarPrice, CREDIT_PACKAGES } = require('../scenes/donate')
+const { calculateStarPrice, CREDIT_PACKAGES, priceLocale } = require('../scenes/donate')
 const log = require('../utils/logger').scope('donate')
 const { syncBalance } = require('../utils/session-balance')
 const { paysFor } = require('../utils/payment-match')
@@ -10,15 +10,15 @@ const composer = new Composer()
 
 const donateMenu = (ctx) => ctx.scene.enter('donate')
 
-// "Buy" on a pack's boost screen remembers the pack (scenes/donate.js), so the
-// receipt can offer the boost for it. Only an offer: the credit is spent when
-// the button is tapped (handlers/pack-boost.js), never by the payment itself.
-// Anything going wrong here only drops the button — the payment is already
-// credited and the receipt must still go out.
-async function boostOffer (ctx) {
-  const packId = ctx.session.boostAfterPay
+// A purchase started on a pack's boost screen carries the pack on its Payment
+// (scenes/donate.js puts it in the package buttons), so the receipt can offer
+// the boost for it. Only an offer: the credit is spent when the button is
+// tapped (handlers/pack-boost.js), never by the payment itself. Anything going
+// wrong here only drops the button — the payment is already credited and the
+// receipt must still go out.
+async function boostOffer (ctx, payment) {
+  const packId = payment.packId
   if (!packId) return null
-  ctx.session.boostAfterPay = null
 
   const stickerSet = await ctx.db.StickerSet.findById(packId).catch(() => null)
   if (!stickerSet || stickerSet.deleted || stickerSet.boost || String(stickerSet.owner) !== String(ctx.session.userInfo._id)) return null
@@ -32,12 +32,32 @@ async function boostOffer (ctx) {
 // Invoice payloads are Payment _ids; a malformed one must not throw a CastError.
 const findPendingPayment = (ctx, id) => ctx.db.Payment.findOne({ _id: id, status: 'pending' }).catch(() => null)
 
+// A second tap on the same package this soon is the same intent: no second
+// invoice (and no second pending Payment). Per process, which is enough for a
+// double tap.
+const REPEAT_TAP_MS = 5000
+const lastTaps = new Map()
+
+const isRepeatTap = (key, now = Date.now()) => {
+  const last = lastTaps.get(key)
+  if (last && now - last < REPEAT_TAP_MS) return true
+  if (lastTaps.size > 10000) {
+    for (const [k, at] of lastTaps) if (now - at >= REPEAT_TAP_MS) lastTaps.delete(k)
+  }
+  lastTaps.set(key, now)
+  return false
+}
+
 // One pending Payment per tap on a package — i.e. per real purchase intent.
-composer.action(/^donate:buy:(\d+)$/, async (ctx) => {
+// donate:buy:<amount>[:<packId>] — the pack whose boost screen it came from.
+composer.action(/^donate:buy:(\d+)(?::([0-9a-f]{24}))?$/, async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {})
+
   const amount = parseInt(ctx.match[1], 10)
   if (!CREDIT_PACKAGES[amount]) return
+  if (isRepeatTap(`${ctx.from.id}:${amount}`)) return
 
-  const price = calculateStarPrice(amount, ctx.i18n.locale())
+  const price = calculateStarPrice(amount, priceLocale(ctx))
 
   const payment = await ctx.db.Payment.create({
     user: ctx.session.userInfo._id,
@@ -45,7 +65,8 @@ composer.action(/^donate:buy:(\d+)$/, async (ctx) => {
     price,
     currency: 'XTR',
     paymentSystem: 'telegram',
-    status: 'pending'
+    status: 'pending',
+    ...(ctx.match[2] ? { packId: ctx.match[2] } : {})
   })
 
   await ctx.telegram.sendInvoice(ctx.chat.id, {
@@ -154,7 +175,7 @@ async function onSuccessfulPayment (ctx) {
 
   syncBalance(ctx.session.userInfo, updatedUser.balance)
 
-  const offer = await boostOffer(ctx).catch((error) => {
+  const offer = await boostOffer(ctx, updated).catch((error) => {
     log.warn('could not offer the boost after payment:', error?.message)
     return null
   })
@@ -175,3 +196,4 @@ composer.action(/^donate:topup(?::(.+))?$/, (ctx) => ctx.scene.enter('donate', {
 module.exports = composer
 module.exports.onPreCheckout = onPreCheckout
 module.exports.onSuccessfulPayment = onSuccessfulPayment
+module.exports.isRepeatTap = isRepeatTap

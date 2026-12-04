@@ -111,10 +111,10 @@ cmd:
     Повна політика: https://telegra.ph/fStikBot-privacy-08-15 · питання — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 кредит = буст одного паку: без суфікса, назва до ${titleMaxBoost} символів, відео до 35 с, пріоритет.
+    ⚡ 1 кредит = буст одного паку: назва без «${titleSuffix}» і до ${titleMaxBoost} символів, відео до 35 с, пріоритет.
     <b>Баланс:</b> ${balance}
   invoice_title: "⚡ Кредити на буст: ${amount}"
-  description: "1 кредит = буст одного паку: без суфікса, довша назва, відео до 35 с, пріоритет."
+  description: "1 кредит = буст одного паку: назва без « :: @fStikBot» і довша, відео до 35 с, пріоритет."
   update: "✅ Кредити: +${amount}, баланс: ${balance}"
   error:
     already_donated: "Цей платіж уже зараховано."
@@ -192,6 +192,7 @@ callback:
       hidden: Пак приховано
       restored: "Пак повернуто."
       boosted: "Буст уже діє"
+      catalog_min: "Каталог — від ${min} стікерів, зараз ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +208,22 @@ callback:
       restore: "↩️ Повернути"
       use_pack: "📦 Відкрити пак"
       boost: '⚡ Буст'
-      frame: '🖼 Форма'
+      frame: "🖼 Форма стікерів"
       rename: '✏️ Перейменувати'
       coedit: '👥 Спільний доступ'
       open_studio: '🎨 Відкрити в Студії'
       catalog_add: '🗂 Додати до каталогу'
-      catalog_edit: '📝 Змінити в каталозі'
-      catalog_delete: '🗑 Видалити з каталогу'
+      catalog_edit: "📝 Змінити опис і мови"
+      catalog_delete: "Прибрати з каталогу"
       catalog_share: '🔗 Поділитися'
       catalog_open: '📂 Відкрити в каталозі'
       mosaic: '🧩 Мозаїка'
       send_to_chat: "↪ Надіслати в чат"
       boost_on: "⚡ Буст ✓"
-      catalog: "🗂 Каталог"
+      catalog: "🗂 У каталог"
       manage: "⚙️ Керувати"
+      catalog_on: "🗂 У каталозі ✓"
+      catalog_return: "↩️ Повернути в каталог"
     error:
       restore: |
         Не вдалося відновити пак.
@@ -233,6 +236,8 @@ callback:
         rights:
           all: "усі"
           admins: "лише адміни"
+    catalog_header: "<a href=\"${link}\">${title}</a> · у каталозі"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · прибрано з каталогу"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -399,6 +404,7 @@ scenes:
   boost:
     sure: |
       Бустнути <a href="${link}">${title}</a>?
+      Назва без «${titleSuffix}» і до ${titleMaxBoost} символів, відео до 35 с, пріоритет.
 
       <b>Ціна:</b> 1 кредит
       <b>Баланс:</b> ${balance}
@@ -431,11 +437,10 @@ scenes:
       btn_languages: "🌐 Мови"
       btn_description: "✏️ Опис"
       btn_done: "Готово"
-      btn_open: "Відкрити ↗"
       done: "✅ «${title}» в каталозі"
       saved: "✅ Збережено"
     unpublish:
-      success: "Пак прибрано з каталогу."
+      returned: "Пак знову в каталозі"
   delete_pack:
     enter: "⚠️ Видалити <a href=\"${link}\">${title}</a> назавжди?"
     confirm: Так, видалити
