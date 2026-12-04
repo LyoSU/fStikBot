@@ -15,6 +15,19 @@ const ERROR_PATTERNS = [
   { match: /^Forbidden|bot was blocked|user is deactivated|chat not found|PEER_ID_INVALID/i, reason: 'cannot_reach_user' }
 ]
 
+// Reasons whose words are shared with other places say them with that one
+// text: a missing pack or sticker reads the same from a button, a command or
+// an add. The rest have their own `error.telegram_reasons.<reason>`.
+const REASON_KEYS = {
+  sticker_not_in_set: 'callback.sticker.error.not_found',
+  pack_invalid: 'callback.pack.answerCbQuer.not_found',
+  invalid_sticker_format: 'sticker.add.error.invalid_file',
+  pack_name_taken: 'scenes.new_pack.error.telegram.name_occupied',
+  rate_limited: 'error.rate_limit'
+}
+
+const reasonKey = (reason) => REASON_KEYS[reason] || `error.telegram_reasons.${reason}`
+
 const RATE_LIMIT_CODE = 429
 const { isTransientError } = require('./transient-error')
 
@@ -80,7 +93,7 @@ const LONG_WAIT_S = 120
  * @returns {string}
  */
 const rateLimitText = (t, seconds) => {
-  if (!seconds) return t('error.telegram_reasons.rate_limited')
+  if (!seconds) return t('error.rate_limit')
   if (seconds > LONG_WAIT_S) return t('sticker.add.error.rate_limit_long', { minutes: Math.ceil(seconds / 60) })
   return t('error.rate_limit_seconds', { seconds })
 }
@@ -92,7 +105,7 @@ const humanizeTelegramError = (ctx, error) => {
     return rateLimitText((key, vars) => ctx.i18n.t(key, vars), extractRetryAfterSeconds(error))
   }
 
-  if (reason) return ctx.i18n.t(`error.telegram_reasons.${reason}`)
+  if (reason) return ctx.i18n.t(reasonKey(reason))
   if (isTransientError(error)) return ctx.i18n.t('error.telegram_reasons.telegram_unavailable')
 
   // Raw text never reaches the user: a network error's message once carried
@@ -102,6 +115,7 @@ const humanizeTelegramError = (ctx, error) => {
 
 module.exports = {
   matchTelegramErrorReason,
+  reasonKey,
   extractRetryAfterSeconds,
   rateLimitText,
   LONG_WAIT_S,

@@ -16,7 +16,6 @@ const PACK_LINK_RE = /(addstickers|addemoji)\/([^\s/?#]+)/
 
 module.exports = (bot, privateMessage, {
   handlers,
-  privacyHtml,
   db,
   scenes
 }) => {
@@ -130,7 +129,7 @@ module.exports = (bot, privateMessage, {
 
   // Support / legal
   privateMessage.command('paysupport', (ctx) => ctx.replyWithHTML(ctx.i18n.t('cmd.paysupport')))
-  privateMessage.command('privacy', (ctx) => ctx.replyWithHTML(privacyHtml))
+  privateMessage.command('privacy', (ctx) => ctx.replyWithHTML(ctx.i18n.t('cmd.privacy'), { disable_web_page_preview: true }))
 
   // Pack link handler chain: restore (if owner) → copy (if not owner).
   // Both hears use the same regex; handleRestorePack calls next() when the

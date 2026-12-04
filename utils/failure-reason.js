@@ -17,6 +17,9 @@ const failureReason = (result) => {
   // Our own outcome types ("unconfirmed").
   if (typeof error.type === 'string' && /^[a-z_]+$/.test(error.type)) return error.type
 
+  // A cause that shares its text with others names itself.
+  if (typeof error.reason === 'string' && /^[a-z_]+$/.test(error.reason)) return error.reason
+
   // "sticker.add.error.too_big" → "too_big"
   if (typeof error.i18nKey === 'string') {
     return error.i18nKey.split('.').pop().replace(/[^a-z0-9_]/gi, '_') || 'other'

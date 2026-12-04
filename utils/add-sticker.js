@@ -397,7 +397,7 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
   }
 
   if (!fileData || fileData.length === 0) {
-    return { error: { i18nKey: 'sticker.add.error.invalid_image' } }
+    return { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_image' } }
   }
 
   // A TGS whose legacy file_path has no extension and that carries no
@@ -421,7 +421,7 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
   })
 
   if (!imageMetadata) {
-    return { error: { i18nKey: 'sticker.add.error.invalid_image' } }
+    return { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_image' } }
   }
 
   let pipeline = imageSharp.clone()

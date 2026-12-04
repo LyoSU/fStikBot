@@ -19,7 +19,7 @@ const photoClear = new Scene('photoClear')
 const currentModel = (ctx) => (MODELS[ctx.session.scene?.clearModel] ? ctx.session.scene.clearModel : DEFAULT_MODEL)
 
 const modelButtons = (ctx, callbackPrefix, { markCurrent }) => Object.keys(MODELS).map((key) => [{
-  text: (markCurrent && key === currentModel(ctx) ? '✅ ' : '') + ctx.i18n.t(`scenes.photoClear.model.${key}`),
+  text: (markCurrent && key === currentModel(ctx) ? '✓ ' : '') + ctx.i18n.t(`scenes.photoClear.model.${key}`),
   callback_data: `${callbackPrefix}:${key}`
 }])
 
@@ -103,7 +103,7 @@ const removeBackground = async (ctx, source, replyToMessageId) => {
     const key = {
       disabled: 'scenes.photoClear.error_queue_disabled',
       timeout: 'scenes.photoClear.error_timeout'
-    }[outcome.error] || 'scenes.photoClear.error'
+    }[outcome.error] || 'error.unknown'
     return ctx.replyWithHTML(ctx.i18n.t(key), replyTo)
   }
 
@@ -117,7 +117,7 @@ const removeBackground = async (ctx, source, replyToMessageId) => {
     ...replyTo,
     reply_markup: {
       inline_keyboard: [
-        [{ text: ctx.i18n.t('scenes.photoClear.add_to_set_btn'), callback_data: 'add_sticker' }],
+        [{ text: ctx.i18n.t('callback.sticker.btn.add_to_pack'), callback_data: 'add_sticker' }],
         ...modelButtons(ctx, 'clear_retry', { markCurrent: false }).flat()
           .filter((button) => !button.callback_data.endsWith(`:${model}`))
           .map((button) => [{ ...button, text: `↻ ${button.text}` }])

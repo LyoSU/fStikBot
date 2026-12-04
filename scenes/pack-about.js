@@ -260,7 +260,7 @@ packAbout.on('message', async (ctx, next) => {
 const sendFile = async (ctx) => {
   const target = ctx.callbackQuery.message?.reply_to_message
   const sticker = (target && await stickerOf(ctx, target)) || ctx.session?.lastStickerForDownload
-  if (!sticker) return ctx.answerCbQuery(ctx.i18n.t('scenes.packAbout.file_gone'), true)
+  if (!sticker) return ctx.answerCbQuery(ctx.i18n.t('scenes.packAbout.file_gone'))
   await ctx.answerCbQuery()
 
   const replyExtra = {

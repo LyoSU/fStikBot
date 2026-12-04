@@ -123,7 +123,7 @@ catalogPublishNew.on(['sticker', 'text'], async (ctx) => {
     const messageTextMatch = ctx.message.text.match(/(addstickers|addemoji)\/([^\s/?#]+)/)
 
     if (!messageTextMatch || !messageTextMatch[2]) {
-      await ctx.replyWithHTML(ctx.i18n.t('callback.pack.error.copy'))
+      await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
       return ctx.scene.reenter()
     }
 
@@ -131,7 +131,7 @@ catalogPublishNew.on(['sticker', 'text'], async (ctx) => {
   }
 
   if (!packName) {
-    await ctx.replyWithHTML(ctx.i18n.t('callback.pack.error.copy'))
+    await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return ctx.scene.reenter()
   }
 
@@ -151,7 +151,7 @@ catalogPublishNew.on(['sticker', 'text'], async (ctx) => {
   })).catch(() => null)
 
   if (!getStickerSetInfo) {
-    await ctx.replyWithHTML(ctx.i18n.t('callback.pack.error.copy'))
+    await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return ctx.scene.reenter()
   }
 
@@ -168,7 +168,7 @@ catalogPublishNew.on(['sticker', 'text'], async (ctx) => {
   ctx.session.scene.publish.stickerSet = await createStickerSet(packName, ctx.session.userInfo)
 
   if (!ctx.session.scene.publish.stickerSet) {
-    await ctx.replyWithHTML(ctx.i18n.t('callback.pack.error.copy'))
+    await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return ctx.scene.reenter()
   }
 
@@ -265,7 +265,7 @@ catalogPublish.enter(async (ctx) => {
     fromCallbackData &&
     stickerSet.owner.toString() !== ctx.session.userInfo.id.toString()
   ) {
-    await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.publish_new_access_denied'))
+    await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
     return ctx.scene.leave()
   }
 
@@ -526,7 +526,7 @@ const unpublish = async (ctx) => {
   }).catch(() => null)
 
   if (!stickerSet) {
-    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return ctx.scene.leave()
   }
 
@@ -534,7 +534,7 @@ const unpublish = async (ctx) => {
 
   await stickerSet.save()
 
-  await ctx.answerCbQuery(ctx.i18n.t('scenes.catalog.unpublish.success'), true)
+  await ctx.answerCbQuery(ctx.i18n.t('scenes.catalog.unpublish.success'))
   await ctx.scene.leave()
   // The menu still offered "Edit / Remove from catalog" for an unpublished pack.
   return editPackMenu(ctx, stickerSet)

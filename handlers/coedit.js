@@ -5,6 +5,7 @@ const escapeHTML = require('../utils/html-escape')
 const packLink = require('../utils/pack-link')
 const coedit = require('../utils/coedit')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { timeAgo } = require('../utils/time-ago')
 
 const MEMBERS_SHOWN = 20
 const ACTIVITY_PAGE = 15
@@ -25,11 +26,11 @@ const coeditLink = (ctx, pack) => `t.me/${ctx.botInfo.username}?start=s_${pack.p
 const loadOwned = async (ctx, id) => {
   const pack = await ctx.db.StickerSet.findById(id).catch(() => null)
   if (!pack || pack.deleted) {
-    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return null
   }
   if (coedit.idOf(pack.owner) !== coedit.idOf(ctx.session.userInfo)) {
-    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
     return null
   }
   return pack
@@ -114,7 +115,7 @@ const renderMember = async (ctx, pack, member) => {
   return show(ctx, t('coedit.member', {
     name: escapeHTML(member.name),
     role: coedit.roleLabel(t, role),
-    date: member.addedAt ? member.addedAt.toISOString().slice(0, 10) : '—',
+    date: member.addedAt ? timeAgo(member.addedAt, ctx.i18n.locale()) : '—',
     actions
   }), [
     [
@@ -226,11 +227,6 @@ composer.action(/^ce:clear:(\w+)(:y)?$/, async (ctx) => {
   return renderMenu(ctx, pack, ctx.i18n.t('coedit.cleared'))
 })
 
-const formatTime = (date) => {
-  const iso = new Date(date).toISOString()
-  return `${iso.slice(8, 10)}.${iso.slice(5, 7)} ${iso.slice(11, 16)}`
-}
-
 composer.action(/^ce:log:(\w+):(\d+)$/, async (ctx) => {
   const pack = await loadOwned(ctx, ctx.match[1])
   if (!pack) return
@@ -247,15 +243,16 @@ composer.action(/^ce:log:(\w+):(\d+)$/, async (ctx) => {
   const hasMore = entries.length > ACTIVITY_PAGE
   if (hasMore) entries.pop()
 
-  const lines = entries.map((entry) => `<code>${formatTime(entry.createdAt)}</code> ${escapeHTML(entry.actor?.name || '?')} — ${t(`coedit.actions.${entry.action}`, {
+  const lines = entries.map((entry) => `${escapeHTML(entry.actor?.name || '?')} — ${t(`coedit.actions.${entry.action}`, {
     count: entry.count || 1,
     target: escapeHTML(entry.target?.name || ''),
     role: entry.role ? coedit.roleLabel(t, entry.role) : ''
-  })}`)
+  })} · ${timeAgo(entry.createdAt, ctx.i18n.locale())}`)
 
   const nav = []
-  if (page > 0) nav.push(Markup.callbackButton('‹', `ce:log:${pack._id}:${page - 1}`))
-  if (hasMore) nav.push(Markup.callbackButton('›', `ce:log:${pack._id}:${page + 1}`))
+  // Same page buttons as /packs: the number of the page they lead to.
+  if (page > 0) nav.push(Markup.callbackButton(`‹ ${page}`, `ce:log:${pack._id}:${page - 1}`))
+  if (hasMore) nav.push(Markup.callbackButton(`${page + 2} ›`, `ce:log:${pack._id}:${page + 1}`))
 
   return show(ctx, t('coedit.activity', {
     title: escapeHTML(stripBotSuffix(pack.title)),
@@ -271,7 +268,7 @@ composer.action(/^ce:log:(\w+):(\d+)$/, async (ctx) => {
 composer.action(/^ce:leave:(\w+)$/, async (ctx) => {
   const pack = await ctx.db.StickerSet.findById(ctx.match[1]).catch(() => null)
   const userId = coedit.idOf(ctx.session.userInfo)
-  if (!pack || !findMember(pack, userId)) return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
+  if (!pack || !findMember(pack, userId)) return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
 
   await coedit.removeMember(ctx.db, pack, ctx.session.userInfo._id)
   if (coedit.idOf(ctx.session.userInfo.stickerSet) === String(pack._id)) ctx.session.userInfo.stickerSet = null

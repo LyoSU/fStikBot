@@ -1,8 +1,5 @@
-const { escapeHTML } = require('../utils')
-const packLink = require('../utils/pack-link')
 const { sendPackMenu } = require('./pack-menu')
 const { flushPendingStickers } = require('./sticker')
-const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 module.exports = async (ctx, next) => {
   let messageText = ctx.i18n.t('callback.pack.error.restore')
@@ -125,10 +122,8 @@ module.exports = async (ctx, next) => {
         { $set: { deleted: true, deletedAt: new Date() } }
       )
 
-      messageText = ctx.i18n.t('callback.pack.restored', {
-        title: escapeHTML(stripBotSuffix(findStickerSet.title)),
-        link: packLink(findStickerSet)
-      })
+      // The pack menu under it names the pack; the notice doesn't repeat it.
+      messageText = ctx.i18n.t('callback.pack.answerCbQuer.restored')
     }
   }
 

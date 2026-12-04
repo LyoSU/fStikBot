@@ -129,16 +129,16 @@ const unpack = (buf) => JSON.parse(zlib.gunzipSync(buf).toString())
   })
 
   await test('not a gzip / not a Lottie → invalid_animated error, never throws', () => {
-    assert.deepStrictEqual(rescaleTgs(Buffer.from('nope'), 100), { error: { i18nKey: 'sticker.add.error.invalid_animated' } })
-    assert.deepStrictEqual(rescaleTgs(zlib.gzipSync(Buffer.from('[1,2,3]')), 100), { error: { i18nKey: 'sticker.add.error.invalid_animated' } })
-    assert.deepStrictEqual(rescaleTgs(zlib.gzipSync(Buffer.from('{"w":512}')), 100), { error: { i18nKey: 'sticker.add.error.invalid_animated' } })
+    assert.deepStrictEqual(rescaleTgs(Buffer.from('nope'), 100), { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
+    assert.deepStrictEqual(rescaleTgs(zlib.gzipSync(Buffer.from('[1,2,3]')), 100), { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
+    assert.deepStrictEqual(rescaleTgs(zlib.gzipSync(Buffer.from('{"w":512}')), 100), { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
   })
 
   await test('result over the Telegram 64 KB limit → animated_too_big error', () => {
     // Incompressible payload so the gzipped result stays well over the cap.
     const noise = require('crypto').randomBytes(90 * 1024).toString('hex')
     const result = rescaleTgs(pack(makeLottie(512, { nm: noise })), 100)
-    assert.deepStrictEqual(result, { error: { i18nKey: 'sticker.add.error.animated_too_big' } })
+    assert.deepStrictEqual(result, { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'animated_too_big' } })
     assert.strictEqual(MAX_TGS_BYTES, 64 * 1024)
   })
 

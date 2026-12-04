@@ -28,12 +28,12 @@ packRename.enter(async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(ctx.match[2]).catch(() => null)
 
   if (!stickerSet || stickerSet.deleted) {
-    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return ctx.scene.leave()
   }
 
   if (String(stickerSet.owner) !== String(ctx.session.userInfo._id)) {
-    await ctx.answerCbQuery(ctx.i18n.t('error.access_denied'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('coedit.no_rights'))
     return ctx.scene.leave()
   }
 
@@ -61,7 +61,7 @@ packRename.on('text', async (ctx) => {
 
   if (!stickerSet) {
     await ctx.scene.leave()
-    return ctx.replyWithHTML(ctx.i18n.t('error.access_denied'), {
+    return ctx.replyWithHTML(ctx.i18n.t('coedit.no_rights'), {
       reply_markup: Markup.removeKeyboard()
     })
   }
@@ -85,7 +85,7 @@ packRename.on('text', async (ctx) => {
     const description = error?.description || error?.message || ''
     if (description.includes('STICKERSET_INVALID')) {
       await ctx.scene.leave()
-      return ctx.replyWithHTML(ctx.i18n.t('error.stickerset_invalid'), {
+      return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), {
         reply_markup: Markup.removeKeyboard()
       })
     }

@@ -110,7 +110,7 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride } = 
   if (owner && hidden) {
     // Not side by side: a slip off "Restore" must not land on "Delete".
     keyboard.push(
-      [{ ...Markup.callbackButton(t('callback.pack.btn.restore'), `hide_pack:${id}`), style: 'success' }],
+      [{ ...Markup.callbackButton(t('callback.pack.btn.restore'), `hide_pack:${id}`), style: 'primary' }],
       [Markup.callbackButton(t('callback.pack.btn.delete'), `delete_pack:${id}`)]
     )
   } else if (owner && stickerSet.inline) {
@@ -194,10 +194,10 @@ actions.action(/^pack_boosted:/, (ctx) => ctx.answerCbQuery(ctx.i18n.t('callback
 actions.action(/^pack_catalog:([0-9a-f]{24})$/, async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(ctx.match[1]).catch(() => null)
   if (!stickerSet || stickerSet.deleted) {
-    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
   }
   if (!isOwner(ctx, stickerSet)) {
-    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
   }
   await ctx.answerCbQuery()
   // Unpublished since the menu was drawn: the menu itself is the answer.

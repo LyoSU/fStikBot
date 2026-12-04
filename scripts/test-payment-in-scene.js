@@ -67,7 +67,7 @@ function setup (sceneId) {
 
   const privateMessage = new Composer()
   privateMessage.use((ctx, next) => (ctx.chat?.type === 'private' ? next() : false))
-  registerCommands(bot, privateMessage, { handlers, privacyHtml: '', db: fakeDb, scenes })
+  registerCommands(bot, privateMessage, { handlers, db: fakeDb, scenes })
 
   const update = {
     update_id: 1,

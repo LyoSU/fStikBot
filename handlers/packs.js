@@ -181,11 +181,11 @@ async function openPack (ctx) {
 
   const stickerSet = await ctx.db.StickerSet.findById(id).catch(() => null)
   if (!stickerSet || stickerSet.deleted) {
-    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
   }
   const owner = isOwner(ctx, stickerSet)
   if (!owner && !await coedit.allowed(ctx, stickerSet, 'add')) {
-    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
   }
 
   await ctx.answerCbQuery()

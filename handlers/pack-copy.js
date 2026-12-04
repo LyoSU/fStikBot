@@ -27,7 +27,7 @@ module.exports = async (ctx) => {
   // have a Telegram error to interpret; otherwise "pack not found".
   const errorText = fetchError && matchTelegramErrorReason(fetchError)
     ? humanizeTelegramError(ctx, fetchError)
-    : ctx.i18n.t('callback.pack.error.copy')
+    : ctx.i18n.t('callback.pack.answerCbQuer.not_found')
 
   await ctx.replyWithHTML(errorText, {
     reply_to_message_id: ctx.message?.message_id,

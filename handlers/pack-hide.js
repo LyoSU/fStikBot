@@ -7,11 +7,11 @@ module.exports = async (ctx) => {
 
   // A stale menu of a deleted pack must not bring it back as the selected one.
   if (!stickerSet || stickerSet.deleted) {
-    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
   }
 
   if (!isOwner(ctx, stickerSet)) {
-    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
   }
 
   const hide = stickerSet.hide !== true

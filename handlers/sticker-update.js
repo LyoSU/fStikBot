@@ -150,7 +150,7 @@ module.exports = async (ctx, next) => {
 
     await ackEmoji(ctx)
   } else {
-    await ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.error'), {
+    await ctx.replyWithHTML(ctx.i18n.t('error.unknown'), {
       reply_to_message_id: ctx.message.message_id,
       allow_sending_without_reply: true
     })

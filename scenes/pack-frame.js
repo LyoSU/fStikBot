@@ -34,7 +34,7 @@ packFrame.enter(async (ctx) => {
   const stickerSet = await targetPack(ctx)
   if (!stickerSet) {
     await ctx.scene.leave()
-    return ctx.replyWithHTML(ctx.i18n.t('scenes.frame.no_sticker_set'), {
+    return ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.no_pack_selected'), {
       reply_markup: {
         remove_keyboard: true
       }
@@ -59,7 +59,7 @@ packFrame.hears((text, ctx) => frameOf(ctx, text), async (ctx) => {
   const stickerSet = await targetPack(ctx)
   if (!stickerSet) {
     await ctx.scene.leave()
-    return ctx.replyWithHTML(ctx.i18n.t('scenes.frame.no_sticker_set'), {
+    return ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.no_pack_selected'), {
       reply_markup: {
         remove_keyboard: true
       }
@@ -68,7 +68,7 @@ packFrame.hears((text, ctx) => frameOf(ctx, text), async (ctx) => {
 
   if (!await canEditPackSettings(ctx, stickerSet)) {
     await ctx.scene.leave()
-    return ctx.replyWithHTML(ctx.i18n.t('error.access_denied'), {
+    return ctx.replyWithHTML(ctx.i18n.t('coedit.no_rights'), {
       reply_markup: {
         remove_keyboard: true
       }

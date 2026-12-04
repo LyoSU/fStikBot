@@ -85,10 +85,8 @@ function main () {
   // The keys added for the audit fixes — pinned so they can't silently vanish
   // from any of the three primary locales.
   const REQUIRED = [
-    'scenes.frame.no_sticker_set',
-    'error.stickerset_invalid',
-    'scenes.boost.error.too_fast',
-    'scenes.error.notFound',
+    'callback.pack.answerCbQuer.not_found',
+    'callback.sticker.error.not_found',
     'cmd.emoji.no_pack_selected',
     'scenes.new_pack.error.inline_exists'
   ]
