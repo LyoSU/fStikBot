@@ -287,20 +287,18 @@
         "bot": {
           "condition": "пак видалено",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_found",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "handlers/packs.js:185"
+          "source": "handlers/packs.js:184"
         }
       },
       {
         "bot": {
           "condition": "доступ до чужого паку закрили",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_owner",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_owner"
           },
-          "source": "handlers/packs.js:189"
+          "source": "handlers/packs.js:188"
         }
       }
     ]
@@ -1223,8 +1221,7 @@
         "bot": {
           "condition": "чужий пак (подвійне натискання/старе меню)",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_owner",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_owner"
           },
           "source": "handlers/pack-hide.js:12"
         }
@@ -1250,7 +1247,7 @@
           "text": {
             "t": "cmd.restore"
           },
-          "source": "bot/commands.js:163"
+          "source": "bot/commands.js:225"
         }
       },
       {
@@ -1260,11 +1257,7 @@
         "bot": {
           "text": [
             {
-              "t": "callback.pack.restored",
-              "vars": {
-                "title": "Котики Ліни",
-                "link": "t.me/addstickers/kotyky_by_fStikBot"
-              }
+              "t": "callback.pack.answerCbQuer.restored"
             },
             "\n\n",
             {

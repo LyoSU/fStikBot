@@ -140,8 +140,13 @@
           "keyboard": [
             [
               {
-                "raw": "✅ Загальна — для будь-яких фото",
-                "cb": "clear_model:general"
+                "cb": "clear_model:general",
+                "label": [
+                  "✓ ",
+                  {
+                    "t": "scenes.photoClear.model.general"
+                  }
+                ]
               }
             ],
             [
@@ -734,14 +739,22 @@
           "text": {
             "t": "sticker.add.error.too_big"
           },
-          "source": "handlers/sticker.js:251"
+          "source": "utils/add-sticker.js:290",
+          "condition": "відео 15–20 МБ або довше 65 с"
         }
       },
       {
-        "note": "> 20 МБ: getFileLink падає «file is too big» → той самий ключ через TELEGRAM_ERROR_MAP (utils/add-sticker-text.js:16). 15–20 МБ або > 65 с: utils/add-sticker.js:290. Великий GIF (animation) — так само."
+        "bot": {
+          "condition": "файл понад 20 МБ: getFileLink падає «file is too big»",
+          "reply_to": true,
+          "text": {
+            "t": "error.file_too_big"
+          },
+          "source": "utils/add-sticker-text.js:19"
+        }
       },
       {
-        "note": "Висновок: ПРОБЛЕМА (низька) — відповідь правильна, але може прийти через хвилини очікування в черзі; текст не каже меж (15 МБ / 65 с). Ідея: перевіряти file_size і duration ще в handlers/sticker.js до schedule() і назвати межі в sticker.add.error.too_big."
+        "note": "Висновок: ПРОБЛЕМА (низька) — тексти тепер називають межі, але відповідь може прийти через хвилини очікування в черзі, а відео на 48 МБ чує «до 20 МБ», хоча для відео межа 15 МБ / 65 с. Ідея: перевіряти file_size і duration ще в handlers/sticker.js до schedule()."
       }
     ]
   },
@@ -1175,8 +1188,7 @@
         "bot": {
           "condition": "стара картка, сесія не пам’ятає стікер",
           "toast": {
-            "t": "scenes.packAbout.file_gone",
-            "alert": true
+            "t": "scenes.packAbout.file_gone"
           },
           "source": "scenes/pack-about.js:263"
         }
@@ -1193,10 +1205,9 @@
         "bot": {
           "condition": "пак видалено (deleted: true)",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_found",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "handlers/packs.js:185"
+          "source": "handlers/packs.js:184"
         }
       },
       {
@@ -1205,37 +1216,12 @@
         }
       },
       {
-        "note": "«Перейменувати» в меню вже видаленого паку: scenes/pack-rename.js:26 не дивиться на deleted і просить назву."
-      },
-      {
         "bot": {
-          "text": {
-            "t": "scenes.rename.enter_name",
-            "vars": {
-              "title": "Старі котики",
-              "link": "t.me/addstickers/stari_kotyky_by_fStikBot"
-            }
+          "condition": "пак уже видалено (меню з ним лишилось у чаті)",
+          "toast": {
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "reply_keyboard": [
-            [
-              {
-                "t": "scenes.btn.cancel"
-              }
-            ]
-          ],
-          "source": "scenes/pack-rename.js:44"
-        }
-      },
-      {
-        "user": "Нові котики"
-      },
-      {
-        "bot": {
-          "text": {
-            "t": "error.stickerset_invalid"
-          },
-          "remove_keyboard": true,
-          "source": "scenes/pack-rename.js:86"
+          "source": "scenes/pack-rename.js:31"
         }
       },
       {
@@ -1249,7 +1235,7 @@
         }
       },
       {
-        "note": "Висновок: OK для /about (дані в повідомленні, а не в сесії). Лишилось (низька): перейменування видаленого паку питає назву, а відмовляє вже потім — у packRename.enter варто перевіряти stickerSet.deleted."
+        "note": "Висновок: OK для /about (дані в повідомленні, а не в сесії). «Перейменувати» у меню видаленого паку тепер одразу відповідає «Пак не знайдено.» (packRename.enter перевіряє deleted)."
       }
     ]
   },
@@ -1320,10 +1306,9 @@
         "bot": {
           "condition": "кнопка зі старого списку «Спільні»",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_owner",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_owner"
           },
-          "source": "handlers/packs.js:189"
+          "source": "handlers/packs.js:188"
         }
       },
       {

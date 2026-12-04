@@ -72,7 +72,7 @@
         "bot": {
           "condition": "це не пак цього користувача або його видалено",
           "text": {
-            "t": "callback.pack.select_group.error"
+            "t": "callback.pack.answerCbQuer.not_found"
           },
           "source": "handlers/pack-select-group.js:38"
         }

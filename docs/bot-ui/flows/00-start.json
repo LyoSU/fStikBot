@@ -97,7 +97,6 @@
               {
                 "t": "cmd.start.commands.packs",
                 "cb": "packs:null",
-                "style": "primary",
                 "go": "packs-list"
               },
               {

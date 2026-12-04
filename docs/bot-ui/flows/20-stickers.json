@@ -908,24 +908,24 @@
           "keyboard": [
             [
               {
-                "t": "sticker.link.btn_add",
+                "t": "callback.sticker.btn.add_to_pack",
                 "cb": "add_sticker",
                 "style": "primary"
               }
             ],
             [
               {
-                "t": "sticker.link.btn_pack",
+                "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_by_fStikBot"
               }
             ]
           ],
-          "source": "handlers/sticker-link.js:106"
+          "source": "handlers/sticker-link.js:107"
         }
       },
       {
         "tap": {
-          "t": "sticker.link.btn_add"
+          "t": "callback.sticker.btn.add_to_pack"
         }
       },
       {
@@ -956,9 +956,9 @@
         "bot": {
           "condition": "пак видалили або перейменували",
           "text": {
-            "t": "sticker.link.pack_not_found"
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "handlers/sticker-link.js:92"
+          "source": "handlers/sticker-link.js:93"
         }
       },
       {
@@ -1004,7 +1004,7 @@
       {
         "bot": {
           "text": {
-            "t": "scenes.delete.enter"
+            "t": "scenes.delete.prompt"
           },
           "reply_keyboard": [
             [
@@ -1026,13 +1026,13 @@
           "reply_to": true,
           "text": [
             {
-              "t": "callback.sticker.delete"
+              "t": "callback.sticker.answerCbQuery.delete"
             },
-            "\n\n📦 <i>",
+            "\n\n📦 <b>",
             {
               "raw": "Котики Ліни"
             },
-            "</i>"
+            "</b>"
           ],
           "keyboard": [
             [
@@ -1043,7 +1043,7 @@
               }
             ]
           ],
-          "source": "scenes/sticker-delete.js:38"
+          "source": "scenes/sticker-delete.js:42"
         }
       },
       {
@@ -1058,7 +1058,7 @@
           },
           "edit": true,
           "text": {
-            "t": "callback.sticker.restored"
+            "t": "callback.sticker.answerCbQuery.restored"
           },
           "keyboard": [
             [
@@ -1069,7 +1069,7 @@
               }
             ]
           ],
-          "source": "handlers/sticker-restore.js:182"
+          "source": "handlers/sticker-restore.js:195"
         }
       },
       {
@@ -1084,7 +1084,7 @@
           "text": {
             "t": "callback.sticker.error.not_found"
           },
-          "source": "scenes/sticker-delete.js:37"
+          "source": "scenes/sticker-delete.js:41"
         }
       },
       {
@@ -1094,7 +1094,7 @@
           "text": {
             "t": "coedit.no_rights"
           },
-          "source": "scenes/sticker-delete.js:37"
+          "source": "scenes/sticker-delete.js:41"
         }
       },
       {
@@ -1104,7 +1104,7 @@
           "text": {
             "t": "ratelimit"
           },
-          "source": "scenes/sticker-delete.js:37"
+          "source": "scenes/sticker-delete.js:41"
         }
       },
       {
@@ -1182,13 +1182,13 @@
           "edit": true,
           "text": [
             {
-              "t": "callback.sticker.delete"
+              "t": "callback.sticker.answerCbQuery.delete"
             },
-            "\n\n📦 <i>",
+            "\n\n📦 <b>",
             {
               "raw": "Котики Ліни"
             },
-            "</i>"
+            "</b>"
           ],
           "keyboard": [
             [
@@ -1200,7 +1200,7 @@
               }
             ]
           ],
-          "source": "handlers/sticker-delete.js:119"
+          "source": "handlers/sticker-delete.js:120"
         }
       },
       {
@@ -1210,20 +1210,18 @@
         "bot": {
           "condition": "стікер не знайдено / людина без прав / ліміт демо-паку / помилка Telegram",
           "toast": {
-            "t": "callback.sticker.error.not_found",
-            "alert": true
+            "t": "callback.sticker.error.not_found"
           },
-          "source": "handlers/sticker-delete.js:116"
+          "source": "handlers/sticker-delete.js:117"
         }
       },
       {
         "bot": {
           "condition": "співавтор з правом лише додавати",
           "toast": {
-            "t": "coedit.no_rights",
-            "alert": true
+            "t": "coedit.no_rights"
           },
-          "source": "handlers/sticker-delete.js:116"
+          "source": "handlers/sticker-delete.js:117"
         }
       }
     ]
@@ -1246,11 +1244,20 @@
       {
         "bot": {
           "toast": {
-            "t": "callback.sticker.answerCbQuery.restored"
+            "t": "sticker.add.ok",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            },
+            "plain": true
           },
           "edit": true,
           "text": {
-            "t": "callback.sticker.restored"
+            "t": "sticker.add.ok",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
           },
           "keyboard": [
             [
@@ -1261,11 +1268,12 @@
               }
             ]
           ],
-          "source": "handlers/sticker-restore.js:182"
+          "source": "handlers/sticker-restore.js:195",
+          "condition": "звичайний пак: копія живого стікера"
         }
       },
       {
-        "note": "Інлайн-пак: те саме, але спершу спливає модальне вікно «Стікер збережено…». Відео, яке треба переконвертувати, тихо йде в чергу — відповідь прийде, як у sticker-add-video."
+        "note": "Відповідь повторює слово кнопки: копія — «✅ Додано до …», повернення видаленого — «Стікер повернуто.» (sticker-delete). В інлайн-паку текст — sticker.add.ok_inline. Відео, яке треба переконвертувати, тихо йде в чергу — відповідь прийде, як у sticker-add-video."
       },
       {
         "bot": {
@@ -1273,71 +1281,68 @@
           "toast": {
             "t": "callback.sticker.answerCbQuery.in_progress"
           },
-          "source": "handlers/sticker-restore.js:45"
+          "source": "handlers/sticker-restore.js:48"
         }
       },
       {
         "bot": {
           "condition": "відновлюють видалений, а такий самий файл уже знову є в паку",
           "toast": {
-            "raw": "Цей стікер уже є в паку\n\nЩоб змінити емодзі, надішли його наступним повідомленням.",
-            "alert": true
+            "t": "sticker.add.error.have_already",
+            "plain": true
           },
-          "source": "handlers/sticker-restore.js:64"
+          "source": "handlers/sticker-restore.js:67"
         }
       },
       {
         "bot": {
           "condition": "пак не людини і прав немає",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_owner",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_owner"
           },
-          "source": "handlers/sticker-restore.js:35"
+          "source": "handlers/sticker-restore.js:38"
         }
       },
       {
         "bot": {
           "condition": "стікер або файл зник",
           "toast": {
-            "t": "callback.sticker.error.not_found",
-            "alert": true
+            "t": "callback.sticker.error.not_found"
           },
-          "source": "handlers/sticker-restore.js:28"
+          "source": "handlers/sticker-restore.js:31"
         }
       },
       {
         "bot": {
           "condition": "пак видалили в Telegram",
           "toast": {
-            "t": "callback.pack.error.copy",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "handlers/sticker-restore.js:140"
+          "source": "handlers/sticker-restore.js:143"
         }
       },
       {
         "bot": {
           "condition": "Telegram не підтвердив додавання",
           "toast": {
-            "raw": "⚠️ Telegram не підтвердив додавання — стікер міг уже з’явитися в паку. Перевір пак, перш ніж надсилати файл ще раз.",
+            "t": "sticker.add.error.unconfirmed",
+            "plain": true,
             "alert": true
           },
-          "source": "handlers/sticker-restore.js:138"
+          "source": "handlers/sticker-restore.js:141"
         }
       },
       {
         "bot": {
           "condition": "демо-пак: не частіше раза на хвилину",
           "toast": {
-            "t": "ratelimit",
-            "alert": true
+            "t": "ratelimit"
           },
-          "source": "handlers/sticker-restore.js:39"
+          "source": "handlers/sticker-restore.js:42"
         }
       },
       {
-        "note": "Інші помилки Telegram — текст з error.telegram_reasons.* у модальному вікні (див. errors-telegram). Тексти have_already/unconfirmed тут без HTML-тегів (plain())."
+        "note": "Модальне вікно лишилось лише для невдалого повернення: «не підтвердив», інші помилки Telegram (див. errors-telegram), помилки файлу й error.unknown. Решта — спливаючі підказки без HTML (plain())."
       }
     ]
   },
@@ -1393,7 +1398,7 @@
           "condition": "вибрано чужий пак, людина не власник і не редактор",
           "reply_to": true,
           "text": {
-            "t": "error.access_denied"
+            "t": "coedit.no_rights"
           },
           "source": "handlers/emoji.js:15"
         }
@@ -1435,9 +1440,9 @@
           "condition": "Telegram відхилив зміну (стікер уже видалили тощо)",
           "reply_to": true,
           "text": {
-            "t": "cmd.emoji.error"
+            "t": "error.unknown"
           },
-          "source": "handlers/sticker-update.js:139"
+          "source": "handlers/sticker-update.js:153"
         }
       },
       {
@@ -1498,7 +1503,7 @@
               }
             ]
           ],
-          "source": "utils/add-sticker-text.js:71"
+          "source": "utils/add-sticker-text.js:74"
         }
       },
       {
@@ -1511,7 +1516,7 @@
               "minutes": "40"
             }
           },
-          "source": "utils/telegram-error.js:84"
+          "source": "utils/telegram-error.js:97"
         }
       },
       {
@@ -1524,7 +1529,7 @@
               "seconds": "105"
             }
           },
-          "source": "utils/telegram-error.js:85"
+          "source": "utils/telegram-error.js:98"
         }
       },
       {
@@ -1534,87 +1539,50 @@
           "text": {
             "t": "error.telegram_reasons.telegram_unavailable"
           },
-          "source": "utils/add-sticker-text.js:104"
+          "source": "utils/add-sticker-text.js:109"
         }
       },
       {
         "bot": {
-          "condition": "файл завеликий",
+          "condition": "відео понад 15 МБ або довше 65 с",
           "reply_to": true,
           "text": {
             "t": "sticker.add.error.too_big"
           },
-          "source": "utils/add-sticker-text.js:112"
+          "source": "utils/add-sticker.js:290"
         }
       },
       {
         "bot": {
-          "condition": "зображення не вдалося обробити",
+          "condition": "Telegram: «file is too big» — файл понад 20 МБ",
           "reply_to": true,
           "text": {
-            "t": "sticker.add.error.invalid_image"
+            "t": "error.file_too_big"
           },
-          "source": "utils/add-sticker.js:400"
+          "source": "utils/add-sticker-text.js:19"
         }
       },
       {
         "bot": {
-          "condition": "анімований стікер не TGS",
+          "condition": "файл не вдалося обробити: зображення не читається, TGS не TGS або понад 64 КБ після підгонки, Telegram відхилив формат (STICKER_PNG_DIMENSIONS, STICKER_PNG_NOPNG, STICKER_TGS_NOTGS, STICKER_VIDEO_NOWEBM, STICKER_VIDEO_BIG)",
           "reply_to": true,
           "text": {
-            "t": "sticker.add.error.invalid_animated"
+            "t": "sticker.add.error.invalid_file"
           },
-          "source": "utils/lottie-rescale.js:21"
+          "source": "utils/add-sticker-text.js:20"
         }
       },
       {
-        "bot": {
-          "condition": "TGS після підгонки більший за 64 КБ",
-          "reply_to": true,
-          "text": {
-            "t": "sticker.add.error.animated_too_big"
-          },
-          "source": "utils/lottie-rescale.js:22"
-        }
-      },
-      {
-        "bot": {
-          "condition": "Telegram: STICKER_PNG_DIMENSIONS",
-          "reply_to": true,
-          "text": {
-            "t": "sticker.add.error.invalid_dimensions"
-          },
-          "source": "utils/add-sticker-text.js:112"
-        }
-      },
-      {
-        "bot": {
-          "condition": "Telegram: STICKER_PNG_NOPNG",
-          "reply_to": true,
-          "text": {
-            "t": "sticker.add.error.invalid_png"
-          },
-          "source": "utils/add-sticker-text.js:18"
-        }
-      },
-      {
-        "bot": {
-          "condition": "Telegram: STICKER_VIDEO_NOWEBM",
-          "reply_to": true,
-          "text": {
-            "t": "sticker.add.error.invalid_video"
-          },
-          "source": "utils/add-sticker-text.js:21"
-        }
+        "note": "Один текст на всі причини формату й розміру: файл робив бот, тож пікселі чи кодек людині нічого не кажуть. Причина лишається в метриках (error.reason: invalid_image, invalid_animated, animated_too_big; utils/failure-reason.js:21)."
       },
       {
         "bot": {
           "condition": "Telegram: «sticker not found»",
           "reply_to": true,
           "text": {
-            "t": "sticker.add.error.sticker_not_found"
+            "t": "callback.sticker.error.not_found"
           },
-          "source": "utils/add-sticker-text.js:22"
+          "source": "utils/add-sticker-text.js:25"
         }
       },
       {
@@ -1624,7 +1592,7 @@
           "text": {
             "t": "error.unknown"
           },
-          "source": "utils/add-sticker-text.js:128"
+          "source": "utils/add-sticker-text.js:118"
         }
       },
       {
@@ -1695,7 +1663,7 @@
     "chat": "private",
     "steps": [
       {
-        "note": "Один перелік для всіх місць, де помилку Telegram перекладають через humanizeTelegramError або add-sticker-text: видалення й відновлення стікера (у кнопках — модальне вікно), /delete, видалення паку, створення паку, копіювання за посиланням, відправка оригіналу файлом. Додавання стікера спершу шукає власний текст sticker.add.error.* (errors-add), і лише потім — ці."
+        "note": "Один перелік для всіх місць, де помилку Telegram перекладають через humanizeTelegramError або add-sticker-text: видалення стікера (кнопкою — спливаюча підказка) і відновлення (кнопкою — модальне вікно), /delete, видалення паку, створення паку, копіювання за посиланням, відправка оригіналу файлом. Додавання стікера спершу шукає власний текст (errors-add), і лише потім — ці. Причини, що мають спільні слова з іншими місцями (стікера/паку немає, файл не підходить, адреса зайнята, ліміт без часу), кажуть їх тим самим текстом — reasonKey()."
       },
       {
         "user": {
@@ -1706,18 +1674,18 @@
         "bot": {
           "condition": "STICKER_INVALID / STICKER_NOT_FOUND — стікера вже немає в паку",
           "text": {
-            "t": "error.telegram_reasons.sticker_not_in_set"
+            "t": "callback.sticker.error.not_found"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
         "bot": {
           "condition": "STICKERSET_INVALID / STICKERSET_NOT_FOUND — пак видалено або адреса неправильна",
           "text": {
-            "t": "error.telegram_reasons.pack_invalid"
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
@@ -1726,7 +1694,7 @@
           "text": {
             "t": "error.telegram_reasons.pack_full"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
@@ -1735,16 +1703,16 @@
           "text": {
             "t": "error.telegram_reasons.not_pack_owner"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
         "bot": {
           "condition": "«sticker set name is already occupied» — адреса паку зайнята",
           "text": {
-            "t": "error.telegram_reasons.pack_name_taken"
+            "t": "scenes.new_pack.error.telegram.name_occupied"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
@@ -1753,16 +1721,16 @@
           "text": {
             "t": "error.telegram_reasons.pack_name_invalid"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
         "bot": {
           "condition": "STICKER_PNG_NOPNG, STICKER_VIDEO_BIG, STICKER_FILE_INVALID та інші коди формату — файл не підходить",
           "text": {
-            "t": "error.telegram_reasons.invalid_sticker_format"
+            "t": "sticker.add.error.invalid_file"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
@@ -1771,16 +1739,16 @@
           "text": {
             "t": "error.telegram_reasons.invalid_emoji"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
         "bot": {
           "condition": "429 без часу очікування — ліміт Telegram",
           "text": {
-            "t": "error.telegram_reasons.rate_limited"
+            "t": "error.rate_limit"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:96"
         }
       },
       {
@@ -1789,7 +1757,7 @@
           "text": {
             "t": "error.telegram_reasons.cannot_reach_user"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
@@ -1798,7 +1766,7 @@
           "text": {
             "t": "error.telegram_reasons.telegram_unavailable"
           },
-          "source": "utils/telegram-error.js:94"
+          "source": "utils/telegram-error.js:108"
         }
       },
       {
@@ -1810,7 +1778,7 @@
               "seconds": 30
             }
           },
-          "source": "utils/telegram-error.js:82"
+          "source": "utils/telegram-error.js:98"
         }
       },
       {
@@ -1822,7 +1790,7 @@
               "minutes": 41
             }
           },
-          "source": "utils/telegram-error.js:81"
+          "source": "utils/telegram-error.js:97"
         }
       },
       {
@@ -1831,7 +1799,7 @@
           "text": {
             "t": "error.unknown"
           },
-          "source": "utils/telegram-error.js:99"
+          "source": "utils/telegram-error.js:113"
         }
       },
       {

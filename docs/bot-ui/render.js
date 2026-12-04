@@ -5,6 +5,7 @@
 const fs = require('fs')
 const path = require('path')
 const i18n = require('../../utils/i18n')
+const { timeAgo } = require('../../utils/time-ago')
 
 const ROOT = __dirname
 const OUT = path.join(ROOT, 'out')
@@ -37,6 +38,9 @@ const resolve = (lang, spec, where) => {
   if (typeof spec === 'string') return spec
   if (Array.isArray(spec)) return spec.map(s => resolve(lang, s, where)).join('')
   if (spec.raw != null) return spec.raw
+  if (spec.label != null) return resolve(lang, spec.label, where)
+  // ago: seconds before now, as utils/time-ago.js words it in this language ("3 days ago").
+  if (spec.ago != null) return timeAgo(Date.now() - spec.ago * 1000, lang)
   if (spec.t) {
     usedKeys.add(spec.t)
     const repo = i18n.repository[lang] || {}
@@ -120,9 +124,10 @@ const BTN_MARK = { url: '↗', webapp: '▣', switch: '↪', pay: '⭐', copy: '
 const renderButtons = (lang, rows, where, cls) => {
   if (!rows?.length) return ''
   return `<div class="${cls}">` + rows.map(row => '<div class="kb-row">' + row.map(b => {
-    const label = resolve(lang, b.t ? { t: b.t, vars: b.vars } : b, where)
+    // label: parts, for a label the code builds around a key ("✓ " + t(...)).
+    const label = resolve(lang, b.t ? { t: b.t, vars: b.vars } : b.label != null ? b.label : b, where)
     const kind = btnKind(b)
-    const meta = [b.cb && `callback: ${b.cb}`, b.url && `url: ${b.url}`, b.webapp && `web_app: ${b.webapp}`, b.t && `key: ${b.t}`].filter(Boolean).join('\n')
+    const meta = [b.cb && `callback: ${b.cb}`, b.url && `url: ${b.url}`, b.webapp && `web_app: ${b.webapp}`, (b.t || b.label) && `key: ${keyOf(b.t ? { t: b.t } : b.label).join(', ')}`].filter(Boolean).join('\n')
     // Button labels are plain text in Telegram: no tags, no links.
     const inner = `<span class="lbl">${esc(tgText(label))}</span>${BTN_MARK[kind] ? `<span class="mark">${BTN_MARK[kind]}</span>` : ''}`
     if (b.go && !ids.has(b.go)) problems.push(`go → unknown flow "${b.go}" (${where})`)
@@ -174,7 +179,8 @@ const renderFlow = (lang, fl) => {
       const keys = keyOf(b.text)
       const flags = [b.chat_action && `статус «${b.chat_action}»`, b.temp && `тимчасове — видаляється: ${b.temp === true ? 'пізніше' : b.temp}`, b.edit && 'редагує попереднє', b.reply_to && 'у відповідь', b.condition && `якщо: ${b.condition}`].filter(Boolean)
       if (b.toast) {
-        const tt = tgText(resolve(lang, b.toast, w))
+        // plain: the code strips tags itself (sticker-restore's plain()), so a link shows only its text.
+        const tt = b.toast.plain ? tgText(resolve(lang, b.toast, w).replace(/<[^>]+>/g, '').trim()) : tgText(resolve(lang, b.toast, w))
         html += `<div class="toast ${b.toast.alert ? 'alert' : ''}">${b.toast.alert ? '<b>fStik</b><br>' : ''}${esc(tt)}${b.toast.alert ? '<div class="ok">OK</div>' : ''}</div>`
         md += `**🔔 ${b.toast.alert ? 'Алерт' : 'Спливаюче'}:** ${tt}\n\n`
       }

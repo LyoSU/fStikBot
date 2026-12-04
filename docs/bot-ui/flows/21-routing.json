@@ -557,11 +557,7 @@
         "bot": {
           "text": [
             {
-              "t": "callback.pack.restored",
-              "vars": {
-                "title": "Котики Ліни",
-                "link": "t.me/addstickers/kotyky_by_fStikBot"
-              }
+              "t": "callback.pack.answerCbQuer.restored"
             },
             "\n\n",
             {

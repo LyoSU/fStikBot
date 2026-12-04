@@ -276,7 +276,8 @@
               }
             ]
           ],
-          "source": "handlers/help.js:9"
+          "source": "handlers/help.js:9",
+          "banner": "help"
         }
       },
       {
@@ -792,8 +793,7 @@
         "bot": {
           "condition": "натиснув не адміністратор",
           "toast": {
-            "t": "cmd.packs.group_admin_only",
-            "alert": true
+            "t": "cmd.packs.group_admin_only"
           },
           "source": "handlers/group-settings.js:33"
         }
@@ -809,8 +809,7 @@
     "title": "Довідкові команди",
     "summary": "/copy, /restore, /report, /paysupport, /privacy — одна відповідь без кнопок",
     "source": [
-      "bot/commands.js",
-      "privacy.html"
+      "bot/commands.js"
     ],
     "chat": "private",
     "steps": [
@@ -822,7 +821,7 @@
           "text": {
             "t": "cmd.copy"
           },
-          "source": "bot/commands.js:162"
+          "source": "bot/commands.js:224"
         }
       },
       {
@@ -836,7 +835,7 @@
           "text": {
             "t": "cmd.restore"
           },
-          "source": "bot/commands.js:163"
+          "source": "bot/commands.js:225"
         }
       },
       {
@@ -850,7 +849,7 @@
           "text": {
             "t": "cmd.report"
           },
-          "source": "bot/commands.js:128"
+          "source": "bot/commands.js:139"
         }
       },
       {
@@ -861,7 +860,7 @@
           "text": {
             "t": "cmd.paysupport"
           },
-          "source": "bot/commands.js:120"
+          "source": "bot/commands.js:131"
         }
       },
       {
@@ -870,13 +869,13 @@
       {
         "bot": {
           "text": {
-            "raw": "<b>🔒 @fStikBot Privacy Policy</b>\n\nHello! I care about your privacy. Here's a quick overview of my privacy policy:\n\n• 👤 I only collect data necessary for the bot's operation\n• 🌐 Created sticker packs are public within Telegram\n• 🔐 Your data is protected, but remember the limitations of an individual project\n• ✅ You have the right to access, correct, and delete your data\n• 🔞 The bot is not intended for users under 18\n\n<b>You can read the full privacy policy</b> here:\nhttps://telegra.ph/fStikBot-privacy-08-15\n\nBy using @fStikBot, you agree to this policy.\n\nIf you have any questions or concerns about privacy, please contact me via @Ly_OBot.\n\nThank you for trusting @fStikBot! 🙏\n"
+            "t": "cmd.privacy"
           },
-          "source": "bot/commands.js:121"
+          "source": "bot/commands.js:132"
         }
       },
       {
-        "note": "/privacy — статичний файл privacy.html, лише англійською для всіх мов."
+        "note": "/privacy — короткий текст мовою людини, без превʼю посилання; повна політика — на telegra.ph."
       }
     ]
   },

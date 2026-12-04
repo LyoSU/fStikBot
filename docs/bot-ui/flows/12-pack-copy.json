@@ -18,7 +18,7 @@
           "text": {
             "t": "cmd.copy"
           },
-          "source": "bot/commands.js:162"
+          "source": "bot/commands.js:224"
         }
       },
       {
@@ -511,22 +511,12 @@
       },
       {
         "bot": {
-          "condition": "паку з такою адресою немає (STICKERSET_INVALID)",
+          "condition": "паку з такою адресою немає (STICKERSET_INVALID), пак без стікерів або помилка, якої бот не розпізнає — один текст",
           "reply_to": true,
           "text": {
-            "t": "error.telegram_reasons.pack_invalid"
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "handlers/pack-copy.js:29"
-        }
-      },
-      {
-        "bot": {
-          "reply_to": true,
-          "text": {
-            "t": "callback.pack.error.copy"
-          },
-          "condition": "Telegram віддав пак без стікерів або помилку, якої бот не розпізнає",
-          "source": "handlers/pack-copy.js:32"
+          "source": "handlers/pack-copy.js:30"
         }
       },
       {
@@ -539,7 +529,7 @@
               "seconds": 15
             }
           },
-          "source": "handlers/pack-copy.js:32"
+          "source": "handlers/pack-copy.js:28"
         }
       },
       {
@@ -552,7 +542,7 @@
               "minutes": 41
             }
           },
-          "source": "utils/telegram-error.js:81"
+          "source": "utils/telegram-error.js:97"
         }
       },
       {
@@ -560,9 +550,9 @@
           "condition": "Telegram обмежив частоту, не назвавши час",
           "reply_to": true,
           "text": {
-            "t": "error.telegram_reasons.rate_limited"
+            "t": "error.rate_limit"
           },
-          "source": "utils/telegram-error.js:79"
+          "source": "utils/telegram-error.js:96"
         }
       },
       {

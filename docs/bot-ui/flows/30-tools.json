@@ -175,7 +175,7 @@
           "keyboard": [
             [
               {
-                "t": "cmd.mosaic.done_link",
+                "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addemoji/emodzi_liny_by_fStikBot"
               }
             ],
@@ -282,10 +282,9 @@
       {
         "bot": {
           "toast": {
-            "t": "cmd.mosaic.custom_invalid",
-            "alert": true
+            "t": "cmd.mosaic.custom_invalid"
           },
-          "source": "scenes/mosaic.js:491"
+          "source": "scenes/mosaic.js:488"
         }
       },
       {
@@ -296,10 +295,9 @@
             "vars": {
               "freeSlots": 30,
               "total": 35
-            },
-            "alert": true
+            }
           },
-          "source": "scenes/mosaic.js:495"
+          "source": "scenes/mosaic.js:492"
         }
       },
       {
@@ -310,12 +308,9 @@
       {
         "bot": {
           "text": {
-            "t": "cmd.mosaic.undo_done",
-            "vars": {
-              "count": 12
-            }
+            "t": "cmd.mosaic.undo_done"
           },
-          "source": "scenes/mosaic.js:552"
+          "source": "scenes/mosaic.js:550"
         }
       },
       {
@@ -324,7 +319,7 @@
           "text": {
             "t": "cmd.mosaic.undo_failed"
           },
-          "source": "scenes/mosaic.js:554"
+          "source": "scenes/mosaic.js:552"
         }
       },
       {
@@ -440,36 +435,13 @@
       {
         "bot": {
           "text": {
-            "t": "cmd.mosaic.reject_animated"
-          },
-          "source": "scenes/mosaic.js:176"
-        }
-      },
-      {
-        "user": {
-          "document": "scan.heic"
-        }
-      },
-      {
-        "bot": {
-          "text": {
-            "t": "cmd.mosaic.reject_document"
-          },
-          "source": "scenes/mosaic.js:176"
-        }
-      },
-      {
-        "user": {
-          "video": "відео 10 с"
-        }
-      },
-      {
-        "bot": {
-          "text": {
             "t": "cmd.mosaic.reject_media"
           },
-          "source": "scenes/mosaic.js:251"
+          "source": "scenes/mosaic.js:174"
         }
+      },
+      {
+        "note": "Документ не JPEG/PNG/WebP (напр. scan.heic), відео, GIF чи кружечок — та сама відповідь cmd.mosaic.reject_media (scenes/mosaic.js:142, 251)."
       },
       {
         "user": {
@@ -494,18 +466,18 @@
       },
       {
         "bot": {
-          "condition": "файл не вдалося завантажити (завеликий / тайм-аут)",
+          "condition": "файл не вдалося завантажити (тайм-аут, помилка завантаження)",
           "text": {
-            "t": "sticker.add.error.convert"
+            "t": "sticker.add.error.timeout"
           },
           "source": "scenes/mosaic.js:219"
         }
       },
       {
         "bot": {
-          "condition": "зображення не розпізнано",
+          "condition": "зображення не розпізнано або файл завеликий",
           "text": {
-            "t": "sticker.add.error.invalid_image"
+            "t": "sticker.add.error.invalid_file"
           },
           "source": "scenes/mosaic.js:219"
         }
@@ -546,7 +518,7 @@
         "bot": {
           "condition": "пак видалили в Telegram",
           "text": {
-            "t": "sticker.add.error.stickerset_invalid"
+            "t": "callback.pack.answerCbQuer.not_found"
           },
           "source": "scenes/mosaic.js:304"
         }
@@ -567,7 +539,7 @@
         "bot": {
           "condition": "пак переповнений",
           "text": {
-            "t": "sticker.add.error.stickers_too_much"
+            "t": "error.telegram_reasons.pack_full"
           },
           "source": "scenes/mosaic.js:383"
         }
@@ -632,8 +604,13 @@
           "keyboard": [
             [
               {
-                "raw": "✅ Загальна — для будь-яких фото",
-                "cb": "clear_model:general"
+                "cb": "clear_model:general",
+                "label": [
+                  "✓ ",
+                  {
+                    "t": "scenes.photoClear.model.general"
+                  }
+                ]
               }
             ],
             [
@@ -655,11 +632,11 @@
               }
             ]
           ],
-          "source": "scenes/photo-clear.js:45"
+          "source": "scenes/photo-clear.js:47"
         }
       },
       {
-        "note": "Підпис «✅ » + scenes.photoClear.model.general. «Готово» тут інлайн-кнопкою, бо повідомлення вже має кнопки моделей."
+        "note": "Підпис «✓ » + scenes.photoClear.model.general. «Готово» тут інлайн-кнопкою, бо повідомлення вже має кнопки моделей."
       },
       {
         "tap": {
@@ -688,8 +665,13 @@
             ],
             [
               {
-                "raw": "✅ Аніме — для аніме-зображень",
-                "cb": "clear_model:anime"
+                "cb": "clear_model:anime",
+                "label": [
+                  "✓ ",
+                  {
+                    "t": "scenes.photoClear.model.anime"
+                  }
+                ]
               }
             ],
             [
@@ -716,26 +698,36 @@
           "keyboard": [
             [
               {
-                "t": "scenes.photoClear.add_to_set_btn",
+                "t": "callback.sticker.btn.add_to_pack",
                 "cb": "add_sticker",
                 "go": "sticker-add-photo"
               }
             ],
             [
               {
-                "raw": "↻ Загальна — для будь-яких фото",
-                "cb": "clear_retry:general"
+                "cb": "clear_retry:general",
+                "label": [
+                  "↻ ",
+                  {
+                    "t": "scenes.photoClear.model.general"
+                  }
+                ]
               }
             ],
             [
               {
-                "raw": "↻ Стандартна — для фото з людьми",
-                "cb": "clear_retry:ordinary"
+                "cb": "clear_retry:ordinary",
+                "label": [
+                  "↻ ",
+                  {
+                    "t": "scenes.photoClear.model.ordinary"
+                  }
+                ]
               }
             ]
           ],
           "chat_action": "надсилає файл",
-          "source": "scenes/photo-clear.js:107"
+          "source": "scenes/photo-clear.js:116"
         }
       },
       {
@@ -746,7 +738,12 @@
       },
       {
         "tap": {
-          "raw": "↻ Стандартна — для фото з людьми"
+          "label": [
+            "↻ ",
+            {
+              "t": "scenes.photoClear.model.ordinary"
+            }
+          ]
         }
       },
       {
@@ -758,26 +755,36 @@
           "keyboard": [
             [
               {
-                "t": "scenes.photoClear.add_to_set_btn",
+                "t": "callback.sticker.btn.add_to_pack",
                 "cb": "add_sticker",
                 "go": "sticker-add-photo"
               }
             ],
             [
               {
-                "raw": "↻ Загальна — для будь-яких фото",
-                "cb": "clear_retry:general"
+                "cb": "clear_retry:general",
+                "label": [
+                  "↻ ",
+                  {
+                    "t": "scenes.photoClear.model.general"
+                  }
+                ]
               }
             ],
             [
               {
-                "raw": "↻ Аніме — для аніме-зображень",
-                "cb": "clear_retry:anime"
+                "cb": "clear_retry:anime",
+                "label": [
+                  "↻ ",
+                  {
+                    "t": "scenes.photoClear.model.anime"
+                  }
+                ]
               }
             ]
           ],
           "chat_action": "надсилає файл",
-          "source": "scenes/photo-clear.js:107"
+          "source": "scenes/photo-clear.js:116"
         }
       },
       {
@@ -826,7 +833,7 @@
           "text": {
             "t": "scenes.photoClear.not_image"
           },
-          "source": "scenes/photo-clear.js:124"
+          "source": "scenes/photo-clear.js:133"
         }
       },
       {
@@ -841,7 +848,7 @@
           "text": {
             "t": "error.file_too_big"
           },
-          "source": "scenes/photo-clear.js:85"
+          "source": "scenes/photo-clear.js:94"
         }
       },
       {
@@ -851,7 +858,7 @@
           "text": {
             "t": "error.download"
           },
-          "source": "scenes/photo-clear.js:85"
+          "source": "scenes/photo-clear.js:94"
         }
       },
       {
@@ -861,7 +868,7 @@
           "text": {
             "t": "scenes.photoClear.error_queue_disabled"
           },
-          "source": "scenes/photo-clear.js:98"
+          "source": "scenes/photo-clear.js:107"
         }
       },
       {
@@ -871,7 +878,7 @@
           "text": {
             "t": "scenes.photoClear.error_timeout"
           },
-          "source": "scenes/photo-clear.js:98"
+          "source": "scenes/photo-clear.js:107"
         }
       },
       {
@@ -879,9 +886,9 @@
           "reply_to": true,
           "condition": "інша помилка обробки",
           "text": {
-            "t": "scenes.photoClear.error"
+            "t": "error.unknown"
           },
-          "source": "scenes/photo-clear.js:98"
+          "source": "scenes/photo-clear.js:107"
         }
       },
       {
@@ -983,13 +990,13 @@
           "keyboard": [
             [
               {
-                "t": "scenes.photoClear.add_to_set_btn",
+                "t": "callback.sticker.btn.add_to_pack",
                 "cb": "add_sticker",
                 "go": "sticker-add-video"
               }
             ]
           ],
-          "source": "scenes/video-round.js:82"
+          "source": "scenes/video-round.js:86"
         }
       },
       {
@@ -1033,7 +1040,7 @@
           "text": {
             "t": "scenes.videoRound.not_video"
           },
-          "source": "scenes/video-round.js:110"
+          "source": "scenes/video-round.js:109"
         }
       },
       {
@@ -1058,9 +1065,9 @@
         "bot": {
           "condition": "файл понад 20 МБ",
           "text": {
-            "t": "scenes.videoRound.file_too_big"
+            "t": "error.file_too_big"
           },
-          "source": "scenes/video-round.js:99"
+          "source": "scenes/video-round.js:102"
         }
       },
       {
@@ -1069,7 +1076,7 @@
           "text": {
             "t": "scenes.videoRound.error"
           },
-          "source": "scenes/video-round.js:99"
+          "source": "scenes/video-round.js:102"
         }
       },
       {
@@ -1084,7 +1091,7 @@
           "text": {
             "t": "scenes.photoClear.error_queue_disabled"
           },
-          "source": "scenes/video-round.js:79"
+          "source": "scenes/video-round.js:83"
         }
       },
       {
@@ -1094,7 +1101,7 @@
           "text": {
             "t": "scenes.videoRound.error"
           },
-          "source": "scenes/video-round.js:79"
+          "source": "scenes/video-round.js:83"
         }
       },
       {
@@ -1104,7 +1111,7 @@
           "text": {
             "t": "scenes.videoRound.forbidden"
           },
-          "source": "scenes/video-round.js:89"
+          "source": "scenes/video-round.js:94"
         }
       },
       {
@@ -1513,8 +1520,7 @@
         "bot": {
           "condition": "картка не відповідає на стікер і сесія його не пам’ятає (стара картка)",
           "toast": {
-            "t": "scenes.packAbout.file_gone",
-            "alert": true
+            "t": "scenes.packAbout.file_gone"
           },
           "source": "scenes/pack-about.js:263"
         }
@@ -1908,7 +1914,7 @@
       {
         "bot": {
           "text": {
-            "t": "scenes.delete.enter"
+            "t": "scenes.delete.prompt"
           },
           "reply_keyboard": [
             [

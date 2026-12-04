@@ -203,9 +203,9 @@
         "bot": {
           "condition": "текст без посилання addstickers/ чи addemoji/, або пак не знайдено в Telegram",
           "text": {
-            "t": "callback.pack.error.copy"
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "scenes/pack-catalog.js:100"
+          "source": "scenes/pack-catalog.js:126"
         }
       },
       {
@@ -268,16 +268,16 @@
           "text": {
             "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "scenes/pack-catalog.js:235"
+          "source": "scenes/pack-catalog.js:260"
         }
       },
       {
         "bot": {
           "condition": "натиснув не власник паку (стара кнопка чи підроблений callback)",
           "text": {
-            "t": "scenes.catalog.publish.publish_new_access_denied"
+            "t": "callback.pack.answerCbQuer.not_owner"
           },
-          "source": "scenes/pack-catalog.js:243"
+          "source": "scenes/pack-catalog.js:268"
         }
       },
       {
@@ -885,7 +885,7 @@
     "id": "catalog-unpublish",
     "group": "Каталог",
     "title": "Видалення паку з каталогу",
-    "summary": "Одна кнопка без підтвердження, алерт і оновлене меню",
+    "summary": "Одна кнопка без підтвердження, спливаюча підказка й оновлене меню",
     "source": [
       "scenes/pack-catalog.js"
     ],
@@ -902,23 +902,21 @@
       {
         "bot": {
           "toast": {
-            "t": "scenes.catalog.unpublish.success",
-            "alert": true
+            "t": "scenes.catalog.unpublish.success"
           },
-          "source": "scenes/pack-catalog.js:519"
+          "source": "scenes/pack-catalog.js:537"
         }
       },
       {
-        "note": "Без підтвердження. Після алерту на місці підменю з’являється меню паку, де «🗂 Каталог» знову починає публікацію — див. pack-menu-owner."
+        "note": "Без підтвердження. Після спливаючої підказки на місці підменю з’являється меню паку, де «🗂 Каталог» знову починає публікацію — див. pack-menu-owner."
       },
       {
         "bot": {
           "condition": "пак не знайдено або не належить користувачу",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_found",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "scenes/pack-catalog.js:511"
+          "source": "scenes/pack-catalog.js:529"
         }
       }
     ]

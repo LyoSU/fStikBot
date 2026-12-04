@@ -188,7 +188,7 @@
           "condition": "пак видалено в Telegram",
           "remove_keyboard": true,
           "text": {
-            "t": "error.stickerset_invalid"
+            "t": "callback.pack.answerCbQuer.not_found"
           },
           "source": "scenes/pack-rename.js:86"
         }
@@ -197,8 +197,7 @@
         "bot": {
           "condition": "пак уже видалено з бази",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_found",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
           "source": "scenes/pack-rename.js:29"
         }
@@ -295,8 +294,7 @@
             "t": "scenes.delete_pack.enter",
             "vars": {
               "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_by_fStikBot",
-              "confirm": "Так, видалити"
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
           "reply_keyboard": [
@@ -312,24 +310,35 @@
               }
             ]
           ],
-          "source": "scenes/pack-delete.js:62"
+          "source": "scenes/pack-delete.js:75"
         }
       },
       {
         "user": "Так, видалити"
       },
       {
+        "note": "Клавіатура підтвердження зникає без окремого повідомлення (службове «⌨️» надсилається й одразу видаляється, utils/scene-exit.js:37)."
+      },
+      {
         "bot": {
-          "remove_keyboard": true,
           "text": [
             {
               "t": "scenes.delete_pack.success"
             },
             {
-              "raw": "\n\n📦 <i>Котики Ліни</i>"
+              "raw": "\n\n📦 <b>Котики Ліни</b>"
             }
           ],
-          "source": "scenes/pack-delete.js:121"
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "scenes/pack-delete.js:131"
         }
       },
       {
@@ -351,7 +360,7 @@
               }
             ]
           ],
-          "source": "scenes/pack-delete.js:102"
+          "source": "scenes/pack-delete.js:112"
         }
       },
       {
@@ -361,10 +370,18 @@
         "bot": {
           "condition": "пак не знайдено",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_found",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "scenes/pack-delete.js:44"
+          "source": "scenes/pack-delete.js:57"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пак не твій (старе меню)",
+          "toast": {
+            "t": "coedit.no_rights"
+          },
+          "source": "scenes/pack-delete.js:60"
         }
       },
       {
@@ -489,9 +506,9 @@
           "condition": "пак не вибрано",
           "remove_keyboard": true,
           "text": {
-            "t": "scenes.frame.no_sticker_set"
+            "t": "cmd.emoji.no_pack_selected"
           },
-          "source": "scenes/pack-frame.js:17"
+          "source": "scenes/pack-frame.js:37"
         }
       },
       {
@@ -499,9 +516,9 @@
           "condition": "вибраний чужий пак з роллю «лише додає»",
           "remove_keyboard": true,
           "text": {
-            "t": "error.access_denied"
+            "t": "coedit.no_rights"
           },
-          "source": "scenes/pack-frame.js:62"
+          "source": "scenes/pack-frame.js:71"
         }
       },
       {
@@ -810,10 +827,9 @@
         "bot": {
           "condition": "два натискання за 3 с",
           "toast": {
-            "t": "scenes.boost.error.too_fast",
-            "alert": true
+            "t": "error.rate_limit"
           },
-          "source": "handlers/pack-boost.js:31"
+          "source": "handlers/pack-boost.js:56"
         }
       },
       {
@@ -823,27 +839,25 @@
             "t": "scenes.boost.error.not_enough_credits",
             "alert": true
           },
-          "source": "handlers/pack-boost.js:54"
+          "source": "handlers/pack-boost.js:80"
         }
       },
       {
         "bot": {
           "condition": "пак уже бустнуто",
           "toast": {
-            "t": "scenes.boost.error.already_boosted",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.boosted"
           },
-          "source": "handlers/pack-boost.js:42"
+          "source": "handlers/pack-boost.js:67"
         }
       },
       {
         "bot": {
           "condition": "пак видалено",
           "toast": {
-            "t": "scenes.error.notFound",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "handlers/pack-boost.js:18"
+          "source": "handlers/pack-boost.js:20"
         }
       }
     ]

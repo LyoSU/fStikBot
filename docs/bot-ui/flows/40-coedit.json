@@ -92,8 +92,7 @@
         "bot": {
           "condition": "кнопка зі старого меню, а пак уже видалено",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_found",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
           "source": "handlers/coedit.js:26"
         }
@@ -201,8 +200,12 @@
             "t": "coedit.member",
             "vars": {
               "name": "Олена Коваль",
-              "role": "редактор",
-              "date": "2026-11-20",
+              "role": {
+                "t": "coedit.roles.editor"
+              },
+              "date": {
+                "ago": 1209600
+              },
               "actions": 14
             }
           },
@@ -252,8 +255,12 @@
             "t": "coedit.member",
             "vars": {
               "name": "Олена Коваль",
-              "role": "лише додає",
-              "date": "2026-11-20",
+              "role": {
+                "t": "coedit.roles.contributor"
+              },
+              "date": {
+                "ago": 1209600
+              },
               "actions": 14
             }
           },
@@ -673,15 +680,19 @@
                 "title": "Котики Ліни",
                 "link": "t.me/addstickers/kotyky_by_fStikBot",
                 "entries": [
-                  "<code>04.12 14:32</code> Олена Коваль — ",
+                  "Олена Коваль — ",
                   {
                     "t": "coedit.actions.add",
                     "vars": {
                       "count": 3
                     }
                   },
+                  " · ",
+                  {
+                    "ago": 1500
+                  },
                   "\n",
-                  "<code>04.12 13:05</code> Ліна — ",
+                  "Ліна — ",
                   {
                     "t": "coedit.actions.role",
                     "vars": {
@@ -692,8 +703,12 @@
                   {
                     "t": "coedit.roles.contributor"
                   },
+                  " · ",
+                  {
+                    "ago": 7200
+                  },
                   "\n",
-                  "<code>04.12 13:04</code> Ліна — ",
+                  "Ліна — ",
                   {
                     "t": "coedit.actions.role",
                     "vars": {
@@ -704,15 +719,27 @@
                   {
                     "t": "coedit.roles.editor"
                   },
+                  " · ",
+                  {
+                    "ago": 7200
+                  },
                   "\n",
-                  "<code>03.12 19:40</code> Тарас — ",
+                  "Тарас — ",
                   {
                     "t": "coedit.actions.join"
                   },
+                  " · ",
+                  {
+                    "ago": 75600
+                  },
                   "\n",
-                  "<code>03.12 18:12</code> Олена Коваль — ",
+                  "Олена Коваль — ",
                   {
                     "t": "coedit.actions.emoji"
+                  },
+                  " · ",
+                  {
+                    "ago": 79200
                   }
                 ]
               }
@@ -721,7 +748,7 @@
           "keyboard": [
             [
               {
-                "raw": "›",
+                "raw": "2 ›",
                 "cb": "ce:log:<packId>:1"
               }
             ],
@@ -736,11 +763,11 @@
         }
       },
       {
-        "note": "Рядки будуються в коді: час (UTC) + ім'я + coedit.actions.*; роль у рядку «🔧» — coedit.roles.*. Показано 5 з 15 для стислості. Час у UTC, без позначки часового поясу. Решта дій — на сторінці 2:"
+        "note": "Рядки будуються в коді: ім'я + coedit.actions.* + « · » + відносний час мовою людини («2 години тому», utils/time-ago.js), без часового поясу; роль у рядку «🔧» — coedit.roles.*. Показано 5 з 15 для стислості. Кнопки сторінок — як у /packs: номер сторінки, куди ведуть. Решта дій — на сторінці 2:"
       },
       {
         "tap": {
-          "raw": "›"
+          "raw": "2 ›"
         }
       },
       {
@@ -753,40 +780,64 @@
                 "title": "Котики Ліни",
                 "link": "t.me/addstickers/kotyky_by_fStikBot",
                 "entries": [
-                  "<code>02.12 10:01</code> Олена Коваль — ",
+                  "Олена Коваль — ",
                   {
                     "t": "coedit.actions.delete"
                   },
+                  " · ",
+                  {
+                    "ago": 172800
+                  },
                   "\n",
-                  "<code>02.12 10:00</code> Олена Коваль — ",
+                  "Олена Коваль — ",
                   {
                     "t": "coedit.actions.restore"
                   },
+                  " · ",
+                  {
+                    "ago": 172800
+                  },
                   "\n",
-                  "<code>01.12 21:15</code> Ігор — ",
+                  "Ігор — ",
                   {
                     "t": "coedit.actions.leave"
                   },
+                  " · ",
+                  {
+                    "ago": 259200
+                  },
                   "\n",
-                  "<code>01.12 20:02</code> Ліна — ",
+                  "Ліна — ",
                   {
                     "t": "coedit.actions.removed",
                     "vars": {
                       "target": "Марко"
                     }
                   },
+                  " · ",
+                  {
+                    "ago": 259200
+                  },
                   "\n",
-                  "<code>30.11 09:30</code> Ліна — ",
+                  "Ліна — ",
                   {
                     "t": "coedit.actions.reset"
                   },
+                  " · ",
+                  {
+                    "ago": 345600
+                  },
                   "\n",
-                  "<code>29.11 18:44</code> Ліна — ",
+                  "Ліна — ",
                   {
                     "t": "coedit.actions.clear",
                     "vars": {
                       "count": 2
                     }
+                  },
+                  " · ",
+                  {
+                    "ago": 432000
                   }
                 ]
               }
@@ -795,7 +846,7 @@
           "keyboard": [
             [
               {
-                "raw": "‹",
+                "raw": "‹ 1",
                 "cb": "ce:log:<packId>:0"
               }
             ],
@@ -810,7 +861,7 @@
         }
       },
       {
-        "note": "На сторінці 6 рядків замість 5 — для повноти переліку дій; насправді сторінка — 5 записів (ACTIVITY_PAGE)."
+        "note": "Показано 6 рядків — для повноти переліку дій; насправді сторінка — до 15 записів (ACTIVITY_PAGE)."
       },
       {
         "tap": {
@@ -994,8 +1045,7 @@
         "bot": {
           "condition": "уже не учасник (вилучили раніше)",
           "toast": {
-            "t": "callback.pack.answerCbQuer.not_found",
-            "alert": true
+            "t": "callback.pack.answerCbQuer.not_found"
           },
           "source": "handlers/coedit.js:271"
         }
