@@ -337,6 +337,22 @@ callback:
       Qrup parametrləri yeniləndi.
 sticker:
   add:
+    no_pack:
+      text: "<b>Bundan stiker düzəldək?</b>"
+      btn_sticker: "Stiker yarat"
+      btn_emoji: "Emoji düzəlt"
+    where:
+      text: "<b>Hara əlavə edək?</b>"
+      moved: "<a href=\"${link}\">${title}</a> paketinə əlavə edirəm."
+      gone: "<b>${title}</b> paketi artıq Telegram-da yoxdur."
+      no_access: "<b>${title}</b> paketinə artıq girişin yoxdur."
+    full:
+      text: "<a href=\"${link}\">${title}</a> paketi doludur."
+      btn_next: "“${title}” yarat"
+    copy_offer:
+      text: "<b>${title}</b> paketini tam kopyalayaq?"
+      btn: "Kopyala"
+    public_one: "Demo paket dəqiqədə bir fayl qəbul edir: birincini əlavə edirəm. Qalan ${count} faylı sonra göndər."
     rate_limit_wait: |
       ⏳ Telegram ${seconds} san. gözləməyi xahiş edir. Özüm əlavə edəcəyəm — yenidən göndərməyə ehtiyac yoxdur.
     ok: |
@@ -366,10 +382,6 @@ sticker:
         ⚠️ Telegram əlavə olunmanı təsdiqləmədi — stiker artıq paketdə ola bilər. Faylı yenidən göndərməzdən əvvəl paketi yoxla.
       reply: |
         Stikerə cavab ver.
-      no_selected_pack: |
-        <b>Əvvəlcə stikerlərin üçün paket lazımdır</b>
-
-        Paket yarat — bu faylı dərhal ona əlavə edim.
       no_selected_group_pack: |
         <b>Qrup paketi seçməmisən</b>
 
@@ -447,24 +459,20 @@ userAbout:
   select_user: '🧑‍🎨 İstifadəçi seç'
 scenes:
   new_pack:
-    pack_type: |
-      <b>Hansı paketi yaradırıq?</b>
-
-      <b>🖼 Stikerlər</b> — klassik, söhbətdə göndərilən stikerlər.
-      <b>✨ Emoji</b> — mətn daxilində fərdi emoji. Onları yalnız Telegram Premium istifadəçiləri göndərə bilər.
-      <b>🎨 Adaptiv emoji</b> — monoxrom: tək rənglə çəkilir və mətnin rənginə avtomatik uyğunlaşır.
+    auto_title:
+      regular: "${name} — stikerlər"
+      custom_emoji: "${name} — emojilər"
+    pack_type: "<b>Nə yaradırıq?</b>"
     regular: '🖼 Stikerlər'
     custom_emoji: '🌟 Emoji (mükafat)'
-    custom_emoji_adaptive: '🎨 Adaptiv emoji'
     pack_title: |
-      <b>Paketin adı</b>
-
-      Onu hamı görəcək. Öz adını yaz və ya aşağıdakı təkliflərdən birini seç.
-      <i>Paketin linkini addan hazırlayacağam.</i>
+      <b>Paketi necə adlandıraq?</b>
+      Ad yaz və ya aşağıdan seç.
     pack_name: |
       <b>Paketin linki</b>
 
       Yalnız latın hərfləri, rəqəmlər və <code>_</code>. Məsələn: t.me/addstickers/<u>MenimStikerlerim</u>
+    ok_held: '✅ Paket yaradıldı: <a href="${link}">${title}</a>'
     ok: |
       ✅ Paket yaradıldı: <a href="${link}">${title}</a>
 
