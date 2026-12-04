@@ -10,6 +10,9 @@
 // co-edit menu (handlers/coedit.js). Before the member list existed, having
 // the pack selected through the link was the only grant — such users become
 // editors the first time they act, or when the owner opens the menu.
+//
+// A member the owner removes is kept in `coedit.removed` until the link is
+// replaced, so the same link doesn't let them straight back in.
 const log = require('./logger').scope('coedit')
 
 const ROLES = ['editor', 'contributor']
@@ -42,9 +45,18 @@ const loadPack = (db, pack) => db.StickerSet.findById(idOf(pack))
   .select('owner ownerTelegramId name title packType passcode editors coedit deleted')
   .lean()
 
+// Whether the owner removed this user while the current link was in use.
+const isRemoved = (pack, userId) => (pack?.coedit?.removed || []).some((id) => idOf(id) === idOf(userId))
+
+// A new link lets removed people join again (the owner chose to send it).
+const forgetRemoved = (pack) => {
+  if (pack.coedit?.removed?.length) pack.coedit.removed = []
+}
+
+// Refuses a user the owner removed under the current link.
 async function addMember (db, pack, telegramUser, userId, role) {
   const result = await db.StickerSet.updateOne(
-    { _id: idOf(pack), 'editors.user': { $ne: userId } },
+    { _id: idOf(pack), 'editors.user': { $ne: userId }, 'coedit.removed': { $ne: userId } },
     {
       $push: {
         editors: {
@@ -60,8 +72,12 @@ async function addMember (db, pack, telegramUser, userId, role) {
   return modified(result)
 }
 
-async function removeMember (db, pack, userId) {
-  const result = await db.StickerSet.updateOne({ _id: idOf(pack) }, { $pull: { editors: { user: userId } } })
+// `block`: the owner removed them, so the current link no longer lets them
+// in; a member leaving on their own may come back.
+async function removeMember (db, pack, userId, { block = false } = {}) {
+  const update = { $pull: { editors: { user: userId } } }
+  if (block) update.$addToSet = { 'coedit.removed': userId }
+  const result = await db.StickerSet.updateOne({ _id: idOf(pack) }, update)
   // A removed member's next add re-checks access and finds nothing; this
   // just stops the pack from staying selected in their saved profile. The
   // inline pack is read without an access check, so it is dropped too.
@@ -94,7 +110,7 @@ async function getAccess (ctx, pack) {
   const member = (full.editors || []).find((entry) => idOf(entry.user) === userId)
   if (member) return { role: member.role || DEFAULT_ROLE, member }
 
-  if (!full.coedit?.migrated && idOf(ctx.session.userInfo?.stickerSet) === idOf(full)) {
+  if (!full.coedit?.migrated && !isRemoved(full, userId) && idOf(ctx.session.userInfo?.stickerSet) === idOf(full)) {
     await addMember(ctx.db, full, ctx.from, ctx.session.userInfo._id, DEFAULT_ROLE)
     return { role: DEFAULT_ROLE }
   }
@@ -189,6 +205,8 @@ module.exports = {
   canStillAdd,
   addMember,
   removeMember,
+  isRemoved,
+  forgetRemoved,
   logActivity,
   track,
   notify,

@@ -73,13 +73,14 @@ async function syncOneLocale (bot, i18n, localeName, enDescriptionLong, enDescri
   }
 
   // PRIVATE COMMANDS
-  // Slim menu — contextual commands (delete/copy/publish/about/privacy) are
+  // Slim menu — contextual commands (copy/publish/about/privacy) are
   // available through pack buttons or direct typing, not surfaced in
-  // Telegram's command picker.
+  // Telegram's command picker. /delete took the slot of /start ("Menu"
+  // repeated /packs and /new): removing a sticker had no visible way in.
   const privateCommands = [
-    { command: 'start', description: i18n.t(localeName, 'cmd.start.commands.start') },
     { command: 'packs', description: i18n.t(localeName, 'cmd.start.commands.packs') },
     { command: 'new', description: i18n.t(localeName, 'cmd.start.commands.new') },
+    { command: 'delete', description: i18n.t(localeName, 'cmd.start.commands.delete') },
     { command: 'catalog', description: i18n.t(localeName, 'cmd.start.commands.catalog') },
     { command: 'clear', description: i18n.t(localeName, 'cmd.start.commands.clear') },
     { command: 'round', description: i18n.t(localeName, 'cmd.start.commands.round') },

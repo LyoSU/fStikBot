@@ -14,25 +14,24 @@ cmd:
       Hey ${groupTitle}! I create stickers and emoji.
 
       To add a sticker to the group pack, use /ss in reply to a photo, video, GIF, or sticker.
-    catalog: "<b>🔍 Sticker catalog</b>"
+    catalog: "<b>🗂 Sticker catalog</b>"
     commands:
       ss: '➕ Add to group pack'
-      start: '📜 Menu'
       packs: '📁 My packs'
       new: '➕ New pack'
-      catalog: '🌐 Catalog'
+      catalog: "🗂 Catalog"
       publish: '📤 Publish'
       original: "🔎 About a sticker"
       round: '⭕ Video message'
       clear: '✂️ Remove background'
       lang: '🌐 Language'
-      donate: '⭐ Support'
+      donate: "⚡ Boost"
       add_to_group: '👥 Add to group'
       guide: '❓ Help'
+      delete: "🗑 Delete a sticker"
     btn:
       new: '➕ New pack'
-      catalog: '🔍 Catalog'
-      catalog_app: '📱 Get Android app'
+      catalog: "🗂 Open catalog"
     hint: 'Send a photo, video, GIF or sticker — I''ll add it to <a href="${link}">${title}</a>.'
     hello: "Hi, ${name}!"
     add_to_group: "Add me to a group — there, reply /ss to a photo to make a sticker."
@@ -130,12 +129,9 @@ coedit:
     <b>👥 Collaborators</b> — <a href="${link}">${title}</a>
 
     Send the link with the button below: whoever opens it joins the pack.
-
-    <b>New collaborators:</b> ${defaultRole}
-    <b>Collaborators:</b> ${count}
   btn:
     send: '📤 Send link'
-    reset: '🔁 Reset link'
+    reset: "🔁 New link"
     activity: '🧾 Activity'
     default_role: '⚙️ New: ${role}'
     clear: '🧹 Remove all'
@@ -155,7 +151,7 @@ coedit:
 
     <b>Role:</b> ${role}
     <b>Joined:</b> ${date}
-    <b>Actions:</b> ${actions}
+    <b>Actions in 30 days:</b> ${actions}
   clear_confirm: |
     Remove all collaborators (${count}) from <b>${title}</b>? The invite link will be reset too.
   cleared: 'All collaborators were removed, and the invite link was reset.'
@@ -248,6 +244,7 @@ callback:
       not_found: "Sticker not found."
   group_settings:
     title: "Who can add and delete stickers in the group's pack:"
+    admin_only: "Only admins can change these rights."
 sticker:
   add:
     no_pack:
@@ -452,18 +449,12 @@ scenes:
     selected: |
       <b>Selected shape:</b> ${type}
   photoClear:
-    enter: |
-      Send a photo — you'll get a PNG without the background.
-      <i>Model for your photos:</i>
-    model:
-      ordinary: Standard — for photos of people
-      general: General — for any photo
-      anime: Anime — for anime illustrations
-      birefnet_general: BirefNet — for any photo
+    enter: "✂️ Send a photo — I'll remove the background."
     error_timeout: "Couldn't process it in time. Try again."
     error_queue_disabled: |
       This feature is temporarily unavailable. Try again later.
     not_image: 'Send a photo or an image as a file (PNG, JPEG, WebP).'
+    retry: "↻ Another variant"
   videoRound:
     enter: "⭕ Send a video — I'll make a video message."
     not_video: |

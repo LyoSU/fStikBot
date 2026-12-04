@@ -27,7 +27,10 @@ const stickerSetsSchema = mongoose.Schema({
   coedit: {
     defaultRole: { type: String, enum: ['editor', 'contributor'], default: 'editor' },
     // Pre-member-list co-editors have been adopted into `editors`.
-    migrated: Boolean
+    migrated: Boolean,
+    // Members the owner removed; the current link doesn't let them back in.
+    // Emptied when the link is replaced.
+    removed: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }]
   },
   name: {
     type: String,

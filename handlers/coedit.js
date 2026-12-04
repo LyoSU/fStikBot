@@ -74,30 +74,33 @@ const renderMenu = async (ctx, pack, notice) => {
 
   const members = pack.editors || []
   const defaultRole = pack.coedit?.defaultRole || coedit.DEFAULT_ROLE
+  // The member count and the role of new members are on the buttons below;
+  // the text used to repeat both.
   const text = [
     notice,
     t('coedit.info', {
       title: escapeHTML(stripBotSuffix(pack.title)),
-      link: packLink(pack),
-      defaultRole: coedit.roleLabel(t, defaultRole),
-      count: members.length
+      link: packLink(pack)
     })
   ].filter(Boolean).join('\n\n')
 
+  // The history button only once there is something in it.
+  const hasActivity = await ctx.db.PackActivity.exists({ stickerSet: pack._id }).catch(() => false)
+
   const shareText = encodeURIComponent(t('coedit.share', { title: stripBotSuffix(pack.title) }))
   const keyboard = [
-    [Markup.urlButton(t('coedit.btn.send'), `https://t.me/share/url?url=${coeditLink(ctx, pack)}&text=${shareText}`)],
+    [{ ...Markup.urlButton(t('coedit.btn.send'), `https://t.me/share/url?url=${coeditLink(ctx, pack)}&text=${shareText}`), style: 'primary' }],
+    // "Taras · adds only": a bare "➕ Taras" read as "add Taras".
     ...members.slice(0, MEMBERS_SHOWN).map((member) => [
-      Markup.callbackButton(`${ROLE_ICON[member.role] || ROLE_ICON.editor} ${member.name}`, `ce:u:${pack._id}:${member.user}`)
+      Markup.callbackButton(`${member.name} · ${coedit.roleLabel(t, member.role)}`, `ce:u:${pack._id}:${member.user}`)
     ]),
     [
-      Markup.callbackButton(t('coedit.btn.activity'), `ce:log:${pack._id}:0`),
+      ...(hasActivity ? [Markup.callbackButton(t('coedit.btn.activity'), `ce:log:${pack._id}:0`)] : []),
       Markup.callbackButton(t('coedit.btn.default_role', { role: coedit.roleLabel(t, defaultRole) }), `ce:def:${pack._id}`)
     ],
-    [
-      Markup.callbackButton(t('coedit.btn.reset'), `coedit:reset:${pack._id}`),
-      ...(members.length ? [{ ...Markup.callbackButton(t('coedit.btn.clear'), `ce:clear:${pack._id}`), style: 'danger' }] : [])
-    ],
+    [Markup.callbackButton(t('coedit.btn.reset'), `coedit:reset:${pack._id}`)],
+    // Red only on the confirmation it leads to.
+    ...(members.length ? [[Markup.callbackButton(t('coedit.btn.clear'), `ce:clear:${pack._id}`)]] : []),
     [Markup.callbackButton(t('coedit.btn.back'), `pack_menu:${pack._id}`)]
   ]
 
@@ -106,9 +109,19 @@ const renderMenu = async (ctx, pack, notice) => {
 
 const findMember = (pack, userId) => (pack.editors || []).find((entry) => coedit.idOf(entry.user) === userId)
 
+// What a member did in the pack, as the log keeps it (30 days). Adds close
+// together are one entry with a count, so entries alone undercounted them.
+const countActions = async (ctx, pack, member) => {
+  const [result] = await ctx.db.PackActivity.aggregate([
+    { $match: { stickerSet: pack._id, 'actor.telegramId': member.telegramId } },
+    { $group: { _id: null, total: { $sum: { $ifNull: ['$count', 1] } } } }
+  ]).catch(() => [])
+  return result?.total || 0
+}
+
 const renderMember = async (ctx, pack, member) => {
   const t = (key, params) => ctx.i18n.t(key, params)
-  const actions = await ctx.db.PackActivity.countDocuments({ stickerSet: pack._id, 'actor.telegramId': member.telegramId })
+  const actions = await countActions(ctx, pack, member)
   const role = member.role || coedit.DEFAULT_ROLE
   const mark = (value) => (role === value ? '✓ ' : '')
 
@@ -129,15 +142,18 @@ const renderMember = async (ctx, pack, member) => {
 
 const ownerActor = (ctx) => ctx.from
 
-// A new link: the old one stops working, members keep their access.
+// A new link: the old one stops working, members keep their access. People
+// removed earlier may join again through the new one — the owner sends it.
 composer.action(/^coedit:reset:(.+)$/, async (ctx) => {
   const pack = await loadOwned(ctx, ctx.match[1])
   if (!pack) return
   pack.passcode = generatePasscode()
+  coedit.forgetRemoved(pack)
   await pack.save()
   coedit.track(ctx.db, pack, ownerActor(ctx), 'reset')
-  await ctx.answerCbQuery()
-  return renderMenu(ctx, pack, ctx.i18n.t('coedit.reset'))
+  // Said in a toast: a line above the card stayed there after it was read.
+  await ctx.answerCbQuery(ctx.i18n.t('coedit.reset'))
+  return renderMenu(ctx, pack)
 })
 
 composer.action(/^coedit:(.+)$/, async (ctx) => {
@@ -185,7 +201,8 @@ composer.action(/^ce:rm:(\w+):(\w+)$/, async (ctx) => {
   const member = findMember(pack, ctx.match[2])
   await ctx.answerCbQuery()
   if (member) {
-    await coedit.removeMember(ctx.db, pack, member.user)
+    // Kept out of this link: it used to let them straight back in.
+    await coedit.removeMember(ctx.db, pack, member.user, { block: true })
     coedit.track(ctx.db, pack, ownerActor(ctx), 'removed', { force: true, target: { telegramId: member.telegramId, name: member.name } })
     coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.removed_notice', { title: escapeHTML(stripBotSuffix(pack.title)) })
   }
@@ -218,6 +235,7 @@ composer.action(/^ce:clear:(\w+)(:y)?$/, async (ctx) => {
   pack.editors = []
   pack.passcode = generatePasscode()
   pack.coedit = { ...(pack.coedit?.toObject ? pack.coedit.toObject() : pack.coedit), migrated: true }
+  coedit.forgetRemoved(pack)
   await pack.save()
   await ctx.db.User.updateMany({ stickerSet: pack._id, _id: { $ne: pack.owner } }, { $set: { stickerSet: null } })
   coedit.track(ctx.db, pack, ownerActor(ctx), 'clear', { force: true, count: members.length })

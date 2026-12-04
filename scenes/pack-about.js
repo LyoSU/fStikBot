@@ -10,9 +10,9 @@ const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
 const packLink = require('../utils/pack-link')
 const escapeHTML = require('../utils/html-escape')
-const { telegramApi, showGramAds } = require('../utils')
+const { telegramApi } = require('../utils')
 const decodeStickerSetId = require('../utils/decode-sticker-set-id')
-const { formatOwnerPacks } = require('../utils/owner-packs')
+const { formatOwnerPacks, packList } = require('../utils/owner-packs')
 const sendStickerAsDocument = require('../utils/send-sticker-as-document')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { doneKeyboard } = require('../utils/scene-exit')
@@ -24,7 +24,7 @@ const CARD_PACKS = 15
 const PACKS_CHUNK = 70
 
 const ownerPacks = (ctx, ownerId) => ctx.db.StickerSet.find({ ownerTelegramId: ownerId })
-  .select('name public packType')
+  .select('name title public packType')
   .sort({ _id: 1 })
   .limit(500)
   .lean()
@@ -41,22 +41,15 @@ const allPacksButton = (ctx, ownerId, count, skip) => Markup.callbackButton(
   `about_packs:${ownerId}:${skip}`
 )
 
-const maybeAds = (ctx) => {
-  if (ctx.session.userInfo?.locale === 'ru' && !ctx.session.userInfo?.stickerSet?.boost) {
-    showGramAds(ctx.chat.id)
-  }
-}
-
 // "Whose packs are these?" for a user picked via request_users or a forward.
 const replyWithUserPacks = async (ctx, user) => {
-  maybeAds(ctx)
   const links = visiblePackLinks(ctx, await ownerPacks(ctx, user.id), user.id)
   const name = escapeHTML(user.first_name || '') || ctx.i18n.t('userAbout.unnamed')
 
-  const adminLine = adminOwnerLine(ctx, user.id)
+  const adminLine = isAnyAdmin(ctx) && adminOwnerLine(ctx, user.id, await ctx.telegram.getChat(user.id).catch(() => null))
   const text = ctx.i18n.t('userAbout.result', {
     user: `<a href="tg://user?id=${user.id}">${name}</a>`,
-    packs: links.length ? links.slice(0, PACKS_CHUNK).join(', ') : ctx.i18n.t('userAbout.no_packs')
+    packs: links.length ? packList(links.slice(0, PACKS_CHUNK)) : ctx.i18n.t('userAbout.no_packs')
   })
   return ctx.replyWithHTML(adminLine ? `${text}\n${adminLine}` : text, {
     disable_web_page_preview: true,
@@ -139,9 +132,13 @@ const resolveOwner = async (ctx, sticker, stickerSet, setInfo) => {
 // Moderators check who owns a pack by id (for /credit, /ban, the admin pack
 // tools). The card dropped the id for everyone else; admins still get it,
 // whatever the owner's privacy settings.
-const adminOwnerLine = (ctx, ownerId) => isAnyAdmin(ctx)
-  ? `🛡 <a href="tg://user?id=${ownerId}">owner</a> <code>${ownerId}</code>`
-  : null
+// The name and @username come from getChat, whatever the owner hides in forwards.
+const adminOwnerLine = (ctx, ownerId, chat) => {
+  if (!isAnyAdmin(ctx)) return null
+  const name = escapeHTML([chat?.first_name, chat?.last_name].filter(Boolean).join(' ')) || 'owner'
+  const username = chat?.username ? ` @${chat.username}` : ''
+  return `🛡 <a href="tg://user?id=${ownerId}">${name}</a>${username} <code>${ownerId}</code>`
+}
 
 const fileButton = (ctx) => Markup.callbackButton(ctx.i18n.t('scenes.packAbout.btn.download'), 'about_file')
 
@@ -158,8 +155,6 @@ const replyWithStickerCard = async (ctx, sticker) => {
       ...Markup.inlineKeyboard([[fileButton(ctx)]]).extra()
     })
   }
-
-  maybeAds(ctx)
 
   const [setInfo, stickerSet, copy] = await Promise.all([
     ctx.telegram.getStickerSet(sticker.set_name).catch(() => null),
@@ -196,14 +191,14 @@ const replyWithStickerCard = async (ctx, sticker) => {
       }))
     }
 
-    const adminLine = adminOwnerLine(ctx, ownerId)
+    const adminLine = adminOwnerLine(ctx, ownerId, owner)
     if (adminLine) lines.push(adminLine)
 
     const all = await ownerPacks(ctx, ownerId)
     const links = visiblePackLinks(ctx, all.filter((pack) => pack.name !== sticker.set_name), ownerId)
     if (links.length) {
       lines.push(ctx.i18n.t('scenes.packAbout.other_packs', {
-        packs: links.slice(0, CARD_PACKS).join(', ') + (links.length > CARD_PACKS ? '…' : '')
+        packs: '\n' + packList(links.slice(0, CARD_PACKS))
       }))
     }
     if (links.length > CARD_PACKS) keyboard.push([allPacksButton(ctx, ownerId, visiblePackLinks(ctx, all, ownerId).length, 0)])
@@ -304,7 +299,7 @@ const sendAllPacks = async (ctx) => {
   const skip = parseInt(ctx.match[2], 10) || 0
   const links = visiblePackLinks(ctx, await ownerPacks(ctx, ownerId), ownerId).slice(skip)
   for (let i = 0; i < links.length; i += PACKS_CHUNK) {
-    await ctx.replyWithHTML(links.slice(i, i + PACKS_CHUNK).join(', '), { disable_web_page_preview: true })
+    await ctx.replyWithHTML(packList(links.slice(i, i + PACKS_CHUNK)), { disable_web_page_preview: true })
   }
 }
 

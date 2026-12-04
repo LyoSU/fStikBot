@@ -1,65 +1,37 @@
 const Scene = require('telegraf/scenes/base')
 const sharp = require('sharp')
-const { showGramAds } = require('../utils')
 const { removebgQueue } = require('../utils/queues')
 const { runQueueJob } = require('../utils/queue-job')
+const { doneKeyboard } = require('../utils/scene-exit')
 
 const TIMEOUT_MS = 30 * 1000
 
-// Background-removal models the worker knows, by the i18n key of their button.
-const MODELS = {
-  general: 'isnet-general-use',
-  ordinary: 'silueta',
-  anime: 'isnet-anime'
-}
-const DEFAULT_MODEL = 'general'
+// Background-removal models the worker knows. The first one suits most
+// pictures; "Another variant" under a result runs the next one in this order.
+const MODELS = ['isnet-general-use', 'silueta', 'isnet-anime']
 
 const photoClear = new Scene('photoClear')
 
-const currentModel = (ctx) => (MODELS[ctx.session.scene?.clearModel] ? ctx.session.scene.clearModel : DEFAULT_MODEL)
-
-const modelButtons = (ctx, callbackPrefix, { markCurrent }) => Object.keys(MODELS).map((key) => [{
-  text: (markCurrent && key === currentModel(ctx) ? '✓ ' : '') + ctx.i18n.t(`scenes.photoClear.model.${key}`),
-  callback_data: `${callbackPrefix}:${key}`
-}])
-
-// The first message carries the model buttons, so its way out is an inline
-// "Done" (scenes/index.js) rather than the reply keyboard other modes use.
-const doneRow = (ctx) => [{ text: ctx.i18n.t('scenes.btn.done'), callback_data: 'scene:cancel' }]
-
-const enterKeyboard = (ctx) => ({
-  inline_keyboard: [
-    ...modelButtons(ctx, 'clear_model', { markCurrent: true }),
-    doneRow(ctx)
-  ]
-})
-
-// Straight to "send a photo" with a model that suits most pictures. Picking a
-// model used to be a mandatory step before the user could send anything.
+// Straight to "send a photo": no model choice up front. Its way out is the
+// reply-keyboard "Done" every tool mode uses, so it stays reachable under
+// every result.
 photoClear.enter(async (ctx) => {
   if (ctx.callbackQuery) {
     await ctx.answerCbQuery()
     await ctx.deleteMessage().catch(() => {})
   }
 
-  ctx.session.scene = { clearModel: DEFAULT_MODEL }
+  ctx.session.scene = {}
 
   await ctx.replyWithHTML(ctx.i18n.t('scenes.photoClear.enter'), {
-    reply_markup: enterKeyboard(ctx)
+    reply_markup: doneKeyboard(ctx)
   })
 })
 
 // Asked again when something else arrives (scenes/index.js guard).
 photoClear.prompt = (ctx) => ({
   text: ctx.i18n.t('scenes.photoClear.not_image'),
-  extra: { reply_markup: { inline_keyboard: [doneRow(ctx)] } }
-})
-
-photoClear.action(/^clear_model:(\w+)$/, async (ctx) => {
-  if (!MODELS[ctx.match[1]]) return ctx.answerCbQuery()
-  ctx.session.scene.clearModel = ctx.match[1]
-  await ctx.answerCbQuery()
-  await ctx.editMessageReplyMarkup(enterKeyboard(ctx)).catch(() => {})
+  extra: { reply_markup: doneKeyboard(ctx) }
 })
 
 // A PNG sent "as a file" is the common way to keep transparency.
@@ -78,14 +50,13 @@ const resolveSource = (message) => {
   return null
 }
 
-const removeBackground = async (ctx, source, replyToMessageId) => {
+// No ads here: a tool's result is what the person came for.
+const removeBackground = async (ctx, source, replyToMessageId, modelIndex = 0) => {
   const replyTo = { reply_to_message_id: replyToMessageId, allow_sending_without_reply: true }
-  const model = currentModel(ctx)
+  const index = modelIndex % MODELS.length
+  const model = MODELS[index]
 
   ctx.replyWithChatAction('upload_document').catch(() => {})
-  if (ctx.session.userInfo.locale === 'ru' && !ctx.session.userInfo?.stickerSet?.boost) {
-    showGramAds(ctx.chat.id)
-  }
 
   let fileUrl
   try {
@@ -94,7 +65,7 @@ const removeBackground = async (ctx, source, replyToMessageId) => {
     return ctx.replyWithHTML(ctx.i18n.t(err.message?.includes('file is too big') ? 'error.file_too_big' : 'error.download'), replyTo)
   }
 
-  const outcome = await runQueueJob(removebgQueue, { fileUrl, model: MODELS[model] }, {
+  const outcome = await runQueueJob(removebgQueue, { fileUrl, model }, {
     priority: ctx.i18n.locale() === 'ru' ? 15 : 10,
     timeoutMs: TIMEOUT_MS
   })
@@ -107,21 +78,19 @@ const removeBackground = async (ctx, source, replyToMessageId) => {
     return ctx.replyWithHTML(ctx.i18n.t(key), replyTo)
   }
 
-  // A real PNG, as the prompt promises (it used to be a .webp).
+  // A real PNG: it used to be a .webp.
   const png = await sharp(Buffer.from(outcome.result.content, 'base64')).trim().png().toBuffer()
 
-  // Kept so the result's "try another model" buttons can run it again.
-  ctx.session.scene.clearSource = { ...source, replyToMessageId }
+  // Kept so "Another variant" can run it again with the next model.
+  if (ctx.session.scene) ctx.session.scene.clearSource = { ...source, replyToMessageId }
 
   await ctx.replyWithDocument({ source: png, filename: `${model}_${source.fileUniqueId}.png` }, {
     ...replyTo,
     reply_markup: {
-      inline_keyboard: [
-        [{ text: ctx.i18n.t('callback.sticker.btn.add_to_pack'), callback_data: 'add_sticker' }],
-        ...modelButtons(ctx, 'clear_retry', { markCurrent: false }).flat()
-          .filter((button) => !button.callback_data.endsWith(`:${model}`))
-          .map((button) => [{ ...button, text: `↻ ${button.text}` }])
-      ]
+      inline_keyboard: [[
+        { text: ctx.i18n.t('callback.sticker.btn.add_to_pack'), callback_data: 'add_sticker', style: 'primary' },
+        { text: ctx.i18n.t('scenes.photoClear.retry'), callback_data: `clear_retry:${(index + 1) % MODELS.length}` }
+      ]]
     }
   })
 }
@@ -139,13 +108,12 @@ photoClear.on(['photo', 'document'], async (ctx) => {
   return removeBackground(ctx, source, ctx.message.message_id)
 })
 
-photoClear.action(/^clear_retry:(\w+)$/, async (ctx) => {
+photoClear.action(/^clear_retry:(\d+)$/, async (ctx) => {
   const source = ctx.session.scene?.clearSource
-  if (!source || !MODELS[ctx.match[1]]) return ctx.answerCbQuery()
+  if (!source) return ctx.answerCbQuery()
 
-  ctx.session.scene.clearModel = ctx.match[1]
   await ctx.answerCbQuery()
-  return removeBackground(ctx, source, source.replyToMessageId)
+  return removeBackground(ctx, source, source.replyToMessageId, parseInt(ctx.match[1], 10))
 })
 
 module.exports = [photoClear]

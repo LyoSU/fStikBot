@@ -67,7 +67,7 @@ const leaveScene = async (ctx) => {
 
 // Modes that never show a reply keyboard: leaving them has nothing to clear.
 const INLINE_ONLY_SCENE = /^catalog/
-const NO_REPLY_KEYBOARD = /^(photoClear|donate|broadcast|admin)/
+const NO_REPLY_KEYBOARD = /^(donate|broadcast|admin)/
 
 // A mode opened from a pack card returns to that card when cancelled.
 const PACK_OF_SCENE = {
@@ -156,8 +156,7 @@ stage.hears([match('scenes.btn.cancel'), match('scenes.btn.done')], async (ctx, 
   return exitScene(ctx)
 })
 
-// An inline "Done" for scenes whose first message already carries inline
-// buttons and so can't show the reply-keyboard one (/clear).
+// An inline "Done"/"Cancel" for inline-only scenes (the catalog flow).
 stage.action('scene:cancel', async (ctx) => {
   await ctx.answerCbQuery().catch(() => {})
   const packId = cardToReturnTo(ctx)
