@@ -212,6 +212,61 @@ async function main () {
     assert.ok(!buttons[1].style, 'Cancel is never red')
   })
 
+  // A pack-delete wizard open for pack B, asked in message `askId`.
+  const deleteWizard = (askId) => ({
+    userInfo: { id: 'u1' },
+    __scenes: { current: 'packDelete' },
+    scene: { id: 'packDelete', data: { id: 'pB', name: 'dogs_by_TestBot', title: 'Dogs :: @TestBot' }, askId }
+  })
+  const withPackApi = (ctx) => {
+    const calls = []
+    const chain = (value) => ({ select: () => chain(value), lean: async () => value, sort: () => chain(value), then: (f, r) => Promise.resolve(value).then(f, r) })
+    ctx.db = {
+      StickerSet: { findById: () => chain(null), updateOne: async () => {}, deleteOne: async () => {} },
+      Sticker: { find: () => chain([]), updateMany: async () => {} }
+    }
+    ctx.telegram.callApi = async (method, args) => {
+      calls.push({ method, args })
+      if (method === 'getStickerSet') return { stickers: [] }
+      return true
+    }
+    return calls
+  }
+
+  await test('pack delete: the confirm under another (older) question is stale and deletes nothing', async () => {
+    const s = deleteWizard(200)
+    const ctx = makeCtx(s, tap('wiz:delete', 150))
+    const calls = withPackApi(ctx)
+    await run(ctx)
+    assert.ok(!calls.some((c) => c.method === 'deleteStickerSet'), 'pack B must not be deleted')
+    assert.deepStrictEqual(ctx.toasts, ['scenes.stale'])
+    assert.strictEqual(s.__scenes.current, 'packDelete', 'the open wizard stays')
+  })
+
+  await test('pack delete: a double tap on the confirm deletes once', async () => {
+    const s = deleteWizard(201)
+    const a = makeCtx(s, tap('wiz:delete', 201))
+    const b = makeCtx(s, tap('wiz:delete', 201))
+    const callsA = withPackApi(a)
+    const callsB = withPackApi(b)
+    await Promise.all([run(a), run(b)])
+    const deletes = [...callsA, ...callsB].filter((c) => c.method === 'deleteStickerSet')
+    assert.strictEqual(deletes.length, 1)
+    assert.strictEqual(deletes[0].args.name, 'dogs_by_TestBot')
+    assert.deepStrictEqual([...a.toasts, ...b.toasts].filter(Boolean), ['scenes.stale'])
+  })
+
+  await test('Cancel under a message older than the open question is stale; under a newer one it works', async () => {
+    const s = { userInfo: { id: 'u1' }, __scenes: { current: 'packRename' }, scene: { askId: 300, rename: { id: null } } }
+    const old = makeCtx(s, tap('scene:cancel', 120))
+    await run(old)
+    assert.deepStrictEqual(old.toasts, ['scenes.stale'])
+    assert.strictEqual(s.__scenes.current, 'packRename', 'the newer wizard stays')
+    const fresh = makeCtx(s, tap('scene:cancel', 301))
+    await run(fresh)
+    assert.ok(!s.__scenes?.current, 'Cancel under "unexpected" after the question still leaves')
+  })
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) process.exit(1)
   console.log('wizard inline test OK')

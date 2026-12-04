@@ -4,7 +4,7 @@ const { escapeHTML } = require('../utils')
 const { humanizeTelegramError } = require('../utils/telegram-error')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
-const { cancelButton, settleQuestion, ask, answerInPlace } = require('../utils/wizard-question')
+const { cancelButton, ask, answerInPlace } = require('../utils/wizard-question')
 
 // If the pack we just deleted was the selected one, drop it — otherwise the
 // next sticker is uploaded into a set that no longer exists and the user only
@@ -81,10 +81,18 @@ packDelete.enter(async (ctx) => {
 })
 
 packDelete.action('wiz:delete', async (ctx) => {
+  const scene = ctx.session.scene
+  // Only under the question asked for this pack (scenes/index.js checks it
+  // too), and only once: the question is consumed before anything is
+  // awaited, so a second tap finds it gone.
+  if (!scene?.data || !scene.askId || scene.askId !== ctx.callbackQuery.message?.message_id) {
+    await ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
+    return ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  }
+  scene.askId = null
   await ctx.answerCbQuery().catch(() => {})
-  if (!ctx.session.scene?.data) return ctx.scene.leave()
 
-  const { id, name, title } = ctx.session.scene.data
+  const { id, name, title } = scene.data
   const successText = title
     ? `${ctx.i18n.t('scenes.delete_pack.success').trimEnd()}\n\n📦 <b>${escapeHTML(stripBotSuffix(title))}</b>`
     : ctx.i18n.t('scenes.delete_pack.success')
@@ -106,8 +114,8 @@ packDelete.action('wiz:delete', async (ctx) => {
     }
 
     // The confirm button goes with the question; Cancel goes back to the card.
-    await settleQuestion(ctx)
-    return ctx.replyWithHTML(humanizeTelegramError(ctx, error), {
+    await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+    return ask(ctx, humanizeTelegramError(ctx, error), {
       reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
     })
   }

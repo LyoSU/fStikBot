@@ -11,6 +11,10 @@
 // when the scene changes or its deadline moves by more than REFRESH_S;
 // deleted when the scene is left. Read once per fresh in-memory session.
 // Without REDIS_HOST it does nothing; a Redis failure never holds an update.
+//
+// The deadline written is REFRESH_S ahead of the one in memory: memory moves
+// it on every update but Redis only past REFRESH_S, and the marker must never
+// expire before the mode does.
 const log = require('./logger').scope('scene-marker')
 
 const PREFIX = 'fstik:scene:'
@@ -45,11 +49,20 @@ function createSceneMarker ({
     logger.warn('Redis unavailable, modes will not survive a restart:', err?.message || err)
   }
 
+  // A marker that may exist but was not read (Redis not ready, a slow read):
+  // the next sync deletes it unless a scene is written over it.
+  const UNKNOWN = { current: '?', expires: 0 }
+  // Sessions whose marker is being read: later updates of the same session
+  // wait for that read, so the first one applies it before they go on.
+  const reading = new WeakMap()
+
+  const configured = () => {
+    try { return redis() } catch (err) { warnOnce(err); return null }
+  }
   // The client, only when it can answer now: a disconnected ioredis queues
   // commands until it reconnects, and nothing here is worth waiting for.
   const client = () => {
-    let c = null
-    try { c = redis() } catch (err) { warnOnce(err) }
+    const c = configured()
     return c && c.status === 'ready' ? c : null
   }
 
@@ -77,28 +90,30 @@ function createSceneMarker ({
     const c = client()
     if (!c) return
     session.__sceneMark = want
+    const ahead = want && want.expires + REFRESH_S
     const op = want
-      ? c.set(PREFIX + key, JSON.stringify({ c: want.current, e: want.expires }), 'EX', Math.max(1, want.expires - now()))
+      ? c.set(PREFIX + key, JSON.stringify({ c: want.current, e: ahead }), 'EX', Math.max(1, ahead - now()))
       : c.del(PREFIX + key)
     Promise.resolve(op).catch((err) => {
       warnOnce(err)
       // Unknown now: the next update writes (or deletes) again.
-      if (session.__sceneMark === want) session.__sceneMark = { current: '?', expires: 0 }
+      if (session.__sceneMark === want) session.__sceneMark = UNKNOWN
     })
   }
 
-  /**
-   * The marker for a session that has just been created in memory, once.
-   * @returns {Promise<{current: string, expires: number}|null>}
-   */
-  const load = async (key, session) => {
-    if (!session || session.__sceneMark !== undefined) return null
+  const read = async (key, session) => {
     session.__sceneMark = null
     if (!KEY_RE.test(key || '')) return null
     // Past this, every marker the previous process wrote has expired.
     if (readWindow !== null && uptime() > readWindow) return null
+    if (!configured()) return null
     const c = client()
-    if (!c) return null
+    if (!c) {
+      // Redis is there but not ready: a marker may exist, so a session that
+      // leaves (or never enters) a mode must still delete it.
+      session.__sceneMark = UNKNOWN
+      return null
+    }
 
     let timer
     try {
@@ -109,17 +124,42 @@ function createSceneMarker ({
       if (!raw) return null
       const { c: current, e: expires } = JSON.parse(raw)
       if (typeof current !== 'string' || !(expires > now())) return null
-      const marker = { current, expires }
-      session.__sceneMark = marker
-      return marker
+      // What sync would have written for this deadline: Redis already holds
+      // it REFRESH_S ahead.
+      session.__sceneMark = { current, expires: expires - REFRESH_S }
+      return { current, expires }
     } catch (err) {
       warnOnce(err)
       // Unread, maybe there: the next sync deletes it rather than leave a
       // stale mode for the next restart.
-      session.__sceneMark = { current: '?', expires: 0 }
+      session.__sceneMark = UNKNOWN
       return null
     } finally {
       clearTimeout(timer)
+    }
+  }
+
+  /**
+   * The marker for a session that has just been created in memory, once.
+   * An update that arrives while the read is running waits for it and gets
+   * null: the first update has restored the mode by then, and a mode it
+   * leaves is not brought back.
+   * @returns {Promise<{current: string, expires: number}|null>}
+   */
+  const load = async (key, session) => {
+    if (!session) return null
+    const running = reading.get(session)
+    if (running) {
+      await running.catch(() => {})
+      return null
+    }
+    if (session.__sceneMark !== undefined) return null
+    const pending = read(key, session)
+    reading.set(session, pending)
+    try {
+      return await pending
+    } finally {
+      reading.delete(session)
     }
   }
 

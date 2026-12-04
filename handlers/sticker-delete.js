@@ -20,9 +20,17 @@ const canDeleteInGroup = async (ctx, stickerSet) => {
 
 // Which sticker to delete, and whether this user may. `telegramSticker` is
 // the sticker as Telegram sent it, for stickers of this bot's packs that
-// predate the database.
-const resolveTarget = async (ctx, fileUniqueId, telegramSticker) => {
-  const sticker = await ctx.db.Sticker.findOne({ fileUniqueId })
+// predate the database. With `inSet`, only the pack that sticker is in: the
+// same file can also have a row in another pack (an inline pack it was saved
+// to), and that row must not be the one deleted.
+const resolveTarget = async (ctx, fileUniqueId, telegramSticker, { inSet = false } = {}) => {
+  const query = { fileUniqueId }
+  if (inSet) {
+    const set = telegramSticker?.set_name && await ctx.db.StickerSet.findOne({ name: telegramSticker.set_name }).select('_id')
+    if (!set) return null
+    query.stickerSet = set._id
+  }
+  const sticker = await ctx.db.Sticker.findOne(query)
     .populate('stickerSet', '_id name title owner inline passcode placeholderFileUniqueId packType')
 
   if (sticker?.stickerSet) {
@@ -48,8 +56,8 @@ const resolveTarget = async (ctx, fileUniqueId, telegramSticker) => {
  * @returns {Promise<{ok: {text: string, extra: Object}} | {error: string}>}
  *   the success message to show, or the error text
  */
-async function deleteSticker (ctx, fileUniqueId, telegramSticker) {
-  const target = await resolveTarget(ctx, fileUniqueId, telegramSticker)
+async function deleteSticker (ctx, fileUniqueId, telegramSticker, options) {
+  const target = await resolveTarget(ctx, fileUniqueId, telegramSticker, options)
   if (!target) return { error: ctx.i18n.t('callback.sticker.error.not_found') }
   if (target.denied) return { error: ctx.i18n.t('coedit.no_rights') }
 
@@ -109,15 +117,28 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker) {
   }
 }
 
-// delete_sticker:<file_unique_id> — the "Delete" button.
-module.exports = async (ctx) => {
+const handle = async (ctx, options) => {
   const replyTo = ctx.callbackQuery.message?.reply_to_message
-  const result = await deleteSticker(ctx, ctx.match[2], replyTo?.sticker)
+  const result = await deleteSticker(ctx, ctx.match[2], replyTo?.sticker, options)
 
   if (result.error) return ctx.answerCbQuery(result.error)
 
   await ctx.answerCbQuery(ctx.i18n.t('callback.sticker.answerCbQuery.delete'))
   await safeEditMessage(ctx, result.ok.text, result.ok.extra)
+}
+
+// delete_sticker:<file_unique_id> — the "Delete" button.
+module.exports = (ctx) => handle(ctx)
+
+// delete_offer:<file_unique_id> — offered under a sticker sent after /delete
+// had switched off (scenes/index.js): the sticker the offer replies to, in
+// its own pack. Without that sticker there is nothing to go by.
+module.exports.offer = (ctx) => {
+  const sticker = ctx.callbackQuery.message?.reply_to_message?.sticker
+  if (!sticker || sticker.file_unique_id !== ctx.match[2]) {
+    return ctx.answerCbQuery(ctx.i18n.t('callback.sticker.error.not_found'))
+  }
+  return handle(ctx, { inSet: true })
 }
 
 module.exports.deleteSticker = deleteSticker

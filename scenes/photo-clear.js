@@ -122,8 +122,24 @@ const retry = async (ctx) => {
   return removeBackground(ctx, source, replyToMessageId, parseInt(ctx.match[1], 10) % MODELS.length)
 }
 
+// "Remove background" offered under a photo that arrived after /clear had
+// switched off (scenes/index.js). Only that photo: with it gone, the button
+// is stale rather than falling back to the last photo in the session. The
+// button goes after one tap, so one tap makes one job.
+const fromOffer = async (ctx) => {
+  const original = ctx.callbackQuery.message?.reply_to_message
+  const source = original && resolveSource(original)
+  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  if (!source) return ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
+
+  await ctx.answerCbQuery().catch(() => {})
+  return removeBackground(ctx, { ...source }, original.message_id, 0)
+}
+
 photoClear.action(/^clear_retry:(\d+)$/, retry)
+photoClear.action('clear_offer', fromOffer)
 
 module.exports = [photoClear]
 module.exports.retry = retry
+module.exports.fromOffer = fromOffer
 module.exports.resolveSource = resolveSource

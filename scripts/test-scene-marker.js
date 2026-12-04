@@ -2,7 +2,7 @@
 // a scene is entered, refreshed sparingly, deleted on leave, read once per
 // fresh session, and never in the way when Redis is missing or failing.
 const assert = require('assert')
-const { createSceneMarker, PREFIX } = require('../utils/scene-marker')
+const { createSceneMarker, PREFIX, REFRESH_S } = require('../utils/scene-marker')
 
 let passed = 0
 let failed = 0
@@ -40,14 +40,33 @@ async function main () {
   const make = (redis, opts = {}) => createSceneMarker({ redis: () => redis, sessionTtl: 3600, now, logger: quiet, ...opts })
   const KEY = 'user:42'
 
-  await test('entering a mode writes it with the time left as TTL', async () => {
+  await test('entering a mode writes it with the time left (plus the refresh window) as TTL', async () => {
     const redis = fakeRedis()
     const marker = make(redis)
     const session = { __scenes: { current: 'photoClear', expires: t + 900 } }
     marker.sync(KEY, session)
     await flush()
-    assert.deepStrictEqual(redis.calls, [['set', PREFIX + KEY, 900]])
-    assert.deepStrictEqual(JSON.parse(redis.data.get(PREFIX + KEY)), { c: 'photoClear', e: t + 900 })
+    assert.deepStrictEqual(redis.calls, [['set', PREFIX + KEY, 900 + REFRESH_S]])
+    assert.deepStrictEqual(JSON.parse(redis.data.get(PREFIX + KEY)), { c: 'photoClear', e: t + 900 + REFRESH_S })
+  })
+
+  await test('the marker never expires before the mode: a deadline moved within the window is covered', async () => {
+    const redis = fakeRedis()
+    const marker = make(redis)
+    const session = { __scenes: { current: 'photoClear', expires: t + 900 } }
+    marker.sync(KEY, session)
+    // Used 45 s later: the deadline moves 45 s, Redis is not written.
+    session.__scenes.expires = t + 945
+    marker.sync(KEY, session)
+    assert.strictEqual(redis.calls.length, 1)
+    const [, , ttl] = redis.calls[0]
+    const { e } = JSON.parse(redis.data.get(PREFIX + KEY))
+    assert.ok(t + ttl >= session.__scenes.expires, 'Redis TTL outlives the deadline in memory')
+    assert.ok(e >= session.__scenes.expires, 'the stored deadline is not earlier either')
+    // A restart 5 s past the old deadline still finds the mode.
+    const later = createSceneMarker({ redis: () => redis, sessionTtl: 3600, now: () => t + 905, logger: quiet })
+    const restored = await later.load(KEY, {})
+    assert.strictEqual(restored.current, 'photoClear')
   })
 
   await test('a deadline that moved a little is not rewritten; one that moved > 60 s is', async () => {
@@ -67,7 +86,7 @@ async function main () {
     const redis = fakeRedis()
     const marker = make(redis)
     marker.sync(KEY, { __scenes: { current: 'newPackTitle' } })
-    assert.deepStrictEqual(redis.calls, [['set', PREFIX + KEY, 3600]])
+    assert.deepStrictEqual(redis.calls, [['set', PREFIX + KEY, 3600 + REFRESH_S]])
   })
 
   await test('leaving deletes; a session that never had a mode writes nothing', async () => {
@@ -149,6 +168,42 @@ async function main () {
     assert.strictEqual(redis.calls.length, 0)
   })
 
+  await test('Redis not ready on the first read: a later leave still deletes the marker', async () => {
+    const redis = fakeRedis()
+    redis.data.set(PREFIX + KEY, JSON.stringify({ c: 'deleteSticker', e: t + 200 }))
+    redis.status = 'reconnecting'
+    const marker = make(redis)
+    const session = {}
+    assert.strictEqual(await marker.load(KEY, session), null)
+    // /cancel while reconnecting: nothing can be deleted yet.
+    marker.sync(KEY, session)
+    assert.strictEqual(redis.calls.length, 0)
+    redis.status = 'ready'
+    marker.sync(KEY, session)
+    await flush()
+    assert.deepStrictEqual(redis.calls, [['del', PREFIX + KEY]])
+    assert.ok(!redis.data.has(PREFIX + KEY), 'a second restart finds no /delete')
+    assert.strictEqual(session.__sceneMark, null)
+  })
+
+  await test('updates arriving together on a fresh session: the first gets the marker, the rest wait for it and get none', async () => {
+    const redis = fakeRedis()
+    redis.data.set(PREFIX + KEY, JSON.stringify({ c: 'deleteSticker', e: t + 200 }))
+    let release
+    const get = redis.get
+    redis.get = (key) => new Promise((resolve) => { release = () => resolve(get(key)) })
+    const marker = make(redis)
+    const session = {}
+    const order = []
+    const first = marker.load(KEY, session).then((m) => { order.push(['first', m && m.current]); if (m) session.__scenes = { current: m.current, expires: m.expires } })
+    const second = marker.load(KEY, session).then((m) => { order.push(['second', m && m.current, session.__scenes && session.__scenes.current]) })
+    await flush()
+    release()
+    await Promise.all([first, second])
+    assert.deepStrictEqual(order, [['first', 'deleteSticker'], ['second', null, 'deleteSticker']])
+    assert.strictEqual(redis.calls.filter((c) => c[0] === 'get').length, 1)
+  })
+
   await test('a slow read gives up in time; the possible stale marker is deleted next', async () => {
     const redis = fakeRedis()
     redis.get = () => new Promise(() => {})
@@ -180,6 +235,28 @@ async function main () {
     const redis = fakeRedis()
     redis.data.set(PREFIX + KEY, 'nope')
     assert.strictEqual(await make(redis).load(KEY, {}), null)
+  })
+
+  await test('session store: updates arriving together on a cold session share one session', async () => {
+    process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
+    const { sessionMiddleware } = require('../bot/session-store')
+    const mw = sessionMiddleware()
+    const ctxOf = () => ({ from: { id: 777 }, chat: { id: 777, type: 'private' } })
+    const a = ctxOf()
+    const b = ctxOf()
+    let slowDone
+    const slow = mw(a, () => new Promise((resolve) => { slowDone = resolve }))
+    await flush()
+    // The fast one leaves the mode the slow one also saw.
+    await mw(b, async () => { b.session.__scenes = {} })
+    a.session.__scenes = a.session.__scenes || {}
+    slowDone()
+    await slow
+    assert.strictEqual(a.session, b.session)
+    const c = ctxOf()
+    await mw(c, async () => {})
+    assert.strictEqual(c.session, a.session)
+    assert.ok(!c.session.__scenes?.current)
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)

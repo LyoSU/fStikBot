@@ -34,6 +34,7 @@ const own = (target, props) => {
 const makeCtx = (session, update) => {
   const replies = []
   const sent = []
+  const toasts = []
   // telegraf's compose only accepts its own Context; the fields are set on top.
   const ctx = own(Object.create(Context.prototype), {
     update: {},
@@ -45,6 +46,7 @@ const makeCtx = (session, update) => {
     i18n: { t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}` },
     replies,
     sent,
+    toasts,
     options: { username: 'bot' },
     // clearKeyboard: a message that removes the keyboard, deleted at once.
     telegram: {
@@ -53,7 +55,7 @@ const makeCtx = (session, update) => {
     },
     reply: async (text, extra) => replies.push({ text, extra }),
     replyWithHTML: async (text, extra) => replies.push({ text, extra }),
-    answerCbQuery: async () => {},
+    answerCbQuery: async (text) => toasts.push(text),
     editMessageReplyMarkup: async () => {},
     updateType: update.callbackQuery ? 'callback_query' : 'message',
     updateSubTypes: update.message ? Object.keys(update.message).filter((k) => !['message_id', 'entities'].includes(k)) : [],
@@ -83,7 +85,7 @@ async function main () {
     assert.strictEqual(session.__scenes, undefined)
     assert.strictEqual(ctx.replies.length, 1)
     assert.strictEqual(ctx.replies[0].text, 'scenes.offer_delete')
-    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['delete_sticker:x'])
+    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['delete_offer:x'])
     assert.strictEqual(ctx.replies[0].extra.reply_to_message_id, 5)
     assert.ok(keyboardCleared(ctx), 'the old keyboard goes silently')
   })
@@ -102,7 +104,7 @@ async function main () {
     const ctx = makeCtx(session, { message: { message_id: 12, photo: [{ file_id: 'p', file_unique_id: 'pu' }] } })
     assert.strictEqual(await run(ctx), false, 'the photo must not go into a pack')
     assert.strictEqual(ctx.replies[0].text, 'scenes.offer_clear')
-    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['clear_retry:0'])
+    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['clear_offer'])
     assert.strictEqual(ctx.replies[0].extra.reply_to_message_id, 12)
     assert.ok(keyboardCleared(ctx))
   })
@@ -155,12 +157,30 @@ async function main () {
     assert.strictEqual(session.__scenes?.expires, undefined)
   })
 
-  await test('scene:cancel leaves the scene and removes the keyboard', async () => {
+  await test('an old inline Cancel does not close a tool mode (it leaves by its "Done")', async () => {
     const session = { __scenes: { current: 'photoClear', expires: now() + 600 } }
-    const ctx = makeCtx(session, { callbackQuery: { data: 'scene:cancel' }, updateType: 'callback_query' })
+    const ctx = makeCtx(session, { callbackQuery: { data: 'scene:cancel', message: { message_id: 3 } }, updateType: 'callback_query' })
     await run(ctx)
-    assert.strictEqual(session.__scenes, undefined)
-    assert.ok(ctx.replies.some((r) => r.text === 'scenes.leave' && r.extra.reply_markup.remove_keyboard))
+    assert.strictEqual(session.__scenes.current, 'photoClear')
+    assert.deepStrictEqual(ctx.toasts, ['scenes.stale'])
+    assert.strictEqual(ctx.replies.length, 0)
+  })
+
+  const album = (id, groupId) => ({ message: { message_id: id, media_group_id: groupId, photo: [{ file_id: `p${id}`, file_unique_id: `pu${id}` }] } })
+
+  await test('expired /clear + an album: one offer, no item goes on to the pack', async () => {
+    const session = { __scenes: { current: 'photoClear', expires: now() - 1 } }
+    const first = makeCtx(session, album(30, 'g1'))
+    assert.strictEqual(await run(first), false)
+    assert.strictEqual(first.replies[0].text, 'scenes.offer_clear')
+    for (const id of [31, 32]) {
+      const ctx = makeCtx(session, album(id, 'g1'))
+      assert.strictEqual(await run(ctx), false, `item ${id} must not reach the sticker handler`)
+      assert.strictEqual(ctx.replies.length, 0, 'no reply per item')
+    }
+    // Another album later is a new message.
+    const other = makeCtx(session, album(40, 'g2'))
+    assert.strictEqual(await run(other), true)
   })
 
   // The guard runs right behind the stage (bot/commands.js).
@@ -241,6 +261,28 @@ async function main () {
       const ctx = makeCtx({}, { message: { message_id: 18, text: '/packs', entities: [{ type: 'bot_command', offset: 0, length: 6 }] } })
       assert.strictEqual(await runWithGuard(ctx), true)
       assert.strictEqual(ctx.replies.length, 0)
+    })
+  })
+
+  await test('restart in a wizard + an album: one notice, the other photos are not passed on', async () => {
+    await withMarker({ current: 'newPackTitle', expires: now() + 3000 }, async () => {
+      const session = {}
+      const first = makeCtx(session, album(50, 'g3'))
+      assert.strictEqual(await runWithGuard(first), false)
+      assert.ok(first.replies[0].text.startsWith('scenes.reset'))
+      const second = makeCtx(session, album(51, 'g3'))
+      assert.strictEqual(await runWithGuard(second), false)
+      assert.strictEqual(second.replies.length, 0)
+    })
+  })
+
+  await test('restart in a broadcast wizard + a photo: reset notice, the photo is not passed on', async () => {
+    await withMarker({ current: 'broadcastNewMessage', expires: now() + 3000 }, async () => {
+      const session = {}
+      const ctx = makeCtx(session, { message: { message_id: 52, photo: [{ file_id: 'p' }] } })
+      assert.strictEqual(await runWithGuard(ctx), false, 'the photo must not become a sticker')
+      assert.ok(ctx.replies[0].text.startsWith('scenes.reset'))
+      assert.ok(ctx.replies[0].text.includes('/admin'))
     })
   })
 

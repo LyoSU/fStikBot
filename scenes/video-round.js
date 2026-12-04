@@ -144,6 +144,9 @@ const fromReply = async (ctx) => {
   if (fileUrl) await processVideo(ctx, fileUrl, original.message_id)
 }
 
+// Under /round itself the offer works the same, without leaving the mode.
+videoRound.action('round_make', fromReply)
+
 module.exports = [videoRound]
 module.exports.videoOf = videoOf
 module.exports.fromReply = fromReply

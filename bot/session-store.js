@@ -67,8 +67,22 @@ const sceneMarker = createSceneMarker({
 
 // telegraf/session saves the session after every update: that is when the
 // marker is brought in line with it.
+//
+// A missing (or expired) session is created here, at once, rather than by
+// telegraf on save: updates that arrive together for a cold session (an
+// album, a double tap right after a restart) used to get one `{}` each, each
+// restored the mode on its own, and the slowest one's save won — a mode left
+// by "Done" came back with it. Now they share one session object.
 const sessionStore = {
-  get: (key) => store.get(key),
+  get: (key) => {
+    const now = Date.now()
+    let entry = store.get(key)
+    if (!entry || (entry.expires && entry.expires < now)) {
+      entry = { session: {}, expires: now + SESSION_TTL_SECONDS * 1000 }
+      store.set(key, entry)
+    }
+    return entry
+  },
   set: (key, value) => {
     store.set(key, value)
     sceneMarker.sync(key, value && value.session)

@@ -141,14 +141,31 @@ const replyToMessage = (ctx) => ({
 // so they simply go on. mosaic keeps its pack in session.scene and leaves
 // without it, so it is reset like a wizard.
 const RESTORABLE_SCENE = new Set(['deleteSticker', 'packAbout', 'photoClear', 'videoRound'])
-// Admin tools: their users know what happened.
-const SILENT_RESET_SCENE = /^(broadcast|admin)/
-
 // Where a reset wizard starts again: its command, or the pack card.
 const restartCommand = (id) => {
   if (/^newPack/.test(id)) return '/new'
   if (id === 'mosaic' || id === 'donate') return `/${id}`
+  if (/^(broadcast|admin)/.test(id)) return '/admin'
   return '/packs'
+}
+
+// An album comes as one update per item. When the first item is answered
+// instead of handled (a reset wizard, a mode that has switched off), the rest
+// must not go on to the pack either: they are taken without a word.
+const ALBUM_HOLD_MS = 60 * 1000
+const heldAlbums = new Map()
+const albumKey = (ctx) => ctx.message?.media_group_id && `${ctx.chat.id}:${ctx.message.media_group_id}`
+const holdAlbum = (ctx) => {
+  const key = albumKey(ctx)
+  if (!key) return
+  const now = Date.now()
+  for (const [k, at] of heldAlbums) if (now - at > ALBUM_HOLD_MS) heldAlbums.delete(k)
+  heldAlbums.set(key, now)
+}
+const albumHeld = (ctx) => {
+  const key = albumKey(ctx)
+  const at = key && heldAlbums.get(key)
+  return !!at && Date.now() - at <= ALBUM_HOLD_MS
 }
 
 stage.use(async (ctx, next) => {
@@ -163,10 +180,12 @@ stage.use(async (ctx, next) => {
 
   // A wizard's answers so far were in the session and are gone. Its next
   // step can't be guessed (a typed title must not become a sticker search,
-  // a photo must not go into a pack): say so once, take the keyboard away.
-  // The marker goes with the session save (no scene now).
+  // a photo must not go into a pack, a broadcast post must not become a
+  // sticker): say so once, take the keyboard away. The marker goes with the
+  // session save (no scene now).
   metrics.track(`scene_reset_${marker.current}`)
-  if (!ctx.message || isCommandMessage(ctx) || SILENT_RESET_SCENE.test(marker.current)) return next()
+  if (!ctx.message || isCommandMessage(ctx)) return next()
+  holdAlbum(ctx)
   return ctx.replyWithHTML(ctx.i18n.t('scenes.reset', { command: restartCommand(marker.current) }), {
     ...replyToMessage(ctx),
     reply_markup: { remove_keyboard: true }
@@ -180,16 +199,17 @@ const offerAfterExpiry = (ctx, sceneId) => {
   if (sceneId === 'deleteSticker') {
     const sticker = message.sticker
     const ours = !ctx.options?.username || sticker?.set_name?.endsWith(`_by_${ctx.options.username}`)
+    // delete_offer deletes it from the pack the replied-to sticker is in.
     return sticker && ours && {
       text: 'scenes.offer_delete',
-      button: Markup.callbackButton(ctx.i18n.t('scenes.offer_delete_btn'), `delete_sticker:${sticker.file_unique_id}`)
+      button: Markup.callbackButton(ctx.i18n.t('scenes.offer_delete_btn'), `delete_offer:${sticker.file_unique_id}`)
     }
   }
   if (sceneId === 'photoClear') {
-    // clear_retry reads the photo from the message the offer replies to.
+    // clear_offer reads the photo from the message the offer replies to, only.
     return photoClear.resolveSource(message) && {
       text: 'scenes.offer_clear',
-      button: Markup.callbackButton(ctx.i18n.t('scenes.offer_clear_btn'), 'clear_retry:0')
+      button: Markup.callbackButton(ctx.i18n.t('scenes.offer_clear_btn'), 'clear_offer')
     }
   }
   if (sceneId === 'videoRound') {
@@ -206,6 +226,12 @@ const offerAfterExpiry = (ctx, sceneId) => {
 // been on. The user still sees the mode's keyboard, so don't act on the
 // message — it was meant for the mode. When it fits what the mode did, offer
 // that in one button; else say the mode ended.
+// The rest of an album whose first item was answered instead of handled.
+stage.use((ctx, next) => {
+  if (ctx.chat?.type === 'private' && albumHeld(ctx)) return
+  return next()
+})
+
 stage.use(async (ctx, next) => {
   const raw = ctx.session?.__scenes
   const ttl = IDLE_TTL[raw?.current]
@@ -216,6 +242,7 @@ stage.use(async (ctx, next) => {
     delete ctx.session.__scenes
     ctx.session.scene = null
     if (ctx.chat?.type !== 'private' || !ctx.message || isCommandMessage(ctx)) return next()
+    holdAlbum(ctx)
 
     // /about only reads: give the card it would have given.
     if (sceneId === 'packAbout') {
@@ -247,9 +274,6 @@ stage.use(async (ctx, next) => {
   return next()
 })
 
-// "Make a circle" under a video that came after /round switched off.
-stage.action('round_make', (ctx) => videoRound.fromReply(ctx))
-
 stage.use((ctx, next) => {
   if (!ctx.session.scene) ctx.session.scene = {}
   return next()
@@ -273,10 +297,37 @@ stage.hears([match('scenes.btn.cancel'), match('scenes.btn.done')], async (ctx, 
   return exitScene(ctx)
 })
 
+// A wizard's buttons work only under the question asked last: one under an
+// older question (an earlier step, another pack's wizard, a wizard from before
+// a restart) would act on what the session holds now — "Delete" under pack
+// A's question deleted pack B.
+const isCurrentQuestion = (ctx) => {
+  const asked = ctx.session.scene?.askId
+  return !!asked && ctx.callbackQuery.message?.message_id === asked
+}
+stage.use((ctx, next) => {
+  if (ctx.scene.current && WIZARD_CALLBACK.test(ctx.callbackQuery?.data || '') && !isCurrentQuestion(ctx)) {
+    return staleButton(ctx)
+  }
+  return next()
+})
+
+// Cancel sits under a wizard's question and under what the wizard says next
+// (an error, "unexpected"): one under a message older than the question
+// belongs to an earlier mode. Tool modes leave by their reply "Done" and
+// never carry an inline Cancel.
+const staleCancel = (ctx) => {
+  const id = ctx.scene.current?.id
+  if (!id || hasReplyKeyboard(id)) return true
+  const asked = ctx.session.scene?.askId
+  const tapped = ctx.callbackQuery.message?.message_id
+  return !!asked && !!tapped && tapped < asked
+}
+
 // An inline "Done"/"Cancel" for inline-only scenes (the wizards, the catalog
 // flow). Under a question of a mode that has already ended it does nothing.
 stage.action('scene:cancel', async (ctx) => {
-  if (!ctx.scene.current) return staleButton(ctx)
+  if (staleCancel(ctx)) return staleButton(ctx)
   await ctx.answerCbQuery().catch(() => {})
   const packId = cardToReturnTo(ctx)
   const keyboard = hasReplyKeyboard(ctx.scene.current.id)
@@ -300,7 +351,7 @@ stage.use(async (ctx, next) => {
 // Buttons that work the same inside a scene, so pressing one doesn't abandon it
 // — including the ones scenes put on their own results (/about's download and
 // "all packs", /clear's and /round's "Add to pack").
-const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs|about_file|about_packs|pack_boosted)(:|$)/
+const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|delete_offer|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs|about_file|about_packs|pack_boosted)(:|$)/
 
 // Runs after the stage (see bot/commands.js): whatever the current scene didn't
 // handle arrives here. Telegraf would pass it on to the global handlers while

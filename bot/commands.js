@@ -240,6 +240,11 @@ module.exports = (bot, privateMessage, {
   privateMessage.action(/^clear$/, (ctx) => ctx.scene.enter('photoClear'))
   // "Another variant" under a /clear result after the mode has ended.
   privateMessage.action(/^clear_retry:(\d+)$/, require('../scenes/photo-clear').retry)
+  // The offers under a photo or video that came after /clear or /round had
+  // switched off (scenes/index.js). Here, behind the scene guard: tapped
+  // during another mode, they leave it first like any other button.
+  privateMessage.action(/^clear_offer$/, require('../scenes/photo-clear').fromOffer)
+  privateMessage.action(/^round_make$/, require('../scenes/video-round').fromReply)
   privateMessage.action(/^catalog:publish:(.*)$/, (ctx) => ctx.scene.enter('catalogPublish'))
   privateMessage.action(/^catalog:unpublish:(.*)$/, (ctx) => ctx.scene.enter('catalogUnpublish'))
 
@@ -269,6 +274,9 @@ module.exports = (bot, privateMessage, {
   privateMessage.action(/(hide_pack):(.*)/, handleHidePack)
   privateMessage.action(/(rename_pack):(.*)/, (ctx) => ctx.scene.enter('packRename'))
   privateMessage.action(/(delete_sticker):(.*)/, handleDeleteSticker)
+  // The same, offered under a sticker sent after /delete had switched off:
+  // only from the pack that sticker is in.
+  privateMessage.action(/^(delete_offer):(.+)$/, handleDeleteSticker.offer)
   privateMessage.action(/(restore_sticker):(.*)/, handleRestoreSticker)
 
   // /ss — quote-reply style sticker creation (works in groups too)
