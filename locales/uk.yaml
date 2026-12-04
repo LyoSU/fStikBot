@@ -17,22 +17,21 @@ cmd:
     catalog: "<b>🔍 Каталог стікерів</b>"
     commands:
       ss: '➕ Додати в пак групи'
-      start: '📜 Меню'
       packs: '📁 Мої паки'
       new: '➕ Новий пак'
-      catalog: '🌐 Каталог'
+      catalog: "🌐 Каталог"
       publish: '📤 Опублікувати'
       original: "🔎 Про стікер"
       round: '⭕ Кругле відео'
       clear: '✂️ Видалити фон'
       lang: '🌐 Мова'
-      donate: '⭐ Підтримати'
+      donate: "⭐ Підтримати"
       add_to_group: '👥 Додати в групу'
       guide: '❓ Допомога'
+      delete: "🗑 Видалити стікер"
     btn:
       new: '➕ Новий пак'
-      catalog: '🔍 Каталог'
-      catalog_app: '📱 Завантажити для Android'
+      catalog: "🔍 Каталог"
     hint: 'Надішли фото, відео, GIF або стікер — додам до <a href="${link}">${title}</a>.'
     hello: "Привіт, ${name}!"
     add_to_group: "Додай мене в групу — там стікер робиться командою /ss у відповідь на фото."
@@ -111,10 +110,10 @@ cmd:
     Повна політика: https://telegra.ph/fStikBot-privacy-08-15 · питання — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 кредит = буст одного паку: без суфікса, назва до ${titleMaxBoost} символів, відео до 35 с, пріоритет.
+    ⚡ 1 кредит = буст одного паку: назва без «${titleSuffix}» і до ${titleMaxBoost} символів, відео до 35 с, пріоритет.
     <b>Баланс:</b> ${balance}
   invoice_title: "⚡ Кредити на буст: ${amount}"
-  description: "1 кредит = буст одного паку: без суфікса, довша назва, відео до 35 с, пріоритет."
+  description: "1 кредит = буст одного паку: назва без « :: @fStikBot» і довша, відео до 35 с, пріоритет."
   update: "✅ Кредити: +${amount}, баланс: ${balance}"
   error:
     already_donated: "Цей платіж уже зараховано."
@@ -135,7 +134,7 @@ coedit:
     <b>Учасників:</b> ${count}
   btn:
     send: '📤 Надіслати посилання'
-    reset: '🔁 Скинути посилання'
+    reset: "🔁 Скинути посилання"
     activity: '🧾 Історія дій'
     default_role: '⚙️ Нові: ${role}'
     clear: '🧹 Закрити всім доступ'
@@ -192,6 +191,7 @@ callback:
       hidden: Пак приховано
       restored: "Пак повернуто."
       boosted: "Буст уже діє"
+      catalog_min: "Каталог — від ${min} стікерів, зараз ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +207,22 @@ callback:
       restore: "↩️ Повернути"
       use_pack: "📦 Відкрити пак"
       boost: '⚡ Покращити'
-      frame: '🖼 Форма'
+      frame: "🖼 Форма стікерів"
       rename: '✏️ Перейменувати'
       coedit: '👥 Спільний доступ'
       open_studio: '🎨 Відкрити в Студії'
       catalog_add: '🗂 Додати до каталогу'
-      catalog_edit: '📝 Змінити в каталозі'
-      catalog_delete: '🗑 Видалити з каталогу'
+      catalog_edit: "📝 Змінити опис і мови"
+      catalog_delete: "Прибрати з каталогу"
       catalog_share: '🔗 Поділитися'
-      catalog_open: '📂 Відкрити в каталозі'
+      catalog_open: "🗂 Відкрити в каталозі"
       mosaic: '🧩 Мозаїка'
       send_to_chat: "↪ Надіслати в чат"
       boost_on: "⚡ Буст ✓"
-      catalog: "🗂 Каталог"
+      catalog: "🗂 У каталог"
       manage: "⚙️ Керувати"
+      catalog_on: "🗂 У каталозі ✓"
+      catalog_return: "↩️ Повернути в каталог"
     error:
       restore: |
         Не вдалося відновити пак.
@@ -233,6 +235,8 @@ callback:
         rights:
           all: "усі"
           admins: "лише адміни"
+    catalog_header: "<a href=\"${link}\">${title}</a> · у каталозі"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · прибрано з каталогу"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +252,7 @@ callback:
       not_found: "Стікер не знайдено."
   group_settings:
     title: "Хто може додавати й видаляти стікери в паку групи:"
+    admin_only: "Змінювати права можуть лише адміністратори."
 sticker:
   add:
     no_pack:
@@ -259,6 +264,7 @@ sticker:
       moved: "Додаю в <a href=\"${link}\">${title}</a>."
       gone: "Паку <b>${title}</b> більше немає в Telegram."
       no_access: "До паку <b>${title}</b> більше немає доступу."
+      btn_more: "Інші паки"
     full:
       text: "Пак <a href=\"${link}\">${title}</a> заповнений."
       btn_next: "Створити «${title}»"
@@ -294,6 +300,7 @@ sticker:
       too_big: "Відео завелике: до 15 МБ і 65 с."
       queue_full: "⏳ Черга заповнена. Дочекайся цих і надішли решту."
       invalid_file: "Не вдалося обробити цей файл. Спробуй інший."
+      have_already_emoji: "Уже є в паку. Надішли емодзі — зміню."
     album_progress: "⏳ Додаю: ${current}/${total}"
     album_done: '✅ Додано ${added} з ${total} до <a href="${link}">${title}</a>'
     album_converting: "⏳ Ще ${count} відео в обробці — відповім, коли будуть готові."
@@ -395,10 +402,11 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (стікерів: ${count})"
     source: "🔁 Скопійовано з <a href=\"${link}\">${title}</a>"
     author: "👤 Автор: ${mention}"
-    other_packs: "🎨 Інші паки автора: ${packs}"
+    other_packs: "🎨 Інші паки <a href=\"${authorLink}\">автора</a>: ${packs}"
   boost:
     sure: |
       Бустнути <a href="${link}">${title}</a>?
+      Назва без «${titleSuffix}» і до ${titleMaxBoost} символів, відео до 35 с, пріоритет.
 
       <b>Ціна:</b> 1 кредит
       <b>Баланс:</b> ${balance}
@@ -431,11 +439,10 @@ scenes:
       btn_languages: "🌐 Мови"
       btn_description: "✏️ Опис"
       btn_done: "Готово"
-      btn_open: "Відкрити ↗"
       done: "✅ «${title}» в каталозі"
       saved: "✅ Збережено"
     unpublish:
-      success: "Пак прибрано з каталогу."
+      returned: "Пак знову в каталозі"
   delete_pack:
     enter: "⚠️ Видалити <a href=\"${link}\">${title}</a> назавжди?"
     confirm: Так, видалити
@@ -452,18 +459,12 @@ scenes:
     selected: |
       <b>Вибрано форму стікера:</b> ${type}
   photoClear:
-    enter: |
-      Надішли фото — отримаєш PNG без фону.
-      <i>Модель для твоїх фото:</i>
-    model:
-      ordinary: Стандартна — для фото з людьми
-      general: Загальна — для будь-яких фото
-      anime: Аніме — для аніме-зображень
-      birefnet_general: BirefNet — для будь-яких фото
+    enter: "Надішли фото — отримаєш PNG без фону.\n<i>Модель для твоїх фото:</i>"
     error_timeout: "Не вдалося обробити вчасно. Спробуй ще раз."
     error_queue_disabled: |
       Ця функція тимчасово недоступна. Спробуй пізніше.
     not_image: 'Надішли фото або зображення файлом (PNG, JPEG, WebP).'
+    retry: "↻ Інший варіант"
   videoRound:
     enter: "⭕ Надішли відео — зроблю кружок."
     not_video: |
