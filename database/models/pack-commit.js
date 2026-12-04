@@ -56,6 +56,9 @@ const packCommitSchema = mongoose.Schema({
   // A pending commit put back for a Telegram limit mid-run: not run before
   // this (pack-ops/execute.js).
   runAfter: Date,
+  // Telegram limits the commit hit in a row with nothing done between them;
+  // its wait grows with it, and it gives up after a few (pack-ops/limit.js).
+  limitHits: Number,
   // The bot's own sticker docs reflect a succeeded commit.
   synced: Boolean,
   // A failing sync is retried with a growing delay, then left (pack-ops/worker.js).

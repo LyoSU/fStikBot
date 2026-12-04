@@ -10,7 +10,7 @@
 // update, the publish takes the pack lock, and the sync is idempotent.
 // See pack-ops/README.md.
 
-const { runInCopyScope, getRetryAfter } = require('../utils/retry-api')
+const { runInCopyScope } = require('../utils/retry-api')
 const { LOCK_TTL_MS, ownerProblem } = require('./execute')
 const { bytesOf } = require('./store')
 const log = require('../utils/logger').scope('pack-ops:worker')
@@ -19,6 +19,7 @@ const { logUid } = require('../utils/log-uid')
 const { normalize } = require('../utils/fingerprint')
 const { emojiContext, isEmoji } = require('./emoji')
 const { redactBotToken } = require('../utils/telegram-error')
+const { backOff, TELEGRAM_LIMIT } = require('./limit')
 
 // What a sticker with no emoji gets (the bot's StickerSet emojiSuffix, Studio's source default).
 const DEFAULT_EMOJI = '🌟'
@@ -33,9 +34,9 @@ const CLAIM_HEARTBEAT_MS = 30 * 1000
 // people for over an hour). Even 15 s a file adds up to most of an hour over a
 // big pack. So a 429 puts the commit back in the queue until the limit is
 // over, with the files it has already, and the next commit goes ahead.
+// The wait grows while the limit keeps coming back with no file uploaded in
+// between, and the owner's other commits wait as long (limit.js).
 const PREPARE_CALL = { maxRetries: 0 }
-// Used when a 429 doesn't say how long.
-const PREPARE_RETRY_DEFAULT_S = 60
 // A failing sync is retried after 10 s, 20 s, 40 s … up to 10 min, and given up
 // after this many tries (synced stays false, syncError says why).
 const SYNC_MAX_ATTEMPTS = 10
@@ -80,6 +81,8 @@ function commitCode (error) {
 
 // The owner's to fix (start or unblock the bot), not the worker's fault.
 const OWNER_CODES = new Set(['bot_not_started', 'bot_blocked'])
+// Ended by the code, not by a fault: warnings, not errors.
+const WARN_CODES = new Set([...OWNER_CODES, TELEGRAM_LIMIT])
 
 // Where a commit stopped: its phase once the run gave it one; before that,
 // uploading its files (prepare), or in the run, making the new pack
@@ -100,7 +103,7 @@ function logOutcome (commit, { ran = false } = {}) {
   logError(code, {
     kind: 'pack_commit',
     where: `pack_commit:${op}`,
-    level: commit.status === 'conflict' || OWNER_CODES.has(code) ? 'warn' : 'error',
+    level: commit.status === 'conflict' || WARN_CODES.has(code) ? 'warn' : 'error',
     fields: {
       status: commit.status,
       code,
@@ -211,6 +214,8 @@ function createWorker ({ repo, store, telegram, publish, now = () => new Date() 
 
     const sets = new Map()
     const skipped = new Set()
+    const filesDone = () => uploadsOf(commit).filter((item) => item.file.fileId).length
+    const filesAtStart = filesDone()
 
     try {
       for (const item of uploadsOf(commit)) {
@@ -275,16 +280,25 @@ function createWorker ({ repo, store, telegram, publish, now = () => new Date() 
         if (!commit.draft.length) return await settle('failed', 'copy_missing')
         log.warn(`commit ${commit._id}: ${skipped.size} sticker(s) left the copied set, skipped`)
       }
+      // Every file is there: the publish counts its own limits afresh.
+      commit.limitHits = 0
       return await settle('pending')
     } catch (err) {
       // A Telegram limit (mostly the owner's on uploads): back to the queue
       // until it is over (claimForPrepare skips it till then).
       if (errorCode(err) === 429) {
-        const waitS = getRetryAfter(err) || PREPARE_RETRY_DEFAULT_S
-        commit.prepareAfter = new Date(now().getTime() + (waitS + 1) * 1000)
+        const next = backOff(commit, { err, progressed: filesDone() > filesAtStart, now: now() })
         commit.claimedAt = null
-        log.info(`commit ${commit._id} back in the queue for ${waitS}s: Telegram's limit`)
-        return await settle('queued')
+        if (next.giveUp) {
+          commit.prepareAfter = null
+          log.info(`commit ${commit._id} gave up after ${next.hits} Telegram limits in a row`)
+          return await settle('failed', TELEGRAM_LIMIT)
+        }
+        commit.prepareAfter = next.until
+        log.info(`commit ${commit._id} back in the queue until ${next.until.toISOString()} (limit ${next.hits} in a row): Telegram's limit`)
+        await settle('queued')
+        await deferOwner(commit, next.until)
+        return commit
       }
       // An owner who hasn't started the bot, or blocked it, is theirs to fix.
       const owner = isRefusal(err) && ownerProblem(err)
@@ -430,13 +444,26 @@ function createWorker ({ repo, store, telegram, publish, now = () => new Date() 
     }
   }
 
+  // A limit Telegram put on an owner holds for every call made for them: their
+  // other commits wait it out too instead of each making a call that keeps it
+  // on (limit.js). Best effort: one that runs anyway just hits the limit.
+  async function deferOwner (commit, until) {
+    try {
+      const count = await repo.deferOwner(commit.ownerTelegramId, until, commit._id)
+      if (count) log.info(`commit ${commit._id}: ${count} other commit(s) of the owner wait until ${until.toISOString()} too`)
+    } catch (err) {
+      log.warn(`commit ${commit._id}: deferring the owner's other commits failed:`, err.message)
+    }
+  }
+
   async function run (commit) {
     const result = await publish(commit._id)
     if (result?.status === 'succeeded') {
       logDone(result, now())
       await trySync(result)
     } else if (result?.status === 'pending' && result.runAfter && new Date(result.runAfter) > now()) {
-      log.info(`commit ${commit._id} back in the queue until ${new Date(result.runAfter).toISOString()}: Telegram's limit`)
+      log.info(`commit ${commit._id} back in the queue until ${new Date(result.runAfter).toISOString()} (limit ${result.limitHits || 1} in a row): Telegram's limit`)
+      await deferOwner(result, new Date(result.runAfter))
     } else {
       logOutcome(result, { ran: true })
       if (result?.packGone) await writeGone(result)

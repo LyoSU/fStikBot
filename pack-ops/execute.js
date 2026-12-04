@@ -54,9 +54,12 @@ const errorCode = (err) => err?.code ?? err?.response?.error_code
 // Stored on the commit and shown in Studio: never with the bot token in it.
 const errorText = (err) => redactBotToken(err?.description || err?.response?.description || err?.message || String(err))
 
-// A 429 that doesn't say how long: tried again after this.
-const RETRY_DEFAULT_S = 60
-const retryAfterOf = (err) => err?.parameters?.retry_after ?? err?.response?.parameters?.retry_after ?? null
+const { backOff, TELEGRAM_LIMIT } = require('./limit')
+
+// What a run has got done so far: steps applied and the pack made. A limit
+// hit after any of it starts the commit's backoff over (limit.js).
+const doneCount = (commit) => (commit.steps || []).filter((step) => step.state === 'succeeded').length +
+  (commit.create && ['created', 'done'].includes(commit.create.state) ? 1 : 0)
 
 // A delete of a sticker the set no longer holds (measured: a second delete of
 // one sticker is STICKERSET_NOT_MODIFIED).
@@ -162,6 +165,8 @@ async function runCommit (commit, { telegram, store, lock, assets, formatTitle =
     await store.save(commit)
     if (onProgress) onProgress(commit)
   }
+
+  const doneAtStart = doneCount(commit)
 
   try {
     commit.status = 'running'
@@ -284,10 +289,18 @@ async function runCommit (commit, { telegram, store, lock, assets, formatTitle =
       // worker's queue until it is over. The worker runs one commit at a time,
       // and sleeping it out here (up to 300 s a call) held up every other
       // publish. The step it stopped at is `pending` again, nothing was sent.
-      const waitS = retryAfterOf(err) || RETRY_DEFAULT_S
-      commit.status = 'pending'
-      commit.runAfter = new Date(clock().getTime() + (waitS + 1) * 1000)
-      commit.error = null
+      // The wait grows while the limit keeps coming back with nothing done
+      // in between, and the commit gives up after a while (limit.js).
+      const next = backOff(commit, { err, progressed: doneCount(commit) > doneAtStart, now: clock() })
+      if (next.giveUp) {
+        commit.status = 'failed'
+        commit.error = TELEGRAM_LIMIT
+        commit.runAfter = null
+      } else {
+        commit.status = 'pending'
+        commit.runAfter = next.until
+        commit.error = null
+      }
     } else if (err instanceof Interrupted || !isTelegramAnswer(err)) {
       commit.status = 'interrupted'
     } else {

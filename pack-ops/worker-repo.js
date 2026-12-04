@@ -46,6 +46,23 @@ function mongoRepo (db) {
         ]
       }).sort({ runAfter: 1, createdAt: 1 }).lean()
     },
+    // The owner's other commits waiting to be prepared or run don't start
+    // before `until` (a Telegram limit on the owner, pack-ops/limit.js). Never
+    // brings one forward. Returns how many were held back.
+    async deferOwner (ownerTelegramId, until, exceptId) {
+      const owner = { ownerTelegramId, _id: { $ne: exceptId } }
+      const [queued, pending] = await Promise.all([
+        db.PackCommit.updateMany(
+          { ...owner, status: 'queued', $or: [{ prepareAfter: null }, { prepareAfter: { $lt: until } }] },
+          { $set: { prepareAfter: until } }
+        ),
+        db.PackCommit.updateMany(
+          { ...owner, status: 'pending', $or: [{ runAfter: null }, { runAfter: { $lt: until } }] },
+          { $set: { runAfter: until } }
+        )
+      ])
+      return queued.modifiedCount + pending.modifiedCount
+    },
     // Interrupted commits last touched before `before` end as failed, with
     // `error`. Conditional on the status, so a retry that requeued one first wins.
     async expireInterrupted (before, error, now) {

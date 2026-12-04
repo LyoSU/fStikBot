@@ -440,6 +440,86 @@ async function runToEnd (initialCommit, tg, store, lock, world, deps = {}) {
     assert.strictEqual(commit.runAfter.getTime(), at.getTime() + 61 * 1000)
   })
 
+  await test('a 429 that keeps coming back doubles the wait, and starts over once a step got through', async () => {
+    const world = { faultAt: -1 }
+    const tg = fakeTelegram(['x'], world)
+    const real = tg.callApi.bind(tg)
+    let refuse = 3
+    tg.callApi = (method, params) => {
+      if (method === 'addStickerToSet' && refuse > 0) {
+        refuse--
+        return Promise.reject(Object.assign(telegramError(429, 'Too Many Requests: retry after 8'), { parameters: { retry_after: 8 } }))
+      }
+      return real(method, params)
+    }
+    const draft = [{ assetId: 'a-x', fileUniqueId: 'x', emojiList: ['🙂'] }, { assetId: 'n', file: { fileId: 'up' }, emojiList: ['😀'] }, { assetId: 'm', file: { fileId: 'up2' }, emojiList: ['😎'] }]
+    const store = fakeStore(world)
+    const lock = fakeLock(world)
+    let at = new Date('2026-12-04T11:04:04Z')
+    const now = () => at
+    const waits = []
+    let commit = newCommit({ name: 'p', ownerTelegramId: 1, base: ['x'], draft })
+    for (let i = 0; i < 3; i++) {
+      commit = await runCommit(commit, { telegram: tg, store, lock, now })
+      assert.strictEqual(commit.status, 'pending')
+      waits.push((commit.runAfter - at) / 1000)
+      at = commit.runAfter
+    }
+    assert.deepStrictEqual(waits, [9, 17, 33])
+    assert.strictEqual(commit.limitHits, 3)
+
+    // The first add goes through, the second hits the limit: a fresh count.
+    let calls = 0
+    tg.callApi = (method, params) => {
+      if (method === 'addStickerToSet' && ++calls === 2) {
+        return Promise.reject(Object.assign(telegramError(429, 'Too Many Requests: retry after 8'), { parameters: { retry_after: 8 } }))
+      }
+      return real(method, params)
+    }
+    commit = await runCommit(commit, { telegram: tg, store, lock, now })
+    assert.strictEqual(commit.status, 'pending')
+    assert.strictEqual(commit.limitHits, 1)
+    assert.strictEqual((commit.runAfter - at) / 1000, 9)
+    commit = await runCommit(commit, { telegram: tg, store, lock, now })
+    assert.strictEqual(commit.status, 'succeeded', commit.error)
+    assertPackMatches(tg.pack, draft, '429 backoff')
+  })
+
+  await test('a 429 on creating the pack that never lets up fails the commit as telegram_limit, no raw text', async () => {
+    const { LIMIT_MAX_HITS } = require('../pack-ops/limit')
+    const world = { faultAt: -1 }
+    const tg = fakeTelegram([], world)
+    const real = tg.callApi.bind(tg)
+    let creates = 0
+    tg.callApi = (method, params) => {
+      if (method === 'createNewStickerSet') {
+        creates++
+        return Promise.reject(Object.assign(telegramError(429, 'Too Many Requests: retry after 8'), { parameters: { retry_after: 8 } }))
+      }
+      if (method === 'getStickerSet') return Promise.reject(telegramError(400, 'Bad Request: STICKERSET_INVALID'))
+      return real(method, params)
+    }
+    const store = fakeStore(world)
+    const lock = fakeLock(world)
+    let at = new Date('2026-12-04T11:04:04Z')
+    let commit = newCommit({
+      name: '~new:x',
+      ownerTelegramId: 1,
+      base: [],
+      draft: [{ assetId: 'n', file: { fileId: 'up' }, emojiList: ['😀'] }],
+      create: { title: 'Hindi chatting friends' }
+    })
+    for (let i = 0; i <= LIMIT_MAX_HITS && commit.status !== 'failed'; i++) {
+      commit = await runCommit(commit, { telegram: tg, store, lock, now: () => at, botUsername: async () => 'bot' })
+      if (commit.runAfter) at = commit.runAfter
+    }
+    assert.strictEqual(creates, LIMIT_MAX_HITS + 1)
+    assert.strictEqual(commit.status, 'failed')
+    assert.strictEqual(commit.error, 'telegram_limit')
+    assert.strictEqual(commit.runAfter, null)
+    assert.strictEqual(lock.held.size, 0)
+  })
+
   await test('a 502 after Telegram added the sticker interrupts; the rerun finds it there, no second add', async () => {
     const world = { faultAt: -1 }
     const tg = fakeTelegram(['x'], world)

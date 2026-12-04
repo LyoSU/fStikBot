@@ -111,6 +111,18 @@ function world ({ commits = [], assets = [], stickers = [], pack = { _id: 'pack1
       return c ? clone(c) : null
     },
     async touch (id, now) { w.commits.find((x) => x._id === id).updatedAt = now },
+    // As mongoRepo's: never brings one forward.
+    async deferOwner (owner, until, exceptId) {
+      let count = 0
+      for (const x of w.commits) {
+        if (x.ownerTelegramId !== owner || x._id === exceptId) continue
+        const field = x.status === 'queued' ? 'prepareAfter' : x.status === 'pending' ? 'runAfter' : null
+        if (!field || (x[field] && x[field] >= until)) continue
+        x[field] = until
+        count++
+      }
+      return count
+    },
     async liveStickerUids () { return w.stickers.filter((s) => !s.deleted).map((s) => s.fileUniqueId) },
     async findArchived (packId, uid, now) {
       const doc = w.stickers.find((d) => d.fileUniqueId === uid && d.deleted && d.stickerSet === packId &&
@@ -321,7 +333,8 @@ const threeAssets = () => ['x', 'y', 'z'].map((id) => asset(id))
   await test('an owner\'s upload limit puts the commit back in the queue, and the next one goes ahead', async () => {
     const limited = Object.assign(telegramError(429, 'Too Many Requests: retry after 260'), { parameters: { retry_after: 260 } })
     // The next commit uploads nothing, so the uploads counted below are c1's.
-    const next = commit({ _id: 'c2', name: 'other_by_bot', draft: [{ assetId: 'k:u1', fileUniqueId: 'u1', emojiList: ['🙂'] }] })
+    // Another owner's: the limit is c1's owner's (their own commits wait, see below).
+    const next = commit({ _id: 'c2', name: 'other_by_bot', ownerTelegramId: OWNER + 1, draft: [{ assetId: 'k:u1', fileUniqueId: 'u1', emojiList: ['🙂'] }] })
     const w = world({ commits: [commit(), next], assets: threeAssets() })
     w.uploadFails[1] = limited
     assert.strictEqual(await w.worker.step(), true)
@@ -381,7 +394,7 @@ const threeAssets = () => ['x', 'y', 'z'].map((id) => asset(id))
 
   await test('a commit put back goes after the ones never put back, even when older and due', async () => {
     const limited = Object.assign(telegramError(429, 'Too Many Requests: retry after 5'), { parameters: { retry_after: 5 } })
-    const next = commit({ _id: 'c2', name: 'other_by_bot', draft: [{ assetId: 'k:u1', fileUniqueId: 'u1', emojiList: ['🙂'] }] })
+    const next = commit({ _id: 'c2', name: 'other_by_bot', ownerTelegramId: OWNER + 1, draft: [{ assetId: 'k:u1', fileUniqueId: 'u1', emojiList: ['🙂'] }] })
     const w = world({ commits: [commit(), next], assets: threeAssets() })
     w.uploadFails[0] = limited
     await w.worker.step()
@@ -461,8 +474,8 @@ const threeAssets = () => ['x', 'y', 'z'].map((id) => asset(id))
   })
 
   await test('a commit put back mid-run for a Telegram limit lets the next one run, and runs again once due', async () => {
-    const pack = (id, name) => commit({ _id: id, name, status: 'pending', draft: [{ assetId: 'k:u1', fileUniqueId: 'u1', emojiList: ['🙂'] }] })
-    const w = world({ commits: [pack('c1', 'a_by_bot'), pack('c2', 'b_by_bot')] })
+    const pack = (id, name, ownerTelegramId) => commit({ _id: id, name, ownerTelegramId, status: 'pending', draft: [{ assetId: 'k:u1', fileUniqueId: 'u1', emojiList: ['🙂'] }] })
+    const w = world({ commits: [pack('c1', 'a_by_bot', OWNER), pack('c2', 'b_by_bot', OWNER + 1)] })
     let limited = true
     // As runCommit on a 429 of 260 s: pending again, with runAfter.
     w.publishAs = (c) => {
@@ -487,6 +500,90 @@ const threeAssets = () => ['x', 'y', 'z'].map((id) => asset(id))
     assert.deepStrictEqual(w.published, ['c1', 'c2', 'c1'])
     assert.strictEqual(w.commits[0].status, 'succeeded')
     assert.deepStrictEqual(w.unreachable, [], 'a limit is nobody\'s fault')
+  })
+
+  await test('two commits of one owner hitting the same limit no longer take turns at it', async () => {
+    // Prod 2026-12-04: each came back as its own 8 s were over, so the owner
+    // made a call every 8-9 s and Telegram never let either through.
+    const pack = (id, name) => commit({ _id: id, name, status: 'pending', draft: [{ assetId: 'k:u1', fileUniqueId: 'u1', emojiList: ['🙂'] }] })
+    const w = world({ commits: [pack('c1', 'a_by_bot'), pack('c2', 'b_by_bot')] })
+    const { backOff } = require('../pack-ops/limit')
+    const limited = Object.assign(telegramError(429, 'Too Many Requests: retry after 8'), { parameters: { retry_after: 8 } })
+    // As runCommit on a 429 with nothing done: pending, with the grown wait.
+    w.publishAs = (c) => Object.assign(c, { status: 'pending', runAfter: backOff(c, { err: limited, progressed: false, now: w.clock }).until })
+
+    await w.worker.step()
+    assert.deepStrictEqual(w.published, ['c1'])
+    assert.strictEqual(w.commits[0].runAfter.getTime(), w.clock.getTime() + 9 * 1000)
+    assert.strictEqual(w.commits[1].runAfter.getTime(), w.commits[0].runAfter.getTime(), 'the owner\'s other commit waits as long')
+    assert.strictEqual(await w.worker.step(), false, 'nothing of the owner runs meanwhile')
+
+    // Each wait is longer than the last, and only one call is made per wait.
+    const waits = []
+    for (let i = 0; i < 4; i++) {
+      const from = w.clock
+      w.clock = new Date(Math.max(...w.commits.map((c) => c.runAfter.getTime())))
+      const before = w.published.length
+      while (await w.worker.step());
+      assert.strictEqual(w.published.length - before, 1, 'one call per wait')
+      waits.push((w.clock - from) / 1000)
+    }
+    assert.ok(waits.every((s, i) => i === 0 || s > waits[i - 1]), `waits grow: ${waits}`)
+  })
+
+  await test('a commit that keeps hitting a limit with nothing done fails as telegram_limit, a short code', async () => {
+    const w = world({ commits: [commit({ status: 'pending', charge: { credits: 1 }, create: { state: 'new' }, draft: [{ assetId: 'k:u1', fileUniqueId: 'u1', emojiList: ['🙂'] }] })] })
+    const { backOff, LIMIT_MAX_HITS, TELEGRAM_LIMIT } = require('../pack-ops/limit')
+    const limited = Object.assign(telegramError(429, 'Too Many Requests: retry after 8'), { parameters: { retry_after: 8 } })
+    w.publishAs = (c) => {
+      const next = backOff(c, { err: limited, progressed: false, now: w.clock })
+      Object.assign(c, next.giveUp ? { status: 'failed', error: TELEGRAM_LIMIT, runAfter: null } : { status: 'pending', runAfter: next.until })
+    }
+    for (let i = 0; i <= LIMIT_MAX_HITS; i++) {
+      if (w.commits[0].runAfter) w.clock = w.commits[0].runAfter
+      await w.worker.step()
+    }
+    assert.strictEqual(w.published.length, LIMIT_MAX_HITS + 1)
+    assert.strictEqual(w.commits[0].status, 'failed')
+    assert.strictEqual(w.commits[0].error, 'telegram_limit')
+    w.clock = new Date(w.clock.getTime() + 61 * 1000)
+    while (await w.worker.step());
+    assert.deepStrictEqual(w.refunds.map((r) => r.id), ['c1'], 'a pack never made gives the credit back')
+  })
+
+  await test('uploads that keep hitting the owner\'s limit back off, hold the owner\'s other commits, then fail', async () => {
+    const w = world({
+      commits: [commit(), commit({ _id: 'c2', name: 'other_by_bot' })],
+      assets: threeAssets()
+    })
+    const limited = Object.assign(telegramError(429, 'Too Many Requests: retry after 8'), { parameters: { retry_after: 8 } })
+    const { LIMIT_MAX_HITS } = require('../pack-ops/limit')
+    w.uploadFails = Array(100).fill(limited)
+    const start = w.clock.getTime()
+    await w.worker.step()
+    assert.strictEqual(w.commits[0].prepareAfter.getTime(), start + 9 * 1000)
+    assert.strictEqual(w.commits[1].prepareAfter.getTime(), start + 9 * 1000, 'the other commit waits too')
+
+    w.clock = w.commits[0].prepareAfter
+    await w.worker.step()
+    assert.strictEqual(w.commits[0].limitHits, 2)
+    assert.strictEqual(w.commits[0].prepareAfter.getTime(), w.clock.getTime() + 17 * 1000, 'doubled')
+
+    // A file uploaded between two limits starts the count over.
+    w.uploadFails = [undefined, limited]
+    w.clock = w.commits[0].prepareAfter
+    await w.worker.step()
+    assert.strictEqual(w.commits[0].limitHits, 1)
+
+    w.uploadFails = Array(100).fill(limited)
+    for (let i = 0; i < LIMIT_MAX_HITS; i++) {
+      w.clock = new Date(Math.max(...w.commits.filter((c) => c.status === 'queued').map((c) => c.prepareAfter.getTime())))
+      await w.worker.step()
+      if (w.commits[0].status === 'failed') break
+    }
+    const c1 = w.commits.find((c) => c._id === 'c1')
+    assert.strictEqual(c1.status, 'failed')
+    assert.strictEqual(c1.error, 'telegram_limit')
   })
 
   await test('an uploaded file leaves the database, unless the commit still sends it as the thumbnail', async () => {
