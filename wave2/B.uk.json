@@ -1,0 +1,9 @@
+{
+  "description.long": "Надішли фото, відео чи GIF — зроблю з нього стікер або емодзі.",
+  "description.short": "Стікери та емодзі з фото, відео й GIF. 🇺🇦",
+  "cmd.lang.choose": "🌐 Вибери мову",
+  "cmd.start.add_to_group": "Додай мене в групу — там стікер робиться командою /ss у відповідь на фото.",
+  "cmd.start.search_catalog": null,
+  "cmd.start.commands.search_catalog": null,
+  "cmd.start.commands.info": null
+}

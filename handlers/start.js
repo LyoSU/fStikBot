@@ -1,7 +1,6 @@
 const Markup = require('telegraf/markup')
 const { escapeHTML, userName } = require('../utils')
 const packLink = require('../utils/pack-link')
-const { sendBanner } = require('../banners')
 const metrics = require('../utils/metrics')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 
@@ -40,27 +39,21 @@ module.exports = async (ctx) => {
   const hasStickerSets = await ctx.db.StickerSet.exists({ owner: ctx.session.userInfo.id })
   metrics.track(hasStickerSets ? 'start_returning' : 'start_new')
 
-  const keyboard = [
-    hasStickerSets
-      ? [
-          Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null'),
-          Markup.callbackButton(ctx.i18n.t('cmd.start.commands.new'), 'new_pack:null')
-        ]
-      : [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.new'), 'new_pack:null')],
-    [
-      // Straight to the catalog: the in-between banner only repeated its name.
-      Markup.urlButton(ctx.i18n.t('cmd.start.commands.search_catalog'), ctx.config.catalogUrl),
-      Markup.callbackButton(ctx.i18n.t('cmd.start.commands.info'), 'pack_about')
-    ],
-    [
-      Markup.urlButton(ctx.i18n.t('cmd.start.commands.guide'), 'https://fstik.app/guides'),
-      Markup.urlButton(ctx.i18n.t('cmd.start.commands.add_to_group'), `https://t.me/${ctx.botInfo.username}?startgroup=bot`)
-    ]
-  ]
+  // One main action. A newcomer starts a pack or browses the catalog; someone
+  // with packs goes back to them. Help, groups and sticker lookup live in the
+  // "/" command menu.
+  const keyboard = hasStickerSets
+    ? [[
+        { ...Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null'), style: 'primary' },
+        Markup.callbackButton(ctx.i18n.t('cmd.start.commands.new'), 'new_pack:null')
+      ]]
+    : [[
+        Markup.callbackButton(ctx.i18n.t('cmd.start.commands.new'), 'new_pack:null'),
+        ctx.config.catalogUrl && Markup.urlButton(ctx.i18n.t('cmd.start.commands.catalog'), ctx.config.catalogUrl)
+      ].filter(Boolean)]
 
-  const messageText = welcomeText(ctx)
-
-  await sendBanner(ctx, 'welcome', messageText, {
+  await ctx.replyWithHTML(welcomeText(ctx), {
+    disable_web_page_preview: true,
     reply_markup: Markup.inlineKeyboard(keyboard)
   })
 
@@ -71,6 +64,13 @@ module.exports = async (ctx) => {
     }
   }).catch(err => console.error('Failed to delete chat commands:', err.message))
 }
+
+// /group — the "/" menu entry that replaced "Add to group" on /start.
+module.exports.addToGroup = (ctx) => ctx.replyWithHTML(ctx.i18n.t('cmd.start.add_to_group'), {
+  reply_markup: Markup.inlineKeyboard([[
+    Markup.urlButton(ctx.i18n.t('cmd.start.commands.add_to_group'), `https://t.me/${ctx.botInfo.username}?startgroup=bot`)
+  ]])
+})
 
 // A private message nothing else understood. Someone with a pack gets a short
 // reminder of what to send and where it goes; the whole welcome banner used to

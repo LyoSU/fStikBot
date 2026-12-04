@@ -2,19 +2,8 @@
 language_name: '🇺🇸 English'
 name: fStik — Stickers & Emoji
 description:
-  long: |
-    Create stickers and emoji from photos, videos, and GIFs. No manual conversion — the bot does it all. Easier than @Stickers.
-
-    Features:
-    • Pack management
-    • Video stickers & custom emoji
-    • Download original files
-    • Convert sticker/video/GIF to image
-    • Sticker catalog
-
-    Search stickers: play.google.com/store/apps/details?id=app.fstik 🇺🇦
-  short: |
-    Create stickers and emoji from photos, videos, GIFs. Sticker catalog and search. 🇺🇦
+  long: "Send a photo, video or GIF — I'll turn it into a sticker or emoji."
+  short: "Stickers and emoji from photos, videos and GIFs. 🇺🇦"
 ratelimit: Slow down!
 cmd:
   start:
@@ -30,22 +19,16 @@ cmd:
 
       Search packs by keywords or browse popular ones.
       Rate packs to help others find the best ones.
-    search_catalog: |
-      <b>🌐 Sticker catalog</b>
-
-      Browse other users' packs or publish your own:
     commands:
       ss: '➕ Add to group pack'
       start: '📜 Menu'
       packs: '📁 My packs'
       new: '➕ New pack'
-      search_catalog: '🌐 Catalog'
       catalog: '🌐 Catalog'
       publish: '📤 Publish'
       original: '🔎 Find source'
       round: '⭕ Video message'
       clear: '✂️ Remove background'
-      info: '🔎 Sticker info'
       lang: '🌐 Language'
       donate: '⭐ Support'
       add_to_group: '👥 Add to group'
@@ -56,6 +39,7 @@ cmd:
       catalog_app: '📱 Get Android app'
     hint: 'Send a photo, video, GIF or sticker — I''ll add it to <a href="${link}">${title}</a>.'
     hello: "Hi, ${name}!"
+    add_to_group: "Add me to a group — there, reply /ss to a photo to make a sticker."
   guide:
     web: |
       <b>📖 How it works</b>
@@ -71,10 +55,7 @@ cmd:
   inline:
     switch_pm: '📁 Select pack'
   lang:
-    choose: |
-      🌐 Choose your language
-
-      Help translate: https://crwd.in/fStikBot
+    choose: "🌐 Choose your language"
   restore: |
     <b>♻️ Restore pack</b>
 

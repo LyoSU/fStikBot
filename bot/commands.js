@@ -113,6 +113,7 @@ module.exports = (bot, privateMessage, {
 
   // Pack navigation
   privateMessage.command('help', handleHelp)
+  privateMessage.command('group', handleStart.addToGroup)
   bot.command('packs', handlePacks)
   bot.command('pack', handleSelectGroupPack)
   bot.use(handleGroupSettings)
