@@ -1,0 +1,1806 @@
+[
+  {
+    "id": "mosaic",
+    "group": "Інструменти",
+    "title": "/mosaic — мозаїка з фото",
+    "summary": "Фото ріжеться на сітку емодзі й додається в пак емодзі",
+    "source": [
+      "scenes/mosaic.js",
+      "bot/commands.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "note": "Вхід: команда /mosaic або кнопка «Мозаїка» в меню паку емодзі (callback mosaic:enter). Вибраним має бути пак користувацьких емодзі."
+      },
+      {
+        "user": "/mosaic"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.enter",
+            "vars": {
+              "packTitle": "Емодзі Ліни"
+            }
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "cmd.mosaic.btn.exit"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:109"
+        }
+      },
+      {
+        "user": {
+          "photo": "фото кота, 1600×1200"
+        }
+      },
+      {
+        "bot": {
+          "media": {
+            "photo": "превʼю: фото з накладеною сіткою 3×4"
+          },
+          "text": {
+            "t": "cmd.mosaic.choose_grid"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.mosaic.btn.recommended",
+                "vars": {
+                  "rows": 3,
+                  "cols": 4
+                },
+                "cb": "mosaic:grid:3:4"
+              }
+            ],
+            [
+              {
+                "t": "cmd.mosaic.btn.option",
+                "vars": {
+                  "rows": 2,
+                  "cols": 3,
+                  "total": 6
+                },
+                "cb": "mosaic:grid:2:3"
+              },
+              {
+                "t": "cmd.mosaic.btn.option",
+                "vars": {
+                  "rows": 4,
+                  "cols": 5,
+                  "total": 20
+                },
+                "cb": "mosaic:grid:4:5"
+              },
+              {
+                "t": "cmd.mosaic.btn.option",
+                "vars": {
+                  "rows": 5,
+                  "cols": 7,
+                  "total": 35
+                },
+                "cb": "mosaic:grid:5:7"
+              }
+            ],
+            [
+              {
+                "t": "cmd.mosaic.btn.custom",
+                "cb": "mosaic:custom",
+                "go": "mosaic-custom"
+              },
+              {
+                "t": "cmd.mosaic.btn.cancel",
+                "cb": "mosaic:cancel",
+                "go": "mosaic-custom"
+              }
+            ],
+            [
+              {
+                "t": "cmd.mosaic.btn.exit",
+                "cb": "mosaic:exit",
+                "go": "mosaic-custom"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:234"
+        }
+      },
+      {
+        "bot": {
+          "condition": "фото замале для рекомендованої сітки — до підпису додається попередження",
+          "media": {
+            "photo": "превʼю з сіткою"
+          },
+          "text": [
+            {
+              "t": "cmd.mosaic.choose_grid"
+            },
+            "\n",
+            {
+              "t": "cmd.mosaic.blurry_warning"
+            }
+          ],
+          "source": "scenes/mosaic.js:237"
+        }
+      },
+      {
+        "tap": {
+          "t": "cmd.mosaic.btn.recommended",
+          "vars": {
+            "rows": 3,
+            "cols": 4
+          }
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.uploading",
+            "vars": {
+              "current": 0,
+              "total": 12
+            }
+          },
+          "temp": "коли всі клітинки завантажено (або при помилці)",
+          "source": "scenes/mosaic.js:315"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "condition": "оновлюється кожні 3 клітинки",
+          "text": {
+            "t": "cmd.mosaic.uploading",
+            "vars": {
+              "current": 6,
+              "total": 12
+            }
+          },
+          "temp": "коли всі клітинки завантажено (або при помилці)",
+          "chat_action": "вибирає стікер",
+          "source": "scenes/mosaic.js:391"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "raw": "🟥🟧🟨🟩\n🟦🟪🟫⬛\n⬜🔲🟥🟧"
+          },
+          "condition": "сітка 3×4 з щойно доданих емодзі (у Telegram показуються самі клітинки фото)",
+          "source": "scenes/mosaic.js:452"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.done",
+            "vars": {
+              "rows": 3,
+              "cols": 4
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.mosaic.done_link",
+                "url": "t.me/addemoji/emodzi_liny_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "cmd.mosaic.btn.undo",
+                "cb": "mosaic:undo",
+                "go": "mosaic-custom"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:462"
+        }
+      },
+      {
+        "note": "Кнопки «Видалити мозаїку» немає, якщо за час завантаження в пак додав хтось інший (співредактор) і бот не певен, які емодзі його. Посилання кнопки «Використати пак» — без https:// (emojiLinkPrefix = t.me/addemoji/)."
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.wait_photo"
+          },
+          "source": "scenes/mosaic.js:472"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mosaic-custom",
+    "group": "Інструменти",
+    "title": "Мозаїка — свій розмір, скасування, видалення, вихід",
+    "summary": "Решта кнопок під превʼю та під результатом",
+    "source": [
+      "scenes/mosaic.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "tap": {
+          "t": "cmd.mosaic.btn.custom"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.custom_prompt"
+          },
+          "source": "scenes/mosaic.js:510"
+        }
+      },
+      {
+        "user": "20 на 20"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.custom_invalid"
+          },
+          "source": "scenes/mosaic.js:596"
+        }
+      },
+      {
+        "user": "8x6"
+      },
+      {
+        "bot": {
+          "condition": "у паку залишилось менше вільних слотів, ніж клітинок",
+          "text": {
+            "t": "cmd.mosaic.no_space",
+            "vars": {
+              "freeSlots": 30,
+              "total": 48
+            }
+          },
+          "source": "scenes/mosaic.js:601"
+        }
+      },
+      {
+        "user": "3x4"
+      },
+      {
+        "note": "Далі — завантаження й результат, як у сценарії «/mosaic — мозаїка з фото». Формати: 3x4, 3×4, 3*4, 3:4, «3 на 4», «3 by 4». Рядки й стовпці 1–10, усього 2–50."
+      },
+      {
+        "note": "Текст поза режимом «Свій розмір» мозаїка мовчки ігнорує — бот нічого не відповідає."
+      },
+      {
+        "tap": {
+          "t": "cmd.mosaic.btn.cancel"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.wait_photo"
+          },
+          "source": "scenes/mosaic.js:520"
+        }
+      },
+      {
+        "note": "Кнопка розміру під старим превʼю після «Скасувати» (фото вже забуте) або з поганим розміром:"
+      },
+      {
+        "bot": {
+          "toast": {
+            "t": "cmd.mosaic.custom_invalid",
+            "alert": true
+          },
+          "source": "scenes/mosaic.js:491"
+        }
+      },
+      {
+        "bot": {
+          "condition": "кнопка сітки більша за вільне місце в паку",
+          "toast": {
+            "t": "cmd.mosaic.no_space",
+            "vars": {
+              "freeSlots": 30,
+              "total": 35
+            },
+            "alert": true
+          },
+          "source": "scenes/mosaic.js:495"
+        }
+      },
+      {
+        "tap": {
+          "t": "cmd.mosaic.btn.undo"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.undo_done",
+            "vars": {
+              "count": 12
+            }
+          },
+          "source": "scenes/mosaic.js:552"
+        }
+      },
+      {
+        "bot": {
+          "condition": "не вдалося видалити жодного емодзі",
+          "text": {
+            "t": "cmd.mosaic.undo_failed"
+          },
+          "source": "scenes/mosaic.js:554"
+        }
+      },
+      {
+        "note": "Повторне натискання «Видалити мозаїку» нічого не робить (кнопка просто гасне)."
+      },
+      {
+        "tap": {
+          "t": "cmd.mosaic.btn.exit"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.leave"
+          },
+          "remove_keyboard": true,
+          "source": "scenes/mosaic.js:560"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mosaic-no-pack",
+    "group": "Інструменти",
+    "title": "Мозаїка — вибрано не пак емодзі",
+    "summary": "Пропонує свої паки емодзі або створити новий",
+    "source": [
+      "scenes/mosaic.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/mosaic"
+      },
+      {
+        "bot": {
+          "condition": "вибраний пак — стікери (або паку немає / він видалений)",
+          "text": {
+            "t": "cmd.mosaic.no_pack"
+          },
+          "keyboard": [
+            [
+              {
+                "raw": "Емодзі Ліни",
+                "cb": "set_pack:64f1c0a2e4b0a1d2c3f4e5a6",
+                "go": "pack-menu-owner"
+              }
+            ],
+            [
+              {
+                "raw": "Реакції для чату",
+                "cb": "set_pack:64f1c0a2e4b0a1d2c3f4e5a7",
+                "go": "pack-menu-owner"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "new_pack:custom_emoji",
+                "go": "pack-new-emoji"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:69"
+        }
+      },
+      {
+        "note": "До 5 останніх власних паків емодзі; якщо їх немає — лише «Новий пак»."
+      },
+      {
+        "bot": {
+          "condition": "вибраний пак емодзі чужий і в тебе немає права додавати (або це спільний демо-пак)",
+          "text": {
+            "t": "coedit.no_access"
+          },
+          "source": "scenes/mosaic.js:103"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mosaic-errors",
+    "group": "Інструменти",
+    "title": "Мозаїка — помилки й відмови",
+    "summary": "Що бачить людина, коли файл не підходить або Telegram відмовляє",
+    "source": [
+      "scenes/mosaic.js",
+      "scenes/index.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": {
+          "sticker": "анімований стікер"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.reject_animated"
+          },
+          "source": "scenes/mosaic.js:176"
+        }
+      },
+      {
+        "user": {
+          "document": "scan.heic"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.reject_document"
+          },
+          "source": "scenes/mosaic.js:176"
+        }
+      },
+      {
+        "user": {
+          "video": "відео 10 с"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.reject_media"
+          },
+          "source": "scenes/mosaic.js:251"
+        }
+      },
+      {
+        "user": {
+          "photo": "фото"
+        }
+      },
+      {
+        "bot": {
+          "condition": "у паку менше ніж 2–3 вільних слоти (жодна сітка не вміщається)",
+          "text": {
+            "t": "cmd.mosaic.no_space",
+            "vars": {
+              "freeSlots": 1,
+              "total": 4
+            }
+          },
+          "source": "scenes/mosaic.js:207"
+        }
+      },
+      {
+        "note": "Тут «потрібно: 4» — число зашите в коді, а не розраховане."
+      },
+      {
+        "bot": {
+          "condition": "файл не вдалося завантажити (завеликий / тайм-аут)",
+          "text": {
+            "t": "sticker.add.error.convert"
+          },
+          "source": "scenes/mosaic.js:219"
+        }
+      },
+      {
+        "bot": {
+          "condition": "зображення не розпізнано",
+          "text": {
+            "t": "sticker.add.error.invalid_image"
+          },
+          "source": "scenes/mosaic.js:219"
+        }
+      },
+      {
+        "user": {
+          "photo": "ще одне фото, поки йде завантаження"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.uploading",
+            "vars": {
+              "current": 9,
+              "total": 12
+            }
+          },
+          "source": "scenes/mosaic.js:171"
+        }
+      },
+      {
+        "note": "Після натискання розміру сітки:"
+      },
+      {
+        "bot": {
+          "condition": "Telegram тримає паузу для власника паку (429)",
+          "text": {
+            "t": "error.rate_limit_seconds",
+            "vars": {
+              "seconds": 27
+            }
+          },
+          "source": "scenes/mosaic.js:294"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пак видалили в Telegram",
+          "text": {
+            "t": "sticker.add.error.stickerset_invalid"
+          },
+          "source": "scenes/mosaic.js:304"
+        }
+      },
+      {
+        "bot": {
+          "condition": "доступ до паку забрали, поки сцена була відкрита",
+          "text": {
+            "t": "coedit.no_access"
+          },
+          "source": "scenes/mosaic.js:282"
+        }
+      },
+      {
+        "note": "Помилка посеред завантаження: уже додані клітинки видаляються, прогрес зникає, і приходить одне з:"
+      },
+      {
+        "bot": {
+          "condition": "пак переповнений",
+          "text": {
+            "t": "sticker.add.error.stickers_too_much"
+          },
+          "source": "scenes/mosaic.js:383"
+        }
+      },
+      {
+        "bot": {
+          "condition": "інша помилка Telegram",
+          "text": {
+            "t": "cmd.mosaic.undo_failed"
+          },
+          "source": "scenes/mosaic.js:383"
+        }
+      },
+      {
+        "note": "Для «іншої помилки» показується текст про невдале видалення — хоча людина нічого не видаляла."
+      },
+      {
+        "user": {
+          "voice": "голосове"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.unexpected"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/index.js:96"
+        }
+      },
+      {
+        "note": "Клавіатура «🚪 Вийти з мозаїки» тут замінюється на «← Скасувати»."
+      }
+    ]
+  },
+  {
+    "id": "photo-clear",
+    "group": "Інструменти",
+    "title": "/clear — видалення фону",
+    "summary": "Фото → PNG без фону, можна перезапустити іншою моделлю",
+    "source": [
+      "scenes/photo-clear.js",
+      "bot/commands.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/clear"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.photoClear.enter"
+          },
+          "keyboard": [
+            [
+              {
+                "raw": "✅ Загальна — для будь-яких фото",
+                "cb": "clear_model:general"
+              }
+            ],
+            [
+              {
+                "t": "scenes.photoClear.model.ordinary",
+                "cb": "clear_model:ordinary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.photoClear.model.anime",
+                "cb": "clear_model:anime"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
+              }
+            ]
+          ],
+          "source": "scenes/photo-clear.js:45"
+        }
+      },
+      {
+        "note": "Підпис «✅ » + scenes.photoClear.model.general. «← Скасувати» тут інлайн-кнопкою, бо повідомлення вже має кнопки моделей."
+      },
+      {
+        "tap": {
+          "t": "scenes.photoClear.model.anime"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "condition": "змінюються лише кнопки — галочка переходить",
+          "text": {
+            "t": "scenes.photoClear.enter"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.photoClear.model.general",
+                "cb": "clear_model:general"
+              }
+            ],
+            [
+              {
+                "t": "scenes.photoClear.model.ordinary",
+                "cb": "clear_model:ordinary"
+              }
+            ],
+            [
+              {
+                "raw": "✅ Аніме — для аніме-зображень",
+                "cb": "clear_model:anime"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
+              }
+            ]
+          ],
+          "source": "scenes/photo-clear.js:54"
+        }
+      },
+      {
+        "user": {
+          "photo": "фото дівчини на тлі моря"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "media": {
+            "document": "anime_AQADc2kxG.png — зображення без фону"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.photoClear.add_to_set_btn",
+                "cb": "add_sticker",
+                "go": "sticker-add-photo"
+              }
+            ],
+            [
+              {
+                "raw": "↻ Загальна — для будь-яких фото",
+                "cb": "clear_retry:general"
+              }
+            ],
+            [
+              {
+                "raw": "↻ Стандартна — для фото з людьми",
+                "cb": "clear_retry:ordinary"
+              }
+            ]
+          ],
+          "chat_action": "надсилає файл",
+          "source": "scenes/photo-clear.js:107"
+        }
+      },
+      {
+        "note": "GramAds: якщо мова бота — ru і вибраний пак без бусту (або пака немає), на кожне фото (і на кожен перезапуск з іншою моделлю) бот просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням."
+      },
+      {
+        "note": "Кнопки «↻ …» — інші дві моделі (без поточної); перезапуск надсилає новий PNG у відповідь на те саме фото. Можна одразу надіслати наступне фото — сцена лишається активною."
+      },
+      {
+        "tap": {
+          "raw": "↻ Стандартна — для фото з людьми"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "media": {
+            "document": "ordinary_AQADc2kxG.png"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.photoClear.add_to_set_btn",
+                "cb": "add_sticker",
+                "go": "sticker-add-photo"
+              }
+            ],
+            [
+              {
+                "raw": "↻ Загальна — для будь-яких фото",
+                "cb": "clear_retry:general"
+              }
+            ],
+            [
+              {
+                "raw": "↻ Аніме — для аніме-зображень",
+                "cb": "clear_retry:anime"
+              }
+            ]
+          ],
+          "chat_action": "надсилає файл",
+          "source": "scenes/photo-clear.js:107"
+        }
+      }
+    ]
+  },
+  {
+    "id": "photo-clear-errors",
+    "group": "Інструменти",
+    "title": "/clear — помилки",
+    "summary": "Не те повідомлення, завеликий файл, черга недоступна",
+    "source": [
+      "scenes/photo-clear.js",
+      "scenes/index.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": {
+          "document": "photo.heic"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.photoClear.not_image"
+          },
+          "source": "scenes/photo-clear.js:124"
+        }
+      },
+      {
+        "user": {
+          "photo": "фото"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "condition": "файл понад 20 МБ",
+          "text": {
+            "t": "error.file_too_big"
+          },
+          "source": "scenes/photo-clear.js:85"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "condition": "Telegram не віддав файл",
+          "text": {
+            "t": "error.download"
+          },
+          "source": "scenes/photo-clear.js:85"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "condition": "черга обробки вимкнена",
+          "text": {
+            "t": "scenes.photoClear.error_queue_disabled"
+          },
+          "source": "scenes/photo-clear.js:98"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "condition": "обробка довша за 30 с",
+          "text": {
+            "t": "scenes.photoClear.error_timeout"
+          },
+          "source": "scenes/photo-clear.js:98"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "condition": "інша помилка обробки",
+          "text": {
+            "t": "scenes.photoClear.error"
+          },
+          "source": "scenes/photo-clear.js:98"
+        }
+      },
+      {
+        "user": "а як зробити стікер?"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.unexpected"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/index.js:96"
+        }
+      },
+      {
+        "note": "Текст, стікер, відео тощо в /clear — нагадування від спільного guard. Кнопка «← Скасувати» з’являється лише тут."
+      }
+    ]
+  },
+  {
+    "id": "video-round",
+    "group": "Інструменти",
+    "title": "/round — відео в кружок",
+    "summary": "Відео/GIF/відеостікер → відеоповідомлення",
+    "source": [
+      "scenes/video-round.js",
+      "bot/commands.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/round"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.videoRound.enter"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel"
+              }
+            ]
+          ],
+          "source": "scenes/video-round.js:17"
+        }
+      },
+      {
+        "user": {
+          "video": "відео з котом, 25 с"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.videoRound.processing",
+            "vars": {
+              "position": 3,
+              "total": 5
+            }
+          },
+          "temp": "коли кружок готовий (або помилка)",
+          "chat_action": "записує відеоповідомлення",
+          "source": "scenes/video-round.js:65"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "condition": "позиція в черзі оновлюється кожні 5 с",
+          "text": {
+            "t": "scenes.videoRound.processing",
+            "vars": {
+              "position": 1,
+              "total": 2
+            }
+          },
+          "temp": "коли кружок готовий (або помилка)",
+          "source": "scenes/video-round.js:68"
+        }
+      },
+      {
+        "note": "GramAds: якщо мова бота — ru і вибраний пак без бусту (або пака немає), на кожне відео бот просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням."
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "media": {
+            "video_note": "кружок до 60 с"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.photoClear.add_to_set_btn",
+                "cb": "add_sticker",
+                "go": "sticker-add-video"
+              }
+            ]
+          ],
+          "source": "scenes/video-round.js:82"
+        }
+      },
+      {
+        "note": "Сцена лишається активною — можна надсилати наступне відео. Приймає відео, кружок, GIF, відеостікер і файли video/*, GIF, WebP, APNG, PNG."
+      }
+    ]
+  },
+  {
+    "id": "video-round-errors",
+    "group": "Інструменти",
+    "title": "/round — помилки",
+    "source": [
+      "scenes/video-round.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": {
+          "sticker": "звичайний статичний стікер"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.videoRound.not_video"
+          },
+          "source": "scenes/video-round.js:106"
+        }
+      },
+      {
+        "user": {
+          "document": "звіт.pdf"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.videoRound.not_video"
+          },
+          "source": "scenes/video-round.js:119"
+        }
+      },
+      {
+        "user": {
+          "video": "відео 180 МБ"
+        }
+      },
+      {
+        "bot": {
+          "condition": "файл понад 20 МБ",
+          "text": {
+            "t": "scenes.videoRound.file_too_big"
+          },
+          "source": "scenes/video-round.js:99"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Telegram не віддав файл",
+          "text": {
+            "t": "scenes.videoRound.error"
+          },
+          "source": "scenes/video-round.js:99"
+        }
+      },
+      {
+        "user": {
+          "video": "відео"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "condition": "черга обробки вимкнена",
+          "text": {
+            "t": "scenes.photoClear.error_queue_disabled"
+          },
+          "source": "scenes/video-round.js:79"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "condition": "не вдалося сконвертувати або чекали понад 2 хв",
+          "text": {
+            "t": "scenes.videoRound.error"
+          },
+          "source": "scenes/video-round.js:79"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "condition": "у людини заборонені голосові/кружки від бота",
+          "text": {
+            "t": "scenes.videoRound.forbidden"
+          },
+          "source": "scenes/video-round.js:89"
+        }
+      },
+      {
+        "note": "Тайм-аут (2 хв) показується тим самим «Не вдалося конвертувати. Спробуй інше відео.», хоча відео може бути нормальним."
+      }
+    ]
+  },
+  {
+    "id": "pack-about",
+    "group": "Інструменти",
+    "title": "/about — чий стікер",
+    "summary": "Стікер → пак, власник, інші паки власника, файл оригіналу",
+    "source": [
+      "scenes/pack-about.js",
+      "bot/commands.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "note": "Вхід: /about або кнопка «Чий стікер» у /start (callback pack_about)."
+      },
+      {
+        "user": "/about"
+      },
+      {
+        "bot": {
+          "banner": "origin",
+          "text": {
+            "t": "scenes.packAbout.enter"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "userAbout.select_user"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:71"
+        }
+      },
+      {
+        "note": "«🧑‍🎨 Вибрати користувача» відкриває системний вибір контакту (request_users) — див. «/about — паки користувача»."
+      },
+      {
+        "user": {
+          "sticker": "стікер з паку kotyky_by_fStikBot"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пак відомий базі бота (зроблений у fStik) — кількість, ID набору й регіон невідомі",
+          "text": [
+            {
+              "t": "scenes.packAbout.result",
+              "vars": {
+                "link": "https://t.me/addstickers/kotyky_by_fStikBot",
+                "name": "kotyky_by_fStikBot",
+                "stickerCount": "?",
+                "setId": "?",
+                "dcId": "?",
+                "ownerId": "384920175",
+                "mention": "<a href=\"tg://user?id=384920175\">Ліна</a>",
+                "otherPacks": [
+                  "<a href=\"https://t.me/addstickers/sobaky_by_fStikBot\">sobaky_by_fStikBot</a>, <a href=\"https://t.me/addemoji/emodzi_liny_by_fStikBot\">emodzi_liny_by_fStikBot</a>, ",
+                  {
+                    "t": "scenes.packAbout.hidden"
+                  }
+                ]
+              }
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "scenes.packAbout.btn.download",
+                "cb": "download_original"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:250"
+        }
+      },
+      {
+        "note": "GramAds: якщо мова бота — ru і вибраний пак без бусту (або пака немає), на кожен стікер у /about бот просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням."
+      },
+      {
+        "user": {
+          "sticker": "стікер зі стороннього паку MemesUA"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пак не з бази — дані з MTProto; власник обмежив пересилання",
+          "text": {
+            "t": "scenes.packAbout.result",
+            "vars": {
+              "link": "https://t.me/addstickers/MemesUA",
+              "name": "MemesUA",
+              "stickerCount": "87",
+              "setId": "1293847",
+              "dcId": "🇪🇺 Europe",
+              "ownerId": "120394857",
+              "mention": "<a href=\"tg://openmessage?user_id=120394857\">[🤖]</a>, <a href=\"https://t.me/@id120394857\">[🍏]</a>",
+              "otherPacks": "<a href=\"https://t.me/addstickers/sobaky_by_fStikBot\">sobaky_by_fStikBot</a>, <a href=\"https://t.me/addstickers/zhaby_by_fStikBot\">zhaby_by_fStikBot</a>, <a href=\"https://t.me/addstickers/memy_2_by_fStikBot\">memy_2_by_fStikBot</a>..."
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.packAbout.btn.download",
+                "cb": "download_original"
+              }
+            ],
+            [
+              {
+                "t": "scenes.packAbout.btn.show_all_packs",
+                "vars": {
+                  "count": 46
+                },
+                "cb": "show_all_packs"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:250"
+        }
+      },
+      {
+        "bot": {
+          "condition": "власник відомий, інших його паків бот не знає",
+          "text": [
+            {
+              "t": "scenes.packAbout.result",
+              "vars": {
+                "link": "https://t.me/addstickers/LinaCats",
+                "name": "LinaCats",
+                "stickerCount": "24",
+                "setId": "4410293",
+                "dcId": "🇪🇺 Europe",
+                "ownerId": "384920175",
+                "mention": "<a href=\"tg://user?id=384920175\">Ліна</a>",
+                "otherPacks": {
+                  "t": "scenes.packAbout.no_other_packs"
+                }
+              }
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "scenes.packAbout.btn.download",
+                "cb": "download_original"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:243"
+        }
+      },
+      {
+        "bot": {
+          "condition": "фрагмент, не окреме повідомлення: власника не вдалося визначити (MTProto недоступний і пака немає в базі) — у відповіді вище «ID власника: ?», а замість імені стоїть",
+          "text": {
+            "t": "scenes.packAbout.unknown_owner"
+          },
+          "source": "scenes/pack-about.js:206"
+        }
+      },
+      {
+        "note": "У списку — до 15 паків і «...»; кнопка «Усі паки» — коли їх понад 20. Неопубліковані паки fStik бачить закресленими лише сам власник, решта — «[приховано]». [🤖]/[🍏] — посилання на профіль для Android/iOS, коли ім’я недоступне."
+      },
+      {
+        "tap": {
+          "t": "scenes.packAbout.btn.download"
+        }
+      },
+      {
+        "bot": {
+          "media": {
+            "sticker": "оригінальний файл стікера (або документ, якщо як стікер не надсилається)"
+          },
+          "source": "bot/commands.js:186"
+        }
+      },
+      {
+        "tap": {
+          "t": "scenes.packAbout.btn.show_all_packs",
+          "vars": {
+            "count": 46
+          }
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "raw": "<a href=\"https://t.me/addstickers/kotyky_2_by_fStikBot\">kotyky_2_by_fStikBot</a>, <a href=\"https://t.me/addstickers/pesyky_by_fStikBot\">pesyky_by_fStikBot</a>, …"
+          },
+          "condition": "по 20 паків у повідомленні, решта окремими повідомленнями",
+          "source": "bot/commands.js:224"
+        }
+      },
+      {
+        "note": "«Усі паки» надсилає паки, починаючи з 21-го; ті, що з 16-го по 20-й, не показуються ніде (у першому повідомленні обрізано до 15)."
+      }
+    ]
+  },
+  {
+    "id": "pack-about-user",
+    "group": "Інструменти",
+    "title": "/about — паки користувача",
+    "summary": "Вибір контакту або переслане повідомлення → список паків людини",
+    "source": [
+      "scenes/pack-about.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "tap": {
+          "t": "userAbout.select_user"
+        }
+      },
+      {
+        "note": "Telegram показує системний список контактів; людина вибирає «Остап»."
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "userAbout.result",
+            "vars": {
+              "userId": "502938471",
+              "packs": "<a href=\"https://t.me/addstickers/ostap_memy_by_fStikBot\">ostap_memy_by_fStikBot</a>, <a href=\"https://t.me/addemoji/ostap_emoji_by_fStikBot\">ostap_emoji_by_fStikBot</a>"
+            }
+          },
+          "source": "scenes/pack-about.js:49"
+        }
+      },
+      {
+        "note": "GramAds: якщо мова бота — ru і вибраний пак без бусту (або пака немає), на кожен запит паків користувача бот просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням."
+      },
+      {
+        "user": {
+          "text": "Переслано від: Марко\nглянь який стікер"
+        }
+      },
+      {
+        "bot": {
+          "condition": "у людини понад 70 паків (у повідомленні — перші 70; чужі неопубліковані паки fStik — «[приховано]»)",
+          "text": [
+            {
+              "t": "userAbout.result",
+              "vars": {
+                "userId": "610293847",
+                "packs": [
+                  "<a href=\"https://t.me/addstickers/marko_1_by_fStikBot\">marko_1_by_fStikBot</a>, <a href=\"https://t.me/addstickers/marko_3_by_fStikBot\">marko_3_by_fStikBot</a>, … , ",
+                  {
+                    "t": "scenes.packAbout.hidden"
+                  }
+                ]
+              }
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "scenes.packAbout.btn.show_all_packs",
+                "vars": {
+                  "count": 112
+                },
+                "cb": "show_all_packs"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:49"
+        }
+      },
+      {
+        "bot": {
+          "condition": "у людини немає паків у базі бота",
+          "text": [
+            {
+              "t": "userAbout.result",
+              "vars": {
+                "userId": "710293845",
+                "packs": {
+                  "t": "userAbout.no_packs"
+                }
+              }
+            }
+          ],
+          "source": "scenes/pack-about.js:51"
+        }
+      },
+      {
+        "note": "Переслане повідомлення від людини, що приховала акаунт при пересиланні, не має forward_from: текст іде в guard → «Зараз я чекаю на іншу дію…». Ключ userAbout.forward_hidden, який пояснює цю ситуацію, у коді не використовується."
+      }
+    ]
+  },
+  {
+    "id": "pack-about-errors",
+    "group": "Інструменти",
+    "title": "/about — помилки",
+    "source": [
+      "scenes/pack-about.js",
+      "bot/commands.js",
+      "scenes/index.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": {
+          "sticker": "стікер без паку (надісланий файлом-стікером)"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.packAbout.not_found"
+          },
+          "source": "scenes/pack-about.js:136"
+        }
+      },
+      {
+        "note": "Також на кастомне емодзі в тексті, якщо Telegram не віддав його стікер."
+      },
+      {
+        "user": "kotyky_by_fStikBot"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.unexpected"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/index.js:96"
+        }
+      },
+      {
+        "note": "Назва або посилання на пак не розпізнаються — лише стікер, кастомне емодзі на початку тексту чи переслане повідомлення."
+      },
+      {
+        "tap": {
+          "t": "scenes.packAbout.btn.download"
+        }
+      },
+      {
+        "bot": {
+          "condition": "сесія забула стікер (наприклад, кнопка під старим повідомленням)",
+          "text": {
+            "t": "scenes.original.error.not_found"
+          },
+          "source": "bot/commands.js:179"
+        }
+      }
+    ]
+  },
+  {
+    "id": "scene-cancel",
+    "group": "Інструменти",
+    "title": "Скасування та вихід зі сцени",
+    "summary": "Як працюють /cancel, «← Скасувати», команди й чужі кнопки під час будь-якого кроку",
+    "source": [
+      "scenes/index.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "note": "Сцена — будь-який покроковий режим: /new, /round, /clear, /about, /mosaic, видалення, перейменування тощо."
+      },
+      {
+        "user": "/cancel"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.leave"
+          },
+          "remove_keyboard": true,
+          "source": "scenes/index.js:56"
+        }
+      },
+      {
+        "note": "Те саме — кнопка «← Скасувати» під полем вводу."
+      },
+      {
+        "user": "/packs"
+      },
+      {
+        "note": "Будь-яка команда мовчки закриває сцену і виконується як звичайно."
+      },
+      {
+        "tap": {
+          "raw": "кнопка під старим повідомленням бота"
+        }
+      },
+      {
+        "note": "Кнопка з іншого повідомлення теж мовчки закриває сцену. Не закривають: видалити/відновити стікер, «Додати до паку», «Завантажити файл», «Усі паки», купівля зірок, закриття новини."
+      },
+      {
+        "user": "привіт"
+      },
+      {
+        "bot": {
+          "condition": "повідомлення, якого поточний крок не очікує",
+          "reply_to": true,
+          "text": {
+            "t": "scenes.unexpected"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/index.js:96"
+        }
+      }
+    ]
+  },
+  {
+    "id": "inline-query",
+    "group": "Інлайн-режим",
+    "title": "@fStikBot у будь-якому чаті — інлайн-пак",
+    "summary": "Режим «паки»: стікери з інлайн-паку та пошук по своїх стікерах",
+    "source": [
+      "handlers/inline-query.js"
+    ],
+    "chat": "inline",
+    "steps": [
+      {
+        "note": "Працює, коли в /packs вибрано режим інлайну «паки» (не GIF)."
+      },
+      {
+        "user": "@fStikBot "
+      },
+      {
+        "bot": {
+          "condition": "панель результатів над полем вводу (порожній запит)",
+          "media": {
+            "sticker": "до 50 стікерів з інлайн-паку, далі підвантажуються при прокрутці"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.inline.switch_pm",
+                "url": "https://t.me/fStikBot?start=inline_pack",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/inline-query.js:291"
+        }
+      },
+      {
+        "note": "Кнопка над результатами відкриває бота з /start inline_pack — список інлайн-паків."
+      },
+      {
+        "user": "@fStikBot кіт"
+      },
+      {
+        "bot": {
+          "condition": "«кіт» збігся з назвою інлайн-паку — показується весь цей пак; інакше — стікери з усіх твоїх паків, де «кіт» є в підписі чи емодзі",
+          "media": {
+            "sticker": "знайдені стікери / фото / GIF / відео"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.inline.switch_pm",
+                "url": "https://t.me/fStikBot?start=inline_pack",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/inline-query.js:291"
+        }
+      },
+      {
+        "bot": {
+          "condition": "нічого не знайдено, немає інлайн-паку або пошук не встиг за 2 с",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.inline.switch_pm",
+                "url": "https://t.me/fStikBot?start=inline_pack",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/inline-query.js:207"
+        }
+      },
+      {
+        "note": "Порожня панель — лише кнопка, без пояснення, що нічого не знайшлося."
+      },
+      {
+        "note": "Людина вибирає стікер — він надсилається в чат від її імені з позначкою «via @fStikBot»:"
+      },
+      {
+        "user": {
+          "sticker": "стікер з інлайн-паку · via @fStikBot"
+        }
+      }
+    ]
+  },
+  {
+    "id": "inline-gif",
+    "group": "Інлайн-режим",
+    "title": "@fStikBot — пошук GIF",
+    "summary": "Режим GIF (або кнопка GIF у меню паку): Tenor",
+    "source": [
+      "handlers/inline-query.js"
+    ],
+    "chat": "inline",
+    "steps": [
+      {
+        "note": "Режим GIF — коли в /packs вибрано інлайн «GIF», або запит із прихованою позначкою від кнопки GIF у меню паку."
+      },
+      {
+        "user": "@fStikBot "
+      },
+      {
+        "bot": {
+          "condition": "порожній запит — популярні GIF",
+          "media": {
+            "gif": "популярні GIF з Tenor"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.inline.switch_pm",
+                "url": "https://t.me/fStikBot?start=inline_pack",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/inline-query.js:377"
+        }
+      },
+      {
+        "user": "@fStikBot танці"
+      },
+      {
+        "bot": {
+          "media": {
+            "gif": "GIF за запитом «танці»"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.inline.switch_pm",
+                "url": "https://t.me/fStikBot?start=inline_pack",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/inline-query.js:377"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Tenor недоступний",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.inline.switch_pm",
+                "url": "https://t.me/fStikBot?start=inline_pack",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/inline-query.js:342"
+        }
+      },
+      {
+        "user": {
+          "gif": "GIF · via @fStikBot"
+        }
+      },
+      {
+        "note": "GIF надсилається без підпису. Кнопка над результатами веде в список паків, а не в налаштування GIF."
+      }
+    ]
+  },
+  {
+    "id": "inline-select-group-pack",
+    "group": "Інлайн-режим",
+    "title": "Вибір паку для групи (інлайн)",
+    "summary": "Кнопка в групі підставляє запит select_group_pack",
+    "source": [
+      "handlers/inline-query.js"
+    ],
+    "chat": "group",
+    "steps": [
+      {
+        "note": "Запускається кнопкою «Вибрати пак групи» з /start у групі (switch_inline_current_chat)."
+      },
+      {
+        "user": "@fStikBot select_group_pack"
+      },
+      {
+        "bot": {
+          "condition": "панель результатів: статті з назвою і адресою паку",
+          "text": {
+            "raw": "<b>Котики Ліни</b>\nkotyky_by_fStikBot\n\n<b>Собаки</b>\nsobaky_by_fStikBot"
+          },
+          "source": "handlers/inline-query.js:131"
+        }
+      },
+      {
+        "user": "/pack kotyky_by_fStikBot"
+      },
+      {
+        "note": "Вибір статті надсилає в групу команду /pack <адреса> від імені людини — далі див. сценарій pack-select-group."
+      },
+      {
+        "bot": {
+          "condition": "у людини немає (невидимих, не інлайн) паків",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.inline.switch_pm",
+                "url": "https://t.me/fStikBot?start=pack",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/inline-query.js:112"
+        }
+      }
+    ]
+  },
+  {
+    "id": "inline-group-settings",
+    "group": "Інлайн-режим",
+    "title": "Права групового паку (інлайн)",
+    "summary": "Запит group_settings add|delete → два варіанти",
+    "source": [
+      "handlers/inline-query.js"
+    ],
+    "chat": "group",
+    "steps": [
+      {
+        "note": "Запускається кнопками прав доступу після вибору паку для групи (switch_inline_current_chat «group_settings add» / «group_settings delete»)."
+      },
+      {
+        "user": "@fStikBot group_settings add"
+      },
+      {
+        "bot": {
+          "condition": "панель результатів: дві статті",
+          "text": [
+            {
+              "t": "callback.pack.select_group.access_rights.rights.all"
+            },
+            "\n",
+            {
+              "t": "callback.pack.select_group.access_rights.rights.admins"
+            }
+          ],
+          "source": "handlers/inline-query.js:170"
+        }
+      },
+      {
+        "user": "/group_settings add admins"
+      },
+      {
+        "note": "Вибір надсилає в групу команду від імені людини; відповідь — див. group-settings. У панелі немає підказки, яке саме право налаштовується (додавання чи видалення)."
+      }
+    ]
+  },
+  {
+    "id": "scene-idle-expired",
+    "group": "Інструменти",
+    "title": "Режим вимкнувся через неактивність",
+    "summary": "/delete — через 5 хв без дій, /clear /round /about /original /mosaic — через 15 хв",
+    "source": [
+      "scenes/index.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/delete"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.delete.enter"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/sticker-delete.js:7"
+        }
+      },
+      {
+        "note": "минуло понад 5 хвилин без жодної дії"
+      },
+      {
+        "user": {
+          "sticker": "стікер з власного паку"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "scenes.expired",
+            "vars": {
+              "command": "/delete"
+            }
+          },
+          "remove_keyboard": true,
+          "source": "scenes/index.js:87"
+        }
+      },
+      {
+        "note": "Стікер не видалено і не додано. Команда після тайм-ауту виконується як звичайно, без цього повідомлення."
+      }
+    ]
+  }
+]

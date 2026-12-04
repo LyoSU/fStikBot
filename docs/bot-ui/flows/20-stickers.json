@@ -1,0 +1,883 @@
+[
+  {
+    "id": "sticker-add-photo",
+    "group": "Додавання стікерів",
+    "title": "Фото → стікер",
+    "summary": "Людина надсилає фото, бот додає його у вибраний пак і пропонує емодзі",
+    "source": ["handlers/sticker.js", "utils/add-sticker-text.js", "handlers/sticker-update.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "photo": "фото кота" } },
+      { "note": "Якщо назву паку змінили в Telegram і з неї зник « :: @fStikBot», бот повертає суфікс і спершу пише про це." },
+      { "bot": {
+        "condition": "назва паку без « :: @fStikBot» (перейменували в Telegram, пак без бусту)",
+        "text": [
+          { "t": "scenes.rename.success", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+          "\n",
+          { "t": "scenes.rename.boost_notice", "vars": { "titleSuffix": " :: @fStikBot" } }
+        ],
+        "source": "handlers/sticker.js:114"
+      } },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/kotyky_by_fStikBot" } ] ],
+        "chat_action": "надсилає файл, потім вибирає стікер",
+        "source": "handlers/sticker.js:251"
+      } },
+      { "note": "GramAds: якщо мова бота — ru і пак, у який додається файл, без бусту, бот одночасно з додаванням просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням і від результату додавання не залежить." },
+      { "user": "😺" },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "cmd.emoji.done" },
+        "source": "handlers/sticker-update.js:134"
+      } },
+      { "note": "Емодзі застосовується до щойно доданого стікера (або до останнього в паку, якщо його додано за останні 15 хв). Текст з літерами сюди не йде — його обробляє підказка /start." },
+      { "bot": {
+        "condition": "у паку стало 50 або 90 стікерів, пак ще не в каталозі",
+        "text": { "t": "sticker.add.catalog_offer", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "keyboard": [ [ { "t": "callback.pack.btn.catalog_add", "cb": "catalog:publish:6750a1c2e4b0f1a2b3c4d5e6", "go": "catalog-publish", "style": "primary" } ] ],
+        "source": "handlers/sticker.js:212"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-add-emoji",
+    "group": "Додавання стікерів",
+    "title": "Кастомний емодзі або стікер → пак",
+    "summary": "Чужий стікер чи преміум-емодзі копіюється у вибраний пак",
+    "source": ["handlers/sticker.js", "utils/add-sticker-text.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "sticker": "стікер з чужого паку" } },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/kotyky_by_fStikBot" } ] ],
+        "chat_action": "надсилає файл, потім вибирає стікер",
+        "source": "handlers/sticker.js:251"
+      } },
+      { "user": "🐱" },
+      { "note": "Кастомний емодзі приходить текстовим повідомленням; бот бере файл через getCustomEmojiStickers." },
+      { "bot": {
+        "condition": "монохромний емодзі (needs_repainting) додано у звичайний пак",
+        "reply_to": true,
+        "text": [
+          { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+          "\n",
+          { "t": "sticker.add.ok_repainting_notice" }
+        ],
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/kotyky_by_fStikBot" } ] ],
+        "source": "utils/add-sticker-text.js:62"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-add-video",
+    "group": "Додавання стікерів",
+    "title": "Відео / GIF → відеостікер",
+    "summary": "Відео йде в чергу конвертації; результат приходить відповіддю на повідомлення з відео",
+    "source": ["handlers/sticker.js", "utils/add-sticker.js", "utils/convert-results.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "video": "відео 5 с" } },
+      { "bot": {
+        "condition": "у черзі конвертації більше 5 відео і пак без бусту",
+        "reply_to": true,
+        "text": { "t": "sticker.add.converting_process", "vars": { "progress": "7", "total": "7" } },
+        "temp": "коли відео сконвертовано або не вдалося",
+        "chat_action": "надсилає файл, потім вибирає стікер",
+        "source": "utils/add-sticker.js:326"
+      } },
+      { "bot": {
+        "condition": "черга рухається",
+        "edit": true,
+        "text": { "t": "sticker.add.converting_process", "vars": { "progress": "3", "total": "7" } },
+        "temp": "коли відео сконвертовано або не вдалося",
+        "source": "utils/convert-results.js:67"
+      } },
+      { "note": "Коли відео готове, воркер відповідає на повідомлення з відео." },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/kotyky_by_fStikBot" } ] ],
+        "source": "utils/convert-results.js:214"
+      } },
+      { "bot": {
+        "condition": "конвертація не вдалася",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.convert" },
+        "source": "utils/convert-results.js:274"
+      } },
+      { "bot": {
+        "condition": "черга перевантажена або відео пролежало в ній задовго",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.timeout" },
+        "source": "utils/add-sticker.js:321"
+      } },
+      { "note": "Без бусту наступний файл людини чекає, поки конвертується це відео (до 3 хв). Із бустом — до 3 файлів паралельно." }
+    ]
+  },
+  {
+    "id": "sticker-add-album",
+    "group": "Додавання стікерів",
+    "title": "Альбом файлів",
+    "summary": "Кілька фото одним альбомом: один прогрес і один підсумок замість відповіді на кожне",
+    "source": ["handlers/sticker.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "photo": "альбом з 6 фото та 2 відео" } },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.album_progress", "vars": { "current": "0", "total": "8" } },
+        "temp": "після останнього файлу",
+        "chat_action": "надсилає файл, потім вибирає стікер",
+        "source": "handlers/sticker.js:268"
+      } },
+      { "bot": {
+        "edit": true,
+        "text": { "t": "sticker.add.album_progress", "vars": { "current": "5", "total": "8" } },
+        "temp": "після останнього файлу",
+        "source": "handlers/sticker.js:308"
+      } },
+      { "bot": {
+        "condition": "Telegram попросив зачекати ≤ 90 с — бот чекає сам",
+        "edit": true,
+        "text": [
+          { "t": "sticker.add.album_progress", "vars": { "current": "5", "total": "8" } },
+          "\n\n",
+          { "t": "sticker.add.rate_limit_wait", "vars": { "seconds": "35" } }
+        ],
+        "temp": "після останнього файлу",
+        "source": "handlers/sticker.js:278"
+      } },
+      { "note": "Рядки підсумку з’являються лише ті, де лічильник не нуль." },
+      { "bot": {
+        "reply_to": true,
+        "text": [
+          { "t": "sticker.add.album_done", "vars": { "added": "4", "total": "8", "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+          "\n\n",
+          { "t": "sticker.add.album_converting", "vars": { "count": "2" } },
+          "\n\n",
+          { "t": "sticker.add.album_duplicates", "vars": { "count": "1" } },
+          "\n\n",
+          { "t": "sticker.add.album_failed", "vars": { "count": "1" } },
+          "\n",
+          { "raw": "Файл завеликий для обробки. Зменш якість і тривалість файлу перед надсиланням." }
+        ],
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "https://t.me/addstickers/kotyky_by_fStikBot" } ] ],
+        "source": "handlers/sticker.js:333"
+      } },
+      { "note": "Після «⚠️ Не вдалося додати» стоїть текст першої помилки (тут — sticker.add.error.too_big, обрізаний trim()). Якщо пак переповнився, решта файлів не пробується і теж рахується як невдалі. Відео з альбому потім приходять окремими відповідями, як у sticker-add-video." }
+    ]
+  },
+  {
+    "id": "sticker-add-inline",
+    "group": "Додавання стікерів",
+    "title": "Файл в інлайн-пак",
+    "summary": "Інлайн-пак зберігає медіа як є; підпис стає пошуковим текстом",
+    "source": ["handlers/sticker.js", "utils/add-sticker-text.js", "handlers/sticker-update.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "gif": "GIF з котом", "caption": "кіт танцює" } },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.ok_inline", "vars": { "title": "Мемчики" } },
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "switch_inline": "", "go": "inline-query" } ] ],
+        "source": "handlers/sticker.js:251"
+      } },
+      { "user": "кіт, танці, пʼятниця" },
+      { "note": "В інлайн-паку будь-який наступний текст (не команда) записується як підпис щойно доданого файлу." },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "cmd.emoji.done" },
+        "source": "handlers/sticker-update.js:45"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-add-no-pack",
+    "group": "Додавання стікерів",
+    "title": "Файл, коли пак не вибрано",
+    "summary": "Бот запамʼятовує файли (до 10, на 10 хв) і додає їх, щойно людина створить або вибере пак",
+    "source": ["handlers/sticker.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "photo": "фото собаки" } },
+      { "bot": {
+        "condition": "у людини ще немає жодного паку",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.no_selected_pack" },
+        "keyboard": [ [ { "t": "cmd.start.btn.new", "cb": "new_pack:null", "go": "pack-new-stickers" } ] ],
+        "source": "handlers/sticker.js:430"
+      } },
+      { "bot": {
+        "condition": "паки є, але жоден не вибрано",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.no_selected_pack" },
+        "keyboard": [ [ { "t": "cmd.start.btn.new", "cb": "new_pack:null", "go": "pack-new-stickers" }, { "t": "cmd.start.commands.packs", "cb": "packs:null", "go": "packs-list" } ] ],
+        "source": "handlers/sticker.js:430"
+      } },
+      { "note": "Після створення чи вибору паку відкладені файли додаються самі — з тими ж відповідями, що й у sticker-add-photo. Для спільного демо-паку — лише перший файл." }
+    ]
+  },
+  {
+    "id": "sticker-add-duplicate",
+    "group": "Додавання стікерів",
+    "title": "Такий стікер уже є в паку",
+    "summary": "Повторний файл не додається; кнопки «Видалити» і «Копіювати»",
+    "source": ["handlers/sticker.js", "utils/add-sticker-text.js", "handlers/sticker-delete.js", "handlers/sticker-restore.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "sticker": "стікер, який уже є в паку" } },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.have_already" },
+        "keyboard": [ [ { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADxk8AAkQ2yEs", "go": "sticker-delete-button", "style": "danger" }, { "t": "callback.sticker.btn.copy", "cb": "restore_sticker:AgADxk8AAkQ2yEs", "go": "sticker-restore", "style": "primary" } ] ],
+        "source": "handlers/sticker.js:251"
+      } },
+      { "bot": {
+        "condition": "той самий файл ще додається (відео в конвертації)",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.in_progress" },
+        "source": "handlers/sticker.js:251"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-add-queue",
+    "group": "Додавання стікерів",
+    "title": "Черга, ліміти й доступ",
+    "summary": "Що бачить людина, коли надсилає багато файлів або втратила доступ до паку",
+    "source": ["handlers/sticker.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "photo": "ще одне фото, поки попередні обробляються" }, "reaction": "👀", "reaction_until": "черга людини дійшла до цього файлу" },
+      { "note": "Файл чекає за попередніми файлами людини: реакцію 👀 бот ставить, лише якщо файл не почав оброблятися одразу." },
+      { "bot": {
+        "condition": "Telegram попросив зачекати ≤ 90 с — бот чекає і додає сам",
+        "reply_to": true,
+        "text": { "t": "sticker.add.rate_limit_wait", "vars": { "seconds": "42" } },
+        "temp": "коли стікер додано (або не вдалося)",
+        "source": "handlers/sticker.js:235"
+      } },
+      { "bot": {
+        "condition": "черга людини переповнена",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.queue_full" },
+        "source": "handlers/sticker.js:386"
+      } },
+      { "bot": {
+        "condition": "вибрано чужий пак, а власник прибрав людину з редакторів або обмежив права",
+        "reply_to": true,
+        "text": { "t": "coedit.no_access" },
+        "source": "handlers/sticker.js:519"
+      } },
+      { "bot": {
+        "condition": "спільний демо-пак: не частіше одного файлу на хвилину",
+        "reply_to": true,
+        "text": { "t": "ratelimit" },
+        "source": "handlers/sticker.js:528"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-add-unsupported",
+    "group": "Додавання стікерів",
+    "title": "Непідтримуваний файл",
+    "source": ["handlers/sticker.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "document": "звіт.pdf" } },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.file_type.unknown" },
+        "source": "handlers/sticker.js:482"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-add-group",
+    "group": "Додавання стікерів",
+    "title": "/ss у групі",
+    "summary": "У групі стікер додається відповіддю /ss на повідомлення з медіа, у груповий пак",
+    "source": ["handlers/sticker.js", "utils/add-sticker-text.js"],
+    "chat": "group",
+    "steps": [
+      { "user": "/ss" },
+      { "bot": {
+        "condition": "/ss без відповіді на повідомлення",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.reply" },
+        "source": "handlers/sticker.js:462"
+      } },
+      { "user": { "photo": "фото з чату", "caption": "відповідь /ss на це фото" } },
+      { "bot": {
+        "condition": "групі ще не вибрали пак",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.no_selected_group_pack" },
+        "keyboard": [ [ { "t": "cmd.packs.select_group_pack", "switch_inline_current": "select_group_pack", "go": "pack-select-group" } ] ],
+        "source": "handlers/sticker.js:439"
+      } },
+      { "bot": {
+        "condition": "додавати можуть лише адміни, а людина не адмін",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.no_rights" },
+        "source": "handlers/sticker.js:450"
+      } },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Друзі &amp; кава", "link": "t.me/addstickers/druzi_kava_by_fStikBot" } },
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/druzi_kava_by_fStikBot" } ] ],
+        "source": "handlers/sticker.js:251"
+      } },
+      { "user": "/ss (відповідь на звичайний текст)" },
+      { "bot": {
+        "condition": "/ss на повідомлення без медіа",
+        "reply_to": true,
+        "text": { "t": "sticker.add.quote" },
+        "keyboard": [ [ { "t": "cmd.start.commands.add_to_group", "url": "https://t.me/QuotLyBot?startgroup=bot" } ] ],
+        "source": "handlers/sticker.js:484"
+      } },
+      { "note": "У групі помилки «пак переповнений / недоступний» приходять без кнопок «Новий пак / Мої паки» — ті працюють лише в особистому чаті." }
+    ]
+  },
+  {
+    "id": "sticker-link",
+    "group": "Додавання стікерів",
+    "title": "«Додати в мій пак» з каталогу",
+    "summary": "Посилання t.me/fStikBot?start=b_… відкриває один стікер з кнопкою додавання",
+    "source": ["handlers/sticker-link.js", "handlers/sticker.js"],
+    "chat": "private",
+    "steps": [
+      { "user": "/start b_kotyky-4-x7Qa_" },
+      { "bot": {
+        "media": { "sticker": "стікер з каталогу" },
+        "keyboard": [
+          [ { "t": "sticker.link.btn_add", "cb": "add_sticker", "style": "primary" } ],
+          [ { "t": "sticker.link.btn_pack", "url": "https://t.me/addstickers/kotyky_by_fStikBot" } ]
+        ],
+        "source": "handlers/sticker-link.js:106"
+      } },
+      { "tap": { "t": "sticker.link.btn_add" } },
+      { "note": "Далі звичайне додавання (sticker-add-photo): вибраний пак, немає паку, дублікат, права." },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Мої улюблені :: @fStikBot", "link": "t.me/addstickers/uliubleni_by_fStikBot" } },
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/uliubleni_by_fStikBot" } ] ],
+        "source": "handlers/sticker.js:251"
+      } },
+      { "bot": {
+        "condition": "пак видалили або перейменували",
+        "text": { "t": "sticker.link.pack_not_found" },
+        "source": "handlers/sticker-link.js:92"
+      } },
+      { "bot": {
+        "condition": "пак є, але стікера в ньому вже немає",
+        "text": { "t": "sticker.link.sticker_not_found", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "source": "handlers/sticker-link.js:98"
+      } },
+      { "bot": {
+        "condition": "більше 3 відкриттів за 10 с",
+        "text": { "t": "error.rate_limit" },
+        "source": "handlers/sticker-link.js:83"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-delete",
+    "group": "Видалення і відновлення",
+    "title": "/delete — видалення стікерів",
+    "summary": "Сцена: кожен надісланий стікер одразу видаляється, з кнопкою «Відновити»",
+    "source": ["scenes/sticker-delete.js", "handlers/sticker-delete.js", "handlers/sticker-restore.js", "scenes/index.js"],
+    "chat": "private",
+    "steps": [
+      { "user": "/delete" },
+      { "bot": {
+        "text": { "t": "scenes.delete.enter" },
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "source": "scenes/sticker-delete.js:7"
+      } },
+      { "user": { "sticker": "стікер з мого паку" } },
+      { "bot": {
+        "reply_to": true,
+        "text": [
+          { "t": "callback.sticker.delete" },
+          "\n\n📦 <i>",
+          { "raw": "Котики Ліни :: @fStikBot" },
+          "</i>"
+        ],
+        "keyboard": [ [ { "t": "callback.sticker.btn.restore", "cb": "restore_sticker:AgADxk8AAkQ2yEs", "style": "success" } ] ],
+        "source": "scenes/sticker-delete.js:38"
+      } },
+      { "tap": { "t": "callback.sticker.btn.restore" } },
+      { "bot": {
+        "toast": { "t": "callback.sticker.answerCbQuery.restored" },
+        "edit": true,
+        "text": { "t": "callback.sticker.restored" },
+        "keyboard": [ [ { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADpl8AAkQ2yEs", "go": "sticker-delete-button", "style": "danger" } ] ],
+        "source": "handlers/sticker-restore.js:182"
+      } },
+      { "user": { "sticker": "стікер з чужого паку" } },
+      { "bot": {
+        "condition": "стікер не з паку цього бота, або пак належить іншій людині",
+        "reply_to": true,
+        "text": { "t": "callback.sticker.error.not_found" },
+        "source": "scenes/sticker-delete.js:37"
+      } },
+      { "bot": {
+        "condition": "людина — співавтор паку з правом лише додавати",
+        "reply_to": true,
+        "text": { "t": "coedit.no_rights" },
+        "source": "scenes/sticker-delete.js:37"
+      } },
+      { "bot": {
+        "condition": "спільний демо-пак: не частіше раза на хвилину",
+        "reply_to": true,
+        "text": { "t": "ratelimit" },
+        "source": "scenes/sticker-delete.js:37"
+      } },
+      { "user": "привіт" },
+      { "bot": {
+        "condition": "будь-що, крім стікера чи кастомного емодзі",
+        "reply_to": true,
+        "text": { "t": "scenes.unexpected" },
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "source": "scenes/index.js:95"
+      } },
+      { "tap": { "t": "scenes.btn.cancel" } },
+      { "bot": {
+        "reply_to": true,
+        "remove_keyboard": true,
+        "text": { "t": "scenes.leave" },
+        "source": "scenes/index.js:56"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-delete-button",
+    "group": "Видалення і відновлення",
+    "title": "Кнопка «Видалити» під стікером",
+    "summary": "Кнопка під повідомленням «вже є в паку» чи «відновлено»",
+    "source": ["handlers/sticker-delete.js"],
+    "chat": "private",
+    "steps": [
+      { "tap": { "t": "callback.sticker.btn.delete" } },
+      { "bot": {
+        "toast": { "t": "callback.sticker.answerCbQuery.delete" },
+        "edit": true,
+        "text": [
+          { "t": "callback.sticker.delete" },
+          "\n\n📦 <i>",
+          { "raw": "Котики Ліни :: @fStikBot" },
+          "</i>"
+        ],
+        "keyboard": [ [ { "t": "callback.sticker.btn.restore", "cb": "restore_sticker:AgADxk8AAkQ2yEs", "go": "sticker-restore", "style": "success" } ] ],
+        "source": "handlers/sticker-delete.js:119"
+      } },
+      { "note": "Кнопки «Відновити» немає, якщо стікера немає в базі бота (старий пак) або в людини немає права видаляти в цьому паку." },
+      { "bot": {
+        "condition": "стікер не знайдено / людина без прав / ліміт демо-паку / помилка Telegram",
+        "toast": { "t": "callback.sticker.error.not_found", "alert": true },
+        "source": "handlers/sticker-delete.js:116"
+      } },
+      { "bot": {
+        "condition": "співавтор з правом лише додавати",
+        "toast": { "t": "coedit.no_rights", "alert": true },
+        "source": "handlers/sticker-delete.js:116"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-restore",
+    "group": "Видалення і відновлення",
+    "title": "«Відновити» / «Копіювати»",
+    "summary": "Одна кнопка: на видаленому стікері повертає його, на живому — додає ще одну копію",
+    "source": ["handlers/sticker-restore.js"],
+    "chat": "private",
+    "steps": [
+      { "tap": { "t": "callback.sticker.btn.copy" } },
+      { "bot": {
+        "toast": { "t": "callback.sticker.answerCbQuery.restored" },
+        "edit": true,
+        "text": { "t": "callback.sticker.restored" },
+        "keyboard": [ [ { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADpl8AAkQ2yEs", "go": "sticker-delete-button", "style": "danger" } ] ],
+        "source": "handlers/sticker-restore.js:182"
+      } },
+      { "note": "Інлайн-пак: те саме, але спершу спливає модальне вікно «Стікер збережено…». Відео, яке треба переконвертувати, тихо йде в чергу — відповідь прийде, як у sticker-add-video." },
+      { "bot": {
+        "condition": "повторне натискання, поки перше ще додається",
+        "toast": { "t": "callback.sticker.answerCbQuery.in_progress" },
+        "source": "handlers/sticker-restore.js:45"
+      } },
+      { "bot": {
+        "condition": "відновлюють видалений, а такий самий файл уже знову є в паку",
+        "toast": { "raw": "Цей стікер уже є в паку\n\nЩоб змінити емодзі, надішли його наступним повідомленням.", "alert": true },
+        "source": "handlers/sticker-restore.js:64"
+      } },
+      { "bot": {
+        "condition": "пак не людини і прав немає",
+        "toast": { "t": "callback.pack.answerCbQuer.not_owner", "alert": true },
+        "source": "handlers/sticker-restore.js:35"
+      } },
+      { "bot": {
+        "condition": "стікер або файл зник",
+        "toast": { "t": "callback.sticker.error.not_found", "alert": true },
+        "source": "handlers/sticker-restore.js:28"
+      } },
+      { "bot": {
+        "condition": "пак видалили в Telegram",
+        "toast": { "t": "callback.pack.error.copy", "alert": true },
+        "source": "handlers/sticker-restore.js:140"
+      } },
+      { "bot": {
+        "condition": "Telegram не підтвердив додавання",
+        "toast": { "raw": "⚠️ Telegram не підтвердив додавання — стікер міг уже з’явитися в паку. Перевір пак, перш ніж надсилати файл ще раз.", "alert": true },
+        "source": "handlers/sticker-restore.js:138"
+      } },
+      { "bot": {
+        "condition": "демо-пак: не частіше раза на хвилину",
+        "toast": { "t": "ratelimit", "alert": true },
+        "source": "handlers/sticker-restore.js:39"
+      } },
+      { "note": "Інші помилки Telegram — текст з error.telegram_reasons.* у модальному вікні (див. errors-telegram). Тексти have_already/unconfirmed тут без HTML-тегів (plain())." }
+    ]
+  },
+  {
+    "id": "emoji-set",
+    "group": "Емодзі",
+    "title": "/emoji — емодзі за замовчуванням для паку",
+    "summary": "Емодзі, яке ставиться новим стікерам поточного паку",
+    "source": ["handlers/emoji.js"],
+    "chat": "private",
+    "steps": [
+      { "user": "/emoji" },
+      { "bot": {
+        "reply_to": true,
+        "banner": "emoji",
+        "text": { "t": "cmd.emoji.info" },
+        "source": "handlers/emoji.js:36"
+      } },
+      { "user": "/emoji 🌟" },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "cmd.emoji.done" },
+        "source": "handlers/emoji.js:25"
+      } },
+      { "bot": {
+        "condition": "пак не вибрано",
+        "reply_to": true,
+        "text": { "t": "cmd.emoji.no_pack_selected" },
+        "source": "handlers/emoji.js:30"
+      } },
+      { "bot": {
+        "condition": "вибрано чужий пак, людина не власник і не редактор",
+        "reply_to": true,
+        "text": { "t": "error.access_denied" },
+        "source": "handlers/emoji.js:15"
+      } },
+      { "note": "Відповідь «Емодзі змінено.» та сама, що й після зміни емодзі окремого стікера — з неї не видно, що змінилося саме емодзі паку." }
+    ]
+  },
+  {
+    "id": "emoji-sticker",
+    "group": "Емодзі",
+    "title": "Емодзі для щойно доданого стікера",
+    "summary": "Повідомлення з емодзі після додавання змінює емодзі стікера",
+    "source": ["handlers/sticker-update.js"],
+    "chat": "private",
+    "steps": [
+      { "user": "🥰🔥" },
+      { "bot": {
+        "reply_to": true,
+        "text": { "t": "cmd.emoji.done" },
+        "source": "handlers/sticker-update.js:134"
+      } },
+      { "note": "Без запамʼятованого стікера змінюється останній стікер вибраного паку, але тільки якщо його додано за останні 15 хв; інакше — підказка /start (див. edge-emoji-text). Більше 20 емодзі — береться перші 20." },
+      { "bot": {
+        "condition": "Telegram відхилив зміну (стікер уже видалили тощо)",
+        "reply_to": true,
+        "text": { "t": "cmd.emoji.error" },
+        "source": "handlers/sticker-update.js:139"
+      } },
+      { "bot": {
+        "condition": "співавтор міняє емодзі не свого щойно доданого стікера",
+        "reply_to": true,
+        "text": { "t": "coedit.no_rights" },
+        "source": "handlers/sticker-update.js:107"
+      } },
+      { "bot": {
+        "condition": "демо-пак: не частіше раза на хвилину",
+        "reply_to": true,
+        "text": { "t": "ratelimit" },
+        "source": "handlers/sticker-update.js:107"
+      } }
+    ]
+  },
+  {
+    "id": "sticker-original",
+    "group": "Звідки стікер",
+    "title": "/original — звідки стікер",
+    "summary": "Показує пак, з якого стікер скопійовано, або віддає файл",
+    "source": ["scenes/sticker-original.js", "utils/send-sticker-as-document.js"],
+    "chat": "private",
+    "steps": [
+      { "user": "/original" },
+      { "bot": {
+        "text": { "t": "scenes.original.enter" },
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "source": "scenes/sticker-original.js:9"
+      } },
+      { "user": { "sticker": "стікер з мого паку, скопійований з чужого" } },
+      { "bot": {
+        "condition": "пак-джерело відомий боту",
+        "reply_to": true,
+        "text": { "t": "scenes.original.source_found", "vars": { "link": "https://t.me/addstickers/Cats_Pack", "title": "Cats Pack" } },
+        "source": "scenes/sticker-original.js:72"
+      } },
+      { "bot": {
+        "condition": "оригінал є, а пак-джерела бот не знає",
+        "reply_to": true,
+        "media": { "sticker": "оригінальний стікер (з емодзі як підпис)" },
+        "source": "scenes/sticker-original.js:89"
+      } },
+      { "bot": {
+        "condition": "оригінал не вдалося надіслати стікером, або запису про копію немає",
+        "reply_to": true,
+        "media": { "document": "AgADxk8AAkQ2yEs.png (або .webm / .tgs)" },
+        "source": "utils/send-sticker-as-document.js:69"
+      } },
+      { "bot": {
+        "condition": "файл не вдалося завантажити",
+        "reply_to": true,
+        "text": { "t": "error.download" },
+        "source": "utils/send-sticker-as-document.js:23"
+      } },
+      { "bot": {
+        "condition": "файл більший за 20 МБ",
+        "reply_to": true,
+        "text": { "t": "error.file_too_big" },
+        "source": "utils/send-sticker-as-document.js:23"
+      } },
+      { "note": "Сцена лишається відкритою: можна надсилати ще стікери. Текст без кастомного емодзі → scenes.unexpected, «← Скасувати» → «Скасовано», як у sticker-delete. Ключ scenes.original.error.not_found сцена не використовує." }
+    ]
+  },
+  {
+    "id": "errors-add",
+    "group": "Помилки",
+    "title": "Помилки під час додавання",
+    "summary": "Усі відповіді на невдале додавання файлу, які людина реально може отримати",
+    "source": ["utils/add-sticker-text.js", "utils/telegram-error.js", "utils/add-sticker.js", "utils/lottie-rescale.js"],
+    "chat": "private",
+    "steps": [
+      { "user": { "photo": "файл" } },
+      { "bot": {
+        "condition": "пак заповнений (120 стікерів / 200 емодзі)",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.stickers_too_much" },
+        "keyboard": [ [ { "t": "cmd.start.btn.new", "cb": "new_pack:null", "go": "pack-new-stickers" }, { "t": "cmd.start.commands.packs", "cb": "packs:null", "go": "packs-list" } ] ],
+        "source": "utils/add-sticker-text.js:119"
+      } },
+      { "bot": {
+        "condition": "пак видалили в Telegram",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.stickerset_invalid" },
+        "keyboard": [ [ { "t": "cmd.start.btn.new", "cb": "new_pack:null", "go": "pack-new-stickers" }, { "t": "cmd.start.commands.packs", "cb": "packs:null", "go": "packs-list" } ] ],
+        "source": "utils/add-sticker-text.js:119"
+      } },
+      { "bot": {
+        "condition": "Telegram не підтвердив додавання",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.unconfirmed" },
+        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/kotyky_by_fStikBot" } ] ],
+        "source": "utils/add-sticker-text.js:71"
+      } },
+      { "bot": {
+        "condition": "Telegram обмежив додавання надовго (> 2 хв)",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.rate_limit_long", "vars": { "minutes": "40" } },
+        "source": "utils/telegram-error.js:84"
+      } },
+      { "bot": {
+        "condition": "Telegram просить зачекати 91–120 с",
+        "reply_to": true,
+        "text": { "t": "error.rate_limit_seconds", "vars": { "seconds": "105" } },
+        "source": "utils/telegram-error.js:85"
+      } },
+      { "bot": {
+        "condition": "Telegram відповідає 502/504 або обірвав зʼєднання",
+        "reply_to": true,
+        "text": { "t": "error.telegram_reasons.telegram_unavailable" },
+        "source": "utils/add-sticker-text.js:104"
+      } },
+      { "bot": {
+        "condition": "файл завеликий",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.too_big" },
+        "source": "utils/add-sticker-text.js:112"
+      } },
+      { "bot": {
+        "condition": "зображення не вдалося обробити",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.invalid_image" },
+        "source": "utils/add-sticker.js:400"
+      } },
+      { "bot": {
+        "condition": "анімований стікер не TGS",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.invalid_animated" },
+        "source": "utils/lottie-rescale.js:21"
+      } },
+      { "bot": {
+        "condition": "TGS після підгонки більший за 64 КБ",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.animated_too_big" },
+        "source": "utils/lottie-rescale.js:22"
+      } },
+      { "bot": {
+        "condition": "Telegram: STICKER_PNG_DIMENSIONS",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.invalid_dimensions" },
+        "source": "utils/add-sticker-text.js:112"
+      } },
+      { "bot": {
+        "condition": "Telegram: STICKER_PNG_NOPNG",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.invalid_png" },
+        "source": "utils/add-sticker-text.js:18"
+      } },
+      { "bot": {
+        "condition": "Telegram: STICKER_VIDEO_NOWEBM",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.invalid_video" },
+        "source": "utils/add-sticker-text.js:21"
+      } },
+      { "bot": {
+        "condition": "Telegram: «sticker not found»",
+        "reply_to": true,
+        "text": { "t": "sticker.add.error.sticker_not_found" },
+        "source": "utils/add-sticker-text.js:22"
+      } },
+      { "bot": {
+        "condition": "невідома помилка",
+        "reply_to": true,
+        "text": { "t": "error.unknown" },
+        "source": "utils/add-sticker-text.js:128"
+      } },
+      { "note": "Інші коди Telegram без власного тексту — error.telegram_reasons.* (див. errors-telegram). Помилки відео (convert, timeout) — у sticker-add-video, черга/доступ — у sticker-add-queue." }
+    ]
+  },
+  {
+    "id": "errors-generic",
+    "group": "Помилки",
+    "title": "Непередбачена помилка",
+    "summary": "Будь-який збій обробника: коротке повідомлення з кодом для підтримки",
+    "source": ["handlers/catch.js"],
+    "chat": "private",
+    "steps": [
+      { "user": "будь-яка дія" },
+      { "bot": {
+        "condition": "виняток в обробнику (лише в особистому чаті; у групі бот мовчить)",
+        "text": [
+          { "t": "error.unknown" },
+          "\n<code>#err_lq3x7a</code>"
+        ],
+        "source": "handlers/catch.js:95"
+      } },
+      { "bot": {
+        "condition": "Telegram відповів 429 і назвав час",
+        "text": { "t": "error.rate_limit_seconds", "vars": { "seconds": "12" } },
+        "source": "handlers/catch.js:118"
+      } },
+      { "bot": {
+        "condition": "Telegram відповів 429 без часу",
+        "text": { "t": "error.rate_limit" },
+        "source": "handlers/catch.js:118"
+      } },
+      { "note": "Помилки з «timeout» в описі та очікуваний шум (заблокований бот, застарілі кнопки) користувач не бачить." }
+    ]
+  },
+  {
+    "id": "errors-telegram",
+    "group": "Помилки",
+    "title": "Помилки Telegram людською мовою",
+    "summary": "error.telegram_reasons.*: що бачить людина, коли Telegram відмовив",
+    "source": ["utils/telegram-error.js", "utils/add-sticker-text.js"],
+    "chat": "private",
+    "steps": [
+      { "note": "Один перелік для всіх місць, де помилку Telegram перекладають через humanizeTelegramError або add-sticker-text: видалення й відновлення стікера (у кнопках — модальне вікно), /delete, видалення паку, створення паку, копіювання за посиланням, відправка оригіналу файлом. Додавання стікера спершу шукає власний текст sticker.add.error.* (errors-add), і лише потім — ці." },
+      { "user": { "sticker": "будь-яка дія з паком" } },
+      { "bot": {
+        "condition": "STICKER_INVALID / STICKER_NOT_FOUND — стікера вже немає в паку",
+        "text": { "t": "error.telegram_reasons.sticker_not_in_set" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "STICKERSET_INVALID / STICKERSET_NOT_FOUND — пак видалено або адреса неправильна",
+        "text": { "t": "error.telegram_reasons.pack_invalid" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "STICKERS_TOO_MUCH — пак заповнений",
+        "text": { "t": "error.telegram_reasons.pack_full" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "STICKERSET_OWNER_ANOTHER — пак належить іншому акаунту",
+        "text": { "t": "error.telegram_reasons.not_pack_owner" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "«sticker set name is already occupied» — адреса паку зайнята",
+        "text": { "t": "error.telegram_reasons.pack_name_taken" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "PACK_SHORT_NAME_INVALID — неправильна адреса паку",
+        "text": { "t": "error.telegram_reasons.pack_name_invalid" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "STICKER_PNG_NOPNG, STICKER_VIDEO_BIG, STICKER_FILE_INVALID та інші коди формату — файл не підходить",
+        "text": { "t": "error.telegram_reasons.invalid_sticker_format" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "STICKER_EMOJI_INVALID / EMOJI_INVALID — неправильне емодзі",
+        "text": { "t": "error.telegram_reasons.invalid_emoji" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "429 без часу очікування — ліміт Telegram",
+        "text": { "t": "error.telegram_reasons.rate_limited" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "Forbidden, бот заблокований, chat not found — боту нікуди писати",
+        "text": { "t": "error.telegram_reasons.cannot_reach_user" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "502/504 або обірване зʼєднання — збій Telegram",
+        "text": { "t": "error.telegram_reasons.telegram_unavailable" },
+        "source": "utils/telegram-error.js:94"
+      } },
+      { "bot": {
+        "condition": "429 з часом до 2 хв (час назвав Telegram)",
+        "text": { "t": "error.rate_limit_seconds", "vars": { "seconds": 30 } },
+        "source": "utils/telegram-error.js:82"
+      } },
+      { "bot": {
+        "condition": "429 з часом понад 2 хв",
+        "text": { "t": "sticker.add.error.rate_limit_long", "vars": { "minutes": 41 } },
+        "source": "utils/telegram-error.js:81"
+      } },
+      { "bot": {
+        "condition": "код, якого немає в переліку",
+        "text": { "t": "error.unknown" },
+        "source": "utils/telegram-error.js:99"
+      } },
+      { "note": "Сирий текст помилки Telegram людині не показується ніколи — лише ці тексти; причина йде в лог." }
+    ]
+  }
+]

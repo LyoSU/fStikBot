@@ -1,0 +1,206 @@
+[
+  {
+    "id": "bot-profile",
+    "group": "Онбординг",
+    "title": "Порожній чат до «Start»",
+    "summary": "Назва й опис бота, які Telegram показує до першого повідомлення",
+    "source": [
+      "bot/locale-sync.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "profile": true
+      },
+      {
+        "note": "Короткий опис (description.short) Telegram показує в профілі бота і при поширенні посилання."
+      }
+    ]
+  },
+  {
+    "id": "start-new",
+    "group": "Онбординг",
+    "title": "/start — новий користувач",
+    "summary": "Перший контакт: паків ще немає",
+    "source": [
+      "handlers/start.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/start"
+      },
+      {
+        "bot": {
+          "condition": "у користувача немає паків",
+          "banner": "welcome",
+          "text": {
+            "t": "cmd.start.enter",
+            "vars": {
+              "name": "Ліна"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.new",
+                "cb": "new_pack:null"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.search_catalog",
+                "cb": "search_catalog"
+              },
+              {
+                "t": "cmd.start.commands.info",
+                "cb": "pack_about"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.guide",
+                "url": "https://fstik.app/guides"
+              },
+              {
+                "t": "cmd.start.commands.add_to_group",
+                "url": "https://t.me/fStikBot?startgroup=bot"
+              }
+            ]
+          ],
+          "source": "handlers/start.js:40"
+        }
+      }
+    ]
+  },
+  {
+    "id": "start-returning",
+    "group": "Онбординг",
+    "title": "/start — користувач з паками",
+    "summary": "Повернення: показує, куди підуть стікери",
+    "source": [
+      "handlers/start.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/start"
+      },
+      {
+        "bot": {
+          "banner": "welcome",
+          "text": [
+            {
+              "t": "cmd.start.enter",
+              "vars": {
+                "name": "Ліна"
+              }
+            },
+            "\n\n",
+            {
+              "t": "cmd.start.current_pack",
+              "vars": {
+                "title": "Котики Ліни",
+                "link": "https://t.me/addstickers/kotyky_by_fStikBot"
+              }
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null"
+              },
+              {
+                "t": "cmd.start.commands.new",
+                "cb": "new_pack:null"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.search_catalog",
+                "cb": "search_catalog"
+              },
+              {
+                "t": "cmd.start.commands.info",
+                "cb": "pack_about"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.guide",
+                "url": "https://fstik.app/guides"
+              },
+              {
+                "t": "cmd.start.commands.add_to_group",
+                "url": "https://t.me/fStikBot?startgroup=bot"
+              }
+            ]
+          ],
+          "source": "handlers/start.js:40"
+        }
+      },
+      {
+        "user": "привіт"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "cmd.start.hint",
+            "vars": {
+              "title": "Котики Ліни",
+              "link": "https://t.me/addstickers/kotyky_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null"
+              },
+              {
+                "t": "cmd.start.commands.new",
+                "cb": "new_pack:null"
+              }
+            ]
+          ],
+          "source": "handlers/start.js:73"
+        }
+      }
+    ]
+  },
+  {
+    "id": "start-group",
+    "group": "Онбординг",
+    "title": "/start у групі",
+    "source": [
+      "handlers/start.js"
+    ],
+    "chat": "group",
+    "steps": [
+      {
+        "user": "/start@fStikBot"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.start.group",
+            "vars": {
+              "groupTitle": "Друзі &amp; кава"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.packs.select_group_pack",
+                "switch_inline_current": "select_group_pack"
+              }
+            ]
+          ],
+          "source": "handlers/start.js:24"
+        }
+      }
+    ]
+  }
+]

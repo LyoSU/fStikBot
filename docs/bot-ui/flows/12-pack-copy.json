@@ -1,0 +1,689 @@
+[
+  {
+    "id": "pack-copy",
+    "group": "Копіювання і відновлення",
+    "title": "Копіювати чужий пак",
+    "summary": "Посилання на пак → назва → копія в тому ж типі",
+    "source": [
+      "handlers/pack-copy.js",
+      "scenes/pack-new.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/copy"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.copy"
+          },
+          "source": "bot/commands.js:162"
+        }
+      },
+      {
+        "user": "https://t.me/addstickers/kosmokoty"
+      },
+      {
+        "note": "Працює й без /copy — достатньо надіслати посилання на будь-який пак."
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.copy.title",
+            "vars": {
+              "originalTitle": "Коти в космосі",
+              "originalLink": "t.me/addstickers/kosmokoty",
+              "count": 120
+            }
+          },
+          "reply_keyboard": [
+            [
+              {
+                "raw": "Коти в космосі"
+              }
+            ],
+            [
+              {
+                "raw": "✨ Spark Plaza"
+              }
+            ],
+            [
+              {
+                "raw": "🌌 Galaxy Vault"
+              }
+            ],
+            [
+              {
+                "t": "scenes.new_pack.btn.custom_link"
+              }
+            ],
+            [
+              {
+                "t": "scenes.copy.btn.change_type"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:266"
+        }
+      },
+      {
+        "user": "Коти в космосі"
+      },
+      {
+        "note": "Перші 50 стікерів вантажаться одним пакетом:"
+      },
+      {
+        "bot": {
+          "text": {
+            "raw": "⏳"
+          },
+          "remove_keyboard": true,
+          "temp": "коли перша партія завантажена",
+          "source": "scenes/pack-new.js:125"
+        }
+      },
+      {
+        "bot": {
+          "condition": "кожні 10 стікерів першої партії",
+          "edit": true,
+          "text": {
+            "raw": "⏳ 10/120"
+          },
+          "temp": "коли перша партія завантажена",
+          "source": "scenes/pack-new.js:528"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час стає попередженням",
+          "edit": true,
+          "text": {
+            "t": "error.rate_limit_seconds",
+            "vars": {
+              "seconds": 12
+            }
+          },
+          "temp": "коли перша партія завантажена",
+          "source": "scenes/pack-new.js:127"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "raw": "👌"
+          },
+          "remove_keyboard": true,
+          "temp": "одразу — лише щоб прибрати клавіатуру",
+          "source": "scenes/pack-new.js:148"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.copy.created",
+            "vars": {
+              "title": "Коти в космосі :: @fStikBot",
+              "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/koty_v_kosmosi_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.open_studio",
+                "webapp": "https://studio.fstik.app/pack/koty_v_kosmosi_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.rename",
+                "cb": "rename_pack:65f1c0ffee0000000000c3d4",
+                "go": "pack-rename"
+              },
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame",
+                "go": "pack-frame"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.search_gif",
+                "switch_inline_current": "",
+                "go": "inline-query"
+              },
+              {
+                "t": "callback.pack.btn.coedit",
+                "cb": "coedit:65f1c0ffee0000000000c3d4",
+                "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.hide",
+                "cb": "hide_pack:65f1c0ffee0000000000c3d4",
+                "go": "pack-hide"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:694"
+        }
+      },
+      {
+        "note": "Копія одразу отримує буст (boost: true), тому в меню немає «⚡ Буст». Суфікс « :: @fStikBot» у назві все одно є."
+      },
+      {
+        "bot": {
+          "condition": "у паку більше 50 стікерів",
+          "text": {
+            "t": "scenes.copy.progress",
+            "vars": {
+              "current": 50,
+              "total": 120
+            }
+          },
+          "temp": "коли скопійовано решту стікерів",
+          "source": "scenes/pack-new.js:454"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Telegram тримає запит (ліміт)",
+          "edit": true,
+          "text": {
+            "t": "error.rate_limit_seconds",
+            "vars": {
+              "seconds": 8
+            }
+          },
+          "temp": "коли скопійовано решту стікерів",
+          "source": "scenes/pack-new.js:461"
+        }
+      },
+      {
+        "note": "Прогрес оновлюється кожні 10 стікерів (≈1 стікер на секунду), попередження про ліміт повертається до прогресу на наступному оновленні."
+      },
+      {
+        "bot": {
+          "condition": "усе скопійовано",
+          "text": {
+            "t": "scenes.copy.done",
+            "vars": {
+              "originalTitle": "Коти в космосі",
+              "originalLink": "t.me/addstickers/kosmokoty",
+              "title": "Коти в космосі :: @fStikBot",
+              "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot"
+            }
+          },
+          "source": "scenes/pack-new.js:508"
+        }
+      },
+      {
+        "bot": {
+          "condition": "частину не вдалося",
+          "text": {
+            "t": "scenes.copy.done_partial",
+            "vars": {
+              "originalTitle": "Коти в космосі",
+              "originalLink": "t.me/addstickers/kosmokoty",
+              "title": "Коти в космосі :: @fStikBot",
+              "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot",
+              "success": 117,
+              "failed": 3
+            }
+          },
+          "source": "scenes/pack-new.js:508"
+        }
+      },
+      {
+        "bot": {
+          "condition": "частина відео ще конвертується",
+          "text": {
+            "t": "scenes.copy.done_pending",
+            "vars": {
+              "originalTitle": "Коти в космосі",
+              "originalLink": "t.me/addstickers/kosmokoty",
+              "title": "Коти в космосі :: @fStikBot",
+              "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot",
+              "success": 112,
+              "pending": 8
+            }
+          },
+          "source": "scenes/pack-new.js:508"
+        }
+      },
+      {
+        "bot": {
+          "condition": "і те, і те",
+          "text": {
+            "t": "scenes.copy.done_partial_pending",
+            "vars": {
+              "originalTitle": "Коти в космосі",
+              "originalLink": "t.me/addstickers/kosmokoty",
+              "title": "Коти в космосі :: @fStikBot",
+              "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot",
+              "success": 110,
+              "failed": 2,
+              "pending": 8
+            }
+          },
+          "source": "scenes/pack-new.js:508"
+        }
+      },
+      {
+        "note": "Неясність для користувача: якщо в паку ≤50 стікерів і все скопіювалося, після «Копіюю стікери — повідомлю, коли закінчу» жодного «готово» не надходить (scenes/pack-new.js:501)."
+      }
+    ]
+  },
+  {
+    "id": "pack-copy-change-type",
+    "group": "Копіювання і відновлення",
+    "title": "Копіювати пак в інший тип",
+    "summary": "Стікери → емодзі (чи навпаки) коштує 1 кредит",
+    "source": [
+      "scenes/pack-new.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "note": "Старт — крок назви копії (pack-copy)."
+      },
+      {
+        "user": "🔄 Змінити тип паку"
+      },
+      {
+        "bot": {
+          "banner": "new-pack",
+          "text": {
+            "t": "scenes.new_pack.pack_type"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.new_pack.regular",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.new_pack.custom_emoji",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.new_pack.custom_emoji_adaptive",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:186"
+        }
+      },
+      {
+        "user": "✨ Емодзі"
+      },
+      {
+        "bot": {
+          "condition": "кредитів вистачає",
+          "text": {
+            "t": "scenes.copy.pay",
+            "vars": {
+              "balance": 4
+            }
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.copy.pay_btn",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:230"
+        }
+      },
+      {
+        "user": "✅ Підтвердити"
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.copy.title",
+            "vars": {
+              "originalTitle": "Коти в космосі",
+              "originalLink": "t.me/addstickers/kosmokoty",
+              "count": 120
+            }
+          },
+          "reply_keyboard": [
+            [
+              {
+                "raw": "Коти в космосі"
+              }
+            ],
+            [
+              {
+                "raw": "✨ Spark Plaza"
+              }
+            ],
+            [
+              {
+                "raw": "🌌 Galaxy Vault"
+              }
+            ],
+            [
+              {
+                "t": "scenes.new_pack.btn.custom_link"
+              }
+            ],
+            [
+              {
+                "t": "scenes.copy.btn.change_type"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "style": "danger"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:266"
+        }
+      },
+      {
+        "user": "Коти в космосі"
+      },
+      {
+        "note": "Кредит списується тут. Пак стартує із заглушки:"
+      },
+      {
+        "bot": {
+          "text": {
+            "raw": "⏳"
+          },
+          "remove_keyboard": true,
+          "temp": "коли заглушку завантажено",
+          "source": "scenes/pack-new.js:125"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Telegram тримає запит (ліміт) — «⏳» на цей час стає попередженням",
+          "edit": true,
+          "text": {
+            "t": "error.rate_limit_seconds",
+            "vars": {
+              "seconds": 12
+            }
+          },
+          "temp": "коли заглушку завантажено",
+          "source": "scenes/pack-new.js:127"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "raw": "👌"
+          },
+          "remove_keyboard": true,
+          "temp": "одразу — лише щоб прибрати клавіатуру",
+          "source": "scenes/pack-new.js:148"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.copy.created",
+            "vars": {
+              "title": "Коти в космосі :: @fStikBot",
+              "link": "t.me/addemoji/koty_v_kosmosi_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addemoji/koty_v_kosmosi_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.open_studio",
+                "webapp": "https://studio.fstik.app/pack/koty_v_kosmosi_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.rename",
+                "cb": "rename_pack:65f1c0ffee0000000000c3d4",
+                "go": "pack-rename"
+              },
+              {
+                "t": "callback.pack.btn.frame",
+                "cb": "set_frame",
+                "go": "pack-frame"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.mosaic",
+                "cb": "mosaic:enter",
+                "go": "mosaic"
+              },
+              {
+                "t": "callback.pack.btn.coedit",
+                "cb": "coedit:65f1c0ffee0000000000c3d4",
+                "go": "coedit-invite"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.btn.hide",
+                "cb": "hide_pack:65f1c0ffee0000000000c3d4",
+                "go": "pack-hide"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:694"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.copy.progress",
+            "vars": {
+              "current": 10,
+              "total": 120
+            }
+          },
+          "temp": "коли скопійовано всі стікери",
+          "source": "scenes/pack-new.js:454"
+        }
+      },
+      {
+        "note": "Далі кожен стікер конвертується по одному з тим самим прогресом, як у pack-copy."
+      },
+      {
+        "bot": {
+          "condition": "усе скопійовано",
+          "text": {
+            "t": "scenes.copy.done",
+            "vars": {
+              "originalTitle": "Коти в космосі",
+              "originalLink": "t.me/addstickers/kosmokoty",
+              "title": "Коти в космосі :: @fStikBot",
+              "link": "t.me/addemoji/koty_v_kosmosi_by_fStikBot"
+            }
+          },
+          "source": "scenes/pack-new.js:508"
+        }
+      },
+      {
+        "bot": {
+          "condition": "жоден стікер не сконвертувався — пак видаляється, кредит повертається",
+          "text": {
+            "t": "scenes.copy.error.all_failed",
+            "vars": {
+              "originalTitle": "Коти в космосі",
+              "originalLink": "t.me/addstickers/kosmokoty",
+              "title": "Коти в космосі :: @fStikBot",
+              "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot"
+            }
+          },
+          "source": "scenes/pack-new.js:489"
+        }
+      },
+      {
+        "bot": {
+          "condition": "кредитів 0 (на кроці оплати)",
+          "text": {
+            "t": "scenes.copy.pay",
+            "vars": {
+              "balance": 0
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.boost.btn.buy",
+                "cb": "donate:topup",
+                "go": "boost-buy",
+                "style": "success"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:227"
+        }
+      },
+      {
+        "note": "У цьому разі майстер лишається відкритим зі старою клавіатурою типів; кнопки «Підтвердити» немає, вийти можна «← Скасувати» або /cancel."
+      },
+      {
+        "bot": {
+          "condition": "кредити закінчилися між оплатою й створенням",
+          "text": {
+            "t": "scenes.boost.error.not_enough_credits"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.boost.btn.buy",
+                "cb": "donate:topup",
+                "go": "boost-buy",
+                "style": "success"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:606"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pack-copy-errors",
+    "group": "Копіювання і відновлення",
+    "title": "Копіювання — пак не знайдено",
+    "summary": "Посилання на неіснуючий чи порожній пак",
+    "source": [
+      "handlers/pack-copy.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "https://t.me/addstickers/nemaye_takogo"
+      },
+      {
+        "bot": {
+          "condition": "паку з такою адресою немає (STICKERSET_INVALID)",
+          "reply_to": true,
+          "text": {
+            "t": "error.telegram_reasons.pack_invalid"
+          },
+          "source": "handlers/pack-copy.js:29"
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "callback.pack.error.copy"
+          },
+          "condition": "Telegram віддав пак без стікерів або помилку, якої бот не розпізнає",
+          "source": "handlers/pack-copy.js:32"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Telegram обмежив частоту запитів і назвав час до 2 хв",
+          "reply_to": true,
+          "text": {
+            "t": "error.rate_limit_seconds",
+            "vars": {
+              "seconds": 15
+            }
+          },
+          "source": "handlers/pack-copy.js:32"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Telegram обмежив частоту на довше за 2 хв",
+          "reply_to": true,
+          "text": {
+            "t": "sticker.add.error.rate_limit_long",
+            "vars": {
+              "minutes": 41
+            }
+          },
+          "source": "utils/telegram-error.js:81"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Telegram обмежив частоту, не назвавши час",
+          "reply_to": true,
+          "text": {
+            "t": "error.telegram_reasons.rate_limited"
+          },
+          "source": "utils/telegram-error.js:79"
+        }
+      },
+      {
+        "bot": {
+          "condition": "не вдалося завантажити жодного стікера з першої партії",
+          "reply_to": true,
+          "text": {
+            "t": "scenes.new_pack.error.telegram.upload_failed"
+          },
+          "source": "scenes/pack-new.js:634"
+        }
+      }
+    ]
+  }
+]

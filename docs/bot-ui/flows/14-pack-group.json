@@ -1,0 +1,99 @@
+[
+  {
+    "id": "pack-select-group",
+    "group": "Паки в групах",
+    "title": "/pack <адреса> — пак для групи",
+    "summary": "Адмін групи вибирає свій пак для групи",
+    "source": [
+      "handlers/pack-select-group.js"
+    ],
+    "chat": "group",
+    "steps": [
+      {
+        "note": "Зазвичай команду підставляє інлайн-вибір з кнопки «Вибрати пак» (packs-list-group)."
+      },
+      {
+        "user": "/pack kotyky_by_fStikBot"
+      },
+      {
+        "note": "Повідомлення з командою бот видаляє."
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "callback.pack.select_group.success",
+            "vars": {
+              "title": "Котики Ліни :: @fStikBot",
+              "link": "t.me/addstickers/kotyky_by_fStikBot"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.select_group.access_rights.add",
+                "switch_inline_current": "group_settings add",
+                "go": "group-settings"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.select_group.access_rights.delete",
+                "switch_inline_current": "group_settings delete",
+                "go": "group-settings"
+              }
+            ]
+          ],
+          "source": "handlers/pack-select-group.js:45"
+        }
+      },
+      {
+        "bot": {
+          "condition": "не адміністратор групи",
+          "text": {
+            "t": "cmd.packs.group_admin_only"
+          },
+          "source": "handlers/pack-select-group.js:27"
+        }
+      },
+      {
+        "bot": {
+          "condition": "це не пак цього користувача або його видалено",
+          "text": {
+            "t": "callback.pack.select_group.error"
+          },
+          "source": "handlers/pack-select-group.js:38"
+        }
+      },
+      {
+        "note": "/pack без адреси цей обробник пропускає далі (не цей екран)."
+      }
+    ]
+  },
+  {
+    "id": "pack-select-group-private",
+    "group": "Паки в групах",
+    "title": "/pack <адреса> в особистих",
+    "summary": "Підказка, що команда — для груп",
+    "source": [
+      "handlers/pack-select-group.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "user": "/pack kotyky_by_fStikBot"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "cmd.packs.select_group_pack_info"
+          },
+          "source": "handlers/pack-select-group.js:12"
+        }
+      },
+      {
+        "note": "Текст згадує «кнопку нижче», але в особистих кнопки немає."
+      }
+    ]
+  }
+]
