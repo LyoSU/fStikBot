@@ -20,9 +20,7 @@ cmd:
   start:
     enter: |
       Salom, ${name}!
-      Rasm, video va GIF-lardan stikerlar hamda emoji yarataman.
-
-      💬 @fStikCommunity
+      Rasm, video yoki GIF yuboring — stiker qilib beraman.
     group: |
       Salom, ${groupTitle}! Men stikerlar va emoji yarataman.
 
@@ -56,8 +54,8 @@ cmd:
       new: '➕ Yangi toʻplam'
       catalog: '🔍 Katalog'
       catalog_app: '📱 Androidga yuklash'
-    current_pack: '📦 Stikerlar shu yerga qoʻshiladi: <a href="${link}">${title}</a>'
     hint: 'Rasm, video, GIF yoki stiker yuboring — uni <a href="${link}">${title}</a> toʻplamiga qoʻshaman.'
+    hello: "Salom, ${name}!"
   guide:
     web: |
       <b>📖 Bu qanday ishlaydi</b>
@@ -121,6 +119,7 @@ cmd:
       Avval /packs orqali toʻplamni tanlang — soʻng /emoji 🌟
     done: Emoji oʻzgartirildi.
     error: Emojini oʻzgartirishda xatolik yuz berdi.
+    pack_done: "Yangi stikerlar uchun emoji — ${emoji}"
   paysupport: |
     <b>💳 Toʻlov boʻyicha savollar</b>
 
@@ -271,27 +270,20 @@ callback:
       hidden: Toʻplam yashirildi
       restored: Toʻplam tiklandi
     set_pack: |
-      ✅ <a href="${link}">${title}</a> tanlandi
+      <a href="${link}">${title}</a>
 
       Qoʻshish uchun rasm, video yoki stiker yuboring.
     set_inline_pack: |
-      ✅ <u>${title}</u> tanlandi
+      <u>${title}</u>
 
       Foydalanish: istalgan chatda <code>@${botUsername} </code>deb yozing.
-    boost:
-      info: |
-        \n⚡ <b><a href="https:\/\/t.me\/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
-      status:
-        on: 'faol'
-        off: 'nofaol'
     hidden: Toʻplam <a href="${link}">${title}</a> roʻyxatingizdan yashirildi.
     restored: Toʻplam <a href="${link}">${title}</a> roʻyxatingizda tiklandi.
-    studio_hint: 'Studiya ixtiyoriy: bularning hammasini shu yerda, botda ham qilish mumkin.'
     btn:
       hide: '👁 Yashirish'
       delete: '🗑 Oʻchirish'
       restore: '✅ Tiklash'
-      use_pack: '📦 Toʻplamni ochish'
+      use_pack: "📦 Toʻplamni ochish"
       boost: '⚡ Kuchaytiring'
       frame: '🖼 Shakl'
       rename: '✏️ Qayta nomlash'
@@ -304,6 +296,7 @@ callback:
       catalog_share: '🔗️️ Ulashish'
       catalog_open: '📂 Katalogda ochish'
       mosaic: '🧩 Mozaika'
+      send_to_chat: "↪ Chatga yuborish"
     error:
       restore: |
         Toʻplamni tiklab boʻlmadi.
@@ -330,7 +323,7 @@ callback:
     restored: Stiker joriy toʻplamga tiklandi.
     btn:
       delete: '🗑 Oʻchirish'
-      copy: '🌟 Nusxa olish'
+      copy: "➕ Yana qoʻshish"
       restore: '✅ Tiklash'
     error:
       not_found: |
@@ -358,19 +351,11 @@ sticker:
     public_one: "Demo toʻplam daqiqada bitta fayl oladi: birinchisini qoʻshyapman. Qolgan ${count} tasini keyinroq yubor."
     rate_limit_wait: |
       ⏳ Telegram ${seconds} soniya kutishni soʻramoqda. Oʻzim qoʻshaman — qayta yuborish shart emas.
-    ok: |
-      ✅ <a href="${link}">${title}</a> toʻplamiga qoʻshildi
-
-      <i>Bu stiker uchun emoji yuborishingiz mumkin</i>
+    ok: "✅ <a href=\"${link}\">${title}</a> toʻplamiga qoʻshildi"
     ok_inline: |
       ✅ <u>${title}</u> toʻplamiga qoʻshildi
-    ok_repainting_notice: |
-      ⚠️ Bu monoxrom emoji: oddiy toʻplamda u oq rangda qoladi va yorugʻ fonda deyarli koʻrinmaydi.
-      U matn rangiga moslashishi uchun /new orqali alohida «🎨 Adaptiv emoji» toʻplamini yarating.
-    converting_process: |
-      ⏳ Konvertatsiya: ${progress}/${total}
-
-      <i>Boost = ustuvorlik → /donate</i>
+    ok_repainting_notice: "Bu toʻplamda u oq boʻladi."
+    converting_process: "⏳ Navbatda: ${progress}-oʻrin"
     catalog_offer: |
       <a href="${link}">${title}</a> toʻplamini ulashmoqchimisiz?
       Katalogga qoʻshing — boshqalar ham uni topa oladi.
@@ -385,20 +370,14 @@ sticker:
         ⚠️ Telegram qoʻshilganini tasdiqlamadi — stiker toʻplamda allaqachon boʻlishi mumkin. Faylni qayta yuborishdan oldin toʻplamni tekshiring.
       reply: |
         /ss buyrugʻini rasm, video, GIF yoki stikerga javob qilib yuboring.
-      no_selected_group_pack: |
-        <b>Siz guruh toʻplamini tanlamadingiz</b>
-
-        /packs orqali toʻplamni tanlang
+      no_selected_group_pack: "Guruhda hali toʻplam yoʻq."
       no_rights: |
         Sizda bu toʻplamga stiker qoʻshish huquqi yoʻq.
       stickers_too_much: |
         Bu toʻplamdagi stikerlar soni limitga yetdi.
 
         /new orqali yangi toʻplam yaratishingiz mumkin.
-      have_already: |
-        <b>Bu stiker toʻplamda allaqachon bor</b>
-
-        Emojini oʻzgartirmoqchi boʻlsangiz, uni keyingi xabarda yuboring.
+      have_already: "Toʻplamda allaqachon bor."
       stickerset_invalid: |
         Bot tanlangan stikerlar toʻplamiga kira olmayapti.
 
@@ -734,10 +713,7 @@ scenes:
       Konvertatsiya qilib boʻlmadi. Boshqa video bilan urinib koʻring.
     forbidden: |
       Sizga videoxabar yuborib boʻlmadi. Maxfiylik sozlamalarini tekshiring (ovozli xabarlarga ruxsat berilgan boʻlishi kerak).
-    processing: |
-      ⏳ Konvertatsiya: ${position}/${total}
-
-      <i>Boost = ustuvorlik → /donate</i>
+    processing: "⏳ Navbatda: ${position}-oʻrin"
     file_too_big: |
       Fayl juda katta (maks. 20 MB). Kichikroq video yuboring.
   error:
