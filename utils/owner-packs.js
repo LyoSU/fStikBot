@@ -3,6 +3,7 @@
 // button in bot/commands.js. They used to be four diverging copies.
 const escapeHTML = require('./html-escape')
 const { hasRight } = require('../handlers/admin/_helpers')
+const stripBotSuffix = require('./strip-bot-suffix')
 
 const DEFAULT_CHUNK = 70
 
@@ -24,7 +25,7 @@ const packLink = (ctx, pack) => {
  * chunk them so a single message stays under Telegram's length limit.
  *
  * @param {Object} ctx
- * @param {Array<{name: string, public?: boolean, packType?: string}>} packs
+ * @param {Array<{name: string, title?: string, public?: boolean, packType?: string}>} packs
  * @param {number} ownerTelegramId
  * @param {number} [chunkSize]
  * @returns {string[][]} chunks of formatted entries
@@ -32,12 +33,12 @@ const packLink = (ctx, pack) => {
 const formatOwnerPacks = (ctx, packs, ownerTelegramId, chunkSize = DEFAULT_CHUNK) => {
   const entries = packs.map((pack) => {
     if (isHiddenFromViewer(ctx, pack, ownerTelegramId)) return ctx.i18n.t('scenes.packAbout.hidden')
-    const name = escapeHTML(pack.name)
+    // The pack's title reads better than its link name; the name stands in when the title is unknown.
+    const label = escapeHTML(stripBotSuffix(pack.title || '') || pack.name)
     const href = escapeHTML(packLink(ctx, pack))
-    if (pack.name.toLowerCase().endsWith('fstikbot') && pack.public !== true) {
-      return `<a href="${href}"><s>${name}</s></a>`
-    }
-    return `<a href="${href}">${name}</a>`
+    // Unpublished: only the owner and pack admins get here, and they see it locked.
+    const lock = pack.name.toLowerCase().endsWith('fstikbot') && pack.public !== true ? '🔒 ' : ''
+    return `${lock}<a href="${href}">${label}</a>`
   })
 
   const chunks = []
@@ -47,4 +48,7 @@ const formatOwnerPacks = (ctx, packs, ownerTelegramId, chunkSize = DEFAULT_CHUNK
   return chunks
 }
 
-module.exports = { formatOwnerPacks, packLink }
+// One pack per line in a quote that folds after a few lines (Bot API 7.4).
+const packList = (entries) => `<blockquote expandable>${entries.join('\n')}</blockquote>`
+
+module.exports = { formatOwnerPacks, packLink, packList }
