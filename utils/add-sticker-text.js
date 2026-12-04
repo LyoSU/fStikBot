@@ -4,6 +4,7 @@ const { matchTelegramErrorReason, extractRetryAfterSeconds, rateLimitText } = re
 const { isTransientError } = require('./transient-error')
 const { logError } = require('./error-line')
 const { logUid } = require('./log-uid')
+const stripBotSuffix = require('./strip-bot-suffix')
 
 const i18n = require('./i18n')
 
@@ -43,15 +44,15 @@ module.exports = (addStickerResult, lang, meta = {}) => {
   if (addStickerResult.ok) {
     if (addStickerResult.ok.inline) {
       messageText = i18n.t(lang, 'sticker.add.ok_inline', {
-        title: escapeHTML(addStickerResult.ok.stickerSet.title)
+        title: escapeHTML(stripBotSuffix(addStickerResult.ok.stickerSet.title))
       })
 
       replyMarkup = Markup.inlineKeyboard([
-        Markup.switchToChatButton(i18n.t(lang, 'callback.pack.btn.use_pack'), '')
+        Markup.switchToChatButton(i18n.t(lang, 'callback.pack.btn.send_to_chat'), '')
       ])
     } else {
       messageText = i18n.t(lang, 'sticker.add.ok', {
-        title: escapeHTML(addStickerResult.ok.title),
+        title: escapeHTML(stripBotSuffix(addStickerResult.ok.title)),
         link: addStickerResult.ok.link
       })
 
@@ -81,9 +82,11 @@ module.exports = (addStickerResult, lang, meta = {}) => {
       messageText = i18n.t(lang, 'sticker.add.error.have_already')
 
       if (addStickerResult.error.sticker) {
+        // Neither is the expected answer to "already there", so neither is
+        // coloured; adding it again comes first, removing it is the rarer wish.
         replyMarkup = Markup.inlineKeyboard([
-          { ...Markup.callbackButton(i18n.t(lang, 'callback.sticker.btn.delete'), `delete_sticker:${addStickerResult.error.sticker.fileUniqueId}`), style: 'danger' },
-          { ...Markup.callbackButton(i18n.t(lang, 'callback.sticker.btn.copy'), `restore_sticker:${addStickerResult.error.sticker.fileUniqueId}`), style: 'primary' }
+          Markup.callbackButton(i18n.t(lang, 'callback.sticker.btn.copy'), `restore_sticker:${addStickerResult.error.sticker.fileUniqueId}`),
+          Markup.callbackButton(i18n.t(lang, 'callback.sticker.btn.delete'), `delete_sticker:${addStickerResult.error.sticker.fileUniqueId}`)
         ])
       }
     } else if (addStickerResult.error.i18nKey) {

@@ -4,6 +4,7 @@ const { match } = require('telegraf-i18n')
 const { escapeHTML } = require('../utils')
 const { humanizeTelegramError } = require('../utils/telegram-error')
 const packLink = require('../utils/pack-link')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 // If the pack we just deleted was the selected one, drop it — otherwise the
 // next sticker is uploaded into a set that no longer exists and the user only
@@ -61,7 +62,7 @@ packDelete.enter(async (ctx) => {
 
   await ctx.replyWithHTML(ctx.i18n.t('scenes.delete_pack.enter', {
     link: packLink(stickerSet),
-    title: escapeHTML(stickerSet.title),
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
     confirm: ctx.i18n.t('scenes.delete_pack.confirm')
   }), {
     disable_web_page_preview: true,
@@ -78,7 +79,7 @@ packDelete.hears(match('scenes.delete_pack.confirm'), async (ctx) => {
 
   const { id, name, title } = ctx.session.scene.data
   const successText = title
-    ? `${ctx.i18n.t('scenes.delete_pack.success')}\n\n📦 <i>${escapeHTML(title)}</i>`
+    ? `${ctx.i18n.t('scenes.delete_pack.success')}\n\n📦 <i>${escapeHTML(stripBotSuffix(title))}</i>`
     : ctx.i18n.t('scenes.delete_pack.success')
 
   // The order the pack has now, for a restore: read before it is gone.
@@ -102,7 +103,7 @@ packDelete.hears(match('scenes.delete_pack.confirm'), async (ctx) => {
     return ctx.replyWithHTML(humanizeTelegramError(ctx, error), {
       reply_markup: Markup.keyboard([
         [
-          { text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }
+          { text: ctx.i18n.t('scenes.btn.cancel') }
         ]
       ]).resize()
     })

@@ -1,7 +1,6 @@
-const { countUncodeChars, substrUnicode } = require('.')
-
-// Pack titles in the DB carry the bot's suffix: "Cats :: @fStikBot".
-const stripBotSuffix = (title) => String(title || '').replace(/ :: @\w+$/, '')
+const countUncodeChars = require('./unicode-chars-count')
+const substrUnicode = require('./unicode-substr')
+const stripBotSuffix = require('./strip-bot-suffix')
 
 // "Cats" → { base: "Cats", n: 1 }, "Cats 2" → { base: "Cats", n: 2 }.
 const splitNumber = (title) => {

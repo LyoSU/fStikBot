@@ -19,10 +19,8 @@ ratelimit: Slow down!
 cmd:
   start:
     enter: |
-      Hey ${name}!
-      I create stickers and emoji from photos, videos, and GIFs.
-
-      💬 @fStikCommunity
+      Hi, ${name}!
+      Send a photo, video or GIF — I'll make a sticker.
     group: |
       Hey ${groupTitle}! I create stickers and emoji.
 
@@ -56,8 +54,8 @@ cmd:
       new: '➕ New pack'
       catalog: '🔍 Catalog'
       catalog_app: '📱 Get Android app'
-    current_pack: '📦 Adding stickers to: <a href="${link}">${title}</a>'
     hint: 'Send a photo, video, GIF or sticker — I''ll add it to <a href="${link}">${title}</a>.'
+    hello: "Hi, ${name}!"
   guide:
     web: |
       <b>📖 How it works</b>
@@ -121,6 +119,7 @@ cmd:
       Select a pack with /packs first — then /emoji 🌟
     done: Emoji changed.
     error: Couldn't change the emoji. Please try again.
+    pack_done: "Emoji for new stickers — ${emoji}"
   paysupport: |
     <b>💳 Payment questions</b>
 
@@ -271,27 +270,20 @@ callback:
       hidden: Pack hidden
       restored: Pack restored
     set_pack: |
-      ✅ Selected <a href="${link}">${title}</a>
+      <a href="${link}">${title}</a>
 
-      Send a photo, video, or sticker to add it.
+      Send a photo, video or sticker to add it.
     set_inline_pack: |
-      ✅ Selected <u>${title}</u>
+      <u>${title}</u>
 
-      Use: <code>@${botUsername} </code>in any chat.
-    boost:
-      info: |
-        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
-      status:
-        on: 'active'
-        off: 'inactive'
+      Use it with <code>@${botUsername} </code>in any chat.
     hidden: Pack <a href="${link}">${title}</a> hidden from your list.
     restored: Pack <a href="${link}">${title}</a> restored to your list.
-    studio_hint: 'Studio is optional: you can do all this right here in the bot too.'
     btn:
       hide: '👁 Hide pack'
       delete: '🗑 Delete pack'
       restore: '✅ Restore'
-      use_pack: '📦 Use pack'
+      use_pack: "📦 Open pack"
       boost: '⚡ Boost'
       frame: '🖼 Shape'
       rename: '✏️ Rename'
@@ -304,6 +296,7 @@ callback:
       catalog_share: '🔗️️ Share'
       catalog_open: '📂 Open in catalog'
       mosaic: '🧩 Mosaic'
+      send_to_chat: "↪ Send to a chat"
     error:
       restore: |
         Couldn't restore the pack.
@@ -330,7 +323,7 @@ callback:
     restored: Sticker saved to the current pack.
     btn:
       delete: '🗑 Delete'
-      copy: '🌟 Copy'
+      copy: "➕ Add again"
       restore: '✅ Restore'
     error:
       not_found: |
@@ -358,19 +351,11 @@ sticker:
     public_one: "The demo pack takes one file a minute: adding the first. Send the other ${count} later."
     rate_limit_wait: |
       ⏳ Telegram asks to wait ${seconds} s. I'll add it myself — no need to send it again.
-    ok: |
-      ✅ Added to <a href="${link}">${title}</a>
-
-      <i>You can send an emoji for this sticker</i>
+    ok: "✅ Added to <a href=\"${link}\">${title}</a>"
     ok_inline: |
       ✅ Added to <u>${title}</u>
-    ok_repainting_notice: |
-      ⚠️ This is a monochrome emoji: in a regular pack it stays white and may be hard to see on light backgrounds.
-      To make it adapt to the text color, create a separate "🎨 Adaptive emoji" pack via /new.
-    converting_process: |
-      ⏳ Converting: ${progress}/${total}
-
-      <i>Boost = priority → /donate</i>
+    ok_repainting_notice: "In this pack it will be white."
+    converting_process: "⏳ In queue: #${progress}"
     catalog_offer: |
       Want to share <a href="${link}">${title}</a>?
       Publish it to the catalog so others can find it.
@@ -385,20 +370,14 @@ sticker:
         ⚠️ Telegram didn't confirm the add — the sticker may already be in the pack. Check the pack before sending the file again.
       reply: |
         Send /ss as a reply to a photo, video, GIF or sticker.
-      no_selected_group_pack: |
-        <b>No group pack selected</b>
-
-        Select a pack with /packs
+      no_selected_group_pack: "This group has no pack yet."
       no_rights: |
         You don't have permission to add stickers to this pack.
       stickers_too_much: |
         This pack has reached the maximum number of stickers.
 
         You can create a new pack with /new.
-      have_already: |
-        <b>This sticker is already in the pack</b>
-
-        To change its emoji, send it in your next message.
+      have_already: "Already in the pack."
       stickerset_invalid: |
         The bot can't access the selected sticker pack.
 
@@ -734,10 +713,7 @@ scenes:
       Couldn't convert. Try a different video.
     forbidden: |
       Can't send you a video message. Check your privacy settings (voice messages must be allowed).
-    processing: |
-      ⏳ Converting: ${position}/${total}
-
-      <i>Boost = priority → /donate</i>
+    processing: "⏳ In queue: #${position}"
     file_too_big: |
       The file is too big (max 20 MB). Send a smaller video.
   error:

@@ -20,9 +20,7 @@ cmd:
   start:
     enter: |
       Selam ${name}!
-      Fotoğraf, video ve GIF'lerden çıkartma ve ifade oluşturuyorum.
-
-      💬 @fStikCommunity
+      Fotoğraf, video veya GIF gönder — çıkartma yapayım.
     group: |
       Selam ${groupTitle}! Çıkartma ve ifade oluşturuyorum.
 
@@ -56,8 +54,8 @@ cmd:
       new: '➕ Yeni paket'
       catalog: '🔍 Katalog'
       catalog_app: "📱 Android'e indir"
-    current_pack: '📦 Çıkartmalar buraya ekleniyor: <a href="${link}">${title}</a>'
     hint: 'Fotoğraf, video, GIF veya çıkartma gönder — <a href="${link}">${title}</a> paketine eklerim.'
+    hello: "Selam ${name}!"
   guide:
     web: |
       <b>📖 Nasıl çalışır</b>
@@ -121,6 +119,7 @@ cmd:
       Önce /packs ile bir paket seç — sonra /emoji 🌟
     done: İfade başarıyla değiştirildi.
     error: İfade değiştirilirken bir hata oluştu!
+    pack_done: "Yeni çıkartmalar için ifade — ${emoji}"
   paysupport: |
     <b>💳 Ödeme soruları</b>
 
@@ -271,27 +270,20 @@ callback:
       hidden: Paket gizlendi
       restored: Paket geri yüklendi
     set_pack: |
-      ✅ Seçildi: <a href="${link}">${title}</a>
+      <a href="${link}">${title}</a>
 
       Eklemek için fotoğraf, video veya çıkartma gönder.
     set_inline_pack: |
-      ✅ Seçildi: <u>${title}</u>
+      <u>${title}</u>
 
       Herhangi bir sohbette <code>@${botUsername} </code>yazarak kullan.
-    boost:
-      info: |
-        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
-      status:
-        on: etkin
-        off: etkin değil
     hidden: <a href="${link}">${title}</a> paketi listenden gizlendi.
     restored: <a href="${link}">${title}</a> paketi listene geri yüklendi.
-    studio_hint: 'Studio isteğe bağlı: bunların hepsini burada, botta da yapabilirsin.'
     btn:
       hide: '👁 Paketi gizle'
       delete: '🗑 Paketi sil'
       restore: '✅ Geri yükle'
-      use_pack: '📦 Paketi kullan'
+      use_pack: "📦 Paketi aç"
       boost: '⚡ Boost'
       frame: '🖼 Şekil'
       rename: '✏️ Yeniden adlandır'
@@ -304,6 +296,7 @@ callback:
       catalog_share: '🔗 Paylaş'
       catalog_open: '📂 Katalogda aç'
       mosaic: '🧩 Mozaik'
+      send_to_chat: "↪ Sohbete gönder"
     error:
       restore: |
         Paket geri yüklenemedi.
@@ -330,7 +323,7 @@ callback:
     restored: Çıkartma mevcut pakete kaydedildi.
     btn:
       delete: '🗑 Sil'
-      copy: '🌟 Kopyala'
+      copy: "➕ Tekrar ekle"
       restore: '✅ Geri yükle'
     error:
       not_found: |
@@ -358,19 +351,11 @@ sticker:
     public_one: "Demo paket dakikada bir dosya alır: ilkini ekliyorum. Diğer ${count} dosyayı sonra gönder."
     rate_limit_wait: |
       ⏳ Telegram ${seconds} sn. beklemeni istiyor. Kendim ekleyeceğim — tekrar göndermene gerek yok.
-    ok: |
-      ✅ <a href="${link}">${title}</a> paketine eklendi
-
-      <i>Bu çıkartma için bir ifade gönderebilirsin</i>
+    ok: "✅ <a href=\"${link}\">${title}</a> paketine eklendi"
     ok_inline: |
       ✅ <u>${title}</u> paketine eklendi
-    ok_repainting_notice: |
-      ⚠️ Bu tek renkli bir ifade: normal bir pakette beyaz kalır ve açık arka planda neredeyse görünmez.
-      Metin rengine uyum sağlaması için /new ile ayrı bir "🎨 Uyarlanabilir ifade" paketi oluştur.
-    converting_process: |
-      ⏳ Dönüştürülüyor: ${progress}/${total}
-
-      <i>Boost = öncelik → /donate</i>
+    ok_repainting_notice: "Bu pakette beyaz görünecek."
+    converting_process: "⏳ ${progress}. sırada"
     catalog_offer: |
       <a href="${link}">${title}</a> paketini paylaşmak ister misin?
       Kataloğa ekle — başkaları da bulabilsin.
@@ -385,20 +370,14 @@ sticker:
         ⚠️ Telegram eklemeyi onaylamadı — çıkartma zaten pakette olabilir. Dosyayı tekrar göndermeden önce paketi kontrol et.
       reply: |
         /ss komutunu bir fotoğrafa, videoya, GIF'e veya çıkartmaya yanıt olarak gönder.
-      no_selected_group_pack: |
-        <b>Grup paketi seçmedin</b>
-
-        /packs komutuyla bir paket seç
+      no_selected_group_pack: "Bu grubun henüz paketi yok."
       no_rights: |
         Bu pakete çıkartma ekleme iznin yok.
       stickers_too_much: |
         Bu paketteki çıkartma sınırı doldu.
 
         /new komutuyla yeni bir paket oluşturabilirsin.
-      have_already: |
-        <b>Bu çıkartma zaten pakette</b>
-
-        İfadeyi değiştirmek istiyorsan bir sonraki mesajda gönder.
+      have_already: "Zaten pakette."
       stickerset_invalid: |
         Bot seçtiğin çıkartma paketine erişemiyor.
 
@@ -734,10 +713,7 @@ scenes:
       Dönüştürülemedi. Başka bir video dene.
     forbidden: |
       Sana görüntülü mesaj gönderemiyorum. Gizlilik ayarlarını kontrol et (sesli mesajlara izin verilmiş olmalı).
-    processing: |
-      ⏳ Dönüştürülüyor: ${position}/${total}
-
-      <i>Boost = öncelik → /donate</i>
+    processing: "⏳ ${position}. sırada"
     file_too_big: |
       Dosya çok büyük (en fazla 20 MB). Daha küçük bir video gönder.
   error:

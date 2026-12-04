@@ -11,6 +11,7 @@ const downloadFileByUrl = require('../utils/download-file-by-url')
 const { resolveOwnerId } = require('../utils/add-sticker')
 const coedit = require('../utils/coedit')
 const sharp = require('sharp')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const { match } = I18n
 
@@ -68,7 +69,7 @@ const replyNoEmojiPack = async (ctx) => {
 
   return ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.no_pack'), {
     reply_markup: Markup.inlineKeyboard([
-      ...packs.map((pack) => [Markup.callbackButton(pack.title, `set_pack:${pack._id}`)]),
+      ...packs.map((pack) => [Markup.callbackButton(stripBotSuffix(pack.title), `set_pack:${pack._id}`)]),
       [Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:custom_emoji')]
     ])
   })
@@ -109,7 +110,7 @@ mosaic.enter(async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.enter', {
     // Unescaped, a pack title with < or & broke entity parsing: the user got
     // nothing while the scene was already active, with no exit keyboard.
-    packTitle: escapeHTML(stickerSet.title)
+    packTitle: escapeHTML(stripBotSuffix(stickerSet.title))
   }), {
     reply_markup: Markup.keyboard([
       [{ text: ctx.i18n.t('cmd.mosaic.btn.exit') }]

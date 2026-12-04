@@ -3,6 +3,7 @@ const { sendBanner, editBanner } = require('../banners')
 const { sendPackMenu, isOwner } = require('./pack-menu')
 const { flushPendingStickers } = require('./sticker')
 const coedit = require('../utils/coedit')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const PAGE_SIZE = 10
 const PACK_TYPES = ['regular', 'custom_emoji', 'inline']
@@ -119,7 +120,7 @@ async function renderList (ctx, view) {
   const selectedId = String(userInfo.stickerSet?._id || '')
   for (const pack of stickerSets) {
     const mark = String(pack._id) === selectedId ? ' ✅' : ''
-    keyboard.push([Markup.callbackButton(pack.title + mark, `set_pack:${pack._id}`)])
+    keyboard.push([Markup.callbackButton(stripBotSuffix(pack.title) + mark, `set_pack:${pack._id}`)])
   }
 
   if (view.packType === 'inline' && !view.hidden) {

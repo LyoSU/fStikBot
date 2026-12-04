@@ -50,7 +50,7 @@
             [
               {
                 "t": "cmd.start.commands.search_catalog",
-                "cb": "search_catalog"
+                "url": "https://t.me/fStikBot/catalog"
               },
               {
                 "t": "cmd.start.commands.info",
@@ -88,20 +88,21 @@
       },
       {
         "bot": {
+          "condition": "вибрано пак (не інлайн)",
           "banner": "welcome",
           "text": [
             {
-              "t": "cmd.start.enter",
+              "t": "cmd.start.hello",
               "vars": {
                 "name": "Ліна"
               }
             },
-            "\n\n",
+            "\n",
             {
-              "t": "cmd.start.current_pack",
+              "t": "cmd.start.hint",
               "vars": {
                 "title": "Котики Ліни",
-                "link": "https://t.me/addstickers/kotyky_by_fStikBot"
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
               }
             }
           ],
@@ -119,7 +120,7 @@
             [
               {
                 "t": "cmd.start.commands.search_catalog",
-                "cb": "search_catalog"
+                "url": "https://t.me/fStikBot/catalog"
               },
               {
                 "t": "cmd.start.commands.info",
@@ -139,6 +140,9 @@
           ],
           "source": "handlers/start.js:40"
         }
+      },
+      {
+        "note": "Так виглядає вітання, коли вибрано звичайний пак. Без вибраного паку або з інлайн-паком текст — cmd.start.enter, як у start-new (handlers/start.js:10)."
       },
       {
         "user": "привіт"

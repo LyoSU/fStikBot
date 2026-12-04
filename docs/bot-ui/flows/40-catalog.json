@@ -25,11 +25,11 @@
     "id": "catalog-from-start",
     "group": "Каталог",
     "title": "Каталог з кнопки на /start",
-    "summary": "Кнопка «🌐 Каталог» під вітанням міняє банер на каталог",
+    "summary": "Стара кнопка «🌐 Каталог» (callback) під давніми вітаннями міняє банер на каталог",
     "source": ["handlers/catalog.js", "banners/index.js"],
     "chat": "private",
     "steps": [
-      { "note": "Під вітальним банером /start (див. start-new / start-returning)" },
+      { "note": "Нове вітання /start має URL-кнопку «🌐 Каталог», яка одразу відкриває t.me/fStikBot/catalog. Цей екран лишився лише для callback-кнопки search_catalog під старими вітальними повідомленнями (handlers/catalog.js)." },
       { "tap": { "t": "cmd.start.commands.search_catalog" } },
       { "bot": {
         "edit": true,
@@ -56,7 +56,7 @@
       { "user": "/publish" },
       { "bot": {
         "text": { "t": "scenes.catalog.publish.publish_new" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:65"
       } },
       { "user": { "sticker": "стікер з паку «Котики Ліни»" } },
@@ -67,7 +67,7 @@
           "\n",
           { "t": "scenes.catalog.publish.enter_description", "vars": { "max": 10 } }
         ],
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:278"
       } },
       { "note": "Далі опис, мови й підтвердження — так само, як у catalog-publish." }
@@ -84,7 +84,7 @@
       { "user": "/publish" },
       { "bot": {
         "text": { "t": "scenes.catalog.publish.publish_new" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:65"
       } },
       { "user": "мій пак з котиками" },
@@ -95,7 +95,7 @@
       } },
       { "bot": {
         "text": { "t": "scenes.catalog.publish.publish_new" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:65"
       } },
       { "note": "Сцена перезапускається: запрошення надіслати стікер приходить ще раз. Кастомне емодзі без пакета — сцена мовчки перезапускається без повідомлення про помилку." },
@@ -137,13 +137,13 @@
       { "user": "/publish" },
       { "bot": {
         "text": { "t": "scenes.catalog.publish.publish_new" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:65"
       } },
       { "user": "https://t.me/addstickers/LinaCats" },
       { "bot": {
         "text": { "t": "scenes.catalog.publish.owner_proof" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:159"
       } },
       { "user": "(пересилає повідомлення від @Stickers з /packstats для LinaCats)" },
@@ -155,13 +155,13 @@
           "\n",
           { "t": "scenes.catalog.publish.enter_description", "vars": { "max": 10 } }
         ],
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:278"
       } },
       { "bot": {
         "condition": "пересилка не підходить (не від @Stickers, стара, інший пак)",
         "text": { "t": "scenes.catalog.publish.owner_proof" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:159"
       } },
       { "note": "Фото, стікер чи інше не-текстове повідомлення в цьому кроці сцена не обробляє (лише on('text'))." }
@@ -183,7 +183,7 @@
           "\n",
           { "t": "scenes.catalog.publish.enter_description", "vars": { "max": 10 } }
         ],
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/pack-catalog.js:278"
       } },
       { "user": "Котики на кожен день 🐱 #котики #cute #meme" },
@@ -245,7 +245,7 @@
         "text": { "t": "scenes.catalog.publish.confirm", "vars": { "link": "t.me/addstickers/kotyky_by_fStikBot", "title": "Котики Ліни", "description": "Котики на кожен день 🐱 #котики #cute #meme", "tags": "#котики #cute #meme", "languages": "🇺🇦 Українська" } },
         "reply_keyboard": [
           [ { "t": "scenes.catalog.publish.button_confirm", "style": "success" } ],
-          [ { "t": "scenes.btn.cancel", "style": "danger" } ]
+          [ { "t": "scenes.btn.cancel" } ]
         ],
         "source": "scenes/pack-catalog.js:442"
       } },
@@ -287,7 +287,7 @@
         ],
         "reply_keyboard": [
           [ { "t": "scenes.catalog.publish.keep_description", "style": "primary" } ],
-          [ { "t": "scenes.btn.cancel", "style": "danger" } ]
+          [ { "t": "scenes.btn.cancel" } ]
         ],
         "source": "scenes/pack-catalog.js:278"
       } },

@@ -20,9 +20,7 @@ cmd:
   start:
     enter: |
       Halo ${name}!
-      Aku bisa buat stiker dan emoji dari foto, video, dan GIF.
-
-      💬 @fStikCommunity
+      Kirim foto, video, atau GIF — aku buatkan stikernya.
     group: |
       Halo ${groupTitle}! Aku bisa buat stiker dan emoji.
 
@@ -56,8 +54,8 @@ cmd:
       new: '➕ Paket baru'
       catalog: '🔍 Katalog'
       catalog_app: '📱 Unduh Android'
-    current_pack: '📦 Stiker masuk ke: <a href="${link}">${title}</a>'
     hint: 'Kirim foto, video, GIF, atau stiker — akan kutambahkan ke <a href="${link}">${title}</a>.'
+    hello: "Halo ${name}!"
   guide:
     web: |
       <b>📖 Cara kerja</b>
@@ -121,6 +119,7 @@ cmd:
       Pilih paket dulu lewat /packs — lalu /emoji 🌟
     done: Emoji berhasil diubah.
     error: Terjadi kesalahan saat mengubah emoji!
+    pack_done: "Emoji untuk stiker baru — ${emoji}"
   paysupport: |
     <b>💳 Pertanyaan pembayaran</b>
 
@@ -271,27 +270,20 @@ callback:
       hidden: Paket disembunyikan
       restored: Paket dipulihkan
     set_pack: |
-      ✅ Dipilih: <a href="${link}">${title}</a>
+      <a href="${link}">${title}</a>
 
       Kirim foto, video, atau stiker untuk menambahkannya.
     set_inline_pack: |
-      ✅ Dipilih: <u>${title}</u>
+      <u>${title}</u>
 
-      Gunakan: <code>@${botUsername} </code>di chat mana pun.
-    boost:
-      info: |
-        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
-      status:
-        on: aktif
-        off: nonaktif
+      Gunakan dengan <code>@${botUsername} </code>di chat mana pun.
     hidden: Paket <a href="${link}">${title}</a> disembunyikan dari daftarmu.
     restored: Paket <a href="${link}">${title}</a> dipulihkan ke daftarmu.
-    studio_hint: 'Studio bersifat opsional: semua ini juga bisa dilakukan di sini, di bot.'
     btn:
       hide: '👁 Sembunyikan paket'
       delete: '🗑 Hapus paket'
       restore: '✅ Pulihkan'
-      use_pack: '📦 Gunakan paket'
+      use_pack: "📦 Buka paket"
       boost: '⚡ Boost'
       frame: '🖼 Bingkai'
       rename: '✏️ Ubah nama'
@@ -304,6 +296,7 @@ callback:
       catalog_share: '🔗️️ Bagi'
       catalog_open: '📂 Buka di katalog'
       mosaic: '🧩 Mosaik'
+      send_to_chat: "↪ Kirim ke chat"
     error:
       restore: |
         Paket tidak bisa dipulihkan.
@@ -330,7 +323,7 @@ callback:
     restored: Stiker disimpan ke paket saat ini.
     btn:
       delete: '🗑 Hapus'
-      copy: '🌟 Salin'
+      copy: "➕ Tambah lagi"
       restore: '✅ Pulihkan'
     error:
       not_found: |
@@ -358,19 +351,11 @@ sticker:
     public_one: "Paket demo menerima satu file per menit: menambahkan yang pertama. Kirim ${count} lainnya nanti."
     rate_limit_wait: |
       ⏳ Telegram meminta menunggu ${seconds} detik. Aku akan menambahkannya sendiri — tidak perlu mengirim lagi.
-    ok: |
-      ✅ Ditambahkan ke <a href="${link}">${title}</a>
-
-      <i>Kamu bisa kirim emoji untuk stiker ini</i>
+    ok: "✅ Ditambahkan ke <a href=\"${link}\">${title}</a>"
     ok_inline: |
       ✅ Ditambahkan ke <u>${title}</u>
-    ok_repainting_notice: |
-      ⚠️ Ini emoji monokrom: di paket biasa warnanya tetap putih dan hampir tidak terlihat di latar terang.
-      Agar warnanya menyesuaikan teks, buat paket terpisah "🎨 Emoji adaptif" lewat /new.
-    converting_process: |
-      ⏳ Mengonversi: ${progress}/${total}
-
-      <i>Boost = prioritas → /donate</i>
+    ok_repainting_notice: "Di paket ini warnanya akan putih."
+    converting_process: "⏳ Antrean: ke-${progress}"
     catalog_offer: |
       Mau bagikan <a href="${link}">${title}</a>?
       Tambahkan ke katalog agar orang lain bisa menemukannya.
@@ -385,20 +370,14 @@ sticker:
         ⚠️ Telegram tidak mengonfirmasi penambahan — stiker mungkin sudah ada di paketmu. Periksa paketnya sebelum mengirim file lagi.
       reply: |
         Kirim /ss sebagai balasan ke foto, video, GIF, atau stiker.
-      no_selected_group_pack: |
-        <b>Kamu belum memilih paket grup</b>
-
-        Pilih paket dengan perintah /packs
+      no_selected_group_pack: "Grup ini belum punya paket."
       no_rights: |
         Kamu tidak punya izin untuk menambahkan stiker ke paket ini.
       stickers_too_much: |
         Paket ini sudah mencapai jumlah stiker maksimum.
 
         Kamu bisa membuat paket baru dengan perintah /new.
-      have_already: |
-        <b>Stiker ini sudah ada di paket</b>
-
-        Untuk mengganti emojinya, kirim emoji di pesan berikutnya.
+      have_already: "Sudah ada di paket."
       stickerset_invalid: |
         Bot tidak dapat mengakses paket stiker yang kamu pilih.
 
@@ -734,10 +713,7 @@ scenes:
       Gagal mengonversi. Coba video lain.
     forbidden: |
       Tidak bisa mengirim pesan video kepadamu. Periksa pengaturan privasi (pesan suara harus diizinkan).
-    processing: |
-      ⏳ Mengonversi: ${position}/${total}
-
-      <i>Boost = prioritas → /donate</i>
+    processing: "⏳ Antrean: ke-${position}"
     file_too_big: |
       Berkas terlalu besar (maks. 20 MB). Kirim video yang lebih kecil.
   error:

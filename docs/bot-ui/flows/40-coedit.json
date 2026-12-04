@@ -80,7 +80,7 @@
           "text": {
             "t": "coedit.share",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot"
+              "title": "Котики Ліни"
             }
           },
           "source": "handlers/coedit.js:83"
@@ -891,12 +891,7 @@
               "vars": {
                 "role": "редактор"
               }
-            },
-            "\n\n<i>",
-            {
-              "t": "callback.pack.studio_hint"
-            },
-            "</i>"
+            }
           ],
           "keyboard": [
             [

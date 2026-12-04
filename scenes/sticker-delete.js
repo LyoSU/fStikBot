@@ -6,7 +6,7 @@ const deleteStickerScene = new Scene('deleteSticker')
 
 deleteStickerScene.enter((ctx) => ctx.replyWithHTML(ctx.i18n.t('scenes.delete.enter'), {
   reply_markup: Markup.keyboard([
-    [{ text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }]
+    [{ text: ctx.i18n.t('scenes.btn.cancel') }]
   ]).resize()
 }))
 

@@ -23,7 +23,7 @@
           "text": {
             "t": "callback.pack.select_group.success",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },

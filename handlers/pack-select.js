@@ -3,6 +3,7 @@ const packLink = require('../utils/pack-link')
 const coedit = require('../utils/coedit')
 const { sendPackMenu, isOwner } = require('./pack-menu')
 const { flushPendingStickers } = require('./sticker')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 // Select a pack by passcode: a co-edit link (/start s_<passcode>) or /public.
 // Opening someone's co-edit link makes you a member with the pack's default role.
@@ -39,11 +40,11 @@ module.exports = async (ctx) => {
       coedit.track(ctx.db, stickerSet, ctx.from, 'join')
       coedit.notify(ctx.db, ctx.telegram, stickerSet.owner, 'coedit.joined_notice', {
         name: escapeHTML(coedit.displayName(ctx.from)),
-        title: escapeHTML(stickerSet.title),
+        title: escapeHTML(stripBotSuffix(stickerSet.title)),
         link: packLink(stickerSet)
       })
       notice = ctx.i18n.t('coedit.joined', {
-        title: escapeHTML(stickerSet.title),
+        title: escapeHTML(stripBotSuffix(stickerSet.title)),
         role: coedit.roleLabel((key) => ctx.i18n.t(key), role)
       })
     }

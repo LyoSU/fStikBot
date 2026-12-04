@@ -37,7 +37,7 @@ const fakeSticker = (id, fileId, extra = {}) => {
 const makeCtx = ({ previousSticker, byId, setStickers, fromDb, callApi, userId = 'owner', pack = { owner: 'owner', editors: [] } }) => {
   const ctx = {
     from: { id: 42 },
-    message: { text: '😀', message_id: 1 },
+    message: { text: '😀', message_id: 1, chat: { id: 7 } },
     session: {
       previousSticker,
       userInfo: { _id: userId, stickerSet: { name: 'set_by_bot', inline: false } }
@@ -59,8 +59,14 @@ const makeCtx = ({ previousSticker, byId, setStickers, fromDb, callApi, userId =
     dated: [],
     tg: {
       async getStickerSet () { return { stickers: setStickers } },
-      callApi
+      // The 👌 that answers a done change is kept apart from the calls a
+      // test counts.
+      callApi: async (method, data) => {
+        if (method === 'setMessageReaction') return ctx.reactions.push(data.reaction[0].emoji)
+        return callApi(method, data)
+      }
     },
+    reactions: [],
     i18n: { t: (k) => k },
     replies: [],
     async replyWithHTML (text) { this.replies.push(text) }
@@ -94,7 +100,8 @@ const tgError = (description) => {
     assert.strictEqual(calls[0].method, 'setStickerEmojiList')
     assert.strictEqual(calls[0].data.sticker, 'file_last', 'must target the live sticker, not the deleted one')
     assert.strictEqual(ctx.session.previousSticker, null)
-    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
+    assert.deepStrictEqual(ctx.replies, [])
+    assert.deepStrictEqual(ctx.reactions, ['👌'])
     assert.strictEqual(lastInSet.emojis, '😀')
   })
 
@@ -109,7 +116,8 @@ const tgError = (description) => {
     })
     await handler(ctx, async () => { throw new Error('next() must not be called') })
     assert.deepStrictEqual(calls, ['file_fresh'])
-    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
+    assert.deepStrictEqual(ctx.replies, [])
+    assert.deepStrictEqual(ctx.reactions, ['👌'])
   })
 
   for (const [label, createdAt] of [['an hour ago', new Date(Date.now() - 60 * 60 * 1000)], ['with no date (legacy row)', undefined]]) {
@@ -167,9 +175,21 @@ const tgError = (description) => {
     })
     await handler(ctx, async () => { throw new Error('next() must not be called') })
     assert.strictEqual(live.emojis, '😀')
-    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
+    assert.deepStrictEqual(ctx.replies, [])
+    assert.deepStrictEqual(ctx.reactions, ['👌'])
     // New emoji are a change to the pack's page.
     assert.strictEqual(ctx.dated.length, 1)
+  })
+
+  await test('a chat that refuses the 👌 gets the text instead', async () => {
+    const live = fakeSticker('live', 'file_live')
+    const ctx = makeCtx({ previousSticker: { id: 'live' }, byId: live, setStickers: [], fromDb: null, callApi: async () => true })
+    ctx.tg.callApi = async (method) => {
+      if (method === 'setMessageReaction') throw tgError('Bad Request: REACTION_INVALID')
+      return true
+    }
+    await handler(ctx, async () => { throw new Error('next() must not be called') })
+    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
   })
 
   const contributorPack = { owner: 'owner', editors: [{ user: 'member', role: 'contributor' }] }
@@ -186,7 +206,8 @@ const tgError = (description) => {
     })
     await handler(ctx, async () => { throw new Error('next() must not be called') })
     assert.deepStrictEqual(calls, ['setStickerEmojiList'])
-    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
+    assert.deepStrictEqual(ctx.replies, [])
+    assert.deepStrictEqual(ctx.reactions, ['👌'])
   })
 
   await test('contributor may not re-emoji a sticker only recognised as a duplicate', async () => {
@@ -211,7 +232,8 @@ const tgError = (description) => {
     ctx.message.text = 'funny cat'
     await handler(ctx, async () => { throw new Error('next() must not be called') })
     assert.strictEqual(sticker.emojis, 'funny cat')
-    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.done'])
+    assert.deepStrictEqual(ctx.replies, [])
+    assert.deepStrictEqual(ctx.reactions, ['👌'])
   })
 
   await test('inline pack: text an hour later is a message, not a caption', async () => {

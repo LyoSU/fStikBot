@@ -22,7 +22,7 @@ module.exports = async (ctx) => {
         { emojiSuffix: emoji }
       )
       ctx.session.userInfo.stickerSet.emojiSuffix = emoji
-      await ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.done'), {
+      await ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.pack_done', { emoji }), {
         reply_to_message_id: ctx.message.message_id,
         allow_sending_without_reply: true
       })

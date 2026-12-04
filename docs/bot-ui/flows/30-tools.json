@@ -593,8 +593,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -870,8 +869,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -923,8 +921,7 @@
           "text": {
             "t": "scenes.videoRound.processing",
             "vars": {
-              "position": 3,
-              "total": 5
+              "position": 3
             }
           },
           "temp": "коли кружок готовий (або помилка)",
@@ -939,8 +936,7 @@
           "text": {
             "t": "scenes.videoRound.processing",
             "vars": {
-              "position": 1,
-              "total": 2
+              "position": 1
             }
           },
           "temp": "коли кружок готовий (або помилка)",
@@ -1403,8 +1399,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -1486,8 +1481,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -1769,8 +1763,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],

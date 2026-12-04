@@ -44,10 +44,10 @@
         }
       },
       {
-        "note": "Якщо останній стікер паку доданий за останні 15 хв (напр., щойно сконвертоване відео, про яке бот написав «Можеш надіслати емодзі для цього стікера»), емодзі застосовується до нього і бот відповідає «Емодзі змінено» — див. emoji-sticker."
+        "note": "Якщо останній стікер паку доданий за останні 15 хв (напр., щойно сконвертоване відео), емодзі застосовується до нього і бот ставить 👌 на повідомлення — див. emoji-sticker."
       },
       {
-        "note": "Висновок: OK — виправлено (handlers/sticker-update.js, RECENT_STICKER_MS). Раніше «👍» мовчки переписувало емодзі стікера, доданого хоч тижні тому. Лишилось: «Емодзі змінено» не показує, якого стікера це стосувалось."
+        "note": "Висновок: OK — виправлено (handlers/sticker-update.js, RECENT_STICKER_MS). Раніше «👍» мовчки переписувало емодзі стікера, доданого хоч тижні тому. Лишилось: реакція 👌 не показує, якого стікера це стосувалось."
       }
     ]
   },
@@ -76,7 +76,7 @@
           "text": {
             "t": "sticker.add.ok",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -176,7 +176,7 @@
           "text": {
             "t": "sticker.add.ok",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -257,7 +257,7 @@
           "keyboard": [
             [
               {
-                "raw": "Котики Ліни :: @fStikBot ✅",
+                "raw": "Котики Ліни ✅",
                 "cb": "set_pack:6650…"
               }
             ],
@@ -302,7 +302,7 @@
           "text": {
             "t": "cmd.start.hint",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -356,7 +356,7 @@
           "text": {
             "t": "cmd.start.hint",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -397,8 +397,7 @@
             [
               {
                 "t": "cmd.start.commands.search_catalog",
-                "cb": "search_catalog",
-                "go": "catalog-from-start"
+                "url": "https://t.me/fStikBot/catalog"
               },
               {
                 "t": "cmd.start.commands.info",
@@ -648,7 +647,7 @@
           "text": {
             "t": "scenes.new_pack.ok",
             "vars": {
-              "title": "Найкращі котики, яких я знімала :: @fStikBot",
+              "title": "Найкращі котики, яких я знімала",
               "link": "t.me/addstickers/Naikrashchi_kotyky_yakykh_ya_znimala_by_fStikBot"
             }
           },
@@ -782,7 +781,7 @@
           "text": {
             "t": "sticker.add.ok",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -876,7 +875,7 @@
           "text": {
             "t": "cmd.start.hint",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -985,7 +984,7 @@
           "text": {
             "t": "sticker.add.ok",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -1009,15 +1008,13 @@
           "keyboard": [
             [
               {
-                "t": "callback.sticker.btn.delete",
-                "cb": "delete_sticker:AgADq…",
-                "style": "danger",
-                "go": "sticker-delete-button"
+                "t": "callback.sticker.btn.copy",
+                "cb": "restore_sticker:AgADq…"
               },
               {
-                "t": "callback.sticker.btn.copy",
-                "cb": "restore_sticker:AgADq…",
-                "style": "primary"
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADq…",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -1038,7 +1035,7 @@
         "note": "Дубль визначається за file_unique_id: те саме фото, вибране з галереї вдруге, — новий файл, і воно додасться вдруге."
       },
       {
-        "note": "Висновок: OK — дубль пояснено, є дії. Дрібниця: кнопка «🌟 Копіювати» на дублі не каже, що саме буде (ще одна копія в цей самий пак?)."
+        "note": "Висновок: OK — дубль пояснено, є дії. Кнопка «➕ Додати ще раз» прямо каже, що буде ще одна копія в цей пак."
       }
     ]
   },
@@ -1080,7 +1077,7 @@
               "vars": {
                 "added": 6,
                 "total": 10,
-                "title": "Котики Ліни :: @fStikBot",
+                "title": "Котики Ліни",
                 "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
               }
             },
@@ -1115,7 +1112,7 @@
             "vars": {
               "added": 3,
               "total": 10,
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -1194,7 +1191,7 @@
           "text": {
             "t": "sticker.add.ok",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -1295,7 +1292,7 @@
       },
       {
         "tap": {
-          "raw": "Старі котики :: @fStikBot"
+          "raw": "Старі котики"
         }
       },
       {
@@ -1321,7 +1318,7 @@
           "text": {
             "t": "scenes.rename.enter_name",
             "vars": {
-              "title": "Старі котики :: @fStikBot",
+              "title": "Старі котики",
               "link": "t.me/addstickers/stari_kotyky_by_fStikBot"
             }
           },
@@ -1467,7 +1464,7 @@
           "text": {
             "t": "cmd.start.hint",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },
@@ -1500,7 +1497,7 @@
           "text": {
             "t": "cmd.start.hint",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_liny_by_fStikBot"
             }
           },

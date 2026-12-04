@@ -23,6 +23,7 @@ const { flushPendingStickers, hasPending, holdForNewPack } = require('../handler
 const log = require('../utils/logger').scope('pack-new')
 const metrics = require('../utils/metrics')
 const { syncBalance } = require('../utils/session-balance')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const { match } = I18n
 
@@ -131,7 +132,8 @@ const startWaitMessage = async (ctx) => {
   }
 }
 
-const cancelButton = (ctx) => ({ text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' })
+// Never red: red is kept for what can't be undone (deleting a pack).
+const cancelButton = (ctx) => ({ text: ctx.i18n.t('scenes.btn.cancel') })
 
 const buyCreditsKeyboard = (ctx) => Markup.inlineKeyboard([
   { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), 'donate:topup'), style: 'success' }
@@ -264,7 +266,7 @@ newPackTitle.enter(async (ctx) => {
     // The source's own title is the most likely choice for a copy.
     suggestions.unshift(await autoPackTitle.freeTitle(ctx, copyPack.title))
     text = ctx.i18n.t('scenes.copy.title', {
-      originalTitle: escapeHTML(copyPack.title),
+      originalTitle: escapeHTML(stripBotSuffix(copyPack.title)),
       originalLink: packLink(copyPack),
       count: copyPack.stickers.length
     })
@@ -451,9 +453,9 @@ const NO_CHARGE = { refund: async () => {} }
 const copyRemaining = async (ctx, { copyPack, userStickerSet, seeded, seedAttempted, hasPlaceholder, charged }) => {
   const remaining = copyPack.stickers.slice(seedAttempted)
   const links = {
-    originalTitle: escapeHTML(copyPack.title),
+    originalTitle: escapeHTML(stripBotSuffix(copyPack.title)),
     originalLink: packLink(copyPack),
-    title: escapeHTML(userStickerSet.title),
+    title: escapeHTML(stripBotSuffix(userStickerSet.title)),
     link: packLink(userStickerSet)
   }
 
@@ -588,10 +590,10 @@ newPackConfirm.enter(async (ctx) => {
 
       await removeReplyKeyboard(ctx)
       await ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.error.inline_exists', {
-        title: escapeHTML(existingInline.title)
+        title: escapeHTML(stripBotSuffix(existingInline.title))
       }), {
         reply_markup: Markup.inlineKeyboard([
-          Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.use_pack'), '')
+          Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
         ])
       })
 
@@ -715,7 +717,7 @@ newPackConfirm.enter(async (ctx) => {
     : hasPending(ctx) ? 'scenes.new_pack.ok_held' : 'scenes.new_pack.ok'
   await sendPackMenu(ctx, userStickerSet, {
     text: ctx.i18n.t(createdKey, {
-      title: escapeHTML(userStickerSet.title),
+      title: escapeHTML(stripBotSuffix(userStickerSet.title)),
       link: packLink(userStickerSet)
     })
   })

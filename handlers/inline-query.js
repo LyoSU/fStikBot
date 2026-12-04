@@ -1,6 +1,7 @@
 const StegCloak = require('stegcloak')
 const Composer = require('telegraf/composer')
 const { tenor, escapeRegex } = require('../utils')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const stegcloak = new StegCloak(false, false)
 // stegcloak's alphabet: U+200B..U+200E (components/message.js).
@@ -120,7 +121,7 @@ composer.on('inline_query', async (ctx, next) => {
   const results = stickerSets.map((set) => ({
     type: 'article',
     id: set._id.toString(),
-    title: set.title,
+    title: stripBotSuffix(set.title),
     description: set.name,
     input_message_content: {
       message_text: `/pack ${set.name}`,

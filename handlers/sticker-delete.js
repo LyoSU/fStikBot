@@ -5,6 +5,7 @@ const { safeEditMessage } = require('../utils/safe-edit')
 const { removePlaceholderIfPending } = require('../utils/placeholder')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const isOwnerOf = (ctx, stickerSet) => String(stickerSet.owner) === String(ctx.session.userInfo.id)
 
@@ -102,7 +103,7 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker) {
 
   return {
     ok: {
-      text: `${ctx.i18n.t('callback.sticker.delete')}\n\n📦 <i>${escapeHTML(stickerSet.title)}</i>`,
+      text: `${ctx.i18n.t('callback.sticker.delete')}\n\n📦 <i>${escapeHTML(stripBotSuffix(stickerSet.title))}</i>`,
       extra: { parse_mode: 'HTML', reply_markup: Markup.inlineKeyboard(buttons) }
     }
   }

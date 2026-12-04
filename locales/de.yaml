@@ -20,9 +20,7 @@ cmd:
   start:
     enter: |
       Hallo ${name}!
-      Ich erstelle Sticker und Emoji aus Fotos, Videos und GIFs.
-
-      💬 @fStikCommunity
+      Sende ein Foto, Video oder GIF — ich mache einen Sticker daraus.
     group: |
       Hallo ${groupTitle}! Ich erstelle Sticker und Emoji.
 
@@ -56,8 +54,8 @@ cmd:
       new: '➕ Neues Paket'
       catalog: '🔍 Katalog'
       catalog_app: '📱 Für Android laden'
-    current_pack: '📦 Sticker landen in: <a href="${link}">${title}</a>'
     hint: 'Sende ein Foto, Video, GIF oder einen Sticker – ich füge ihn zu <a href="${link}">${title}</a> hinzu.'
+    hello: "Hallo ${name}!"
   guide:
     web: |
       <b>📖 So funktioniert’s</b>
@@ -121,6 +119,7 @@ cmd:
       Wähle zuerst ein Paket über /packs — dann /emoji 🌟
     done: Emoji geändert.
     error: Beim Ändern des Emojis ist ein Fehler aufgetreten!
+    pack_done: "Emoji für neue Sticker — ${emoji}"
   paysupport: |
     <b>💳 Fragen zur Zahlung</b>
 
@@ -271,27 +270,20 @@ callback:
       hidden: Paket ausgeblendet
       restored: Paket wiederhergestellt
     set_pack: |
-      ✅ <a href="${link}">${title}</a> ausgewählt
+      <a href="${link}">${title}</a>
 
       Sende ein Foto, Video oder einen Sticker, um ihn hinzuzufügen.
     set_inline_pack: |
-      ✅ <u>${title}</u> ausgewählt
+      <u>${title}</u>
 
-      So nutzt du es: <code>@${botUsername} </code>in jedem Chat.
-    boost:
-      info: |
-        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
-      status:
-        on: aktiv
-        off: inaktiv
+      Nutze es mit <code>@${botUsername} </code>in jedem Chat.
     hidden: Paket <a href="${link}">${title}</a> wurde aus deiner Liste ausgeblendet.
     restored: Paket <a href="${link}">${title}</a> wurde in deiner Liste wiederhergestellt.
-    studio_hint: 'Das Studio ist optional: Das geht alles auch hier im Bot.'
     btn:
       hide: '👁 Paket ausblenden'
       delete: '🗑 Paket löschen'
       restore: '✅ Wiederherstellen'
-      use_pack: '📦 Paket verwenden'
+      use_pack: "📦 Paket öffnen"
       boost: '⚡ Boost'
       frame: '🖼 Form'
       rename: '✏️ Umbenennen'
@@ -304,6 +296,7 @@ callback:
       catalog_share: '🔗️️ Teilen'
       catalog_open: '📂 Im Katalog öffnen'
       mosaic: '🧩 Mosaik'
+      send_to_chat: "↪ In einen Chat senden"
     error:
       restore: |
         Paket kann nicht wiederhergestellt werden.
@@ -330,7 +323,7 @@ callback:
     restored: Sticker im aktuellen Paket gespeichert.
     btn:
       delete: '🗑 Löschen'
-      copy: '🌟 Kopieren'
+      copy: "➕ Nochmal hinzufügen"
       restore: '✅ Wiederherstellen'
     error:
       not_found: |
@@ -358,19 +351,11 @@ sticker:
     public_one: "Das Demo-Paket nimmt eine Datei pro Minute: ich füge die erste hinzu. Schick die anderen ${count} später."
     rate_limit_wait: |
       ⏳ Telegram bittet, ${seconds} Sek. zu warten. Ich füge es selbst hinzu – du musst nichts erneut senden.
-    ok: |
-      ✅ Zu <a href="${link}">${title}</a> hinzugefügt
-
-      <i>Du kannst ein Emoji für diesen Sticker senden</i>
+    ok: "✅ Zu <a href=\"${link}\">${title}</a> hinzugefügt"
     ok_inline: |
       ✅ Zu <u>${title}</u> hinzugefügt
-    ok_repainting_notice: |
-      ⚠️ Das ist ein einfarbiges Emoji: In einem normalen Paket bleibt es weiß und ist auf hellem Hintergrund kaum zu sehen.
-      Damit es sich an die Textfarbe anpasst, erstelle über /new ein eigenes Paket „🎨 Adaptive Emoji“.
-    converting_process: |
-      ⏳ Wird konvertiert: ${progress}/${total}
-
-      <i>Boost = Vorrang → /donate</i>
+    ok_repainting_notice: "In diesem Paket wird es weiß."
+    converting_process: "⏳ In der Warteschlange: Platz ${progress}"
     catalog_offer: |
       Möchtest du <a href="${link}">${title}</a> teilen?
       Füge es zum Katalog hinzu, damit andere es finden können.
@@ -385,20 +370,14 @@ sticker:
         ⚠️ Telegram hat das Hinzufügen nicht bestätigt – der Sticker ist vielleicht schon im Paket. Schau im Paket nach, bevor du die Datei erneut sendest.
       reply: |
         Schick /ss als Antwort auf ein Foto, Video, GIF oder einen Sticker.
-      no_selected_group_pack: |
-        <b>Du hast kein Gruppen-Paket ausgewählt</b>
-
-        Wähle ein Paket mit /packs
+      no_selected_group_pack: "Die Gruppe hat noch kein Paket."
       no_rights: |
         Du darfst keine Sticker zu diesem Paket hinzufügen.
       stickers_too_much: |
         Dieses Paket hat die maximale Anzahl an Stickern erreicht.
 
         Erstelle ein neues Paket mit /new.
-      have_already: |
-        <b>Dieser Sticker ist bereits im Paket</b>
-
-        Um das Emoji zu ändern, sende es als nächste Nachricht.
+      have_already: "Schon im Paket."
       stickerset_invalid: |
         Der Bot hat keinen Zugriff auf das ausgewählte Sticker-Paket.
 
@@ -734,10 +713,7 @@ scenes:
       Konvertierung fehlgeschlagen. Versuche es mit einem anderen Video.
     forbidden: |
       Ich kann dir keine Videonachricht senden. Prüfe deine Datenschutzeinstellungen (Sprachnachrichten müssen erlaubt sein).
-    processing: |
-      ⏳ Wird konvertiert: ${position}/${total}
-
-      <i>Boost = Vorrang → /donate</i>
+    processing: "⏳ In der Warteschlange: Platz ${position}"
     file_too_big: |
       Die Datei ist zu groß (max. 20 MB). Sende ein kleineres Video.
   error:

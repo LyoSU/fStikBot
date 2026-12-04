@@ -19,15 +19,14 @@
           "text": {
             "t": "scenes.rename.enter_name",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -45,7 +44,7 @@
             {
               "t": "scenes.rename.success",
               "vars": {
-                "title": "Котики Ліни 2.0 :: @fStikBot",
+                "title": "Котики Ліни 2.0",
                 "link": "t.me/addstickers/kotyky_by_fStikBot"
               }
             },
@@ -147,7 +146,7 @@
           "text": {
             "t": "scenes.delete_pack.enter",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot",
               "confirm": "Так, видалити"
             }
@@ -179,7 +178,7 @@
               "t": "scenes.delete_pack.success"
             },
             {
-              "raw": "\n\n📦 <i>Котики Ліни :: @fStikBot</i>"
+              "raw": "\n\n📦 <i>Котики Ліни</i>"
             }
           ],
           "source": "scenes/pack-delete.js:121"
@@ -200,8 +199,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -284,8 +282,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -364,7 +361,7 @@
           "text": {
             "t": "scenes.boost.sure",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot",
               "balance": 3
             }
@@ -378,8 +375,7 @@
               },
               {
                 "t": "scenes.boost.btn.no",
-                "cb": "boost:no:65f1c0ffee0000000000a1b2",
-                "style": "danger"
+                "cb": "boost:no:65f1c0ffee0000000000a1b2"
               }
             ]
           ],
@@ -398,34 +394,19 @@
             {
               "t": "scenes.boost.success",
               "vars": {
-                "title": "Котики Ліни :: @fStikBot",
+                "title": "Котики Ліни",
                 "link": "t.me/addstickers/kotyky_by_fStikBot",
-                "titleSuffix": " :: @fStikBot"
+                "titleSuffix": " :: @fStikBot",
+                "titleMax": 30,
+                "titleMaxBoost": 64
               }
             },
             "\n\n",
             {
               "t": "callback.pack.set_pack",
               "vars": {
-                "title": "Котики Ліни :: @fStikBot",
+                "title": "Котики Ліни",
                 "link": "t.me/addstickers/kotyky_by_fStikBot"
-              }
-            },
-            {
-              "t": "callback.pack.boost.info",
-              "vars": {
-                "botUsername": "fStikBot",
-                "boostStatus": [
-                  {
-                    "t": "callback.pack.boost.status.on"
-                  },
-                  "\n",
-                  "\n\n<i>",
-                  {
-                    "t": "callback.pack.studio_hint"
-                  },
-                  "</i>"
-                ]
               }
             }
           ],
@@ -500,25 +481,8 @@
             {
               "t": "callback.pack.set_pack",
               "vars": {
-                "title": "Котики Ліни :: @fStikBot",
+                "title": "Котики Ліни",
                 "link": "t.me/addstickers/kotyky_by_fStikBot"
-              }
-            },
-            {
-              "t": "callback.pack.boost.info",
-              "vars": {
-                "botUsername": "fStikBot",
-                "boostStatus": [
-                  {
-                    "t": "callback.pack.boost.status.off"
-                  },
-                  "\n",
-                  "\n\n<i>",
-                  {
-                    "t": "callback.pack.studio_hint"
-                  },
-                  "</i>"
-                ]
               }
             }
           ],
@@ -584,7 +548,7 @@
           "text": {
             "t": "scenes.boost.sure",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot",
               "balance": 0
             }

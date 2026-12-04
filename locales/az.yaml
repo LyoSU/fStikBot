@@ -20,9 +20,7 @@ cmd:
   start:
     enter: |
       Salam, ${name}!
-      Foto, video və GIF-lərdən stiker və emoji yaradıram.
-
-      💬 @fStikCommunity
+      Foto, video və ya GIF göndər — stiker düzəldim.
     group: |
       Salam, ${groupTitle}! Mən stiker və emoji yaradıram.
 
@@ -56,8 +54,8 @@ cmd:
       new: '➕ Yeni paket'
       catalog: '🔍 Kataloq'
       catalog_app: '📱 Android-ə yüklə'
-    current_pack: '📦 Stikerlər bura əlavə olunur: <a href="${link}">${title}</a>'
     hint: 'Foto, video, GIF və ya stiker göndər — onu <a href="${link}">${title}</a> paketinə əlavə edim.'
+    hello: "Salam, ${name}!"
   guide:
     web: |
       <b>📖 Necə işləyir</b>
@@ -121,6 +119,7 @@ cmd:
       Əvvəlcə /packs ilə paket seç — sonra /emoji 🌟
     done: Emoji dəyişdirildi.
     error: Emojini dəyişərkən xəta baş verdi!
+    pack_done: "Yeni stikerlər üçün emoji — ${emoji}"
   paysupport: |
     <b>💳 Ödənişlə bağlı suallar</b>
 
@@ -271,27 +270,20 @@ callback:
       hidden: Paket gizlədildi
       restored: Paket bərpa edildi
     set_pack: |
-      ✅ <a href="${link}">${title}</a> seçildi
+      <a href="${link}">${title}</a>
 
       Əlavə etmək üçün foto, video və ya stiker göndər.
     set_inline_pack: |
-      ✅ <u>${title}</u> seçildi
+      <u>${title}</u>
 
       İstənilən söhbətdə yaz: <code>@${botUsername} </code>
-    boost:
-      info: |
-        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">Boost</a></b>: ${boostStatus}
-      status:
-        on: aktiv
-        off: qeyri-aktiv
     hidden: <a href="${link}">${title}</a> paketi siyahından gizlədildi.
     restored: <a href="${link}">${title}</a> paketi siyahında bərpa edildi.
-    studio_hint: 'Studiya istəyə bağlıdır: bunların hamısını burada, botda da etmək olar.'
     btn:
       hide: '👁 Paketi gizlət'
       delete: '🗑 Paketi sil'
       restore: '✅ Bərpa et'
-      use_pack: '📦 Paketi əlavə et'
+      use_pack: "📦 Paketi aç"
       boost: '⚡ Boost'
       frame: '🖼 Çərçivə'
       rename: '✏️ Adını dəyiş'
@@ -304,6 +296,7 @@ callback:
       catalog_share: '🔗️️ Paylaş'
       catalog_open: '📂 Kataloqda aç'
       mosaic: '🧩 Mozaika'
+      send_to_chat: "↪ Söhbətə göndər"
     error:
       restore: |
         Paketi bərpa etmək mümkün deyil.
@@ -330,7 +323,7 @@ callback:
     restored: Stiker cari paketdə saxlanıldı.
     btn:
       delete: '🗑 Sil'
-      copy: '🌟 Kopyala'
+      copy: "➕ Yenə əlavə et"
       restore: '✅ Bərpa et'
     error:
       not_found: |
@@ -358,19 +351,11 @@ sticker:
     public_one: "Demo paket dəqiqədə bir fayl qəbul edir: birincini əlavə edirəm. Qalan ${count} faylı sonra göndər."
     rate_limit_wait: |
       ⏳ Telegram ${seconds} san. gözləməyi xahiş edir. Özüm əlavə edəcəyəm — yenidən göndərməyə ehtiyac yoxdur.
-    ok: |
-      ✅ <a href="${link}">${title}</a> paketinə əlavə edildi
-
-      <i>Bu stiker üçün emoji göndərə bilərsən</i>
+    ok: "✅ <a href=\"${link}\">${title}</a> paketinə əlavə edildi"
     ok_inline: |
       ✅ <u>${title}</u> paketinə əlavə edildi
-    ok_repainting_notice: |
-      ⚠️ Bu monoxrom emojidir: adi paketdə ağ rəngdə qalır və açıq fonda demək olar ki, görünmür.
-      Mətnin rənginə uyğunlaşması üçün /new vasitəsilə ayrıca «🎨 Adaptiv emoji» paketi yarat.
-    converting_process: |
-      ⏳ Çevrilir: ${progress}/${total}
-
-      <i>Boost = prioritet → /donate</i>
+    ok_repainting_notice: "Bu paketdə ağ görünəcək."
+    converting_process: "⏳ Növbədə: №${progress}"
     catalog_offer: |
       <a href="${link}">${title}</a> paketini paylaşmaq istəyirsən?
       Kataloqa əlavə et — başqaları onu tapa bilsin.
@@ -385,20 +370,14 @@ sticker:
         ⚠️ Telegram əlavə olunmanı təsdiqləmədi — stiker artıq paketdə ola bilər. Faylı yenidən göndərməzdən əvvəl paketi yoxla.
       reply: |
         /ss əmrini foto, video, GIF və ya stikerə cavab olaraq göndər.
-      no_selected_group_pack: |
-        <b>Qrup paketi seçməmisən</b>
-
-        /packs əmri ilə paket seç
+      no_selected_group_pack: "Qrupun hələ paketi yoxdur."
       no_rights: |
         Bu paketə stiker əlavə etməyə icazən yoxdur.
       stickers_too_much: |
         Bu paketdə stiker sayı maksimuma çatıb.
 
         /new əmri ilə yeni paket yarada bilərsən.
-      have_already: |
-        <b>Bu stiker artıq paketdədir</b>
-
-        Emojini dəyişmək istəyirsənsə, növbəti mesajda göndər.
+      have_already: "Artıq paketdədir."
       stickerset_invalid: |
         Bot seçilmiş stiker paketinə daxil ola bilmir.
 
@@ -734,10 +713,7 @@ scenes:
       Çevirmək alınmadı. Başqa video yoxla.
     forbidden: |
       Sənə video mesaj göndərə bilmirəm. Məxfilik parametrlərini yoxla (səsli mesajlara icazə verilməlidir).
-    processing: |
-      ⏳ Çevrilir: ${position}/${total}
-
-      <i>Boost = prioritet → /donate</i>
+    processing: "⏳ Növbədə: №${position}"
     file_too_big: |
       Fayl çox böyükdür (maks. 20 MB). Daha kiçik video göndər.
   error:

@@ -27,6 +27,7 @@ const rateLimit = require('telegraf-ratelimit')
 const packLink = require('../utils/pack-link')
 const escapeHTML = require('../utils/html-escape')
 const metrics = require('../utils/metrics')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const PAYLOAD_RE = /^([ab])_([A-Za-z0-9_]{1,64})-(0|[1-9]\d{0,2})(?:-([A-Za-z0-9_-]{5}))?$/
 const CHECK_LENGTH = 5
@@ -96,7 +97,7 @@ const show = async (ctx, link) => {
   if (!sticker) {
     metrics.track('sticker_link_no_sticker')
     return ctx.replyWithHTML(ctx.i18n.t('sticker.link.sticker_not_found', {
-      title: escapeHTML(set.title),
+      title: escapeHTML(stripBotSuffix(set.title)),
       link: packLink(set)
     }), {
       disable_web_page_preview: true

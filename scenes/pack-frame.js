@@ -44,7 +44,7 @@ packFrame.enter(async (ctx) => {
         ctx.i18n.t('scenes.frame.types.circle')
       ],
       [
-        { text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }
+        { text: ctx.i18n.t('scenes.btn.cancel') }
       ]
     ]).resize()
   })

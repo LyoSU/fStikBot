@@ -11,6 +11,7 @@ const { escapeHTML, escapeRegex, telegramApi, deriveStickerFlags } = require('..
 const telegram = require('../utils/telegram')
 const decodeStickerSetId = require('../utils/decode-sticker-set-id')
 const { normalizeTags, SUGGESTED_TAGS } = require('../utils/tag-normalize')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const { match } = I18n
 const i18n = new I18n({
@@ -65,7 +66,7 @@ catalogPublishNew.enter(async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.publish_new'), {
     reply_markup: Markup.keyboard([
       [
-        { text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }
+        { text: ctx.i18n.t('scenes.btn.cancel') }
       ]
     ]).resize()
   })
@@ -159,7 +160,7 @@ catalogPublishOwnerProof.enter(async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.owner_proof'), {
     reply_markup: Markup.keyboard([
       [
-        { text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }
+        { text: ctx.i18n.t('scenes.btn.cancel') }
       ]
     ]).resize()
   })
@@ -267,7 +268,7 @@ catalogEnterDescription.enter(async (ctx) => {
   if (publish.showRules) {
     parts.push(ctx.i18n.t('scenes.catalog.publish.enter', {
       link: packLink(publish.stickerSet),
-      title: escapeHTML(publish.stickerSet.title)
+      title: escapeHTML(stripBotSuffix(publish.stickerSet.title))
     }))
   }
   parts.push(ctx.i18n.t('scenes.catalog.publish.enter_description', { max: SUGGESTED_TAGS }))
@@ -279,7 +280,7 @@ catalogEnterDescription.enter(async (ctx) => {
     disable_web_page_preview: true,
     reply_markup: Markup.keyboard([
       ...(publish.description ? [[{ text: ctx.i18n.t('scenes.catalog.publish.keep_description'), style: 'primary' }]] : []),
-      [{ text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }]
+      [{ text: ctx.i18n.t('scenes.btn.cancel') }]
     ]).resize()
   })
 })
@@ -433,7 +434,7 @@ catalogPublishConfirm.enter(async (ctx) => {
 
   const resultText = ctx.i18n.t('scenes.catalog.publish.confirm', {
     link: packLink(publish.stickerSet),
-    title: escapeHTML(publish.stickerSet.title),
+    title: escapeHTML(stripBotSuffix(publish.stickerSet.title)),
     description: escapeHTML(publish.description),
     tags: tags.join(' '),
     languages: languages.join(', ')
@@ -445,7 +446,7 @@ catalogPublishConfirm.enter(async (ctx) => {
         { text: ctx.i18n.t('scenes.catalog.publish.button_confirm'), style: 'success' }
       ],
       [
-        { text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }
+        { text: ctx.i18n.t('scenes.btn.cancel') }
       ]
     ]).resize()
   })

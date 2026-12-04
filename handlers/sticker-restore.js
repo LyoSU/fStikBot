@@ -181,7 +181,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
   // extra tap one more duplicate. (Third arg of callbackButton is `hide`.)
   await safeEditMessage(ctx, ctx.i18n.t('callback.sticker.restored'), {
     reply_markup: Markup.inlineKeyboard([
-      { ...Markup.callbackButton(ctx.i18n.t('callback.sticker.btn.delete'), `delete_sticker:${newFileUniqueId}`), style: 'danger' }
+      Markup.callbackButton(ctx.i18n.t('callback.sticker.btn.delete'), `delete_sticker:${newFileUniqueId}`)
     ])
   })
 }

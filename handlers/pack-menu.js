@@ -7,6 +7,7 @@ const Markup = require('telegraf/markup')
 const escapeHTML = require('../utils/html-escape')
 const packLink = require('../utils/pack-link')
 const coedit = require('../utils/coedit')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const stegcloak = new StegCloak(false, false)
 
@@ -73,7 +74,7 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride } = 
   const access = owner ? { role: 'owner' } : await coedit.getAccess(ctx, stickerSet)
   const member = ['editor', 'contributor'].includes(access?.role)
   const hidden = stickerSet.hide === true
-  const title = escapeHTML(stickerSet.title)
+  const title = escapeHTML(stripBotSuffix(stickerSet.title))
 
   let text
   const keyboard = []
@@ -84,12 +85,6 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride } = 
     text = t('callback.pack.set_inline_pack', { title, botUsername: ctx.options.username })
   } else {
     text = t('callback.pack.set_pack', { title, link: packLink(stickerSet) })
-    if (owner) {
-      text += t('callback.pack.boost.info', {
-        botUsername: ctx.options.username,
-        boostStatus: t(stickerSet.boost ? 'callback.pack.boost.status.on' : 'callback.pack.boost.status.off')
-      })
-    }
   }
 
   if (member && !hidden) text += '\n' + t('coedit.your_role', { role: coedit.roleLabel(t, access.role) })
@@ -97,21 +92,19 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride } = 
   if (notice) text = `${notice}\n\n${text}`
 
   keyboard.push([stickerSet.inline
-    ? Markup.switchToChatButton(t('callback.pack.btn.use_pack'), '')
+    ? Markup.switchToChatButton(t('callback.pack.btn.send_to_chat'), '')
     : Markup.urlButton(t('callback.pack.btn.use_pack'), `https://${packLink(stickerSet)}`)
   ])
 
   const studio = studioButton(ctx, stickerSet, access, hidden)
-  if (studio) {
-    keyboard.push([studio])
-    if (!textOverride) text += `\n\n<i>${t('callback.pack.studio_hint')}</i>`
-  }
+  if (studio) keyboard.push([studio])
 
   if (owner && hidden) {
-    keyboard.push([
-      { ...Markup.callbackButton(t('callback.pack.btn.restore'), `hide_pack:${stickerSet.id}`), style: 'success' },
-      { ...Markup.callbackButton(t('callback.pack.btn.delete'), `delete_pack:${stickerSet.id}`), style: 'danger' }
-    ])
+    // Not side by side: a slip off "Restore" must not land on "Delete".
+    keyboard.push(
+      [{ ...Markup.callbackButton(t('callback.pack.btn.restore'), `hide_pack:${stickerSet.id}`), style: 'success' }],
+      [Markup.callbackButton(t('callback.pack.btn.delete'), `delete_pack:${stickerSet.id}`)]
+    )
   } else if (owner && stickerSet.inline) {
     keyboard.push([Markup.callbackButton(t('callback.pack.btn.hide'), `hide_pack:${stickerSet.id}`)])
   } else if (owner) {

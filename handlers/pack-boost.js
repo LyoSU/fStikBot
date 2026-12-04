@@ -5,6 +5,7 @@ const escapeHTML = require('../utils/html-escape')
 const packLink = require('../utils/pack-link')
 const { syncBalance } = require('../utils/session-balance')
 const { editPackMenu, isOwner } = require('./pack-menu')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const composer = new Composer()
 
@@ -70,7 +71,7 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
   await ctx.answerCbQuery()
   return editPackMenu(ctx, stickerSet, {
     notice: ctx.i18n.t('scenes.boost.success', {
-      title: escapeHTML(stickerSet.title),
+      title: escapeHTML(stripBotSuffix(stickerSet.title)),
       link: packLink(stickerSet),
       titleSuffix: escapeHTML(` :: @${ctx.options.username}`),
       titleMax: ctx.config.charTitleMax,
@@ -99,7 +100,7 @@ composer.action(/^boost:(.+)$/, async (ctx) => {
   const buttons = balance >= 1
     ? [
         { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.yes'), `boost:yes:${stickerSet._id}`), style: 'success' },
-        { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.no'), `boost:no:${stickerSet._id}`), style: 'danger' }
+        Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.no'), `boost:no:${stickerSet._id}`)
       ]
     : [
         { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), 'donate:topup'), style: 'success' },
@@ -107,7 +108,7 @@ composer.action(/^boost:(.+)$/, async (ctx) => {
       ]
 
   const text = ctx.i18n.t('scenes.boost.sure', {
-    title: escapeHTML(stickerSet.title),
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: packLink(stickerSet),
     balance
   })

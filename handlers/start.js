@@ -3,14 +3,16 @@ const { escapeHTML, userName } = require('../utils')
 const packLink = require('../utils/pack-link')
 const { sendBanner } = require('../banners')
 const metrics = require('../utils/metrics')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
-// "Stickers go to: <pack>" — the one thing a returning user needs to know
-// before sending a photo.
-const currentPackLine = (ctx) => {
+// The first line says what to do next. With a pack selected that is "send a
+// photo — it goes to <pack>"; without one, "send a photo — I'll make a sticker".
+const welcomeText = (ctx) => {
+  const name = userName(ctx.from)
   const pack = ctx.session.userInfo?.stickerSet
-  if (!pack?.name || pack.inline) return ''
-  return '\n\n' + ctx.i18n.t('cmd.start.current_pack', {
-    title: escapeHTML(pack.title),
+  if (!pack?.name || pack.inline) return ctx.i18n.t('cmd.start.enter', { name })
+  return ctx.i18n.t('cmd.start.hello', { name }) + '\n' + ctx.i18n.t('cmd.start.hint', {
+    title: escapeHTML(stripBotSuffix(pack.title)),
     link: packLink(pack)
   })
 }
@@ -46,7 +48,8 @@ module.exports = async (ctx) => {
         ]
       : [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.new'), 'new_pack:null')],
     [
-      Markup.callbackButton(ctx.i18n.t('cmd.start.commands.search_catalog'), 'search_catalog'),
+      // Straight to the catalog: the in-between banner only repeated its name.
+      Markup.urlButton(ctx.i18n.t('cmd.start.commands.search_catalog'), ctx.config.catalogUrl),
       Markup.callbackButton(ctx.i18n.t('cmd.start.commands.info'), 'pack_about')
     ],
     [
@@ -55,7 +58,7 @@ module.exports = async (ctx) => {
     ]
   ]
 
-  const messageText = ctx.i18n.t('cmd.start.enter', { name: userName(ctx.from) }) + currentPackLine(ctx)
+  const messageText = welcomeText(ctx)
 
   await sendBanner(ctx, 'welcome', messageText, {
     reply_markup: Markup.inlineKeyboard(keyboard)
@@ -77,7 +80,7 @@ module.exports.hint = async (ctx) => {
   if (!pack?.name) return module.exports(ctx)
 
   return ctx.replyWithHTML(ctx.i18n.t('cmd.start.hint', {
-    title: escapeHTML(pack.title),
+    title: escapeHTML(stripBotSuffix(pack.title)),
     link: pack.inline ? `t.me/${ctx.options.username}` : packLink(pack)
   }), {
     reply_to_message_id: ctx.message?.message_id,

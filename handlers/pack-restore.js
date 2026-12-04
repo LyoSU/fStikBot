@@ -2,6 +2,7 @@ const { escapeHTML } = require('../utils')
 const packLink = require('../utils/pack-link')
 const { sendPackMenu } = require('./pack-menu')
 const { flushPendingStickers } = require('./sticker')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 module.exports = async (ctx, next) => {
   let messageText = ctx.i18n.t('callback.pack.error.restore')
@@ -125,7 +126,7 @@ module.exports = async (ctx, next) => {
       )
 
       messageText = ctx.i18n.t('callback.pack.restored', {
-        title: escapeHTML(findStickerSet.title),
+        title: escapeHTML(stripBotSuffix(findStickerSet.title)),
         link: packLink(findStickerSet)
       })
     }

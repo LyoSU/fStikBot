@@ -4,6 +4,7 @@ const Markup = require('telegraf/markup')
 const escapeHTML = require('../utils/html-escape')
 const packLink = require('../utils/pack-link')
 const coedit = require('../utils/coedit')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const MEMBERS_SHOWN = 20
 const ACTIVITY_PAGE = 15
@@ -72,7 +73,7 @@ const renderMenu = async (ctx, pack, notice) => {
   const text = [
     notice,
     t('coedit.info', {
-      title: escapeHTML(pack.title),
+      title: escapeHTML(stripBotSuffix(pack.title)),
       link: packLink(pack),
       colink: coeditLink(ctx, pack),
       defaultRole: coedit.roleLabel(t, defaultRole),
@@ -80,7 +81,7 @@ const renderMenu = async (ctx, pack, notice) => {
     })
   ].filter(Boolean).join('\n\n')
 
-  const shareText = encodeURIComponent(t('coedit.share', { title: pack.title }))
+  const shareText = encodeURIComponent(t('coedit.share', { title: stripBotSuffix(pack.title) }))
   const keyboard = [
     [Markup.urlButton(t('coedit.btn.send'), `https://t.me/share/url?url=${coeditLink(ctx, pack)}&text=${shareText}`)],
     ...members.slice(0, MEMBERS_SHOWN).map((member) => [
@@ -169,7 +170,7 @@ composer.action(/^ce:r:(\w+):(\w+):(e|c)$/, async (ctx) => {
   member.role = role
   coedit.track(ctx.db, pack, ownerActor(ctx), 'role', { target: { telegramId: member.telegramId, name: member.name }, role })
   coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.role_notice', (t) => ({
-    title: escapeHTML(pack.title),
+    title: escapeHTML(stripBotSuffix(pack.title)),
     role: coedit.roleLabel(t, role)
   }))
   return renderMember(ctx, pack, member)
@@ -183,7 +184,7 @@ composer.action(/^ce:rm:(\w+):(\w+)$/, async (ctx) => {
   if (member) {
     await coedit.removeMember(ctx.db, pack, member.user)
     coedit.track(ctx.db, pack, ownerActor(ctx), 'removed', { force: true, target: { telegramId: member.telegramId, name: member.name } })
-    coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.removed_notice', { title: escapeHTML(pack.title) })
+    coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.removed_notice', { title: escapeHTML(stripBotSuffix(pack.title)) })
   }
   return renderMenu(ctx, await ctx.db.StickerSet.findById(pack._id))
 })
@@ -204,7 +205,7 @@ composer.action(/^ce:clear:(\w+)(:y)?$/, async (ctx) => {
   await ctx.answerCbQuery()
 
   if (!ctx.match[2]) {
-    return show(ctx, ctx.i18n.t('coedit.clear_confirm', { count: (pack.editors || []).length, title: escapeHTML(pack.title) }), [
+    return show(ctx, ctx.i18n.t('coedit.clear_confirm', { count: (pack.editors || []).length, title: escapeHTML(stripBotSuffix(pack.title)) }), [
       [{ ...Markup.callbackButton(ctx.i18n.t('coedit.btn.clear_confirm'), `ce:clear:${pack._id}:y`), style: 'danger' }],
       [Markup.callbackButton(ctx.i18n.t('coedit.btn.back'), `coedit:${pack._id}`)]
     ])
@@ -218,7 +219,7 @@ composer.action(/^ce:clear:(\w+)(:y)?$/, async (ctx) => {
   await ctx.db.User.updateMany({ stickerSet: pack._id, _id: { $ne: pack.owner } }, { $set: { stickerSet: null } })
   coedit.track(ctx.db, pack, ownerActor(ctx), 'clear', { force: true, count: members.length })
   for (const member of members) {
-    coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.removed_notice', { title: escapeHTML(pack.title) })
+    coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.removed_notice', { title: escapeHTML(stripBotSuffix(pack.title)) })
   }
   return renderMenu(ctx, pack, ctx.i18n.t('coedit.cleared'))
 })
@@ -255,7 +256,7 @@ composer.action(/^ce:log:(\w+):(\d+)$/, async (ctx) => {
   if (hasMore) nav.push(Markup.callbackButton('›', `ce:log:${pack._id}:${page + 1}`))
 
   return show(ctx, t('coedit.activity', {
-    title: escapeHTML(pack.title),
+    title: escapeHTML(stripBotSuffix(pack.title)),
     link: packLink(pack),
     entries: lines.join('\n') || t('coedit.activity_empty')
   }), [
@@ -277,12 +278,12 @@ composer.action(/^ce:leave:(\w+)$/, async (ctx) => {
   coedit.track(ctx.db, pack, ctx.from, 'leave', { force: true })
   coedit.notify(ctx.db, ctx.telegram, pack.owner, 'coedit.left_notice', {
     name: escapeHTML(coedit.displayName(ctx.from)),
-    title: escapeHTML(pack.title)
+    title: escapeHTML(stripBotSuffix(pack.title))
   })
 
   await ctx.answerCbQuery()
-  return ctx.editMessageText(ctx.i18n.t('coedit.left', { title: escapeHTML(pack.title) }), { parse_mode: 'HTML' })
-    .catch(() => ctx.replyWithHTML(ctx.i18n.t('coedit.left', { title: escapeHTML(pack.title) })))
+  return ctx.editMessageText(ctx.i18n.t('coedit.left', { title: escapeHTML(stripBotSuffix(pack.title)) }), { parse_mode: 'HTML' })
+    .catch(() => ctx.replyWithHTML(ctx.i18n.t('coedit.left', { title: escapeHTML(stripBotSuffix(pack.title)) })))
 })
 
 module.exports = composer

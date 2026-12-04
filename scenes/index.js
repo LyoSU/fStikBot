@@ -157,7 +157,7 @@ stage.guard = async (ctx, next) => {
     reply_to_message_id: ctx.message.message_id,
     allow_sending_without_reply: true,
     reply_markup: Markup.keyboard([
-      [{ text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }]
+      [{ text: ctx.i18n.t('scenes.btn.cancel') }]
     ]).resize()
   })
 }

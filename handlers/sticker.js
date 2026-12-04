@@ -110,15 +110,9 @@ const syncPackTitle = async (ctx, stickerSet) => {
       return false
     })
 
-    if (renamed) {
-      stickerSetInfo.title = newTitle
-      await ctx.replyWithHTML(ctx.i18n.t('scenes.rename.success', {
-        title: escapeHTML(newTitle),
-        link: packLink(stickerSet)
-      }) + '\n' + ctx.i18n.t('scenes.rename.boost_notice', {
-        titleSuffix: escapeHTML(titleSuffix)
-      }), { disable_web_page_preview: true })
-    }
+    // Quietly: the person sees titles without the suffix anyway, and a
+    // "renamed… boost removes it" line before "Added" was an ad, not news.
+    if (renamed) stickerSetInfo.title = newTitle
   }
 
   if (stickerSet.title !== stickerSetInfo.title) {
@@ -213,7 +207,7 @@ const maybeOfferCatalog = async (ctx, stickerSet, added) => {
   if (!CATALOG_OFFER_AT.some((mark) => count >= mark && count - added < mark)) return
 
   await ctx.replyWithHTML(ctx.i18n.t('sticker.add.catalog_offer', {
-    title: escapeHTML(stickerSet.title),
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: packLink(stickerSet)
   }), {
     reply_markup: Markup.inlineKeyboard([
@@ -334,7 +328,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
   const lines = [ctx.i18n.t('sticker.add.album_done', {
     added: counts.added,
     total,
-    title: escapeHTML(stickerSet.title),
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: packLink(stickerSet)
   })]
   if (counts.converting) lines.push(ctx.i18n.t('sticker.add.album_converting', { count: counts.converting }))
@@ -342,7 +336,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo) => {
   if (counts.failed) lines.push(ctx.i18n.t('sticker.add.album_failed', { count: counts.failed }) + '\n' + (failReason || '').trim())
 
   const button = stickerSet.inline
-    ? Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.use_pack'), '')
+    ? Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
     : Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(stickerSet)}`)
 
   await reply(ctx, lines.join('\n\n'), items[0].replyTo, {
@@ -432,7 +426,7 @@ const noteForeignSticker = async (ctx, file, stickerSet) => {
   metrics.track('copy_offer')
   ctx.session.copyOfferName = name
   await ctx.replyWithHTML(ctx.i18n.t('sticker.add.copy_offer.text', {
-    title: escapeHTML(source.title),
+    title: escapeHTML(stripBotSuffix(source.title)),
     count: source.stickers.length
   }), {
     reply_markup: Markup.inlineKeyboard([

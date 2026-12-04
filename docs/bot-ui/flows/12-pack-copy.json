@@ -60,8 +60,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -124,7 +123,7 @@
           "text": {
             "t": "scenes.copy.created",
             "vars": {
-              "title": "Коти в космосі :: @fStikBot",
+              "title": "Коти в космосі",
               "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot"
             }
           },
@@ -177,7 +176,7 @@
         }
       },
       {
-        "note": "Копія одразу отримує буст (boost: true), тому в меню немає «⚡ Буст». Суфікс « :: @fStikBot» у назві все одно є."
+        "note": "Копія одразу отримує буст (boost: true), тому в меню немає «⚡ Буст». Суфікс « :: @fStikBot» у назві в Telegram лишається, але бот показує назву без нього."
       },
       {
         "bot": {
@@ -218,7 +217,7 @@
             "vars": {
               "originalTitle": "Коти в космосі",
               "originalLink": "t.me/addstickers/kosmokoty",
-              "title": "Коти в космосі :: @fStikBot",
+              "title": "Коти в космосі",
               "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot"
             }
           },
@@ -233,7 +232,7 @@
             "vars": {
               "originalTitle": "Коти в космосі",
               "originalLink": "t.me/addstickers/kosmokoty",
-              "title": "Коти в космосі :: @fStikBot",
+              "title": "Коти в космосі",
               "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot",
               "success": 117,
               "failed": 3
@@ -250,7 +249,7 @@
             "vars": {
               "originalTitle": "Коти в космосі",
               "originalLink": "t.me/addstickers/kosmokoty",
-              "title": "Коти в космосі :: @fStikBot",
+              "title": "Коти в космосі",
               "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot",
               "success": 112,
               "pending": 8
@@ -267,7 +266,7 @@
             "vars": {
               "originalTitle": "Коти в космосі",
               "originalLink": "t.me/addstickers/kosmokoty",
-              "title": "Коти в космосі :: @fStikBot",
+              "title": "Коти в космосі",
               "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot",
               "success": 110,
               "failed": 2,
@@ -318,8 +317,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -347,8 +345,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -391,8 +388,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -444,7 +440,7 @@
           "text": {
             "t": "scenes.copy.created",
             "vars": {
-              "title": "Коти в космосі :: @fStikBot",
+              "title": "Коти в космосі",
               "link": "t.me/addemoji/koty_v_kosmosi_by_fStikBot"
             }
           },
@@ -520,7 +516,7 @@
             "vars": {
               "originalTitle": "Коти в космосі",
               "originalLink": "t.me/addstickers/kosmokoty",
-              "title": "Коти в космосі :: @fStikBot",
+              "title": "Коти в космосі",
               "link": "t.me/addemoji/koty_v_kosmosi_by_fStikBot"
             }
           },
@@ -535,7 +531,7 @@
             "vars": {
               "originalTitle": "Коти в космосі",
               "originalLink": "t.me/addstickers/kosmokoty",
-              "title": "Коти в космосі :: @fStikBot",
+              "title": "Коти в космосі",
               "link": "t.me/addstickers/koty_v_kosmosi_by_fStikBot"
             }
           },

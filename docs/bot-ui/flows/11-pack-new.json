@@ -35,8 +35,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -64,8 +63,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -120,7 +118,7 @@
           "text": {
             "t": "scenes.new_pack.ok",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
@@ -208,8 +206,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -251,8 +248,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -283,8 +279,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -336,7 +331,7 @@
           "text": {
             "t": "scenes.new_pack.ok",
             "vars": {
-              "title": "Емодзі Ліни :: @fStikBot",
+              "title": "Емодзі Ліни",
               "link": "t.me/addemoji/emodzi_liny_by_fStikBot"
             }
           },
@@ -428,8 +423,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -462,8 +456,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -515,7 +508,7 @@
           "text": {
             "t": "scenes.new_pack.ok",
             "vars": {
-              "title": "Котики Ліни :: @fStikBot",
+              "title": "Котики Ліни",
               "link": "t.me/addstickers/kotyky_by_fStikBot"
             }
           },
@@ -599,8 +592,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -629,8 +621,7 @@
           "reply_keyboard": [
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -753,8 +744,7 @@
             ],
             [
               {
-                "t": "scenes.btn.cancel",
-                "style": "danger"
+                "t": "scenes.btn.cancel"
               }
             ]
           ],
@@ -786,7 +776,7 @@
           "keyboard": [
             [
               {
-                "t": "callback.pack.btn.use_pack",
+                "t": "callback.pack.btn.send_to_chat",
                 "switch_inline": ""
               }
             ]

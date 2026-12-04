@@ -2,6 +2,7 @@ const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
 const escapeHTML = require('../utils/html-escape')
 const sendStickerAsDocument = require('../utils/send-sticker-as-document')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const originalSticker = new Scene('originalSticker')
 
@@ -9,7 +10,7 @@ originalSticker.enter(async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('scenes.original.enter'), {
     reply_markup: Markup.keyboard([
       [
-        { text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }
+        { text: ctx.i18n.t('scenes.btn.cancel') }
       ]
     ]).resize()
   })
@@ -72,7 +73,7 @@ originalSticker.on(['sticker', 'text'], async (ctx, next) => {
         await ctx.replyWithHTML(
           ctx.i18n.t('scenes.original.source_found', {
             link: `${linkPrefix}${sourcePack.name}`,
-            title: escapeHTML(sourcePack.title)
+            title: escapeHTML(stripBotSuffix(sourcePack.title))
           }),
           replyExtra
         )

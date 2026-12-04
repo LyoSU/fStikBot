@@ -22,6 +22,14 @@ const emojiRefusal = async (ctx, sticker) => {
   return null
 }
 
+// "Done" for an emoji change: a 👌 on the person's own emoji message, the way
+// people acknowledge each other. Text only if the chat won't take a reaction.
+const ackEmoji = (ctx) => ctx.tg.callApi('setMessageReaction', {
+  chat_id: ctx.message.chat.id,
+  message_id: ctx.message.message_id,
+  reaction: [{ type: 'emoji', emoji: '👌' }]
+}).catch(() => ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.done'), replyTo(ctx)))
+
 const replyTo = (ctx) => ({
   reply_to_message_id: ctx.message.message_id,
   allow_sending_without_reply: true
@@ -50,10 +58,7 @@ module.exports = async (ctx, next) => {
 
       ctx.session.previousSticker = null
 
-      return ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.done'), {
-        reply_to_message_id: ctx.message.message_id,
-        allow_sending_without_reply: true
-      })
+      return ackEmoji(ctx)
     } else {
       return next()
     }
@@ -143,10 +148,7 @@ module.exports = async (ctx, next) => {
     await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
     coedit.track(ctx.db, { _id: sticker.stickerSet }, ctx.from, 'emoji', { fileUniqueId: sticker.fileUniqueId })
 
-    await ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.done'), {
-      reply_to_message_id: ctx.message.message_id,
-      allow_sending_without_reply: true
-    })
+    await ackEmoji(ctx)
   } else {
     await ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.error'), {
       reply_to_message_id: ctx.message.message_id,

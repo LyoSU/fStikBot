@@ -1,6 +1,7 @@
 const Markup = require('telegraf/markup')
 const { escapeHTML } = require('../utils')
 const packLink = require('../utils/pack-link')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 // /pack <name> in a group — an admin picks one of their packs for the group.
 module.exports = async (ctx, next) => {
@@ -49,7 +50,7 @@ module.exports = async (ctx, next) => {
 
   return ctx.replyWithHTML(ctx.i18n.t('callback.pack.select_group.success', {
     link: packLink(stickerSet),
-    title: escapeHTML(stickerSet.title)
+    title: escapeHTML(stripBotSuffix(stickerSet.title))
   }), {
     reply_markup: Markup.inlineKeyboard([
       [Markup.switchToCurrentChatButton(ctx.i18n.t('callback.pack.select_group.access_rights.add'), 'group_settings add')],

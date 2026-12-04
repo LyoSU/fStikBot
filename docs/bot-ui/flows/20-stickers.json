@@ -3,39 +3,26 @@
     "id": "sticker-add-photo",
     "group": "Додавання стікерів",
     "title": "Фото → стікер",
-    "summary": "Людина надсилає фото, бот додає його у вибраний пак і пропонує емодзі",
+    "summary": "Людина надсилає фото, бот додає його у вибраний пак; емодзі можна змінити наступним повідомленням",
     "source": ["handlers/sticker.js", "utils/add-sticker-text.js", "handlers/sticker-update.js"],
     "chat": "private",
     "steps": [
       { "user": { "photo": "фото кота" } },
-      { "note": "Якщо назву паку змінили в Telegram і з неї зник « :: @fStikBot», бот повертає суфікс і спершу пише про це." },
-      { "bot": {
-        "condition": "назва паку без « :: @fStikBot» (перейменували в Telegram, пак без бусту)",
-        "text": [
-          { "t": "scenes.rename.success", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
-          "\n",
-          { "t": "scenes.rename.boost_notice", "vars": { "titleSuffix": " :: @fStikBot" } }
-        ],
-        "source": "handlers/sticker.js:114"
-      } },
+      { "note": "Якщо назву паку змінили в Telegram і з неї зник « :: @fStikBot», бот мовчки повертає суфікс (handlers/sticker.js:113) — окремого повідомлення немає." },
       { "bot": {
         "reply_to": true,
-        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
         "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/kotyky_by_fStikBot" } ] ],
         "chat_action": "надсилає файл, потім вибирає стікер",
         "source": "handlers/sticker.js:251"
       } },
       { "note": "GramAds: якщо мова бота — ru і пак, у який додається файл, без бусту, бот одночасно з додаванням просить GramAds надіслати в чат рекламний пост (utils/gramads.js, лише з GRAMADS_TOKEN). Пост приходить окремим повідомленням і від результату додавання не залежить." },
-      { "user": "😺" },
-      { "bot": {
-        "reply_to": true,
-        "text": { "t": "cmd.emoji.done" },
-        "source": "handlers/sticker-update.js:134"
-      } },
+      { "user": "😺", "reaction": "👌" },
+      { "note": "Бот нічого не пише: ставить 👌 на повідомлення з емодзі (handlers/sticker-update.js:27). Текст «Емодзі змінено.» лише якщо чат не приймає реакцію." },
       { "note": "Емодзі застосовується до щойно доданого стікера (або до останнього в паку, якщо його додано за останні 15 хв). Текст з літерами сюди не йде — його обробляє підказка /start." },
       { "bot": {
         "condition": "у паку стало 50 або 90 стікерів, пак ще не в каталозі",
-        "text": { "t": "sticker.add.catalog_offer", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "text": { "t": "sticker.add.catalog_offer", "vars": { "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
         "keyboard": [ [ { "t": "callback.pack.btn.catalog_add", "cb": "catalog:publish:6750a1c2e4b0f1a2b3c4d5e6", "go": "catalog-publish", "style": "primary" } ] ],
         "source": "handlers/sticker.js:212"
       } }
@@ -52,7 +39,7 @@
       { "user": { "sticker": "стікер з чужого паку" } },
       { "bot": {
         "reply_to": true,
-        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
         "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/kotyky_by_fStikBot" } ] ],
         "chat_action": "надсилає файл, потім вибирає стікер",
         "source": "handlers/sticker.js:251"
@@ -63,7 +50,7 @@
         "condition": "монохромний емодзі (needs_repainting) додано у звичайний пак",
         "reply_to": true,
         "text": [
-          { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+          { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
           "\n",
           { "t": "sticker.add.ok_repainting_notice" }
         ],
@@ -84,7 +71,7 @@
       { "bot": {
         "condition": "у черзі конвертації більше 5 відео і пак без бусту",
         "reply_to": true,
-        "text": { "t": "sticker.add.converting_process", "vars": { "progress": "7", "total": "7" } },
+        "text": { "t": "sticker.add.converting_process", "vars": { "progress": "7" } },
         "temp": "коли відео сконвертовано або не вдалося",
         "chat_action": "надсилає файл, потім вибирає стікер",
         "source": "utils/add-sticker.js:326"
@@ -92,14 +79,14 @@
       { "bot": {
         "condition": "черга рухається",
         "edit": true,
-        "text": { "t": "sticker.add.converting_process", "vars": { "progress": "3", "total": "7" } },
+        "text": { "t": "sticker.add.converting_process", "vars": { "progress": "3" } },
         "temp": "коли відео сконвертовано або не вдалося",
         "source": "utils/convert-results.js:67"
       } },
       { "note": "Коли відео готове, воркер відповідає на повідомлення з відео." },
       { "bot": {
         "reply_to": true,
-        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
         "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/kotyky_by_fStikBot" } ] ],
         "source": "utils/convert-results.js:214"
       } },
@@ -155,7 +142,7 @@
       { "bot": {
         "reply_to": true,
         "text": [
-          { "t": "sticker.add.album_done", "vars": { "added": "4", "total": "8", "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+          { "t": "sticker.add.album_done", "vars": { "added": "4", "total": "8", "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
           "\n\n",
           { "t": "sticker.add.album_converting", "vars": { "count": "2" } },
           "\n\n",
@@ -183,16 +170,11 @@
       { "bot": {
         "reply_to": true,
         "text": { "t": "sticker.add.ok_inline", "vars": { "title": "Мемчики" } },
-        "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "switch_inline": "", "go": "inline-query" } ] ],
+        "keyboard": [ [ { "t": "callback.pack.btn.send_to_chat", "switch_inline": "", "go": "inline-query" } ] ],
         "source": "handlers/sticker.js:251"
       } },
-      { "user": "кіт, танці, пʼятниця" },
-      { "note": "В інлайн-паку будь-який наступний текст (не команда) записується як підпис щойно доданого файлу." },
-      { "bot": {
-        "reply_to": true,
-        "text": { "t": "cmd.emoji.done" },
-        "source": "handlers/sticker-update.js:45"
-      } }
+      { "user": "кіт, танці, пʼятниця", "reaction": "👌" },
+      { "note": "В інлайн-паку будь-який наступний текст (не команда) записується як підпис щойно доданого файлу. Бот підтверджує це реакцією 👌 на повідомлення, без тексту." }
     ]
   },
   {
@@ -288,7 +270,7 @@
           "text": {
             "t": "scenes.new_pack.ok_held",
             "vars": {
-              "title": "Оля — стікери :: @fStikBot",
+              "title": "Оля — стікери",
               "link": "t.me/addstickers/olya_stikery_by_fStikBot"
             }
           },
@@ -359,7 +341,7 @@
     "id": "sticker-add-duplicate",
     "group": "Додавання стікерів",
     "title": "Такий стікер уже є в паку",
-    "summary": "Повторний файл не додається; кнопки «Видалити» і «Копіювати»",
+    "summary": "Повторний файл не додається; кнопки «Додати ще раз» і «Видалити»",
     "source": ["handlers/sticker.js", "utils/add-sticker-text.js", "handlers/sticker-delete.js", "handlers/sticker-restore.js"],
     "chat": "private",
     "steps": [
@@ -367,7 +349,7 @@
       { "bot": {
         "reply_to": true,
         "text": { "t": "sticker.add.error.have_already" },
-        "keyboard": [ [ { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADxk8AAkQ2yEs", "go": "sticker-delete-button", "style": "danger" }, { "t": "callback.sticker.btn.copy", "cb": "restore_sticker:AgADxk8AAkQ2yEs", "go": "sticker-restore", "style": "primary" } ] ],
+        "keyboard": [ [ { "t": "callback.sticker.btn.copy", "cb": "restore_sticker:AgADxk8AAkQ2yEs", "go": "sticker-restore" }, { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADxk8AAkQ2yEs", "go": "sticker-delete-button" } ] ],
         "source": "handlers/sticker.js:251"
       } },
       { "bot": {
@@ -492,7 +474,7 @@
       { "note": "Далі звичайне додавання (sticker-add-photo): вибраний пак, немає паку, дублікат, права." },
       { "bot": {
         "reply_to": true,
-        "text": { "t": "sticker.add.ok", "vars": { "title": "Мої улюблені :: @fStikBot", "link": "t.me/addstickers/uliubleni_by_fStikBot" } },
+        "text": { "t": "sticker.add.ok", "vars": { "title": "Мої улюблені", "link": "t.me/addstickers/uliubleni_by_fStikBot" } },
         "keyboard": [ [ { "t": "callback.pack.btn.use_pack", "url": "t.me/addstickers/uliubleni_by_fStikBot" } ] ],
         "source": "handlers/sticker.js:251"
       } },
@@ -503,7 +485,7 @@
       } },
       { "bot": {
         "condition": "пак є, але стікера в ньому вже немає",
-        "text": { "t": "sticker.link.sticker_not_found", "vars": { "title": "Котики Ліни :: @fStikBot", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
+        "text": { "t": "sticker.link.sticker_not_found", "vars": { "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } },
         "source": "handlers/sticker-link.js:98"
       } },
       { "bot": {
@@ -524,7 +506,7 @@
       { "user": "/delete" },
       { "bot": {
         "text": { "t": "scenes.delete.enter" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/sticker-delete.js:7"
       } },
       { "user": { "sticker": "стікер з мого паку" } },
@@ -533,7 +515,7 @@
         "text": [
           { "t": "callback.sticker.delete" },
           "\n\n📦 <i>",
-          { "raw": "Котики Ліни :: @fStikBot" },
+          { "raw": "Котики Ліни" },
           "</i>"
         ],
         "keyboard": [ [ { "t": "callback.sticker.btn.restore", "cb": "restore_sticker:AgADxk8AAkQ2yEs", "style": "success" } ] ],
@@ -544,7 +526,7 @@
         "toast": { "t": "callback.sticker.answerCbQuery.restored" },
         "edit": true,
         "text": { "t": "callback.sticker.restored" },
-        "keyboard": [ [ { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADpl8AAkQ2yEs", "go": "sticker-delete-button", "style": "danger" } ] ],
+        "keyboard": [ [ { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADpl8AAkQ2yEs", "go": "sticker-delete-button" } ] ],
         "source": "handlers/sticker-restore.js:182"
       } },
       { "user": { "sticker": "стікер з чужого паку" } },
@@ -571,7 +553,7 @@
         "condition": "будь-що, крім стікера чи кастомного емодзі",
         "reply_to": true,
         "text": { "t": "scenes.unexpected" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/index.js:95"
       } },
       { "tap": { "t": "scenes.btn.cancel" } },
@@ -598,7 +580,7 @@
         "text": [
           { "t": "callback.sticker.delete" },
           "\n\n📦 <i>",
-          { "raw": "Котики Ліни :: @fStikBot" },
+          { "raw": "Котики Ліни" },
           "</i>"
         ],
         "keyboard": [ [ { "t": "callback.sticker.btn.restore", "cb": "restore_sticker:AgADxk8AAkQ2yEs", "go": "sticker-restore", "style": "success" } ] ],
@@ -620,7 +602,7 @@
   {
     "id": "sticker-restore",
     "group": "Видалення і відновлення",
-    "title": "«Відновити» / «Копіювати»",
+    "title": "«Відновити» / «Додати ще раз»",
     "summary": "Одна кнопка: на видаленому стікері повертає його, на живому — додає ще одну копію",
     "source": ["handlers/sticker-restore.js"],
     "chat": "private",
@@ -630,7 +612,7 @@
         "toast": { "t": "callback.sticker.answerCbQuery.restored" },
         "edit": true,
         "text": { "t": "callback.sticker.restored" },
-        "keyboard": [ [ { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADpl8AAkQ2yEs", "go": "sticker-delete-button", "style": "danger" } ] ],
+        "keyboard": [ [ { "t": "callback.sticker.btn.delete", "cb": "delete_sticker:AgADpl8AAkQ2yEs", "go": "sticker-delete-button" } ] ],
         "source": "handlers/sticker-restore.js:182"
       } },
       { "note": "Інлайн-пак: те саме, але спершу спливає модальне вікно «Стікер збережено…». Відео, яке треба переконвертувати, тихо йде в чергу — відповідь прийде, як у sticker-add-video." },
@@ -690,7 +672,7 @@
       { "user": "/emoji 🌟" },
       { "bot": {
         "reply_to": true,
-        "text": { "t": "cmd.emoji.done" },
+        "text": { "t": "cmd.emoji.pack_done", "vars": { "emoji": "🌟" } },
         "source": "handlers/emoji.js:25"
       } },
       { "bot": {
@@ -704,8 +686,7 @@
         "reply_to": true,
         "text": { "t": "error.access_denied" },
         "source": "handlers/emoji.js:15"
-      } },
-      { "note": "Відповідь «Емодзі змінено.» та сама, що й після зміни емодзі окремого стікера — з неї не видно, що змінилося саме емодзі паку." }
+      } }
     ]
   },
   {
@@ -716,11 +697,13 @@
     "source": ["handlers/sticker-update.js"],
     "chat": "private",
     "steps": [
-      { "user": "🥰🔥" },
+      { "user": "🥰🔥", "reaction": "👌" },
+      { "note": "Бот нічого не пише: підтвердження — реакція 👌 на повідомлення людини (handlers/sticker-update.js:27)." },
       { "bot": {
+        "condition": "чат не приймає реакцію (setMessageReaction відхилено)",
         "reply_to": true,
         "text": { "t": "cmd.emoji.done" },
-        "source": "handlers/sticker-update.js:134"
+        "source": "handlers/sticker-update.js:30"
       } },
       { "note": "Без запамʼятованого стікера змінюється останній стікер вибраного паку, але тільки якщо його додано за останні 15 хв; інакше — підказка /start (див. edge-emoji-text). Більше 20 емодзі — береться перші 20." },
       { "bot": {
@@ -754,7 +737,7 @@
       { "user": "/original" },
       { "bot": {
         "text": { "t": "scenes.original.enter" },
-        "reply_keyboard": [ [ { "t": "scenes.btn.cancel", "style": "danger" } ] ],
+        "reply_keyboard": [ [ { "t": "scenes.btn.cancel" } ] ],
         "source": "scenes/sticker-original.js:9"
       } },
       { "user": { "sticker": "стікер з мого паку, скопійований з чужого" } },

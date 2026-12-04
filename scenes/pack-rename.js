@@ -5,6 +5,7 @@ const {
   countUncodeChars,
   substrUnicode
 } = require('../utils')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const packRename = new Scene('packRename')
 
@@ -42,12 +43,12 @@ packRename.enter(async (ctx) => {
   ctx.session.scene = { ...(ctx.session.scene || {}), rename: { id: String(stickerSet._id) } }
 
   await ctx.replyWithHTML(ctx.i18n.t('scenes.rename.enter_name', {
-    title: escapeHTML(stickerSet.title),
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: linkFor(ctx, stickerSet)
   }), {
     reply_markup: Markup.keyboard([
       [
-        { text: ctx.i18n.t('scenes.btn.cancel'), style: 'danger' }
+        { text: ctx.i18n.t('scenes.btn.cancel') }
       ]
     ]).resize()
   })
@@ -97,7 +98,7 @@ packRename.on('text', async (ctx) => {
   await stickerSet.save()
 
   const text = ctx.i18n.t('scenes.rename.success', {
-    title: escapeHTML(stickerSet.title),
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: linkFor(ctx, stickerSet)
   }) + (titleSuffix
     ? ('\n' + ctx.i18n.t('scenes.rename.boost_notice', {

@@ -46,13 +46,13 @@
       { "bot": {
         "banner": "welcome",
         "text": [
-          { "t": "cmd.start.enter", "vars": { "name": "Ліна" } },
-          "\n\n",
-          { "t": "cmd.start.current_pack", "vars": { "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } }
+          { "t": "cmd.start.hello", "vars": { "name": "Ліна" } },
+          "\n",
+          { "t": "cmd.start.hint", "vars": { "title": "Котики Ліни", "link": "t.me/addstickers/kotyky_by_fStikBot" } }
         ],
         "keyboard": [
           [ { "t": "cmd.start.commands.packs", "cb": "packs:null", "go": "packs-list" }, { "t": "cmd.start.commands.new", "cb": "new_pack:null" } ],
-          [ { "t": "cmd.start.commands.search_catalog", "cb": "search_catalog", "go": "catalog-from-start" }, { "t": "cmd.start.commands.info", "cb": "pack_about", "go": "pack-about" } ],
+          [ { "t": "cmd.start.commands.search_catalog", "url": "https://t.me/fStikBot/catalog" }, { "t": "cmd.start.commands.info", "cb": "pack_about", "go": "pack-about" } ],
           [ { "t": "cmd.start.commands.guide", "url": "https://fstik.app/guides" }, { "t": "cmd.start.commands.add_to_group", "url": "https://t.me/fStikBot?startgroup=bot" } ]
         ],
         "source": "handlers/start.js:59"
@@ -89,7 +89,7 @@
       { "user": "/donate" },
       { "bot": {
         "banner": "donate",
-        "text": { "t": "donate.menu", "vars": { "titleSuffix": " :: @fStikBot", "balance": 0 } },
+        "text": { "t": "donate.menu", "vars": { "titleSuffix": " :: @fStikBot", "titleMax": 30, "titleMaxBoost": 64, "balance": 0 } },
         "keyboard": [
           [ { "raw": "⚡ 1 — 15 ⭐", "cb": "donate:buy:1", "go": "boost-buy" } ],
           [ { "raw": "⚡ 3 — 36 ⭐", "cb": "donate:buy:3", "go": "boost-buy" } ],
@@ -115,7 +115,7 @@
       { "bot": {
         "edit": true,
         "banner": "donate",
-        "text": { "t": "donate.menu", "vars": { "titleSuffix": " :: @fStikBot", "balance": 0 } },
+        "text": { "t": "donate.menu", "vars": { "titleSuffix": " :: @fStikBot", "titleMax": 30, "titleMaxBoost": 64, "balance": 0 } },
         "keyboard": [
           [ { "raw": "⚡ 1 — 15 ⭐", "cb": "donate:buy:1" } ],
           [ { "raw": "⚡ 3 — 36 ⭐", "cb": "donate:buy:3" } ],
@@ -165,15 +165,14 @@
       { "note": "Цей текст Telegram показує у формі оплати, Stars не списуються." },
       { "bot": {
         "condition": "сума чи валюта не збігаються з рахунком (у формі оплати)",
-        "toast": { "t": "donate.error.error", "alert": true },
+        "toast": { "t": "donate.error.not_charged", "alert": true },
         "source": "handlers/donate.js:49"
       } },
       { "bot": {
         "condition": "Stars списано, але зарахувати не вдалося (збій транзакції чи невідповідність)",
-        "text": { "t": "donate.error.error" },
+        "text": { "t": "donate.error.charged" },
         "source": "handlers/donate.js:125"
       } },
-      { "note": "Після цієї помилки Stars уже списані, а текст не каже, що робити далі (немає посилання на /paysupport)." },
       { "bot": {
         "condition": "дубль оновлення про оплату",
         "text": { "t": "donate.error.already_donated" },
