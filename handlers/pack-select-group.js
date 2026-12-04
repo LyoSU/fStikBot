@@ -42,7 +42,7 @@ module.exports = async (ctx, next) => {
   const group = stickerSet && await ctx.db.Group.findOne({ telegram_id: ctx.chat.id })
 
   if (!stickerSet || !group) {
-    return ctx.replyWithHTML(ctx.i18n.t('callback.pack.select_group.error'))
+    return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
   }
 
   group.stickerSet = stickerSet

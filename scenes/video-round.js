@@ -87,7 +87,7 @@ async function processVideo (ctx, fileUrl) {
     ...replyTo,
     // The circle can go straight into the selected pack as a round video sticker.
     reply_markup: {
-      inline_keyboard: [[{ text: ctx.i18n.t('scenes.photoClear.add_to_set_btn'), callback_data: 'add_sticker' }]]
+      inline_keyboard: [[{ text: ctx.i18n.t('callback.sticker.btn.add_to_pack'), callback_data: 'add_sticker' }]]
     }
   }).catch((err) => {
     const key = err.message?.includes('VOICE_MESSAGES_FORBIDDEN') ? 'scenes.videoRound.forbidden' : 'scenes.videoRound.error'
@@ -99,8 +99,7 @@ const fileLinkOrReply = async (ctx, fileId) => {
   try {
     return await ctx.telegram.getFileLink(fileId)
   } catch (err) {
-    const key = err.message?.includes('file is too big') ? 'file_too_big' : 'error'
-    await ctx.replyWithHTML(ctx.i18n.t(`scenes.videoRound.${key}`))
+    await ctx.replyWithHTML(ctx.i18n.t(err.message?.includes('file is too big') ? 'error.file_too_big' : 'scenes.videoRound.error'))
     return null
   }
 }

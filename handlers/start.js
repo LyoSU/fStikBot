@@ -39,12 +39,13 @@ module.exports = async (ctx) => {
   const hasStickerSets = await ctx.db.StickerSet.exists({ owner: ctx.session.userInfo.id })
   metrics.track(hasStickerSets ? 'start_returning' : 'start_new')
 
-  // One main action. A newcomer starts a pack or browses the catalog; someone
-  // with packs goes back to them. Help, groups and sticker lookup live in the
-  // "/" command menu.
+  // A newcomer starts a pack or browses the catalog; someone with packs can
+  // go back to them. Neither is coloured for a returning user: their next step
+  // is sending a file, not opening the list. Help, groups and sticker lookup
+  // live in the "/" command menu.
   const keyboard = hasStickerSets
     ? [[
-        { ...Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null'), style: 'primary' },
+        Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null'),
         Markup.callbackButton(ctx.i18n.t('cmd.start.commands.new'), 'new_pack:null')
       ]]
     : [[

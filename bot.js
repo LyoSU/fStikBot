@@ -5,8 +5,6 @@
 //   - bot/commands.js       all commands / actions / hears registrations
 //   - bot/locale-sync.js    hash-cached locale push to Telegram
 //   - bot/launch.js         webhook vs polling, allowedUpdates
-const fs = require('fs')
-const path = require('path')
 const Telegraf = require('telegraf')
 
 const { db } = require('./database')
@@ -55,9 +53,6 @@ bot.context.db = db
 
 const i18n = require('./utils/i18n')
 
-// Cached at startup — privacy policy is static HTML.
-const privacyHtml = fs.readFileSync(path.resolve(__dirname, 'privacy.html'), 'utf-8')
-
 const { privateMessage } = registerMiddleware(bot, {
   i18n,
   sessionMiddleware: sessionMiddleware(),
@@ -69,7 +64,6 @@ const { privateMessage } = registerMiddleware(bot, {
 
 registerCommands(bot, privateMessage, {
   handlers,
-  privacyHtml,
   db,
   scenes
 })

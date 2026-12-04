@@ -127,7 +127,7 @@ const getMosaicSource = (message) => {
 
   if (message.sticker) {
     if (message.sticker.is_animated || message.sticker.is_video) {
-      return { error: 'cmd.mosaic.reject_animated' }
+      return { error: 'cmd.mosaic.reject_media' }
     }
     return {
       fileId: message.sticker.file_id,
@@ -139,7 +139,7 @@ const getMosaicSource = (message) => {
   if (message.document) {
     const mime = message.document.mime_type
     if (!mime || !IMAGE_DOCUMENT_MIMES.has(mime)) {
-      return { error: 'cmd.mosaic.reject_document' }
+      return { error: 'cmd.mosaic.reject_media' }
     }
     // Bot API 6.6 renamed thumb → thumbnail; thumb kept as a fallback.
     const thumb = message.document.thumbnail ?? message.document.thumb
@@ -215,7 +215,7 @@ mosaic.on(['photo', 'document', 'sticker'], async (ctx) => {
     // picture. ("Couldn't convert the video" used to answer a photo.)
     const key = /timeout|download/i.test(err.message)
       ? 'sticker.add.error.timeout'
-      : 'sticker.add.error.invalid_image'
+      : 'sticker.add.error.invalid_file'
     return ctx.replyWithHTML(ctx.i18n.t(key))
   }
 
@@ -301,7 +301,7 @@ const processMosaic = async (ctx, rows, cols) => {
     // so "the last N stickers" is not proof — only an exact count of new ones.
     const before = await ctx.telegram.callApi('getStickerSet', { name: stickerSet.name }).catch(() => null)
     if (!before) {
-      await ctx.replyWithHTML(ctx.i18n.t('sticker.add.error.stickerset_invalid'))
+      await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
       return
     }
     const existing = new Set(before.stickers.map((s) => s.file_unique_id))
@@ -376,9 +376,9 @@ const processMosaic = async (ctx, rows, cols) => {
           await ctx.replyWithHTML(ctx.i18n.t('error.rate_limit_seconds', { seconds: retryAfter || 30 }))
           return
         } else if (description.includes('STICKERSET_INVALID')) {
-          replyKey = 'sticker.add.error.stickerset_invalid'
+          replyKey = 'callback.pack.answerCbQuer.not_found'
         } else if (description.includes('TOO_MUCH')) {
-          replyKey = 'sticker.add.error.stickers_too_much'
+          replyKey = 'error.telegram_reasons.pack_full'
         }
         await ctx.replyWithHTML(ctx.i18n.t(replyKey))
         return
@@ -457,7 +457,7 @@ const processMosaic = async (ctx, rows, cols) => {
 
     // Send pack link + undo as separate message
     const packLink = `${ctx.config.emojiLinkPrefix}${stickerSet.name}`
-    const buttons = [[Markup.urlButton(ctx.i18n.t('cmd.mosaic.done_link'), packLink)]]
+    const buttons = [[Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), packLink)]]
     if (certain) buttons.push([Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.undo'), 'mosaic:undo')])
     await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.done', { rows, cols }), {
       reply_markup: Markup.inlineKeyboard(buttons)
@@ -485,13 +485,13 @@ mosaic.action(/^mosaic:grid:(\d+):(\d+)$/, async (ctx) => {
   const state = ctx.session.scene.mosaic
 
   if (!state.photoFileId || rows < 1 || rows > 10 || cols < 1 || cols > 10 || total < 2 || total > 50) {
-    return ctx.answerCbQuery(ctx.i18n.t('cmd.mosaic.custom_invalid'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('cmd.mosaic.custom_invalid'))
   }
 
   if (total > state.freeSlots) {
     return ctx.answerCbQuery(ctx.i18n.t('cmd.mosaic.no_space', {
       freeSlots: state.freeSlots, total
-    }), true)
+    }))
   }
 
   await ctx.answerCbQuery()
@@ -546,7 +546,7 @@ mosaic.action('mosaic:undo', async (ctx) => {
   if (deleted > 0) await ctx.db.StickerSet.contentChanged(state.packId)
 
   if (deleted > 0) {
-    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_done', { count: deleted }))
+    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_done'))
   } else {
     await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_failed'))
   }

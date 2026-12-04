@@ -18,8 +18,9 @@ const zlib = require('zlib')
 const MAX_TGS_BYTES = 64 * 1024
 const WRAPPER_ASSET_PREFIX = 'fstik_canvas_'
 
-const ERR_INVALID = () => ({ error: { i18nKey: 'sticker.add.error.invalid_animated' } })
-const ERR_TOO_BIG = () => ({ error: { i18nKey: 'sticker.add.error.animated_too_big' } })
+// One text for the person; `reason` keeps the two apart in the failure metrics.
+const ERR_INVALID = () => ({ error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
+const ERR_TOO_BIG = () => ({ error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'animated_too_big' } })
 
 function parseTgs (buffer) {
   try {

@@ -59,9 +59,9 @@ test('the notice exists in uk and ru too', () => {
   }
 })
 
-test('animated_too_big i18n error renders a real message, not the key', () => {
-  const { messageText } = addStickerText({ error: { i18nKey: 'sticker.add.error.animated_too_big' } }, 'en')
-  assert.notStrictEqual(messageText, 'sticker.add.error.animated_too_big')
+test('invalid_file i18n error renders a real message, not the key', () => {
+  const { messageText } = addStickerText({ error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'animated_too_big' } }, 'en')
+  assert.notStrictEqual(messageText, 'sticker.add.error.invalid_file')
   assert.ok(messageText.length > 10)
 })
 
@@ -149,6 +149,20 @@ test('a full pack offers a new pack and the pack list, in a private chat only', 
   const callbacks = inPrivate.inline_keyboard.flat().map((b) => b.callback_data)
   assert.deepStrictEqual(callbacks, ['new_pack:null', 'packs:null'])
   assert.deepStrictEqual(addStickerText(full, 'en').replyMarkup, {})
+})
+
+test('a file Telegram refuses for its format is one plain text, never a pixel size', () => {
+  for (const description of ['Bad Request: STICKER_PNG_DIMENSIONS', 'Bad Request: STICKER_VIDEO_NOWEBM', 'Bad Request: STICKER_TGS_NOTGS']) {
+    const { messageText } = addStickerText({ error: { telegram: tgError(400, description) } }, 'uk')
+    assert.strictEqual(messageText, i18n.t('uk', 'sticker.add.error.invalid_file'))
+  }
+})
+
+test('a vanished pack or sticker reads the same as everywhere else', () => {
+  const pack = addStickerText({ error: { telegram: tgError(400, 'Bad Request: STICKERSET_INVALID') } }, 'en')
+  assert.strictEqual(pack.messageText, i18n.t('en', 'callback.pack.answerCbQuer.not_found'))
+  const sticker = addStickerText({ error: { telegram: tgError(400, 'Bad Request: STICKER_NOT_FOUND') } }, 'en')
+  assert.strictEqual(sticker.messageText, i18n.t('en', 'callback.sticker.error.not_found'))
 })
 
 console.log(`\n${passed} passed, ${failed} failed`)

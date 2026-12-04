@@ -103,7 +103,7 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker) {
 
   return {
     ok: {
-      text: `${ctx.i18n.t('callback.sticker.delete')}\n\n📦 <i>${escapeHTML(stripBotSuffix(stickerSet.title))}</i>`,
+      text: `${ctx.i18n.t('callback.sticker.answerCbQuery.delete')}\n\n📦 <b>${escapeHTML(stripBotSuffix(stickerSet.title))}</b>`,
       extra: { parse_mode: 'HTML', reply_markup: Markup.inlineKeyboard(buttons) }
     }
   }
@@ -114,7 +114,7 @@ module.exports = async (ctx) => {
   const replyTo = ctx.callbackQuery.message?.reply_to_message
   const result = await deleteSticker(ctx, ctx.match[2], replyTo?.sticker)
 
-  if (result.error) return ctx.answerCbQuery(result.error, true)
+  if (result.error) return ctx.answerCbQuery(result.error)
 
   await ctx.answerCbQuery(ctx.i18n.t('callback.sticker.answerCbQuery.delete'))
   await safeEditMessage(ctx, result.ok.text, result.ok.extra)

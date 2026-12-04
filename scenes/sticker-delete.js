@@ -4,7 +4,7 @@ const { doneKeyboard } = require('../utils/scene-exit')
 
 const deleteStickerScene = new Scene('deleteSticker')
 
-deleteStickerScene.enter((ctx) => ctx.replyWithHTML(ctx.i18n.t('scenes.delete.enter'), {
+deleteStickerScene.enter((ctx) => ctx.replyWithHTML(ctx.i18n.t('scenes.delete.prompt'), {
   reply_markup: doneKeyboard(ctx)
 }))
 

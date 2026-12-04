@@ -17,11 +17,11 @@ const loadOwnedPack = async (ctx, id) => {
   const stickerSet = await ctx.db.StickerSet.findById(id).catch(() => null)
 
   if (!stickerSet || stickerSet.deleted) {
-    await ctx.answerCbQuery(ctx.i18n.t('scenes.error.notFound'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return null
   }
   if (!isOwner(ctx, stickerSet)) {
-    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
     return null
   }
   return stickerSet
@@ -53,7 +53,7 @@ const dropBotSuffix = async (ctx, stickerSet) => {
 composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
   window: 3000,
   limit: 1,
-  onLimitExceeded: (ctx) => ctx.answerCbQuery(ctx.i18n.t('scenes.boost.error.too_fast'), true)
+  onLimitExceeded: (ctx) => ctx.answerCbQuery(ctx.i18n.t('error.rate_limit'))
 }), async (ctx) => {
   const stickerSet = await loadOwnedPack(ctx, ctx.match[2])
   if (!stickerSet) return
@@ -64,7 +64,7 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
   }
 
   if (stickerSet.boost) {
-    await ctx.answerCbQuery(ctx.i18n.t('scenes.boost.error.already_boosted'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.boosted'))
     return editPackMenu(ctx, stickerSet)
   }
 
@@ -76,6 +76,7 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
     { new: true, projection: { balance: 1 } }
   )
   if (!charged) {
+    // Money: the one alert that stays modal.
     return ctx.answerCbQuery(ctx.i18n.t('scenes.boost.error.not_enough_credits'), true)
   }
 
@@ -86,7 +87,7 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
   if (!boosted.modifiedCount) {
     // Someone boosted it in the meantime — give the credit back.
     await ctx.db.User.updateOne({ _id: ctx.session.userInfo._id }, { $inc: { balance: 1 } })
-    return ctx.answerCbQuery(ctx.i18n.t('scenes.boost.error.already_boosted'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.boosted'))
   }
 
   syncBalance(ctx.session.userInfo, charged.balance)

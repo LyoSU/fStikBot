@@ -11,7 +11,7 @@ module.exports = async (ctx) => {
   if (emojiSymbols) {
     const emoji = emojiSymbols.join('')
     if (ctx.session.userInfo.stickerSet && !await canEditPackSettings(ctx, ctx.session.userInfo.stickerSet)) {
-      await ctx.replyWithHTML(ctx.i18n.t('error.access_denied'), {
+      await ctx.replyWithHTML(ctx.i18n.t('coedit.no_rights'), {
         reply_to_message_id: ctx.message.message_id,
         allow_sending_without_reply: true
       })

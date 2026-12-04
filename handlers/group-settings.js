@@ -31,7 +31,7 @@ const rightsKeyboard = (ctx, group) => Markup.inlineKeyboard(RIGHTS.map((type) =
 composer.action(/^group_rights:(add|delete)$/, async (ctx) => {
   if (!isGroup(ctx)) return ctx.answerCbQuery()
   if (!await isGroupAdmin(ctx)) {
-    return ctx.answerCbQuery(ctx.i18n.t('cmd.packs.group_admin_only'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('cmd.packs.group_admin_only'))
   }
 
   const group = await ctx.db.Group.findOne({ telegram_id: ctx.chat.id })

@@ -1,6 +1,6 @@
 const Markup = require('telegraf/markup')
 const escapeHTML = require('./html-escape')
-const { matchTelegramErrorReason, extractRetryAfterSeconds, rateLimitText } = require('./telegram-error')
+const { matchTelegramErrorReason, reasonKey, extractRetryAfterSeconds, rateLimitText } = require('./telegram-error')
 const { isTransientError } = require('./transient-error')
 const { logError } = require('./error-line')
 const { logUid } = require('./log-uid')
@@ -11,16 +11,18 @@ const i18n = require('./i18n')
 // Known Telegram API error description substrings → i18n key.
 // Order matters only when substrings overlap — currently disjoint.
 // Add a new known error = add a row. No branching in the rendering code.
+// A file Telegram refused for its format or size is one text: the bot made
+// that file, so a pixel size or a codec is nothing the person can act on.
 const TELEGRAM_ERROR_MAP = [
-  ['TOO_MUCH', 'sticker.add.error.stickers_too_much'],
-  ['STICKERSET_INVALID', 'sticker.add.error.stickerset_invalid'],
-  ['file is too big', 'sticker.add.error.too_big'],
-  ['STICKER_VIDEO_BIG', 'sticker.add.error.too_big'],
-  ['STICKER_PNG_NOPNG', 'sticker.add.error.invalid_png'],
-  ['STICKER_PNG_DIMENSIONS', 'sticker.add.error.invalid_dimensions'],
-  ['STICKER_TGS_NOTGS', 'sticker.add.error.invalid_animated'],
-  ['STICKER_VIDEO_NOWEBM', 'sticker.add.error.invalid_video'],
-  ['sticker not found', 'sticker.add.error.sticker_not_found']
+  ['TOO_MUCH', 'error.telegram_reasons.pack_full'],
+  ['STICKERSET_INVALID', 'callback.pack.answerCbQuer.not_found'],
+  ['file is too big', 'error.file_too_big'],
+  ['STICKER_VIDEO_BIG', 'sticker.add.error.invalid_file'],
+  ['STICKER_PNG_NOPNG', 'sticker.add.error.invalid_file'],
+  ['STICKER_PNG_DIMENSIONS', 'sticker.add.error.invalid_file'],
+  ['STICKER_TGS_NOTGS', 'sticker.add.error.invalid_file'],
+  ['STICKER_VIDEO_NOWEBM', 'sticker.add.error.invalid_file'],
+  ['sticker not found', 'callback.sticker.error.not_found']
 ]
 
 // The user only reads "something went wrong"; what Telegram actually said
@@ -113,7 +115,7 @@ module.exports = (addStickerResult, lang, meta = {}) => {
         const reason = matchTelegramErrorReason(addStickerResult.error.telegram)
         messageText = hit
           ? i18n.t(lang, hit[1])
-          : reason ? i18n.t(lang, `error.telegram_reasons.${reason}`) : i18n.t(lang, 'error.unknown')
+          : reason ? i18n.t(lang, reasonKey(reason)) : i18n.t(lang, 'error.unknown')
         if (!hit && !reason) logUnknown(addStickerResult.error, meta)
 
         // A full or vanished pack: the fix is another pack, one tap away.

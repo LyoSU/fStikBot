@@ -5,6 +5,7 @@ const { escapeHTML } = require('../utils')
 const { humanizeTelegramError } = require('../utils/telegram-error')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { clearKeyboard } = require('../utils/scene-exit')
 
 // If the pack we just deleted was the selected one, drop it — otherwise the
 // next sticker is uploaded into a set that no longer exists and the user only
@@ -37,15 +38,26 @@ const packOrder = async (ctx, id, name) => {
   }
 }
 
+// The confirm keyboard goes away, and the way on is the list of the packs
+// that are left.
+const replyDeleted = async (ctx, text) => {
+  await clearKeyboard(ctx)
+  return ctx.replyWithHTML(text, {
+    reply_markup: Markup.inlineKeyboard([
+      [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')]
+    ])
+  })
+}
+
 const packDelete = new Scene('packDelete')
 
 packDelete.enter(async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(ctx.match[1])
 
-  if (!stickerSet) return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
+  if (!stickerSet) return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
 
   if (stickerSet.owner.toString() !== ctx.session.userInfo.id.toString()) {
-    await ctx.answerCbQuery(ctx.i18n.t('error.access_denied'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('coedit.no_rights'))
     return ctx.scene.leave()
   }
 
@@ -62,8 +74,7 @@ packDelete.enter(async (ctx) => {
 
   await ctx.replyWithHTML(ctx.i18n.t('scenes.delete_pack.enter', {
     link: packLink(stickerSet),
-    title: escapeHTML(stripBotSuffix(stickerSet.title)),
-    confirm: ctx.i18n.t('scenes.delete_pack.confirm')
+    title: escapeHTML(stripBotSuffix(stickerSet.title))
   }), {
     disable_web_page_preview: true,
     // The confirmation used to be typed by hand; the keyboard had only Cancel.
@@ -79,7 +90,7 @@ packDelete.hears(match('scenes.delete_pack.confirm'), async (ctx) => {
 
   const { id, name, title } = ctx.session.scene.data
   const successText = title
-    ? `${ctx.i18n.t('scenes.delete_pack.success')}\n\n📦 <i>${escapeHTML(stripBotSuffix(title))}</i>`
+    ? `${ctx.i18n.t('scenes.delete_pack.success')}\n\n📦 <b>${escapeHTML(stripBotSuffix(title))}</b>`
     : ctx.i18n.t('scenes.delete_pack.success')
 
   // The order the pack has now, for a restore: read before it is gone.
@@ -94,9 +105,7 @@ packDelete.hears(match('scenes.delete_pack.confirm'), async (ctx) => {
       // Pack already gone in Telegram — clean DB and treat as success.
       await ctx.db.StickerSet.deleteOne({ _id: id })
       clearSelectedPack(ctx, id)
-      await ctx.replyWithHTML(successText, {
-        reply_markup: Markup.removeKeyboard()
-      })
+      await replyDeleted(ctx, successText)
       return ctx.scene.leave()
     }
 
@@ -119,9 +128,7 @@ packDelete.hears(match('scenes.delete_pack.confirm'), async (ctx) => {
 
   clearSelectedPack(ctx, id)
 
-  await ctx.replyWithHTML(successText, {
-    reply_markup: Markup.removeKeyboard()
-  })
+  await replyDeleted(ctx, successText)
 
   // Without this the scene stayed active after a successful delete, so the
   // next message was still read as a delete confirmation.

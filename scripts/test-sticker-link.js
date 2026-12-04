@@ -154,7 +154,7 @@ async function main () {
     assert.strictEqual(msg.fileId, 'file_1')
     const rows = msg.extra.reply_markup.inline_keyboard
     assert.strictEqual(rows[0][0].callback_data, 'add_sticker')
-    assert.strictEqual(rows[0][0].text, i18n.t('en', 'sticker.link.btn_add'))
+    assert.strictEqual(rows[0][0].text, i18n.t('en', 'callback.sticker.btn.add_to_pack'))
     assert.match(rows[1][0].url, /^https:\/\/t\.me\/addstickers\/cats_by_fStikBot$/)
   })
 
@@ -170,7 +170,7 @@ async function main () {
     })
     await show(ctx, { name: 'nope', index: 0, check: null })
     assert.strictEqual(ctx.sent[0].kind, 'html')
-    assert.strictEqual(ctx.sent[0].text, i18n.t('en', 'sticker.link.pack_not_found'))
+    assert.strictEqual(ctx.sent[0].text, i18n.t('en', 'callback.pack.answerCbQuer.not_found'))
   })
 
   await test('a Telegram failure that is not about the name is thrown to the error handler', async () => {
@@ -239,12 +239,16 @@ async function main () {
     const dir = path.resolve(__dirname, '../locales')
     for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.yaml'))) {
       const lang = file.replace('.yaml', '')
-      for (const key of ['btn_add', 'btn_pack', 'pack_not_found', 'sticker_not_found']) {
+      // The add button's label is new in Wave 3: the bot falls back to en
+      // until it is translated, so only en must have it for now.
+      const keys = ['callback.pack.btn.use_pack', 'callback.pack.answerCbQuer.not_found', 'sticker.link.sticker_not_found']
+      if (lang === 'en') keys.push('callback.sticker.btn.add_to_pack')
+      for (const key of keys) {
         const vars = { link: 't.me/addstickers/x', title: 'x' }
-        const text = i18n.t(lang, `sticker.link.${key}`, vars)
-        assert.ok(text && text !== `sticker.link.${key}`, `${lang}: sticker.link.${key} missing`)
+        const text = i18n.t(lang, key, vars)
+        assert.ok(text && text !== key, `${lang}: ${key} missing`)
         if (lang !== 'en') {
-          assert.notStrictEqual(text, i18n.t('en', `sticker.link.${key}`, vars), `${lang}: sticker.link.${key} untranslated`)
+          assert.notStrictEqual(text, i18n.t('en', key, vars), `${lang}: ${key} untranslated`)
         }
       }
     }

@@ -90,7 +90,7 @@ const show = async (ctx, link) => {
   const set = await fetchSet(ctx, link.name)
   if (!set || !set.stickers?.length) {
     metrics.track('sticker_link_no_pack')
-    return ctx.replyWithHTML(ctx.i18n.t('sticker.link.pack_not_found'))
+    return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
   }
 
   const sticker = pickSticker(set.stickers, link.index, link.check)
@@ -106,8 +106,8 @@ const show = async (ctx, link) => {
 
   return ctx.replyWithSticker(sticker.file_id, {
     reply_markup: Markup.inlineKeyboard([
-      [{ ...Markup.callbackButton(ctx.i18n.t('sticker.link.btn_add'), 'add_sticker'), style: 'primary' }],
-      [Markup.urlButton(ctx.i18n.t('sticker.link.btn_pack'), `https://${packLink(set)}`)]
+      [{ ...Markup.callbackButton(ctx.i18n.t('callback.sticker.btn.add_to_pack'), 'add_sticker'), style: 'primary' }],
+      [Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(set)}`)]
     ])
   })
 }

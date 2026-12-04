@@ -7,6 +7,9 @@ const { safeEditMessage } = require('../utils/safe-edit')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
 const inflight = require('../utils/inflight-adds')
+const escapeHTML = require('../utils/html-escape')
+const packLink = require('../utils/pack-link')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 // A callback alert shows text as is: no HTML.
 const plain = (text) => text.replace(/<[^>]+>/g, '').trim()
@@ -25,18 +28,18 @@ module.exports = async (ctx) => {
   }).populate('stickerSet', '_id name title inline animated video packType emojiSuffix frameType boost owner placeholderFileUniqueId passcode')
 
   if (!sticker || !sticker.stickerSet) {
-    return ctx.answerCbQuery(ctx.i18n.t('callback.sticker.error.not_found'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.sticker.error.not_found'))
   }
 
   // One button, two actions: on a deleted sticker it undoes the delete, so it
   // takes the delete right; on a live one it is "copy", another add.
   const action = sticker.deleted ? 'delete' : 'add'
   if (!await coedit.allowed(ctx, sticker.stickerSet, action)) {
-    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
   }
 
   if (publicPackLimit.isPublic(sticker.stickerSet) && !publicPackLimit.take(ctx.from.id)) {
-    return ctx.answerCbQuery(ctx.i18n.t('ratelimit'), true)
+    return ctx.answerCbQuery(ctx.i18n.t('ratelimit'))
   }
 
   const sourceUid = sticker.getOriginalFileUniqueId() || sticker.fileUniqueId
@@ -61,7 +64,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
   // same file again since. ("Copy" on a live sticker is an explicit second copy.)
   if (wasDeleted) {
     if (await ctx.db.Sticker.findLiveBySource(sticker.stickerSet._id, sourceUid, { except: sticker._id })) {
-      return ctx.answerCbQuery(plain(ctx.i18n.t('sticker.add.error.have_already')), true)
+      return ctx.answerCbQuery(plain(ctx.i18n.t('sticker.add.error.have_already')))
     }
   }
 
@@ -72,7 +75,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
     await sticker.save()
     await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
 
-    await ctx.answerCbQuery(ctx.i18n.t('callback.sticker.answerCbQuery.restored'), true)
+    await ctx.answerCbQuery(ctx.i18n.t('callback.sticker.answerCbQuery.restored'))
     newFileUniqueId = sticker.fileUniqueId
   } else {
     // Regular stickers - need to re-add to Telegram
@@ -80,7 +83,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
     const stickerFile = await ctx.telegram.getFile(currentFileId).catch(() => null)
 
     if (!stickerFile) {
-      return ctx.answerCbQuery(ctx.i18n.t('callback.sticker.error.not_found'), true)
+      return ctx.answerCbQuery(ctx.i18n.t('callback.sticker.error.not_found'))
     }
 
     // Legacy file_paths have no extension at all (e.g. `stickers/file_303092`).
@@ -133,11 +136,11 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
       const description = result.error.telegram?.description || result.error.telegram?.message || ''
 
       if (result.error.type === 'duplicate') {
-        return ctx.answerCbQuery(plain(ctx.i18n.t('sticker.add.error.have_already')), true)
+        return ctx.answerCbQuery(plain(ctx.i18n.t('sticker.add.error.have_already')))
       } else if (result.error.type === 'unconfirmed') {
         return ctx.answerCbQuery(plain(ctx.i18n.t('sticker.add.error.unconfirmed')), true)
       } else if (description.includes('STICKERSET_INVALID')) {
-        return ctx.answerCbQuery(ctx.i18n.t('callback.pack.error.copy'), true)
+        return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
       } else if (result.error.telegram) {
         return ctx.answerCbQuery(humanizeTelegramError(ctx, result.error.telegram), true)
       } else if (result.error.i18nKey) {
@@ -175,11 +178,23 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
   }
 
   coedit.track(ctx.db, sticker.stickerSet, ctx.from, 'restore', { fileUniqueId: newFileUniqueId })
-  await ctx.answerCbQuery(ctx.i18n.t('callback.sticker.answerCbQuery.restored'))
+
+  // The result repeats the button's word: an undone delete is "back", a copy
+  // of a live sticker is one more add to the pack.
+  const set = sticker.stickerSet
+  const title = escapeHTML(stripBotSuffix(set.title))
+  const text = wasDeleted
+    ? ctx.i18n.t('callback.sticker.answerCbQuery.restored')
+    : set.inline
+      ? ctx.i18n.t('sticker.add.ok_inline', { title })
+      : ctx.i18n.t('sticker.add.ok', { title, link: packLink(set) })
+  await ctx.answerCbQuery(plain(text))
 
   // Only "Delete" from here: a "Copy" under every restored sticker made each
   // extra tap one more duplicate. (Third arg of callbackButton is `hide`.)
-  await safeEditMessage(ctx, ctx.i18n.t('callback.sticker.restored'), {
+  await safeEditMessage(ctx, text, {
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
     reply_markup: Markup.inlineKeyboard([
       Markup.callbackButton(ctx.i18n.t('callback.sticker.btn.delete'), `delete_sticker:${newFileUniqueId}`)
     ])

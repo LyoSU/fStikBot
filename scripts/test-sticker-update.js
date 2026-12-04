@@ -161,7 +161,7 @@ const tgError = (description) => {
     assert.ok(ghost.deletedAt instanceof Date)
     assert.strictEqual(ghost.saved, 1)
     assert.strictEqual(ctx.session.previousSticker, null)
-    assert.deepStrictEqual(ctx.replies, ['cmd.emoji.error'])
+    assert.deepStrictEqual(ctx.replies, ['error.unknown'])
   })
 
   await test('happy path: live previousSticker gets the new emoji', async () => {
