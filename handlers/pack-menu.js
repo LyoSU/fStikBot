@@ -110,7 +110,7 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride } = 
   if (owner && hidden) {
     // Not side by side: a slip off "Restore" must not land on "Delete".
     keyboard.push(
-      [{ ...Markup.callbackButton(t('callback.pack.btn.restore'), `hide_pack:${id}`), style: 'primary' }],
+      [{ ...Markup.callbackButton(t('callback.pack.btn.restore'), `hide_pack:${id}`), style: 'success' }],
       [Markup.callbackButton(t('callback.pack.btn.delete'), `delete_pack:${id}`)]
     )
   } else if (owner && stickerSet.inline) {

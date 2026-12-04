@@ -4,7 +4,7 @@ name: fStik — Stiker & Emoji
 description:
   long: "Kirim foto, video, atau GIF — akan kubuat jadi stiker atau emoji."
   short: "Stiker dan emoji dari foto, video, dan GIF. 🇺🇦"
-ratelimit: Terlalu sering!
+ratelimit: "Paket demo menerima satu file per menit."
 cmd:
   start:
     enter: |
@@ -14,11 +14,7 @@ cmd:
       Halo ${groupTitle}! Aku bisa buat stiker dan emoji.
 
       Untuk menambahkan stiker ke paket grup, balas foto, video, GIF, atau stiker dengan /ss.
-    catalog: |
-      <b>🔍 Katalog stiker</b>
-
-      Cari paket dengan kata kunci atau jelajahi yang populer.
-      Beri penilaian untuk bantu orang lain menemukan paket keren.
+    catalog: "<b>🔍 Katalog stiker</b>"
     commands:
       ss: '➕ Tambah ke paket grup'
       start: '📜 Menu'
@@ -41,33 +37,17 @@ cmd:
     hello: "Halo ${name}!"
     add_to_group: "Tambahkan aku ke grup — di sana, balas foto dengan /ss untuk membuat stiker."
   guide:
-    web: |
-      <b>📖 Cara kerja</b>
-
-      1. /new — buat paket
-      2. Kirim foto, video, GIF, atau stiker — bisa satu album sekaligus
-      3. /packs — paketmu dan pengaturannya
-
-      Panduan, tips, dan FAQ ada di situs web.
+    web: "Kirim foto, video, atau GIF — aku buatkan stiker. Paketmu — /packs."
     btn:
       open: '📖 Buka panduan'
-      back: '← Kembali'
+      back: "‹ Kembali"
   inline:
     switch_pm: '📁 Pilih paket'
   lang:
     choose: "🌐 Pilih bahasamu"
-  restore: |
-    <b>♻️ Pulihkan paket</b>
-
-    Kirim tautan paket yang ingin kamu pulihkan.
-  copy: |
-    <b>📋 Salin paket</b>
-
-    Kirim tautan paket yang ingin kamu salin.
-  report: |
-    <b>🚨 Laporkan</b>
-
-    Menemukan paket yang melanggar aturan? Kirim tautannya ke @StickersReportBot
+  restore: "Kirim tautan paket yang ingin kamu kembalikan."
+  copy: "Kirim tautan paket yang ingin kamu salin."
+  report: "Lihat paket yang melanggar aturan? Kirim tautannya ke @StickersReportBot."
   packs:
     info: |
       <b>📁 Paketku</b>
@@ -76,7 +56,7 @@ cmd:
       custom_emoji: Emoji
       inline: Inline
       shared: "Bersama"
-    empty: "Belum ada paket."
+    empty: "Belum ada paket. Kirim foto — aku buatkan yang pertama."
     inline_title: Paket inline
     select_group_pack_info: |
       <b>📁 Pilih paket</b>
@@ -87,20 +67,15 @@ cmd:
     hidden_info: |
       <b>🗄 Paket tersembunyi</b>
 
-      Ketuk paket untuk memulihkan atau menghapusnya.
+      Ketuk paket untuk mengembalikan atau menghapusnya.
     hidden_empty: 'Tidak ada paket tersembunyi di sini.'
     group_admin_only: 'Hanya admin grup yang bisa memilih paket untuk grup.'
   emoji:
     info: "Kirim <code>/emoji 🌟</code> — stiker baru akan dapat 🌟."
-    no_pack_selected: |
-      Pilih paket dulu lewat /packs — lalu /emoji 🌟
+    no_pack_selected: "Pilih paket dulu di /packs."
     done: Emoji berhasil diubah.
-    error: Terjadi kesalahan saat mengubah emoji!
     pack_done: "Emoji untuk stiker baru — ${emoji}"
-  paysupport: |
-    <b>💳 Pertanyaan pembayaran</b>
-
-    Hubungi pengembang: @ly_oBot
+  paysupport: "Pertanyaan soal pembayaran — hubungi @Ly_oBot."
   mosaic:
     enter: |
       🧩 Mosaik untuk <b>${packTitle}</b>
@@ -118,28 +93,22 @@ cmd:
       undo: "🗑 Hapus mosaik"
     custom_prompt: |
       Masukkan ukuran kisi (mis. 3x4):
-    custom_invalid: |
-      Format salah. Contoh: 3x4. Baris 1-10, kolom 1-10, total maksimal 50.
-    no_space: |
-      Ruang di paket tidak cukup. Tersisa ${freeSlots} slot, dibutuhkan ${total}.
-      Pilih kisi yang lebih kecil atau buat paket baru lewat /new.
-    blurry_warning: |
-      ⚠️ Gambar terlalu kecil — hasilnya bisa buram dengan ukuran kisi ini.
+    custom_invalid: "Tulis seperti ini: 3x4. Maksimal 10 baris dan 10 kolom, total 50."
+    no_space: "Paket hanya muat ${freeSlots} lagi, sedangkan ini butuh ${total}. Pilih kisi yang lebih kecil."
+    blurry_warning: "⚠️ Fotonya kecil — kisinya akan buram."
     uploading: "⏳ Mengunggah ${current}/${total}..."
-    done: |
-      ✅ Mosaik ${rows}×${cols} ditambahkan ke paket!
-    done_link: "📦 Buka paket"
-    undo_done: |
-      🗑 Mosaik dihapus (${count} emoji dihapus dari paket).
+    done: "✅ Mosaik ${rows}×${cols} ditambahkan."
+    undo_done: "🗑 Mosaik dihapus."
     undo_failed: |
       ❌ Sebagian emoji gagal dihapus. Coba hapus secara manual.
-    reject_animated: |
-      Stiker animasi dan video belum didukung. Kirim stiker statis, foto, atau berkas PNG/JPEG/WebP.
-    reject_document: |
-      Hanya gambar yang didukung (JPEG/PNG/WebP). Kirim berkas dalam format tersebut.
-    reject_media: |
-      Animasi dan video belum didukung. Kirim stiker statis, foto, atau berkas PNG/JPEG/WebP.
+    reject_media: "Mosaik hanya bisa dari foto atau stiker statis."
     prompt: "Kirim foto — akan kupotong jadi kisi emoji."
+  privacy: |
+    🔒 Bot hanya menyimpan data yang dibutuhkan agar bisa berjalan.
+    Paket di Telegram bersifat publik.
+    Bot ini bukan untuk orang di bawah 18 tahun.
+
+    Kebijakan lengkap: https://telegra.ph/fStikBot-privacy-08-15 · pertanyaan — @Ly_oBot
 donate:
   menu: |
     ⚡ 1 kredit = boost untuk satu paket: tanpa akhiran, judul hingga ${titleMaxBoost} karakter, video hingga 35 dtk, prioritas.
@@ -180,25 +149,24 @@ coedit:
     contributor: 'hanya menambah'
   share: |
     Buka tautan dan tekan "Mulai" untuk ikut mengedit paket "${title}"
-  reset: |
-    <b>🔁 Tautan baru.</b> Tautan lama tidak berlaku lagi; anggota saat ini tetap punya akses.
+  reset: "🔁 Tautan lama sudah tidak berlaku."
   member: |
     <b>👤 ${name}</b>
 
     <b>Peran:</b> ${role}
     <b>Bergabung:</b> ${date}
-    <b>Aksi dalam 30 hari terakhir:</b> ${actions}
+    <b>Aksi:</b> ${actions}
   clear_confirm: |
     Keluarkan semua anggota (${count}) dari <b>${title}</b>? Tautannya juga akan diganti.
   cleared: 'Semua anggota sudah dikeluarkan, dan tautannya diganti.'
   joined: "👥 Kamu sekarang di <a href=\"${link}\">${title}</a> — ${role}. Kirim foto atau stiker, akan kutambahkan ke sini."
   joined_notice: "👥 ${name} bergabung ke <a href=\"${link}\">${title}</a>."
-  left: '🚪 Kamu keluar dari <b>${title}</b>.'
-  left_notice: '🚪 ${name} keluar dari <b>${title}</b>.'
+  left: "🚪 Kamu sudah tidak ada di paket <b>${title}</b>."
+  left_notice: "🚪 ${name} sudah tidak ada di paket <b>${title}</b>."
   removed_notice: 'Kamu dikeluarkan dari edit bersama <b>${title}</b>.'
   role_notice: 'Peranmu di <b>${title}</b> sekarang: ${role}.'
   no_access: 'Kamu tidak lagi punya akses ke paket ini. Pilih paket lain di /packs.'
-  no_rights: 'Peranmu di paket ini tidak mengizinkan tindakan ini.'
+  no_rights: "Peranmu di paket ini tidak mengizinkannya."
   your_role: '👥 Peranmu: ${role}'
   activity: |
     <b>🧾 Aktivitas</b> — <a href="${link}">${title}</a>
@@ -210,8 +178,8 @@ coedit:
     delete: '🗑 menghapus stiker'
     restore: '♻️ memulihkan stiker'
     emoji: '😀 mengubah emoji'
-    join: '👋 bergabung'
-    leave: '🚪 keluar'
+    join: "👋 kini di paket"
+    leave: "🚪 tidak lagi di paket"
     removed: '🚫 mengeluarkan ${target}'
     role: '🔧 ${target}: ${role}'
     reset: '🔁 mengganti tautan'
@@ -219,25 +187,24 @@ coedit:
 callback:
   pack:
     answerCbQuer:
-      not_found: Paket tidak ditemukan
+      not_found: "Paket tidak ditemukan."
       not_owner: Ini bukan paketmu
       hidden: Paket disembunyikan
-      restored: Paket dipulihkan
+      restored: "Paket sudah kembali."
       boosted: "Boost sudah aktif"
     set_pack: |
       <a href="${link}">${title}</a>
 
       Kirim foto, video, atau stiker untuk menambahkannya.
     set_inline_pack: |
-      <u>${title}</u>
+      <b>${title}</b>
 
-      Gunakan dengan <code>@${botUsername} </code>di chat mana pun.
+      Gunakan: <code>@${botUsername} </code>di chat mana pun.
     hidden: Paket <a href="${link}">${title}</a> disembunyikan dari daftarmu.
-    restored: Paket <a href="${link}">${title}</a> dipulihkan ke daftarmu.
     btn:
       hide: '👁 Sembunyikan paket'
       delete: '🗑 Hapus paket'
-      restore: '✅ Pulihkan'
+      restore: "↩️ Kembalikan"
       use_pack: "📦 Buka paket"
       boost: '⚡ Boost'
       frame: '🖼 Bingkai'
@@ -257,8 +224,6 @@ callback:
     error:
       restore: |
         Paket tidak bisa dipulihkan.
-      copy: |
-        Paket tidak ditemukan.
     select_group:
       success: |
         Paket <a href="${link}">${title}</a> dipilih untuk grup.
@@ -268,23 +233,19 @@ callback:
         rights:
           all: "semua orang"
           admins: "hanya admin"
-      error: |
-        Paket tidak ditemukan.
   sticker:
     answerCbQuery:
       in_progress: |
         ⏳ Sedang menambahkan…
       delete: Stiker dihapus dari paket.
-      restored: Stiker disimpan ke paket saat ini.
-    delete: Stiker dihapus dari paket.
-    restored: Stiker disimpan ke paket saat ini.
+      restored: "Stiker sudah kembali."
     btn:
       delete: '🗑 Hapus'
       copy: "➕ Tambah lagi"
-      restore: '✅ Pulihkan'
+      restore: "↩️ Pulihkan"
+      add_to_pack: "➕ Tambah ke paket"
     error:
-      not_found: |
-        Stiker tidak ditemukan.
+      not_found: "Stiker tidak ditemukan."
   group_settings:
     title: "Siapa yang bisa menambah dan menghapus stiker di paket grup:"
 sticker:
@@ -305,23 +266,18 @@ sticker:
       text: "Salin seluruh paket <b>${title}</b>?"
       btn: "Salin"
     public_one: "Paket demo menerima satu file per menit: menambahkan yang pertama. Kirim ${count} lainnya nanti."
-    rate_limit_wait: |
-      ⏳ Telegram meminta menunggu ${seconds} detik. Aku akan menambahkannya sendiri — tidak perlu mengirim lagi.
+    rate_limit_wait: "⏳ Tunggu ${seconds} dtk — nanti aku tambahkan sendiri."
     ok: "✅ Ditambahkan ke <a href=\"${link}\">${title}</a>"
-    ok_inline: |
-      ✅ Ditambahkan ke <u>${title}</u>
+    ok_inline: "✅ Ditambahkan ke <b>${title}</b>"
     ok_repainting_notice: "Di paket ini warnanya akan putih."
     converting_process: "⏳ Antrean: ke-${progress}"
     catalog_offer: |
       Mau bagikan <a href="${link}">${title}</a>?
       Tambahkan ke katalog agar orang lain bisa menemukannya.
-    quote: |
-      Gunakan @QuotlyBot untuk membuat kutipan dari pesan ini
+    quote: "Aku tidak bisa membuat stiker dari teks. Untuk kutipan, ada @QuotlyBot."
     error:
-      rate_limit_long: |
-        ⏳ Telegram menjeda penambahan stiker ke paketmu selama sekitar ${minutes} menit. Ini batas dari Telegram sendiri, bukan dari bot. Kirim file lagi nanti.
-      in_progress: |
-        ⏳ File ini sedang ditambahkan ke paket — hasilnya akan muncul di sini. Tidak perlu mengirim lagi.
+      rate_limit_long: "⏳ Telegram sementara membatasi penambahan stiker. Coba lagi dalam ${minutes} menit."
+      in_progress: "⏳ Sedang kutambahkan — hasilnya akan muncul di sini."
       unconfirmed: |
         ⚠️ Telegram tidak mengonfirmasi penambahan — stiker mungkin sudah ada di paketmu. Periksa paketnya sebelum mengirim file lagi.
       reply: |
@@ -329,65 +285,28 @@ sticker:
       no_selected_group_pack: "Grup ini belum punya paket."
       no_rights: |
         Kamu tidak punya izin untuk menambahkan stiker ke paket ini.
-      stickers_too_much: |
-        Paket ini sudah mencapai jumlah stiker maksimum.
-
-        Kamu bisa membuat paket baru dengan perintah /new.
       have_already: "Sudah ada di paket."
-      stickerset_invalid: |
-        Bot tidak dapat mengakses paket stiker yang kamu pilih.
-
-        Buat (/new) atau pilih (/packs) paket stiker lain.
-      invalid_png: |
-        Berkas bukan gambar PNG yang valid. Ubah ke format PNG sebelum mengirim.
-      invalid_dimensions: |
-        Ukuran stiker tidak valid. Stiker harus berukuran 512x512 piksel.
-      invalid_animated: |
-        Telegram hanya menerima stiker animasi dalam format TGS. Kirim GIF atau MP4 sebagai video — bot akan mengubahnya jadi stiker video.
-      animated_too_big: |
-        Setelah disesuaikan dengan ukuran paket, stiker animasi ini melebihi batas Telegram 64 KB, sehingga tidak dapat dipindahkan.
-      invalid_video: |
-        Format berkas video salah (harus WEBM).
       file_type:
-        heic: |
-          HEIC tidak didukung. Kirim gambar ini sebagai foto, bukan berkas — Telegram akan mengubahnya ke JPEG.
-        unknown: |
-          Jenis berkas ini tidak didukung.
-
-          Kirim foto, video, GIF, stiker, atau gambar sebagai berkas.
-      timeout: |
-        ⚠️ Beban server sedang tinggi. Coba lagi dalam beberapa menit.
-      convert: |
-        Video gagal dikonversi.
-
-        Coba format MP4 atau kirim ulang.
-      too_big: |
-
-        Berkas terlalu besar untuk diproses. Kurangi kualitas dan durasinya sebelum mengirim.
-      sticker_not_found: |
-
-        Stiker ini tidak ditemukan. Pastikan stiker ada di paket yang benar, atau coba tambahkan lagi.
-      invalid_image: |
-
-        Gambar ini tidak dapat diproses. Coba kirim berkas atau format lain.
-      queue_full: '⏳ Terlalu banyak berkas sekaligus. Tunggu sampai pemrosesan di antrean selesai, lalu kirim sisanya.'
+        heic: "HEIC tidak didukung. Kirim sebagai foto, bukan file."
+        unknown: "File ini tidak cocok. Kirim foto, video, GIF, atau stiker."
+      timeout: "Beban sedang tinggi. Coba lagi dalam beberapa menit."
+      convert: "File gagal diproses. Coba lagi."
+      too_big: "Videonya terlalu besar: maks. 15 MB dan 65 dtk."
+      queue_full: "⏳ Antrean penuh. Tunggu yang ini selesai, lalu kirim sisanya."
+      invalid_file: "File ini tidak bisa diproses. Coba file lain."
     album_progress: "⏳ Menambahkan: ${current}/${total}"
     album_done: '✅ ${added} dari ${total} ditambahkan ke <a href="${link}">${title}</a>'
-    album_converting: '⏳ ${count} lainnya video: sedang dikonversi, akan kubalas satu per satu setelah siap.'
+    album_converting: "⏳ ${count} video lagi sedang diproses — akan kubalas setelah siap."
     album_duplicates: '♻️ Sudah ada di paket: ${count}.'
     album_failed: '⚠️ Gagal ditambahkan: ${count}.'
   link:
-    btn_add: '➕ Tambah ke paket saya'
-    btn_pack: '📦 Seluruh paket'
-    pack_not_found: |
-      Paket ini sudah tidak ada: dihapus atau diganti namanya.
     sticker_not_found: |
       Stiker ini sudah tidak ada di <a href="${link}">${title}</a>.
 news:
   join: |
     📢 <a href="${link}">Ikuti saluran kami</a> — berita, pembaruan, fitur baru.
   join_btn: '📢 Ikuti'
-  continue: '✅ Lanjutkan'
+  continue: "Lanjutkan"
 userAbout:
   result: |
     <b>🎨 Paket — ${user}</b>
@@ -416,11 +335,7 @@ scenes:
       ✅ Paket “${title}” siap
       Kirim foto, video, atau stiker untuk menambahkannya.
     error:
-      inline_exists: |
-        Kamu sudah punya paket inline — <b>${title}</b>.
-
-        Hanya boleh ada satu paket inline: membuat yang baru akan menghapus paket ini.
-        Paket ini sudah dipilih, jadi tinggal lanjut tambahkan stiker.
+      inline_exists: "Kamu sudah punya paket inline <b>${title}</b>, dan paket itu sedang dipilih."
       telegram:
         name_invalid: Tautan ini tidak bisa digunakan.
         name_occupied: Tautan ini sudah dipakai. Coba yang lain.
@@ -435,27 +350,13 @@ scenes:
       ⏳ Menyalin: ${current}/${total}
     done: |
       ✅ Disalin ke <a href="${link}">${title}</a>
-    done_partial: |
-      ⚠️ Disalin ke <a href="${link}">${title}</a>
-
-      ${success} stiker disalin, ${failed} gagal disalin.
-    done_pending: |
-      ✅ Disalin ke <a href="${link}">${title}</a>
-
-      ${success} stiker disalin, ${pending} video masih diproses.
-    done_partial_pending: |
-      ⚠️ Disalin ke <a href="${link}">${title}</a>
-
-      ${success} stiker disalin, ${failed} gagal, ${pending} video masih diproses.
+    done_partial: "⚠️ Disalin ke <a href=\"${link}\">${title}</a>: ${success}, gagal — ${failed}."
+    done_pending: "✅ Disalin ke <a href=\"${link}\">${title}</a>: ${success}, video masih diproses — ${pending}."
+    done_partial_pending: "⚠️ Disalin ke <a href=\"${link}\">${title}</a>: ${success}, gagal — ${failed}, video masih diproses — ${pending}."
     pay: |
-      <b>Konversi jenis paket</b>
-
-      Mengonversi paket dari satu jenis ke jenis lain memerlukan 1 Kredit
-
-      <b>Saldo saat ini:</b> ${balance} Kredit
-
-      Beli Kredit: /donate
-    pay_btn: '✅ Konfirmasi'
+      <b>Konversi jenis paket</b> — 1 Kredit.
+      Saldo: ${balance}
+    pay_btn: "Konfirmasi"
     error:
       all_failed: |
         ❌ Tidak ada stiker yang berhasil disalin dari <a href="${originalLink}">${originalTitle}</a>.
@@ -471,11 +372,7 @@ scenes:
       ✅ Paket “${title}” siap
       Sedang menyalin stiker — akan kukabari kalau sudah selesai.
   delete:
-    enter: |
-      <b>🗑 Hapus stiker</b>
-
-      Kirim stiker — langsung kuhapus dari paketnya (bisa dipulihkan). Kirim sebanyak yang kamu mau.
-    prompt: "Kirim stiker — akan kuhapus dari paket."
+    prompt: "🗑 Kirim stiker — akan kuhapus dari paketnya."
   rename:
     enter_name: |
       Nama baru untuk <a href="${link}">${title}</a>:
@@ -511,29 +408,13 @@ scenes:
       no: Batal
     success: "⚡ Boost aktif untuk <a href=\"${link}\">${title}</a>"
     error:
-      too_fast: Jangan terlalu cepat — coba lagi sebentar.
       not_enough_credits: |
         Kredit tidak cukup. /donate
-      already_boosted: |
-        Sudah di-boost.
   catalog:
     publish:
-      publish_new: |
-        <b>Kirim stiker dari paket untuk katalog</b>
-        Paket apa pun milikmu bisa, meski dibuat di tempat lain.
-      owner_proof: |
-        <b>Untuk membuktikan bahwa paket ini milikmu, ikuti langkah berikut:</b>
-        1. Buka bot @Stickers
-        2. Kirim perintah <code>/packstats</code>
-        3. Cari dan pilih paket yang dimaksud
-        4. Teruskan pesan yang kamu terima ke aku
-      publish_new_access_denied: |
-        Ini bukan paketmu.
-
-        Kamu hanya bisa memublikasikan paket milikmu sendiri
-      banned: |
-        Kamu dilarang menggunakan fitur ini.
-        Hubungi admin.
+      publish_new: "<b>Kirim stiker dari paket untuk katalog.</b>"
+      owner_proof: "Paket ini tidak dibuat di sini. Teruskan ke aku balasan @Stickers atas <code>/packstats</code> untuk paket ini."
+      banned: "Publikasi dinonaktifkan untukmu. Pertanyaan — @Ly_oBot"
       keep_description: "Biarkan apa adanya"
       select_language: "<b>Paket ini untuk bahasa apa saja?</b> Bisa pilih lebih dari satu."
       button_all_languages: Semua bahasa
@@ -554,19 +435,13 @@ scenes:
       done: "✅ “${title}” ada di katalog"
       saved: "✅ Tersimpan"
     unpublish:
-      success: |
-        Paket berhasil dihapus dari katalog.
+      success: "Paket dihapus dari katalog."
   delete_pack:
-    enter: |
-      ⚠️ Hapus <a href="${link}">${title}</a> selamanya?
-
-      Ketuk "${confirm}" untuk konfirmasi, atau "Batal".
+    enter: "⚠️ Hapus <a href=\"${link}\">${title}</a> selamanya?"
     confirm: Ya, hapus
     success: |
       🗑 Paket dihapus
   frame:
-    no_sticker_set: |
-      Kamu belum memilih paket. Pilih lewat /packs lalu jalankan perintah ini lagi.
     select_type: "<a href=\"${example}\">&#8203;</a><b>Pilih bentuk stiker</b>"
     types:
       lite: "Sedikit membulat"
@@ -578,39 +453,25 @@ scenes:
       <b>Jenis bingkai dipilih:</b> ${type}
   photoClear:
     enter: |
-      <b>✂️ Hapus latar belakang</b>
-
-      Kirim foto — kamu akan menerima PNG tanpa latar belakang.
+      Kirim foto — kamu akan dapat PNG tanpa latar belakang.
       <i>Model untuk fotomu:</i>
     model:
       ordinary: Standar — untuk foto orang
       general: Umum — untuk foto apa pun
       anime: Anime — untuk gambar anime
       birefnet_general: BirefNet — untuk foto apa pun
-    add_to_set_btn: '🌟 Tambah ke paket'
-    error: |
-      Ups, terjadi kesalahan. Coba lagi.
-    error_timeout: |
-      ⏱ Pemrosesan terlalu lama. Coba lagi nanti atau gunakan foto yang lebih kecil.
+    error_timeout: "Tidak sempat diproses tepat waktu. Coba lagi."
     error_queue_disabled: |
       Fitur ini sementara tidak tersedia. Coba lagi nanti.
     not_image: 'Kirim foto atau gambar sebagai berkas (PNG, JPEG, WebP).'
   videoRound:
-    enter: |
-      <b>⭕ Video bulat</b>
-
-      Kirim video — aku akan mengubahnya jadi pesan video bulat.
+    enter: "⭕ Kirim video — aku buatkan pesan video bulat."
     not_video: |
       Kirim video, GIF, stiker video, atau gambar animasi.
     error: |
       Gagal mengonversi. Coba video lain.
-    forbidden: |
-      Tidak bisa mengirim pesan video kepadamu. Periksa pengaturan privasi (pesan suara harus diizinkan).
+    forbidden: "Tidak bisa mengirim pesan video bulat: izinkan pesan suara di pengaturan privasi Telegram."
     processing: "⏳ Antrean: ke-${position}"
-    file_too_big: |
-      Berkas terlalu besar (maks. 20 MB). Kirim video yang lebih kecil.
-  error:
-    notFound: Paket tidak ditemukan
   leave: "Kirim foto, video, atau GIF — akan kubuat stiker."
   btn:
     cancel: '← Batal'
@@ -618,43 +479,23 @@ scenes:
   unexpected: 'Aku sedang menunggu respons lain saat ini — ikuti langkah di atas, atau ketuk "← Batal".'
   expired: '⌛ Mode ${command} mati karena lama tidak ada aktivitas. Untuk lanjut, kirim ${command} lalu ulangi.'
 error:
-  stickerset_invalid: |
-    Paket tidak tersedia. Mungkin sudah dihapus di Telegram.
   telegram_reasons:
-    telegram_unavailable: |
-      Telegram sedang mengalami gangguan, file tidak ditambahkan. Kirim lagi dalam satu menit.
-    sticker_not_in_set: |
-      Stiker ini sudah tidak ada di dalam paket — mungkin sudah dihapus sebelumnya.
-    pack_invalid: |
-      Paket stiker tidak tersedia. Mungkin sudah dihapus di Telegram.
-    pack_full: |
-      Paket sudah penuh (batas Telegram tercapai). Hapus beberapa stiker lalu coba lagi.
+    telegram_unavailable: "Telegram sedang bermasalah, file tidak ditambahkan. Coba lagi dalam satu menit."
+    pack_full: "Paket sudah penuh. Hapus beberapa stiker atau buat paket baru."
     not_pack_owner: |
       Paket ini milik pengguna lain — kamu tidak bisa mengubahnya.
-    pack_name_taken: |
-      Tautan paket ini sudah dipakai. Pilih nama lain.
     pack_name_invalid: |
       Format tautan paket tidak valid. Hanya huruf Latin, angka, dan garis bawah (_) yang diperbolehkan.
-    invalid_sticker_format: |
-      Berkas ini tidak bisa dijadikan stiker: format atau ukurannya tidak sesuai.
     invalid_emoji: |
       Emoji tidak valid. Kirim emoji Unicode standar.
-    rate_limited: |
-      Telegram meminta untuk menunggu — coba lagi beberapa detik lagi.
     cannot_reach_user: |
       Tidak bisa mengirim pesan ke pengguna ini: bot diblokir atau chat tidak tersedia.
-  file_too_big: |
-    Berkas terlalu besar (maks. 20 MB).
+  file_too_big: "File terlalu besar: maks. 20 MB."
   download: |
     Gagal mengunduh berkas. Coba lagi.
-  banned: |
-    🚫 Akses ditolak. Pertanyaan → @ly_oBot
-  access_denied: Akses ditolak
+  banned: "🚫 Akses ditutup. Pertanyaan — @Ly_oBot"
   unknown: |
     Terjadi kesalahan. Coba lagi.
-
-    Masih belum berhasil? Hubungi @Ly_oBot
-  rate_limit: |
-    ⏳ Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.
-  rate_limit_seconds: |
-    ⏳ Terlalu banyak permintaan. Tunggu ${seconds} detik.
+    Masih gagal? Hubungi @Ly_oBot.
+  rate_limit: "⏳ Coba lagi dalam beberapa detik."
+  rate_limit_seconds: "⏳ Coba lagi dalam ${seconds} dtk."

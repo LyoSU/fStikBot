@@ -4,7 +4,7 @@ name: fStik — 贴纸和表情
 description:
   long: "发送照片、视频或 GIF，我会把它做成贴纸或表情。"
   short: "用照片、视频和 GIF 制作贴纸与表情。🇺🇦"
-ratelimit: 操作太频繁了！
+ratelimit: "演示贴纸包每分钟只接收一个文件。"
 cmd:
   start:
     enter: |
@@ -14,11 +14,7 @@ cmd:
       你好，${groupTitle}！我可以制作贴纸和表情。
 
       若要将贴纸添加到群组贴纸包，请回复照片、视频、GIF 或贴纸并发送 /ss。
-    catalog: |
-      <b>🔍 贴纸目录</b>
-
-      按关键词搜索贴纸包，或浏览热门贴纸包。
-      给贴纸包评分，帮助大家发现优质贴纸包。
+    catalog: "<b>🔍 贴纸目录</b>"
     commands:
       ss: '➕ 添加到群组贴纸包'
       start: '📜 菜单'
@@ -41,33 +37,17 @@ cmd:
     hello: "你好，${name}！"
     add_to_group: "把我加入群组：在群里用 /ss 回复照片即可制作贴纸。"
   guide:
-    web: |
-      <b>📖 使用指南</b>
-
-      1. /new — 创建贴纸包
-      2. 发送照片、视频、GIF 或贴纸，直接发送整个相册也可以
-      3. /packs — 查看贴纸包及其设置
-
-      更多教程、技巧与常见问题请访问网站。
+    web: "发送照片、视频或 GIF，我来做成贴纸。你的贴纸包：/packs。"
     btn:
       open: '📖 打开使用指南'
-      back: '← 返回'
+      back: "‹ 返回"
   inline:
     switch_pm: '📁 选择贴纸包'
   lang:
     choose: "🌐 选择语言"
-  restore: |
-    <b>♻️ 恢复贴纸包</b>
-
-    发送你想恢复的贴纸包链接。
-  copy: |
-    <b>📋 复制贴纸包</b>
-
-    发送你想复制的贴纸包链接。
-  report: |
-    <b>🚨 举报</b>
-
-    发现违反规则的贴纸包？请将链接发送给 @StickersReportBot
+  restore: "发送你想找回的贴纸包链接。"
+  copy: "发送你想复制的贴纸包链接。"
+  report: "发现违规的贴纸包？把链接发给 @StickersReportBot。"
   packs:
     info: |
       <b>📁 我的贴纸包</b>
@@ -76,7 +56,7 @@ cmd:
       custom_emoji: 表情
       inline: 内联
       shared: "共享"
-    empty: "还没有贴纸包。"
+    empty: "还没有贴纸包。发一张照片，我来做第一个。"
     inline_title: 内联贴纸包
     select_group_pack_info: |
       <b>📁 选择贴纸包</b>
@@ -87,20 +67,15 @@ cmd:
     hidden_info: |
       <b>🗄 已隐藏的贴纸包</b>
 
-      点击贴纸包即可恢复或删除。
+      点击贴纸包即可找回或删除。
     hidden_empty: '暂无已隐藏的贴纸包。'
     group_admin_only: '只有群组管理员才能选择群组贴纸包。'
   emoji:
     info: "发送 <code>/emoji 🌟</code>，新贴纸就会带上 🌟。"
-    no_pack_selected: |
-      请先在 /packs 中选择贴纸包，再发送 /emoji 🌟
+    no_pack_selected: "请先在 /packs 中选择贴纸包。"
     done: 表情已成功更改。
-    error: 更改表情时出错！
     pack_done: "新贴纸的表情 — ${emoji}"
-  paysupport: |
-    <b>💳 付款问题</b>
-
-    请联系开发者：@ly_oBot
+  paysupport: "付款问题请联系 @Ly_oBot。"
   mosaic:
     enter: |
       🧩 为 <b>${packTitle}</b> 制作拼图
@@ -118,28 +93,22 @@ cmd:
       undo: "🗑 删除此拼图"
     custom_prompt: |
       请输入网格尺寸（例如 3x4）：
-    custom_invalid: |
-      格式不正确。示例：3x4。行数 1-10，列数 1-10，总数不超过 50。
-    no_space: |
-      贴纸包空间不足。剩余 ${freeSlots} 个空位，需要 ${total} 个。
-      请选择更小的网格，或通过 /new 创建新贴纸包。
-    blurry_warning: |
-      ⚠️ 图片尺寸过小，在此网格尺寸下效果可能会模糊。
+    custom_invalid: "请这样输入：3x4。行和列各不超过 10，总数不超过 50。"
+    no_space: "贴纸包还剩 ${freeSlots} 个位置，这需要 ${total} 个。请选择更小的网格。"
+    blurry_warning: "⚠️ 照片太小，网格会比较模糊。"
     uploading: "⏳ 正在上传 ${current}/${total}..."
-    done: |
-      ✅ ${rows}×${cols} 拼图已添加到贴纸包！
-    done_link: "📦 打开贴纸包"
-    undo_done: |
-      🗑 拼图已删除（已从贴纸包中移除 ${count} 个表情）。
+    done: "✅ 已添加 ${rows}×${cols} 拼图。"
+    undo_done: "🗑 拼图已移除。"
     undo_failed: |
       ❌ 部分表情删除失败，请尝试手动删除。
-    reject_animated: |
-      暂不支持动态贴纸和视频贴纸。请发送静态贴纸、照片，或 PNG/JPEG/WebP 文件。
-    reject_document: |
-      仅支持图片格式（JPEG/PNG/WebP）。请发送这些格式的文件。
-    reject_media: |
-      暂不支持动图和视频。请发送静态贴纸、照片，或 PNG/JPEG/WebP 文件。
+    reject_media: "拼图只支持照片或静态贴纸。"
     prompt: "发送一张照片，我会把它切成表情网格。"
+  privacy: |
+    🔒 机器人只保存运行所必需的数据。
+    Telegram 中的贴纸包是公开的。
+    本机器人不面向 18 岁以下的用户。
+
+    完整政策：https://telegra.ph/fStikBot-privacy-08-15 · 有问题请找 @Ly_oBot
 donate:
   menu: |
     ⚡ 1 积分 = 为一个贴纸包开启 Boost：无后缀，标题最长 ${titleMaxBoost} 个字符，视频最长 35 秒，优先处理。
@@ -180,25 +149,24 @@ coedit:
     contributor: '仅可添加'
   share: |
     打开链接并点击“开始”，即可参与贴纸包“${title}”的协作
-  reset: |
-    <b>🔁 链接已重置。</b>旧链接已失效，现有成员仍保留访问权限。
+  reset: "🔁 旧链接已失效。"
   member: |
     <b>👤 ${name}</b>
 
     <b>角色：</b>${role}
     <b>加入时间：</b>${date}
-    <b>近 30 天操作次数：</b>${actions}
+    <b>操作次数：</b>${actions}
   clear_confirm: |
     要将所有成员（${count}）移出 <b>${title}</b> 吗？链接也会同时重置。
   cleared: '已移除所有成员，链接也已重置。'
   joined: "👥 你已加入 <a href=\"${link}\">${title}</a>，身份：${role}。发送照片或贴纸，我会添加到这里。"
   joined_notice: "👥 ${name} 已加入 <a href=\"${link}\">${title}</a>。"
-  left: '🚪 你已退出 <b>${title}</b>。'
-  left_notice: '🚪 ${name} 已退出 <b>${title}</b>。'
+  left: "🚪 你已不再是 <b>${title}</b> 的成员。"
+  left_notice: "🚪 ${name} 已不再是 <b>${title}</b> 的成员。"
   removed_notice: '你已被移出 <b>${title}</b> 的协作。'
   role_notice: '你在 <b>${title}</b> 中的角色现在是：${role}。'
   no_access: '你已无法访问此贴纸包。请在 /packs 中选择其他贴纸包。'
-  no_rights: '你在此贴纸包中的角色无权执行此操作。'
+  no_rights: "你在这个贴纸包中的角色不允许此操作。"
   your_role: '👥 你的角色：${role}'
   activity: |
     <b>🧾 动态</b> — <a href="${link}">${title}</a>
@@ -210,8 +178,8 @@ coedit:
     delete: '🗑 删除了一张贴纸'
     restore: '♻️ 恢复了一张贴纸'
     emoji: '😀 更改了表情'
-    join: '👋 加入了'
-    leave: '🚪 退出了'
+    join: "👋 加入了"
+    leave: "🚪 退出了"
     removed: '🚫 移除了 ${target}'
     role: '🔧 ${target}：${role}'
     reset: '🔁 重置了链接'
@@ -219,25 +187,24 @@ coedit:
 callback:
   pack:
     answerCbQuer:
-      not_found: 未找到贴纸包
+      not_found: "未找到贴纸包。"
       not_owner: 这不是你的贴纸包
       hidden: 贴纸包已隐藏
-      restored: 贴纸包已恢复
+      restored: "贴纸包已找回。"
       boosted: "Boost 已开启"
     set_pack: |
       <a href="${link}">${title}</a>
 
       发送照片、视频或贴纸即可添加。
     set_inline_pack: |
-      <u>${title}</u>
+      <b>${title}</b>
 
-      在任意聊天中输入 <code>@${botUsername} </code>即可使用。
+      用法：在任意聊天中输入 <code>@${botUsername} </code>即可。
     hidden: 贴纸包 <a href="${link}">${title}</a> 已从你的列表中隐藏。
-    restored: 贴纸包 <a href="${link}">${title}</a> 已恢复到你的列表。
     btn:
       hide: '👁 隐藏贴纸包'
       delete: '🗑 删除贴纸包'
-      restore: '✅ 恢复'
+      restore: "↩️ 找回"
       use_pack: "📦 打开贴纸包"
       boost: '⚡ Boost'
       frame: '🖼 形状'
@@ -257,8 +224,6 @@ callback:
     error:
       restore: |
         无法恢复该贴纸包。
-      copy: |
-        找不到该贴纸包。
     select_group:
       success: |
         已为群组选择贴纸包 <a href="${link}">${title}</a>。
@@ -268,30 +233,26 @@ callback:
         rights:
           all: "所有人"
           admins: "仅管理员"
-      error: |
-        未找到贴纸包。
   sticker:
     answerCbQuery:
       in_progress: |
         ⏳ 正在添加…
       delete: 贴纸已从贴纸包中删除。
-      restored: 贴纸已保存到当前贴纸包。
-    delete: 贴纸已从贴纸包中删除。
-    restored: 贴纸已保存到当前贴纸包。
+      restored: "贴纸已恢复。"
     btn:
       delete: '🗑 删除'
       copy: "➕ 再添加一次"
-      restore: '✅ 恢复'
+      restore: "↩️ 恢复"
+      add_to_pack: "➕ 添加到贴纸包"
     error:
-      not_found: |
-        找不到该贴纸。
+      not_found: "未找到贴纸。"
   group_settings:
     title: "谁可以在群组贴纸包中添加和删除贴纸："
 sticker:
   add:
     no_pack:
       text: "<b>把它做成贴纸？</b>"
-      btn_sticker: "创建贴纸"
+      btn_sticker: "制作贴纸"
       btn_emoji: "做成表情"
     where:
       text: "<b>添加到哪里？</b>"
@@ -305,23 +266,18 @@ sticker:
       text: "复制整个贴纸包 <b>${title}</b>？"
       btn: "复制"
     public_one: "演示贴纸包每分钟只接收一个文件：先添加第一个。其余 ${count} 个请稍后发送。"
-    rate_limit_wait: |
-      ⏳ Telegram 要求等待 ${seconds} 秒。我会自动添加，无需再次发送。
+    rate_limit_wait: "⏳ 请等待 ${seconds} 秒，我会自动添加。"
     ok: "✅ 已添加到 <a href=\"${link}\">${title}</a>"
-    ok_inline: |
-      ✅ 已添加到 <u>${title}</u>
+    ok_inline: "✅ 已添加到 <b>${title}</b>"
     ok_repainting_notice: "在这个贴纸包里它会显示为白色。"
     converting_process: "⏳ 排队中：第 ${progress} 位"
     catalog_offer: |
       想分享贴纸包 <a href="${link}">${title}</a> 吗？
       发布到目录，让其他人也能找到它。
-    quote: |
-      使用 @QuotlyBot 将这条消息制作成引用贴纸
+    quote: "我无法用文字制作贴纸。引用消息可以用 @QuotlyBot。"
     error:
-      rate_limit_long: |
-        ⏳ Telegram 暂时限制了向你的贴纸包添加贴纸，大约 ${minutes} 分钟。这是 Telegram 本身的限制，不是机器人的。请稍后再发送文件。
-      in_progress: |
-        ⏳ 这个文件正在添加到贴纸包中，结果会显示在这里。无需再次发送。
+      rate_limit_long: "⏳ Telegram 暂时限制了贴纸添加。请 ${minutes} 分钟后再试。"
+      in_progress: "⏳ 正在添加，结果会显示在这里。"
       unconfirmed: |
         ⚠️ Telegram 没有确认添加成功——贴纸可能已经在贴纸包里了。再次发送文件前，请先查看贴纸包。
       reply: |
@@ -329,65 +285,28 @@ sticker:
       no_selected_group_pack: "这个群组还没有贴纸包。"
       no_rights: |
         你没有向此贴纸包添加贴纸的权限。
-      stickers_too_much: |
-        此贴纸包的贴纸数量已达上限。
-
-        你可以使用 /new 命令创建新贴纸包。
       have_already: "已在贴纸包中。"
-      stickerset_invalid: |
-        机器人无法访问所选的贴纸包。
-
-        请创建（/new）或选择（/packs）其他贴纸包。
-      invalid_png: |
-        该文件不是有效的 PNG 图片。请先转换为 PNG 格式再发送。
-      invalid_dimensions: |
-        贴纸尺寸无效。贴纸必须为 512x512 像素。
-      invalid_animated: |
-        Telegram 仅支持 TGS 格式的动态贴纸。GIF 或 MP4 请以视频形式发送，机器人会自动将其制作成视频贴纸。
-      animated_too_big: |
-        适配贴纸包尺寸后，该动态贴纸超出了 Telegram 64 KB 的大小限制，无法添加。
-      invalid_video: |
-        视频文件格式不正确（需要 WEBM 格式）。
       file_type:
-        heic: |
-          不支持 HEIC。请以照片而不是文件的形式发送，Telegram 会自动转为 JPEG。
-        unknown: |
-          不支持此文件类型。
-
-          请发送照片、视频、GIF、贴纸，或以文件形式发送图片。
-      timeout: |
-        ⚠️ 当前系统负载较高，请几分钟后再试。
-      convert: |
-        视频转换失败。
-
-        请尝试 MP4 格式或重新发送。
-      too_big: |
-
-        文件过大，无法处理。请降低画质并缩短时长后再发送。
-      sticker_not_found: |
-
-        找不到该贴纸。请确认它在正确的贴纸包中，或尝试重新添加。
-      invalid_image: |
-
-        无法处理此图片。请尝试发送其他文件或格式。
-      queue_full: '⏳ 一次发送的文件过多。请等待当前队列处理完毕后，再发送剩余文件。'
+        heic: "不支持 HEIC。请以照片而不是文件的形式发送。"
+        unknown: "这个文件不能用。请发送照片、视频、GIF 或贴纸。"
+      timeout: "当前负载较高，请几分钟后再试。"
+      convert: "文件处理失败，请重试。"
+      too_big: "视频太大：最大 15 MB、65 秒。"
+      queue_full: "⏳ 队列已满。等这些处理完，再发送剩下的。"
+      invalid_file: "无法处理这个文件，请换一个试试。"
     album_progress: "⏳ 正在添加：${current}/${total}"
     album_done: '✅ 已将 ${added}/${total} 个添加到 <a href="${link}">${title}</a>'
-    album_converting: '⏳ 另有 ${count} 个视频：正在转换，处理完成后会逐一回复。'
+    album_converting: "⏳ 还有 ${count} 个视频正在处理，完成后我会回复。"
     album_duplicates: '♻️ 已在贴纸包中：${count} 个。'
     album_failed: '⚠️ 未能添加：${count} 个。'
   link:
-    btn_add: '➕ 添加到我的贴纸包'
-    btn_pack: '📦 整个贴纸包'
-    pack_not_found: |
-      这个贴纸包已不存在：已被删除或改名。
     sticker_not_found: |
       这张贴纸已不在 <a href="${link}">${title}</a> 中。
 news:
   join: |
     📢 <a href="${link}">订阅频道</a> — 获取新闻、更新和新功能。
   join_btn: '📢 订阅'
-  continue: '✅ 继续'
+  continue: "继续"
 userAbout:
   result: |
     <b>🎨 贴纸包 — ${user}</b>
@@ -416,11 +335,7 @@ scenes:
       ✅ 贴纸包“${title}”已就绪
       发送照片、视频或贴纸即可添加。
     error:
-      inline_exists: |
-        你已经有一个内联贴纸包 — <b>${title}</b>。
-
-        内联贴纸包只能有一个：新建会替换现有的贴纸包。
-        当前已选中该贴纸包，直接继续发送贴纸即可添加。
+      inline_exists: "你已经有内联贴纸包 <b>${title}</b>，且已选中。"
       telegram:
         name_invalid: 无法使用此链接。
         name_occupied: 该链接已被占用，请换一个。
@@ -435,27 +350,13 @@ scenes:
       ⏳ 正在复制：${current}/${total}
     done: |
       ✅ 已复制到 <a href="${link}">${title}</a>
-    done_partial: |
-      ⚠️ 已复制到 <a href="${link}">${title}</a>
-
-      已成功复制 ${success} 个贴纸，${failed} 个复制失败。
-    done_pending: |
-      ✅ 已复制到 <a href="${link}">${title}</a>
-
-      已复制 ${success} 个贴纸，${pending} 个视频仍在处理中。
-    done_partial_pending: |
-      ⚠️ 已复制到 <a href="${link}">${title}</a>
-
-      已复制 ${success} 个贴纸，${failed} 个失败，${pending} 个视频仍在处理中。
+    done_partial: "⚠️ 已复制到 <a href=\"${link}\">${title}</a>：${success} 个，失败 ${failed} 个。"
+    done_pending: "✅ 已复制到 <a href=\"${link}\">${title}</a>：${success} 个，仍在处理的视频 ${pending} 个。"
+    done_partial_pending: "⚠️ 已复制到 <a href=\"${link}\">${title}</a>：${success} 个，失败 ${failed} 个，仍在处理的视频 ${pending} 个。"
     pay: |
-      <b>贴纸包转换</b>
-
-      将贴纸包转换为另一种类型需要消耗 1 积分
-
-      <b>当前余额：</b>${balance} 积分
-
-      购买积分：/donate
-    pay_btn: '✅ 确认'
+      <b>转换贴纸包类型</b> — 1 积分。
+      余额：${balance}
+    pay_btn: "确认"
     error:
       all_failed: |
         ❌ 未能从 <a href="${originalLink}">${originalTitle}</a> 复制任何贴纸。
@@ -471,11 +372,7 @@ scenes:
       ✅ 贴纸包“${title}”已就绪
       正在复制贴纸，完成后会通知你。
   delete:
-    enter: |
-      <b>🗑 删除贴纸</b>
-
-      发送一张贴纸，我会立即将它从所在贴纸包中删除（之后仍可恢复）。可以一次发送多张。
-    prompt: "发送一张贴纸，我会把它从贴纸包中删除。"
+    prompt: "🗑 发送一张贴纸，我会把它从所在的贴纸包中移除。"
   rename:
     enter_name: |
       <a href="${link}">${title}</a> 的新名称：
@@ -511,29 +408,13 @@ scenes:
       no: 取消
     success: "⚡ <a href=\"${link}\">${title}</a> 已开启 Boost"
     error:
-      too_fast: 操作太快了，请稍等一秒再试。
       not_enough_credits: |
         积分不足。/donate
-      already_boosted: |
-        该贴纸包已开启 Boost。
   catalog:
     publish:
-      publish_new: |
-        <b>发送要放入目录的贴纸包中的一张贴纸</b>
-        你的任何贴纸包都可以，即使不是在这里创建的。
-      owner_proof: |
-        <b>为了验证你是此贴纸包的创建者，请完成以下简单步骤：</b>
-        1. 打开 @Stickers 机器人
-        2. 发送 <code>/packstats</code> 命令
-        3. 找到并选择对应的贴纸包
-        4. 将收到的消息直接转发给我
-      publish_new_access_denied: |
-        这不是你的贴纸包。
-
-        你只能发布属于自己的贴纸包。
-      banned: |
-        你已被禁止使用此功能。
-        请联系管理员。
+      publish_new: "<b>从要放入目录的贴纸包中发送一张贴纸。</b>"
+      owner_proof: "这个贴纸包不是在这里创建的。请把 @Stickers 对该贴纸包 <code>/packstats</code> 的回复转发给我。"
+      banned: "你的发布功能已关闭。有问题请找 @Ly_oBot"
       keep_description: "保持不变"
       select_language: "<b>这个贴纸包适用于哪些语言？</b>可多选。"
       button_all_languages: 不限语言
@@ -554,19 +435,13 @@ scenes:
       done: "✅ “${title}”已加入目录"
       saved: "✅ 已保存"
     unpublish:
-      success: |
-        贴纸包已从目录中移除。
+      success: "贴纸包已从目录中移除。"
   delete_pack:
-    enter: |
-      ⚠️ 要永久删除 <a href="${link}">${title}</a> 吗？
-
-      点击“${confirm}”确认，或点击“取消”。
+    enter: "⚠️ 要永久删除 <a href=\"${link}\">${title}</a> 吗？"
     confirm: 是的，删除
     success: |
       🗑 贴纸包已删除
   frame:
-    no_sticker_set: |
-      你还没有选择贴纸包。请先在 /packs 中选择，然后重新执行该命令。
     select_type: "<a href=\"${example}\">&#8203;</a><b>选择贴纸形状</b>"
     types:
       lite: "微圆角"
@@ -578,39 +453,25 @@ scenes:
       <b>已选择贴纸形状：</b>${type}
   photoClear:
     enter: |
-      <b>✂️ 去除背景</b>
-
-      发送照片，即可获得去除背景的透明 PNG 图片。
+      发送照片，即可获得去除背景的 PNG。
       <i>适用于你照片的模型：</i>
     model:
       ordinary: 标准 — 适合人物照片
       general: 通用 — 适合各类照片
       anime: 动漫 — 适合动漫插画
       birefnet_general: BiRefNet — 适合各类照片
-    add_to_set_btn: '🌟 添加到贴纸包'
-    error: |
-      哎呀，出了点问题。请再试一次。
-    error_timeout: |
-      ⏱ 处理时间过长。请稍后再试，或换一张较小的照片。
+    error_timeout: "未能及时处理完成，请重试。"
     error_queue_disabled: |
       此功能暂时不可用，请稍后再试。
     not_image: '请发送照片，或以文件形式发送图片（PNG、JPEG、WebP）。'
   videoRound:
-    enter: |
-      <b>⭕ 视频转圆形视频消息</b>
-
-      发送视频，我会把它做成圆形视频消息。
+    enter: "⭕ 发送视频，我来做成圆形视频消息。"
     not_video: |
       请发送视频、GIF、视频贴纸或动态图片。
     error: |
       转换失败。请换一个视频试试。
-    forbidden: |
-      无法向你发送圆形视频消息。请检查隐私设置（需允许语音和视频消息）。
+    forbidden: "无法发送圆形视频消息：请在 Telegram 隐私设置中允许语音消息。"
     processing: "⏳ 排队中：第 ${position} 位"
-    file_too_big: |
-      文件太大（最大 20 MB）。请发送更小的视频。
-  error:
-    notFound: 未找到贴纸包
   leave: "发送照片、视频或 GIF，我来做成贴纸。"
   btn:
     cancel: '← 取消'
@@ -618,43 +479,23 @@ scenes:
   unexpected: '我现在正在等待其他内容 — 请按照上述步骤操作，或点击“← 取消”。'
   expired: '⌛ 由于一段时间没有操作，${command} 模式已关闭。要继续，请发送 ${command} 后重试。'
 error:
-  stickerset_invalid: |
-    贴纸包不可用，可能已在 Telegram 中被删除。
   telegram_reasons:
-    telegram_unavailable: |
-      Telegram 目前不稳定，文件未添加。请一分钟后再次发送。
-    sticker_not_in_set: |
-      该贴纸已不在贴纸包中，可能之前已被删除。
-    pack_invalid: |
-      贴纸包不可用，可能已在 Telegram 中被删除。
-    pack_full: |
-      贴纸包已满（已达 Telegram 上限）。请删除部分贴纸后再试。
+    telegram_unavailable: "Telegram 当前出现故障，文件未添加。请一分钟后再试。"
+    pack_full: "贴纸包已满。删除一些贴纸，或新建一个贴纸包。"
     not_pack_owner: |
       此贴纸包属于其他用户，你无法修改。
-    pack_name_taken: |
-      该贴纸包链接已被占用，请换一个名称。
     pack_name_invalid: |
       贴纸包链接格式无效。只能使用英文字母、数字和下划线（_）。
-    invalid_sticker_format: |
-      该文件无法用作贴纸：格式或尺寸不正确。
     invalid_emoji: |
       表情无效。请发送标准的 Unicode 表情。
-    rate_limited: |
-      Telegram 要求稍候，请几秒后再试。
     cannot_reach_user: |
       无法给该用户发送消息：机器人已被屏蔽或聊天不可用。
-  file_too_big: |
-    文件过大（最大 20 MB）。
+  file_too_big: "文件太大：最大 20 MB。"
   download: |
     文件下载失败，请重试。
-  banned: |
-    🚫 访问受限。如有疑问请联系 → @ly_oBot
-  access_denied: 访问被拒绝
+  banned: "🚫 访问已关闭。有问题请找 @Ly_oBot"
   unknown: |
     出了点问题，请重试。
-
-    仍然不行？请联系 @Ly_oBot
-  rate_limit: |
-    ⏳ 请求过于频繁。请稍后再试。
-  rate_limit_seconds: |
-    ⏳ 请求过于频繁。请等待 ${seconds} 秒。
+    还是不行？请联系 @Ly_oBot。
+  rate_limit: "⏳ 请几秒后再试。"
+  rate_limit_seconds: "⏳ 请 ${seconds} 秒后再试。"

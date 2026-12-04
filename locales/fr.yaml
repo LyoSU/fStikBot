@@ -4,7 +4,7 @@ name: fStik — Stickers et emoji
 description:
   long: "Envoie une photo, une vidéo ou un GIF — j'en fais un sticker ou un emoji."
   short: "Stickers et emoji à partir de photos, vidéos et GIF. 🇺🇦"
-ratelimit: Pas si vite !
+ratelimit: "Le pack de démo accepte un fichier par minute."
 cmd:
   start:
     enter: |
@@ -14,11 +14,7 @@ cmd:
       Salut ${groupTitle} ! Je crée des stickers et des emoji.
 
       Pour ajouter un sticker au pack du groupe, utilise /ss en réponse à une photo, une vidéo, un GIF ou un sticker.
-    catalog: |
-      <b>🔍 Catalogue de stickers</b>
-
-      Recherche des packs par mots-clés ou découvre les plus populaires.
-      Note les packs pour aider les autres à trouver les meilleurs.
+    catalog: "<b>🔍 Catalogue de stickers</b>"
     commands:
       ss: '➕ Ajouter au pack du groupe'
       start: '📜 Menu'
@@ -41,33 +37,17 @@ cmd:
     hello: "Salut ${name} !"
     add_to_group: "Ajoute-moi à un groupe — là-bas, réponds /ss à une photo pour en faire un sticker."
   guide:
-    web: |
-      <b>📖 Comment ça marche</b>
-
-      1. /new — créer un pack
-      2. Envoie des photos, vidéos, GIF ou stickers — même un album entier
-      3. /packs — tes packs et leurs paramètres
-
-      Guides, astuces et FAQ sur le site.
+    web: "Envoie une photo, une vidéo ou un GIF — j'en ferai un sticker. Tes packs — /packs."
     btn:
       open: '📖 Ouvrir le guide'
-      back: '← Retour'
+      back: "‹ Retour"
   inline:
     switch_pm: '📁 Choisir un pack'
   lang:
     choose: "🌐 Choisis ta langue"
-  restore: |
-    <b>♻️ Restaurer un pack</b>
-
-    Envoie le lien du pack que tu veux restaurer.
-  copy: |
-    <b>📋 Copier un pack</b>
-
-    Envoie le lien du pack que tu veux copier.
-  report: |
-    <b>🚨 Signaler</b>
-
-    Tu as trouvé un pack qui enfreint les règles ? Envoie son lien à @StickersReportBot
+  restore: "Envoie le lien du pack que tu veux récupérer."
+  copy: "Envoie le lien du pack que tu veux copier."
+  report: "Un pack enfreint les règles ? Envoie son lien à @StickersReportBot."
   packs:
     info: |
       <b>📁 Mes packs</b>
@@ -76,7 +56,7 @@ cmd:
       custom_emoji: Emoji
       inline: Inline
       shared: "Partagés"
-    empty: "Aucun pack pour l'instant."
+    empty: "Pas encore de packs. Envoie une photo — je ferai le premier."
     inline_title: Pack inline
     select_group_pack_info: |
       <b>📁 Choisir un pack</b>
@@ -87,20 +67,15 @@ cmd:
     hidden_info: |
       <b>🗄 Packs masqués</b>
 
-      Appuie sur un pack pour le restaurer ou le supprimer.
+      Touche un pack pour le récupérer ou le supprimer.
     hidden_empty: 'Aucun pack masqué.'
     group_admin_only: 'Seuls les administrateurs du groupe peuvent choisir le pack du groupe.'
   emoji:
     info: "Envoie <code>/emoji 🌟</code> — les nouveaux stickers auront 🌟."
-    no_pack_selected: |
-      Choisis d'abord un pack avec /packs — puis /emoji 🌟
+    no_pack_selected: "Choisis d'abord un pack dans /packs."
     done: Emoji modifié.
-    error: Impossible de modifier l'emoji.
     pack_done: "Emoji pour les nouveaux stickers — ${emoji}"
-  paysupport: |
-    <b>💳 Questions sur les paiements</b>
-
-    Contacte le développeur : @ly_oBot
+  paysupport: "Questions sur le paiement — écris à @Ly_oBot."
   mosaic:
     enter: |
       🧩 Mosaïque pour <b>${packTitle}</b>
@@ -118,28 +93,22 @@ cmd:
       undo: "🗑 Supprimer mosaïque"
     custom_prompt: |
       Saisis la taille de la grille (ex. 3x4) :
-    custom_invalid: |
-      Format incorrect. Exemple : 3x4. Lignes 1-10, colonnes 1-10, jusqu'à 50 au total.
-    no_space: |
-      Pas assez de place dans le pack : ${freeSlots} emplacements libres, ${total} nécessaires.
-      Choisis une grille plus petite ou crée un nouveau pack avec /new.
-    blurry_warning: |
-      ⚠️ L'image est trop petite — avec cette taille de grille, le résultat risque d'être flou.
+    custom_invalid: "Écris-le comme ça : 3x4. Jusqu'à 10 lignes et colonnes, 50 au total."
+    no_space: "Le pack a de la place pour ${freeSlots}, il en faut ${total}. Choisis une grille plus petite."
+    blurry_warning: "⚠️ La photo est trop petite — la grille sera floue."
     uploading: "⏳ Envoi ${current}/${total}..."
-    done: |
-      ✅ Mosaïque ${rows}×${cols} ajoutée au pack !
-    done_link: "📦 Ouvrir le pack"
-    undo_done: |
-      🗑 Mosaïque supprimée (${count} emoji retirés du pack).
+    done: "✅ Mosaïque ${rows}×${cols} ajoutée."
+    undo_done: "🗑 Mosaïque retirée."
     undo_failed: |
       ❌ Impossible de supprimer certains emoji. Supprime-les manuellement.
-    reject_animated: |
-      Les stickers animés et vidéo ne sont pas encore pris en charge. Envoie un sticker statique, une photo ou un fichier PNG/JPEG/WebP.
-    reject_document: |
-      Seules les images sont prises en charge (JPEG/PNG/WebP). Envoie un fichier dans l'un de ces formats.
-    reject_media: |
-      Les animations et les vidéos ne sont pas encore prises en charge. Envoie un sticker statique, une photo ou un fichier PNG/JPEG/WebP.
+    reject_media: "La mosaïque ne marche qu'avec une photo ou un sticker statique."
     prompt: "Envoie une photo — je la découpe en une grille d'emoji."
+  privacy: |
+    🔒 Le bot ne garde que les données sans lesquelles il ne peut pas fonctionner.
+    Les packs sur Telegram sont publics.
+    Le bot n'est pas destiné aux moins de 18 ans.
+
+    Politique complète : https://telegra.ph/fStikBot-privacy-08-15 · questions — @Ly_oBot
 donate:
   menu: |
     ⚡ 1 crédit = un boost pour un pack : sans suffixe, titre jusqu'à ${titleMaxBoost} caractères, vidéos jusqu'à 35 s, priorité.
@@ -180,25 +149,24 @@ coedit:
     contributor: 'ajout uniquement'
   share: |
     Ouvre le lien et appuie sur « Démarrer » pour coéditer le pack « ${title} »
-  reset: |
-    <b>🔁 Lien réinitialisé.</b> L'ancien lien ne fonctionne plus ; les collaborateurs actuels conservent leur accès.
+  reset: "🔁 L'ancien lien ne fonctionne plus."
   member: |
     <b>👤 ${name}</b>
 
     <b>Rôle :</b> ${role}
-    <b>A rejoint :</b> ${date}
-    <b>Actions ces 30 derniers jours :</b> ${actions}
+    <b>Arrivée :</b> ${date}
+    <b>Actions :</b> ${actions}
   clear_confirm: |
     Retirer tous les collaborateurs (${count}) de <b>${title}</b> ? Le lien d'invitation sera également réinitialisé.
   cleared: 'Tous les collaborateurs ont été retirés et le lien d''invitation a été réinitialisé.'
   joined: "👥 Tu fais partie du pack <a href=\"${link}\">${title}</a> — ${role}. Envoie des photos ou des stickers, je les ajoute ici."
   joined_notice: "👥 ${name} a rejoint le pack <a href=\"${link}\">${title}</a>."
-  left: '🚪 Tu as quitté <b>${title}</b>.'
-  left_notice: '🚪 ${name} a quitté <b>${title}</b>.'
+  left: "🚪 Tu ne fais plus partie du pack <b>${title}</b>."
+  left_notice: "🚪 ${name} ne fait plus partie du pack <b>${title}</b>."
   removed_notice: 'Ton accès à la coédition de <b>${title}</b> a été retiré.'
   role_notice: 'Ton rôle dans <b>${title}</b> est maintenant : ${role}.'
   no_access: 'Tu n''as plus accès à ce pack. Choisis-en un autre dans /packs.'
-  no_rights: 'Ton rôle dans ce pack ne te permet pas de faire cela.'
+  no_rights: "Ton rôle dans ce pack ne le permet pas."
   your_role: '👥 Ton rôle : ${role}'
   activity: |
     <b>🧾 Activité</b> — <a href="${link}">${title}</a>
@@ -210,8 +178,8 @@ coedit:
     delete: '🗑 a supprimé un sticker'
     restore: '♻️ a restauré un sticker'
     emoji: '😀 a modifié un emoji'
-    join: '👋 a rejoint'
-    leave: '🚪 a quitté'
+    join: "👋 fait partie du pack"
+    leave: "🚪 ne fait plus partie du pack"
     removed: '🚫 a retiré l''accès de ${target}'
     role: '🔧 ${target} : ${role}'
     reset: '🔁 a réinitialisé le lien'
@@ -219,25 +187,24 @@ coedit:
 callback:
   pack:
     answerCbQuer:
-      not_found: Pack introuvable
+      not_found: "Pack introuvable."
       not_owner: Ce n'est pas ton pack
       hidden: Pack masqué
-      restored: Pack restauré
+      restored: "Le pack est de retour."
       boosted: "Le boost est déjà actif"
     set_pack: |
       <a href="${link}">${title}</a>
 
       Envoie une photo, une vidéo ou un sticker pour l'ajouter.
     set_inline_pack: |
-      <u>${title}</u>
+      <b>${title}</b>
 
       Utilise-le avec <code>@${botUsername} </code>dans n'importe quel chat.
     hidden: Le pack <a href="${link}">${title}</a> a été masqué de ta liste.
-    restored: Le pack <a href="${link}">${title}</a> a été restauré dans ta liste.
     btn:
       hide: '👁 Masquer le pack'
       delete: '🗑 Supprimer le pack'
-      restore: '✅ Restaurer'
+      restore: "↩️ Récupérer"
       use_pack: "📦 Ouvrir le pack"
       boost: '⚡ Boost'
       frame: '🖼 Cadre'
@@ -257,8 +224,6 @@ callback:
     error:
       restore: |
         Impossible de restaurer le pack.
-      copy: |
-        Pack introuvable.
     select_group:
       success: |
         Le pack <a href="${link}">${title}</a> a bien été choisi pour le groupe.
@@ -268,30 +233,26 @@ callback:
         rights:
           all: "tout le monde"
           admins: "admins uniquement"
-      error: |
-        Pack introuvable.
   sticker:
     answerCbQuery:
       in_progress: |
         ⏳ Ajout en cours…
       delete: Autocollant supprimé du pack.
-      restored: Autocollant ajouté au pack actuel.
-    delete: Autocollant supprimé du pack.
-    restored: Autocollant ajouté au pack actuel.
+      restored: "Le sticker est de retour."
     btn:
       delete: '🗑 Supprimer'
       copy: "➕ Ajouter encore"
-      restore: '✅ Restaurer'
+      restore: "↩️ Restaurer"
+      add_to_pack: "➕ Ajouter au pack"
     error:
-      not_found: |
-        Autocollant introuvable.
+      not_found: "Sticker introuvable."
   group_settings:
     title: "Qui peut ajouter et supprimer des stickers dans le pack du groupe :"
 sticker:
   add:
     no_pack:
       text: "<b>En faire un sticker ?</b>"
-      btn_sticker: "Créer le sticker"
+      btn_sticker: "Créer un sticker"
       btn_emoji: "Faire un emoji"
     where:
       text: "<b>Où l’ajouter ?</b>"
@@ -305,23 +266,18 @@ sticker:
       text: "Copier tout le pack <b>${title}</b> ?"
       btn: "Copier"
     public_one: "Le pack démo accepte un fichier par minute : j’ajoute le premier. Envoie les ${count} autres plus tard."
-    rate_limit_wait: |
-      ⏳ Telegram demande d'attendre ${seconds} s. Je l'ajouterai moi-même — inutile de le renvoyer.
+    rate_limit_wait: "⏳ Attends ${seconds} s — je l'ajouterai moi-même."
     ok: "✅ Ajouté à <a href=\"${link}\">${title}</a>"
-    ok_inline: |
-      ✅ Ajouté à <u>${title}</u>
+    ok_inline: "✅ Ajouté à <b>${title}</b>"
     ok_repainting_notice: "Dans ce pack, il sera blanc."
     converting_process: "⏳ File d'attente : ${progress}ᵉ"
     catalog_offer: |
       Tu veux partager <a href="${link}">${title}</a> ?
       Publie-le dans le catalogue pour que d'autres puissent le trouver.
-    quote: |
-      Utilise @QuotlyBot pour créer une citation à partir de ce message
+    quote: "Je ne fais pas de sticker à partir de texte. Pour les citations, il y a @QuotlyBot."
     error:
-      rate_limit_long: |
-        ⏳ Telegram a suspendu l'ajout de stickers à tes packs pendant environ ${minutes} min. C'est une limite de Telegram, pas du bot. Renvoie les fichiers plus tard.
-      in_progress: |
-        ⏳ Ce fichier est déjà en cours d'ajout au pack — le résultat s'affichera ici. Inutile de le renvoyer.
+      rate_limit_long: "⏳ Telegram a temporairement limité l'ajout de stickers. Réessaie dans ${minutes} min."
+      in_progress: "⏳ Ajout déjà en cours — le résultat arrivera ici."
       unconfirmed: |
         ⚠️ Telegram n'a pas confirmé l'ajout : le sticker est peut-être déjà dans le pack. Vérifie le pack avant de renvoyer le fichier.
       reply: |
@@ -329,62 +285,28 @@ sticker:
       no_selected_group_pack: "Ce groupe n'a pas encore de pack."
       no_rights: |
         Tu n'as pas le droit d'ajouter des stickers à ce pack.
-      stickers_too_much: |
-        Ce pack a atteint le nombre maximal de stickers.
-
-        Tu peux créer un nouveau pack avec /new.
       have_already: "Déjà dans le pack."
-      stickerset_invalid: |
-        Le bot n'arrive pas à accéder au pack de stickers choisi.
-
-        Crée (/new) ou choisis (/packs) un autre pack de stickers.
-      invalid_png: |
-        Le fichier n'est pas une image PNG valide. Convertis-le au format PNG avant de l'envoyer.
-      invalid_dimensions: |
-        Les dimensions de le sticker sont incorrectes. Les stickers doivent faire 512x512 pixels.
-      invalid_animated: |
-        Telegram n'accepte les stickers animés qu'au format TGS. Envoie les GIF ou MP4 en tant que vidéo : le bot en fera un sticker vidéo.
-      animated_too_big: |
-        Une fois adapté au format du pack, cet sticker animé dépasse la limite de 64 Ko de Telegram — impossible de le transférer.
-      invalid_video: |
-        Le fichier vidéo n'est pas au bon format (WEBM requis).
       file_type:
-        heic: |
-          Le HEIC n'est pas pris en charge. Envoie l'image comme photo, pas comme fichier : Telegram la convertira en JPEG.
-        unknown: |
-          Ce type de fichier n'est pas pris en charge.
-
-          Envoie une photo, une vidéo, un GIF, un sticker ou une image en tant que fichier.
-      timeout: |
-        ⚠️ Forte affluence en ce moment. Réessaie dans quelques minutes.
-      convert: |
-        Impossible de convertir la vidéo.
-
-        Essaie au format MP4 ou renvoie-la.
-      too_big: |
-        Le fichier est trop volumineux pour être traité. Réduis sa qualité et sa durée avant de l'envoyer.
-      sticker_not_found: |
-        Impossible de trouver cet sticker. Vérifie qu'il est dans le bon pack ou réessaie de l'ajouter.
-      invalid_image: |
-        Impossible de traiter cette image. Essaie d'envoyer un autre fichier ou un autre format.
-      queue_full: '⏳ Trop de fichiers à la fois. Attends que j''aie traité ceux de la file, puis envoie le reste.'
+        heic: "Le HEIC n'est pas pris en charge. Envoie-le comme photo, pas comme fichier."
+        unknown: "Ce fichier ne convient pas. Envoie une photo, une vidéo, un GIF ou un sticker."
+      timeout: "Forte affluence en ce moment. Réessaie dans quelques minutes."
+      convert: "Impossible de traiter le fichier. Réessaie."
+      too_big: "La vidéo est trop lourde : jusqu'à 15 Mo et 65 s."
+      queue_full: "⏳ La file est pleine. Attends la fin de ceux-ci, puis envoie le reste."
+      invalid_file: "Impossible de traiter ce fichier. Essaie-en un autre."
     album_progress: "⏳ Ajout : ${current}/${total}"
     album_done: '✅ ${added} sur ${total} ajoutés à <a href="${link}">${title}</a>'
-    album_converting: '⏳ ${count} autres sont des vidéos : je les convertis et je répondrai à chacune dès qu''elle sera prête.'
+    album_converting: "⏳ Encore ${count} vidéos en traitement — je réponds dès qu'elles sont prêtes."
     album_duplicates: '♻️ Déjà dans le pack : ${count}.'
     album_failed: '⚠️ Impossible d''ajouter : ${count}.'
   link:
-    btn_add: '➕ Ajouter à mon pack'
-    btn_pack: '📦 Pack complet'
-    pack_not_found: |
-      Ce pack n’existe plus : il a été supprimé ou renommé.
     sticker_not_found: |
       Ce sticker n’est plus dans <a href="${link}">${title}</a>.
 news:
   join: |
     📢 <a href="${link}">Abonne-toi à la chaîne</a> — actualités, mises à jour et nouvelles fonctionnalités.
   join_btn: '📢 S''abonner'
-  continue: '✅ Continuer'
+  continue: "Continuer"
 userAbout:
   result: |
     <b>🎨 Packs — ${user}</b>
@@ -413,11 +335,7 @@ scenes:
       ✅ Le pack « ${title} » est prêt
       Envoie une photo, une vidéo ou un sticker pour l'ajouter.
     error:
-      inline_exists: |
-        Tu as déjà un pack inline — <b>${title}</b>.
-
-        Tu ne peux avoir qu'un seul pack inline : en créer un nouveau effacerait celui-ci.
-        Il est déjà sélectionné, continue simplement à y ajouter des stickers.
+      inline_exists: "Tu as déjà le pack inline <b>${title}</b>, et il est sélectionné."
       telegram:
         name_invalid: Ce lien ne peut pas être utilisé.
         name_occupied: Ce lien est déjà pris. Essaies-en un autre.
@@ -432,27 +350,13 @@ scenes:
       ⏳ Copie : ${current}/${total}
     done: |
       ✅ Copié dans <a href="${link}">${title}</a>
-    done_partial: |
-      ⚠️ Copié dans <a href="${link}">${title}</a>
-
-      ${success} stickers copiés, ${failed} n'ont pas pu être copiés.
-    done_pending: |
-      ✅ Copié dans <a href="${link}">${title}</a>
-
-      ${success} stickers copiés, ${pending} vidéos encore en cours de traitement.
-    done_partial_pending: |
-      ⚠️ Copié dans <a href="${link}">${title}</a>
-
-      ${success} stickers copiés, ${failed} échecs, ${pending} vidéos encore en cours de traitement.
+    done_partial: "⚠️ Copié dans <a href=\"${link}\">${title}</a> : ${success}, échec — ${failed}."
+    done_pending: "✅ Copié dans <a href=\"${link}\">${title}</a> : ${success}, vidéos encore en traitement — ${pending}."
+    done_partial_pending: "⚠️ Copié dans <a href=\"${link}\">${title}</a> : ${success}, échec — ${failed}, vidéos encore en traitement — ${pending}."
     pay: |
-      <b>Conversion de pack</b>
-
-      Convertir un pack d'un type à un autre coûte 1 crédit
-
-      <b>Solde actuel :</b> ${balance} crédits
-
-      Acheter des crédits : /donate
-    pay_btn: '✅ Confirmer'
+      <b>Changer le type du pack</b> — 1 crédit.
+      Solde : ${balance}
+    pay_btn: "Confirmer"
     error:
       all_failed: |
         ❌ Aucun sticker n'a pu être copié depuis <a href="${originalLink}">${originalTitle}</a>.
@@ -468,11 +372,7 @@ scenes:
       ✅ Le pack « ${title} » est prêt
       Je copie les stickers — je te préviens quand c'est fini.
   delete:
-    enter: |
-      <b>🗑 Supprimer un sticker</b>
-
-      Envoie un sticker — je le supprime aussitôt de son pack (tu pourras le restaurer). Envoies-en autant que tu veux.
-    prompt: "Envoie un sticker — je le supprime du pack."
+    prompt: "🗑 Envoie un sticker — je le retirerai du pack."
   rename:
     enter_name: |
       Nouveau titre pour <a href="${link}">${title}</a> :
@@ -508,29 +408,13 @@ scenes:
       no: Annuler
     success: "⚡ Boost actif pour <a href=\"${link}\">${title}</a>"
     error:
-      too_fast: Pas si vite — réessaie dans une seconde.
       not_enough_credits: |
         Pas assez de crédits. /donate
-      already_boosted: |
-        Déjà boosté.
   catalog:
     publish:
-      publish_new: |
-        <b>Envoie un sticker du pack pour le catalogue</b>
-        N'importe lequel de tes packs convient, même créé ailleurs.
-      owner_proof: |
-        <b>Pour confirmer que ce pack t'appartient, suis ces quelques étapes :</b>
-        1. Ouvre le bot @Stickers
-        2. Envoie la commande <code>/packstats</code>
-        3. Trouve et choisis le pack concerné
-        4. Transfère-moi le message reçu
-      publish_new_access_denied: |
-        Ce n'est pas ton pack.
-
-        Tu ne peux publier que tes propres packs
-      banned: |
-        Tu n'as pas le droit d'utiliser cette fonctionnalité.
-        Contacte l'administrateur.
+      publish_new: "<b>Envoie un sticker du pack à mettre dans le catalogue.</b>"
+      owner_proof: "Ce pack n'a pas été créé ici. Transfère-moi la réponse de @Stickers à <code>/packstats</code> pour ce pack."
+      banned: "La publication est désactivée pour toi. Questions — @Ly_oBot"
       keep_description: "Garder tel quel"
       select_language: "<b>Pour quelles langues est ce pack ?</b> Tu peux en choisir plusieurs."
       button_all_languages: Toutes les langues
@@ -551,19 +435,13 @@ scenes:
       done: "✅ « ${title} » est dans le catalogue"
       saved: "✅ Enregistré"
     unpublish:
-      success: |
-        Le pack a été retiré du catalogue.
+      success: "Pack retiré du catalogue."
   delete_pack:
-    enter: |
-      ⚠️ Supprimer <a href="${link}">${title}</a> définitivement ?
-
-      Appuie sur « ${confirm} » pour confirmer, ou sur « Annuler ».
+    enter: "⚠️ Supprimer <a href=\"${link}\">${title}</a> pour toujours ?"
     confirm: Oui, supprimer
     success: |
       🗑 Pack supprimé
   frame:
-    no_sticker_set: |
-      Tu n'as pas encore choisi de pack. Choisis-en un avec /packs, puis relance la commande.
     select_type: "<a href=\"${example}\">&#8203;</a><b>Choisis la forme des stickers</b>"
     types:
       lite: "À peine arrondis"
@@ -575,39 +453,25 @@ scenes:
       <b>Forme choisie :</b> ${type}
   photoClear:
     enter: |
-      <b>✂️ Supprimer le fond</b>
-
-      Envoie une photo — tu recevras un PNG sans fond.
+      Envoie une photo — tu recevras un PNG sans arrière-plan.
       <i>Modèle pour tes photos :</i>
     model:
       ordinary: Standard — pour les photos de personnes
       general: Général — pour toutes les photos
       anime: Anime — pour les images de style anime
       birefnet_general: BirefNet — pour toutes les photos
-    add_to_set_btn: '🌟 Ajouter au pack'
-    error: |
-      Oups, une erreur s'est produite. Réessaie.
-    error_timeout: |
-      ⏱ Le traitement a pris trop de temps. Réessaie plus tard ou avec une photo plus petite.
+    error_timeout: "Le traitement a pris trop de temps. Réessaie."
     error_queue_disabled: |
       Cette fonctionnalité est temporairement indisponible. Réessaie plus tard.
     not_image: 'Envoie une photo ou une image en tant que fichier (PNG, JPEG, WebP).'
   videoRound:
-    enter: |
-      <b>⭕ Vidéo en message vidéo</b>
-
-      Envoie une vidéo — je la transforme en message vidéo (bulle).
+    enter: "⭕ Envoie une vidéo — j'en ferai un message vidéo."
     not_video: |
       Envoie une vidéo, un GIF, un sticker vidéo ou une image animée.
     error: |
       Impossible de convertir. Essaie avec une autre vidéo.
-    forbidden: |
-      Je ne peux pas t'envoyer de message vidéo. Vérifie tes paramètres de confidentialité (les messages vocaux doivent être autorisés).
+    forbidden: "Je ne peux pas t'envoyer de message vidéo : autorise les messages vocaux dans les paramètres de confidentialité de Telegram."
     processing: "⏳ File d'attente : ${position}ᵉ"
-    file_too_big: |
-      Fichier trop volumineux (20 Mo max). Envoie une vidéo plus petite.
-  error:
-    notFound: Pack introuvable
   leave: "Envoie une photo, une vidéo ou un GIF — j'en fais un sticker."
   btn:
     cancel: '← Annuler'
@@ -615,43 +479,23 @@ scenes:
   unexpected: 'J''attends autre chose pour l''instant — suis l''étape ci-dessus ou appuie sur « ← Annuler ».'
   expired: '⌛ Le mode ${command} s’est désactivé après un moment d’inactivité. Pour continuer, envoie ${command} et recommence.'
 error:
-  stickerset_invalid: |
-    Pack indisponible. Il a peut-être été supprimé dans Telegram.
   telegram_reasons:
-    telegram_unavailable: |
-      Telegram rencontre des perturbations, le fichier n'a pas été ajouté. Renvoie-le dans une minute.
-    sticker_not_in_set: |
-      Cet sticker n'est plus dans le pack — il a peut-être déjà été supprimé.
-    pack_invalid: |
-      Le pack de stickers est indisponible. Il a peut-être été supprimé dans Telegram.
-    pack_full: |
-      Le pack est plein (limite de Telegram atteinte). Supprime quelques stickers et réessaie.
+    telegram_unavailable: "Telegram a des soucis en ce moment, le fichier n'a pas été ajouté. Réessaie dans une minute."
+    pack_full: "Le pack est plein. Supprime quelques stickers ou crée un nouveau pack."
     not_pack_owner: |
       Ce pack appartient à un autre utilisateur — tu ne peux pas le modifier.
-    pack_name_taken: |
-      Ce lien de pack est déjà pris. Choisis-en un autre.
     pack_name_invalid: |
       Le format du lien de pack est invalide. Seuls les lettres latines, chiffres et tirets bas (_) sont autorisés.
-    invalid_sticker_format: |
-      Ce fichier ne peut pas servir de sticker : format ou dimensions incorrects.
     invalid_emoji: |
       Emoji invalide. Envoie un emoji Unicode standard.
-    rate_limited: |
-      Telegram demande de patienter — réessaie dans quelques secondes.
     cannot_reach_user: |
       Impossible d'écrire à cet utilisateur : le bot est bloqué ou la discussion est indisponible.
-  file_too_big: |
-    Fichier trop volumineux (20 Mo max).
+  file_too_big: "Le fichier est trop lourd : jusqu'à 20 Mo."
   download: |
     Impossible de télécharger le fichier. Réessaie.
-  banned: |
-    🚫 Accès refusé. Des questions ? → @ly_oBot
-  access_denied: Accès refusé
+  banned: "🚫 Accès fermé. Questions — @Ly_oBot"
   unknown: |
     Une erreur s'est produite. Réessaie.
-
-    Ça ne marche toujours pas ? Écris à @Ly_oBot
-  rate_limit: |
-    ⏳ Trop de requêtes. Patiente un instant et réessaie.
-  rate_limit_seconds: |
-    ⏳ Trop de requêtes. Patiente ${seconds} secondes.
+    Ça ne marche toujours pas — écris à @Ly_oBot.
+  rate_limit: "⏳ Réessaie dans quelques secondes."
+  rate_limit_seconds: "⏳ Réessaie dans ${seconds} s."
