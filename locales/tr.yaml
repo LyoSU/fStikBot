@@ -2,20 +2,9 @@
 language_name: '🇹🇷 Türkçe'
 name: fStik — Çıkartmalar ve İfadeler
 description:
-  long: |
-    Fotoğraf, video ve GIF'lerden çıkartma ve ifade oluştur. Elle dönüştürmeye gerek yok — bot her şeyi kendisi halleder. @Stickers'tan daha kolay.
-
-    Özellikler:
-    • Paket yönetimi
-    • Video çıkartmalar ve özel ifadeler
-    • Orijinal dosyaları indirme
-    • Çıkartma/video/GIF'i görsele dönüştürme
-    • Çıkartma kataloğu
-
-    Çıkartma ara: play.google.com/store/apps/details?id=app.fstik 🇺🇦
-  short: |
-    Fotoğraf, video ve GIF'lerden çıkartma ve ifade oluştur. Çıkartma kataloğu ve arama. 🇺🇦
-ratelimit: Biraz yavaşla!
+  long: "Fotoğraf, video veya GIF gönder — ondan çıkartma ya da ifade yapayım."
+  short: "Fotoğraf, video ve GIF'lerden çıkartma ve ifadeler. 🇺🇦"
+ratelimit: "Demo paket dakikada bir dosya alıyor."
 cmd:
   start:
     enter: |
@@ -25,27 +14,17 @@ cmd:
       Selam ${groupTitle}! Çıkartma ve ifade oluşturuyorum.
 
       Grup paketine çıkartma eklemek için bir fotoğraf, video, GIF veya çıkartmaya yanıt olarak /ss kullan.
-    catalog: |
-      <b>🔍 Çıkartma kataloğu</b>
-
-      Paketleri anahtar kelimelerle ara veya popüler olanlara göz at.
-      Harika paketleri başkalarının da bulabilmesi için puan ver.
-    search_catalog: |
-      <b>🌐 Paket kataloğu</b>
-
-      Başkalarının paketlerine göz at veya kendi paketlerini yayınla:
+    catalog: "<b>🔍 Çıkartma kataloğu</b>"
     commands:
       ss: '➕ Grup paketine ekle'
       start: '📜 Menü'
       packs: '📁 Paketlerim'
       new: '➕ Yeni paket'
-      search_catalog: '🌐 Katalog'
       catalog: '🌐 Katalog'
       publish: '📤 Yayınla'
-      original: '🔎 Çıkartmanın kaynağı'
+      original: "🔎 Çıkartma hakkında"
       round: '⭕ Görüntülü mesaj'
       clear: '✂️ Arka planı kaldır'
-      info: '🔎 Çıkartma kimin'
       lang: '🌐 Dil'
       donate: '⭐ Destekle'
       add_to_group: '👥 Gruba ekle'
@@ -56,37 +35,19 @@ cmd:
       catalog_app: '📱 Android''e indir'
     hint: 'Fotoğraf, video, GIF veya çıkartma gönder — <a href="${link}">${title}</a> paketine eklerim.'
     hello: "Selam ${name}!"
+    add_to_group: "Beni bir gruba ekle — orada bir fotoğrafa /ss ile yanıt vererek çıkartma yapılır."
   guide:
-    web: |
-      <b>📖 Nasıl çalışır</b>
-
-      1. /new — paket oluştur
-      2. Fotoğraf, video, GIF veya çıkartma gönder — hatta albüm olarak bile
-      3. /packs — paketlerin ve ayarları
-
-      Rehberler, ipuçları ve SSS web sitesinde.
+    web: "Fotoğraf, video veya GIF gönder — çıkartma yapayım. Paketlerin — /packs."
     btn:
       open: '📖 Rehberi aç'
-      back: '← Geri'
+      back: "‹ Geri"
   inline:
     switch_pm: '📁 Paket seç'
   lang:
-    choose: |
-      🌐 Dil seç
-
-      Çeviriye yardım et: https://crwd.in/fStikBot
-  restore: |
-    <b>♻️ Paketi geri yükle</b>
-
-    Geri yüklemek istediğin paketin bağlantısını gönder.
-  copy: |
-    <b>📋 Paketi kopyala</b>
-
-    Kopyalamak istediğin paketin bağlantısını gönder.
-  report: |
-    <b>🚨 Şikayet</b>
-
-    Kuralları ihlal eden bir paket mi buldun? Bağlantısını @StickersReportBot'a gönder.
+    choose: "🌐 Dilini seç"
+  restore: "Geri getirmek istediğin paketin bağlantısını gönder."
+  copy: "Kopyalamak istediğin paketin bağlantısını gönder."
+  report: "Kuralları ihlal eden bir paket mi gördün? Bağlantısını @StickersReportBot'a gönder."
   packs:
     info: |
       <b>📁 Paketlerim</b>
@@ -94,9 +55,8 @@ cmd:
       regular: Çıkartmalar
       custom_emoji: İfadeler
       inline: Satır içi
-      shared: '👥 Ortak'
-    empty: |
-      Henüz paketin yok. İlkini oluştur → /new
+      shared: "Ortak"
+    empty: "Henüz paket yok. Bir fotoğraf gönder — ilkini yapayım."
     inline_title: Satır içi paket
     select_group_pack_info: |
       <b>📁 Paket seç</b>
@@ -107,23 +67,15 @@ cmd:
     hidden_info: |
       <b>🗄 Gizli paketler</b>
 
-      Geri yüklemek veya silmek için bir pakete dokun.
+      Geri getirmek veya silmek için bir pakete dokun.
     hidden_empty: 'Burada gizli paket yok.'
     group_admin_only: 'Grup paketini yalnızca grup yöneticileri seçebilir.'
   emoji:
-    info: |
-      Mevcut paketin varsayılan ifadesini değiştirmek için <code>/emoji</code> komutunu bir boşluk bırakıp ifadeyle birlikte gönder
-
-      Örneğin — <code>/emoji 🌟</code>
-    no_pack_selected: |
-      Önce /packs ile bir paket seç — sonra /emoji 🌟
+    info: "<code>/emoji 🌟</code> gönder — yeni çıkartmalar 🌟 alır."
+    no_pack_selected: "Önce /packs içinden bir paket seç."
     done: İfade başarıyla değiştirildi.
-    error: İfade değiştirilirken bir hata oluştu!
     pack_done: "Yeni çıkartmalar için ifade — ${emoji}"
-  paysupport: |
-    <b>💳 Ödeme soruları</b>
-
-    Geliştiriciye yaz: @ly_oBot
+  paysupport: "Ödeme soruları — @Ly_oBot'a yaz."
   mosaic:
     enter: |
       🧩 <b>${packTitle}</b> için mozaik
@@ -138,71 +90,46 @@ cmd:
       recommended: "✅ ${rows}×${cols}"
       option: "${rows}×${cols} · ${total} adet"
       custom: "✏️ Özel boyut"
-      cancel: "← İptal et"
-      exit: "🚪 Mozaikten çık"
       undo: "🗑 Mozaiği sil"
     custom_prompt: |
       Izgara boyutunu gir (örn. 3x4):
-    custom_invalid: |
-      Hatalı format. Örnek: 3x4. Satır 1-10, sütun 1-10, toplam en fazla 50.
-    no_space: |
-      Pakette yeterli yer yok. Boş yer: ${freeSlots}, gereken: ${total}.
-      Daha küçük bir ızgara seç veya /new ile yeni bir paket oluştur.
-    blurry_warning: |
-      ⚠️ Görsel çok küçük — bu ızgara boyutunda sonuç bulanık olabilir.
+    custom_invalid: "Şöyle yaz: 3x4. En fazla 10 satır ve 10 sütun, toplamda en fazla 50."
+    no_space: "Pakette ${freeSlots} yer var, bunun için ${total} yer gerekiyor. Daha küçük bir ızgara seç."
+    blurry_warning: "⚠️ Fotoğraf küçük — ızgara bulanık olacak."
     uploading: "⏳ Yükleniyor ${current}/${total}..."
-    done: |
-      ✅ ${rows}×${cols} mozaik pakete eklendi!
-    done_link: "📦 Paketi kullan"
-    undo_done: |
-      🗑 Mozaik silindi (paketten ${count} ifade kaldırıldı).
+    done: "✅ ${rows}×${cols} mozaik eklendi."
+    undo_done: "🗑 Mozaik kaldırıldı."
     undo_failed: |
       ❌ Bazı ifadeler silinemedi. Elle silmeyi dene.
-    wait_photo: |
-      Başka bir fotoğraf gönder veya "Mozaikten çık" düğmesine dokun.
-    reject_animated: |
-      Animasyonlu çıkartmalar ve video çıkartmaları henüz desteklenmiyor. Statik bir çıkartma, fotoğraf ya da PNG/JPEG/WebP dosyası gönder.
-    reject_document: |
-      Yalnızca görseller destekleniyor (JPEG/PNG/WebP). Bu formatlardan birinde bir dosya gönder.
-    reject_media: |
-      Animasyonlar ve videolar henüz desteklenmiyor. Statik bir çıkartma, fotoğraf ya da PNG/JPEG/WebP dosyası gönder.
+    reject_media: "Mozaik yalnızca fotoğraf veya statik çıkartmayla çalışır."
+    prompt: "Bir fotoğraf gönder — onu ifade ızgarasına böleyim."
+  privacy: |
+    🔒 Bot yalnızca çalışması için gereken verileri saklar.
+    Telegram'daki paketler herkese açıktır.
+    Bot 18 yaş altındakiler için değildir.
+
+    Politikanın tamamı: https://telegra.ph/fStikBot-privacy-08-15 · sorular — @Ly_oBot
 donate:
   menu: |
-    <b>⭐ Bota destek ol</b>
-
-    <b>Bakiye:</b> ${balance} kredi
-    1 kredi = 1 paket için Boost
-
-    <b>Boost ile:</b>
-    • Paket adında "<code>${titleSuffix}</code>" olmaz
-    • ${titleMaxBoost} karaktere kadar paket adı (${titleMax} yerine)
-    • 35 saniyeye kadar videolar
-    • Öncelikli dönüştürme kuyruğu
-    • Aynı anda birden fazla çıkartma
-    • Reklam yok
-
-    <b>Kaç kredi almak istersin?</b>
-  invoice_title: '${amount} Kredi'
-  description: |
-    Kredi satın alarak botun geliştirilmesine destek olur ve ek özelliklerin kilidini açarsın
-  update: |
-    <b>🔄 Bakiye güncellendi</b>
-
-    Bakiye: <code>${balance}</code> kredi (<code>${amount}</code> kredi eklendi)
+    ⚡ 1 kredi = bir paket için Boost: ek yok, ad en fazla ${titleMaxBoost} karakter, video en fazla 35 sn, öncelik.
+    <b>Bakiye:</b> ${balance}
+  invoice_title: "⚡ Boost kredisi: ${amount}"
+  description: "1 kredi = bir paket için Boost: ek yok, daha uzun ad, video en fazla 35 sn, öncelik."
+  update: "✅ Kredi: +${amount}, bakiye: ${balance}"
   error:
-    already_donated: |
-      Bu ödeme için kredilerini zaten aldın
+    already_donated: "Bu ödeme zaten hesaba geçti."
     not_charged: |
       Ödeme gerçekleşmedi, yıldız çekilmedi. Tekrar dene.
     charged: |
       Yıldızlar çekildi ama bir hata yüzünden krediler eklenmedi. @Ly_oBot'a yaz, elle ekleyelim.
+  btn_back: "‹ Geri"
+  btn_boost_pack: "⚡ “${title}” için Boost · 1 kredi"
 coedit:
   link_dead: Bu paket bağlantısı artık çalışmıyor.
   info: |
     <b>👥 Ortak düzenleme</b> <a href="${link}">${title}</a>
 
-    Bu bağlantıyı açan herkes pakete katılır:
-    <code>${colink}</code>
+    Aşağıdaki düğmeyle bağlantıyı gönder: açan herkes pakete katılır.
 
     <b>Yeni üyeler:</b> ${defaultRole}
     <b>Üyeler:</b> ${count}
@@ -213,34 +140,29 @@ coedit:
     default_role: '⚙️ Yeni: ${role}'
     clear: '🧹 Herkesi çıkar'
     clear_confirm: '⚠️ Evet, kaldır'
-    role_editor: '✏️ Ekler ve siler'
-    role_contributor: '➕ Sadece ekler'
     remove: '🚫 Erişimi kaldır'
     leave: '🚪 Paketten ayrıl'
     back: '‹ Geri'
+    manage: "👥 Erişimi yönet"
   roles:
     editor: ekler ve siler
     contributor: sadece ekler
   share: |
     Bağlantıyı aç ve "${title}" paketini birlikte düzenlemek için "Başlat"a dokun
-  reset: |
-    <b>🔁 Yeni bağlantı.</b> Eskisi artık çalışmıyor; mevcut üyelerin erişimi devam ediyor.
+  reset: "🔁 Eski bağlantı artık çalışmıyor."
   member: |
     <b>👤 ${name}</b>
 
     <b>Rol:</b> ${role}
     <b>Katılma:</b> ${date}
-    <b>Son 30 gündeki işlemler:</b> ${actions}
+    <b>İşlemler:</b> ${actions}
   clear_confirm: |
     Tüm üyeler (${count}) <b>${title}</b> paketinden çıkarılsın mı? Bağlantı da değiştirilecek.
   cleared: 'Herkes çıkarıldı ve bağlantı değiştirildi.'
-  joined: '👥 <b>${title}</b> paketine katıldın. Rolün: ${role}.'
-  joined_notice: |
-    👥 ${name}, ortak düzenleme bağlantısıyla <a href="${link}">${title}</a> paketine katıldı.
-
-    Üyeleri yönet: /packs → paket → 👥 Ortak düzenleme
-  left: '🚪 <b>${title}</b> paketinden ayrıldın.'
-  left_notice: '🚪 ${name}, <b>${title}</b> paketinden ayrıldı.'
+  joined: "👥 <a href=\"${link}\">${title}</a> paketindesin — ${role}. Fotoğraf veya çıkartma gönder, buraya ekleyeyim."
+  joined_notice: "👥 ${name} artık <a href=\"${link}\">${title}</a> paketinde."
+  left: "🚪 Artık <b>${title}</b> paketinde değilsin."
+  left_notice: "🚪 ${name} artık <b>${title}</b> paketinde değil."
   removed_notice: '<b>${title}</b> paketine erişimin kaldırıldı.'
   role_notice: '<b>${title}</b> paketindeki rolün artık: ${role}.'
   no_access: 'Bu pakete artık erişimin yok. /packs içinden başka bir paket seç.'
@@ -256,8 +178,8 @@ coedit:
     delete: '🗑 çıkartma sildi'
     restore: '♻️ çıkartmayı geri yükledi'
     emoji: '😀 ifade değiştirdi'
-    join: '👋 katıldı'
-    leave: '🚪 ayrıldı'
+    join: "👋 artık pakette"
+    leave: "🚪 artık pakette değil"
     removed: '🚫 ${target} adlı üyenin erişimini kaldırdı'
     role: '🔧 ${target}: ${role}'
     reset: '🔁 bağlantıyı yeniledi'
@@ -265,29 +187,28 @@ coedit:
 callback:
   pack:
     answerCbQuer:
-      not_found: Paket bulunamadı
+      not_found: "Paket bulunamadı."
       not_owner: Bu senin paketin değil
       hidden: Paket gizlendi
-      restored: Paket geri yüklendi
+      restored: "Paket geri geldi."
+      boosted: "Boost zaten etkin"
     set_pack: |
       <a href="${link}">${title}</a>
 
       Eklemek için fotoğraf, video veya çıkartma gönder.
     set_inline_pack: |
-      <u>${title}</u>
+      <b>${title}</b>
 
       Herhangi bir sohbette <code>@${botUsername} </code>yazarak kullan.
     hidden: <a href="${link}">${title}</a> paketi listenden gizlendi.
-    restored: <a href="${link}">${title}</a> paketi listene geri yüklendi.
     btn:
       hide: '👁 Paketi gizle'
       delete: '🗑 Paketi sil'
-      restore: '✅ Geri yükle'
+      restore: "↩️ Geri getir"
       use_pack: "📦 Paketi aç"
       boost: '⚡ Takviye'
       frame: '🖼 Şekil'
       rename: '✏️ Yeniden adlandır'
-      search_gif: '🔎 GIF ara'
       coedit: '👥 Ortak düzenleme'
       open_studio: '🎨 Studio''da aç'
       catalog_add: '🗂 Kataloğa ekle'
@@ -297,45 +218,41 @@ callback:
       catalog_open: '📂 Katalogda aç'
       mosaic: '🧩 Mozaik'
       send_to_chat: "↪ Sohbete gönder"
+      boost_on: "⚡ Boost ✓"
+      catalog: "🗂 Katalog"
+      manage: "⚙️ Yönet"
     error:
       restore: |
         Paket geri yüklenemedi.
-      copy: |
-        Paket bulunamadı.
     select_group:
       success: |
         <a href="${link}">${title}</a> paketi grup için seçildi.
       access_rights:
-        add: Grup paketine kimler çıkartma ekleyebilir?
-        delete: Grup paketinden kimler çıkartma silebilir?
+        add: "➕ Ekleyebilir: ${who}"
+        delete: "🗑 Silebilir: ${who}"
         rights:
-          all: Herkes
-          admins: Yalnızca yöneticiler
-      error: |
-        Paket bulunamadı.
+          all: "herkes"
+          admins: "yalnızca yöneticiler"
   sticker:
     answerCbQuery:
       in_progress: |
         ⏳ Ekleniyor…
       delete: Çıkartma paketten silindi.
-      restored: Çıkartma mevcut pakete kaydedildi.
-    delete: Çıkartma paketten silindi.
-    restored: Çıkartma mevcut pakete kaydedildi.
+      restored: "Çıkartma geri geldi."
     btn:
       delete: '🗑 Sil'
       copy: "➕ Tekrar ekle"
-      restore: '✅ Geri yükle'
+      restore: "↩️ Geri yükle"
+      add_to_pack: "➕ Pakete ekle"
     error:
-      not_found: |
-        Çıkartma bulunamadı.
+      not_found: "Çıkartma bulunamadı."
   group_settings:
-    success: |
-      Grup ayarları güncellendi.
+    title: "Grubun paketine kimler çıkartma ekleyip silebilir:"
 sticker:
   add:
     no_pack:
       text: "<b>Bundan çıkartma yapalım mı?</b>"
-      btn_sticker: "Çıkartma oluştur"
+      btn_sticker: "Çıkartma yap"
       btn_emoji: "İfade yap"
     where:
       text: "<b>Nereye ekleyelim?</b>"
@@ -349,23 +266,18 @@ sticker:
       text: "<b>${title}</b> paketinin tamamını kopyalayalım mı?"
       btn: "Kopyala"
     public_one: "Demo paket dakikada bir dosya alır: ilkini ekliyorum. Diğer ${count} dosyayı sonra gönder."
-    rate_limit_wait: |
-      ⏳ Telegram ${seconds} sn. beklemeni istiyor. Kendim ekleyeceğim — tekrar göndermene gerek yok.
+    rate_limit_wait: "⏳ ${seconds} sn bekle — kendim eklerim."
     ok: "✅ <a href=\"${link}\">${title}</a> paketine eklendi"
-    ok_inline: |
-      ✅ <u>${title}</u> paketine eklendi
+    ok_inline: "✅ <b>${title}</b> paketine eklendi"
     ok_repainting_notice: "Bu pakette beyaz görünecek."
     converting_process: "⏳ ${progress}. sırada"
     catalog_offer: |
       <a href="${link}">${title}</a> paketini paylaşmak ister misin?
       Kataloğa ekle — başkaları da bulabilsin.
-    quote: |
-      Bu mesajdan alıntı oluşturmak için @QuotlyBot'u kullan
+    quote: "Metinden çıkartma yapamam. Alıntılar için @QuotlyBot var."
     error:
-      rate_limit_long: |
-        ⏳ Telegram, paketlerine çıkartma eklemeyi yaklaşık ${minutes} dk. süreyle durdurdu. Bu, botun değil Telegram'ın kendi sınırı. Dosyaları daha sonra tekrar gönder.
-      in_progress: |
-        ⏳ Bu dosya zaten pakete ekleniyor — sonuç buraya gelecek. Tekrar göndermene gerek yok.
+      rate_limit_long: "⏳ Telegram çıkartma eklemeyi bir süreliğine durdurdu. ${minutes} dk sonra tekrar dene."
+      in_progress: "⏳ Zaten ekliyorum — sonuç burada görünecek."
       unconfirmed: |
         ⚠️ Telegram eklemeyi onaylamadı — çıkartma zaten pakette olabilir. Dosyayı tekrar göndermeden önce paketi kontrol et.
       reply: |
@@ -373,74 +285,36 @@ sticker:
       no_selected_group_pack: "Bu grubun henüz paketi yok."
       no_rights: |
         Bu pakete çıkartma ekleme iznin yok.
-      stickers_too_much: |
-        Bu paketteki çıkartma sınırı doldu.
-
-        /new komutuyla yeni bir paket oluşturabilirsin.
       have_already: "Zaten pakette."
-      stickerset_invalid: |
-        Bot seçtiğin çıkartma paketine erişemiyor.
-
-        Başka bir paket oluştur (/new) veya seç (/packs).
-      invalid_png: |
-        Dosya geçerli bir PNG görseli değil. Göndermeden önce PNG formatına dönüştür.
-      invalid_dimensions: |
-        Çıkartma boyutu geçersiz. Çıkartmalar 512x512 piksel olmalı.
-      invalid_animated: |
-        Telegram animasyonlu çıkartmaları yalnızca TGS formatında kabul eder. GIF veya MP4'ü video olarak gönder — bot onları video çıkartmaya dönüştürür.
-      animated_too_big: |
-        Paket boyutuna uyarlandıktan sonra bu animasyonlu çıkartma Telegram'ın 64 KB sınırını aşıyor — aktarılamaz.
-      invalid_video: |
-        Video dosyasının formatı hatalı (WEBM gerekli).
       file_type:
-        heic: |
-          HEIC desteklenmiyor. Resmi dosya olarak değil, fotoğraf olarak gönder — Telegram onu JPEG'e çevirir.
-        unknown: |
-          Bu dosya türü desteklenmiyor.
-
-          Fotoğraf, video, GIF, çıkartma veya dosya olarak bir görsel gönder.
-      timeout: |
-        ⚠️ Şu anda yoğunluk çok fazla. Birkaç dakika sonra tekrar dene.
-      convert: |
-        Video dönüştürülemedi.
-
-        MP4 formatını dene veya tekrar gönder.
-      too_big: |
-
-        Dosya işlenemeyecek kadar büyük. Göndermeden önce kaliteyi ve süreyi azalt.
-      sticker_not_found: |
-
-        Bu çıkartma bulunamadı. Doğru pakette olduğundan emin ol veya tekrar eklemeyi dene.
-      invalid_image: |
-
-        Bu görsel işlenemedi. Farklı bir dosya veya format göndermeyi dene.
-      queue_full: '⏳ Aynı anda çok fazla dosya. Kuyruktakileri işlememi bekle, sonra kalanları gönder.'
-    album_progress: '⏳ Albüm ekleniyor: ${current}/${total}'
+        heic: "HEIC desteklenmiyor. Dosya olarak değil, fotoğraf olarak gönder."
+        unknown: "Bu dosya uygun değil. Fotoğraf, video, GIF veya çıkartma gönder."
+      timeout: "Şu an yoğunluk çok fazla. Birkaç dakika sonra tekrar dene."
+      convert: "Dosya işlenemedi. Tekrar dene."
+      too_big: "Video çok büyük: en fazla 15 MB ve 65 sn."
+      queue_full: "⏳ Kuyruk dolu. Bunların bitmesini bekle, sonra kalanları gönder."
+      invalid_file: "Bu dosya işlenemedi. Başka bir dosya dene."
+    album_progress: "⏳ Ekleniyor: ${current}/${total}"
     album_done: '✅ ${total} dosyadan ${added} tanesi <a href="${link}">${title}</a> paketine eklendi'
-    album_converting: '⏳ ${count} tanesi daha video: dönüştürüyorum, her biri hazır olunca yanıtlayacağım.'
+    album_converting: "⏳ ${count} video daha işleniyor — hazır olunca yanıtlayacağım."
     album_duplicates: '♻️ Zaten pakette: ${count}.'
     album_failed: '⚠️ Eklenemedi: ${count}.'
   link:
-    btn_add: '➕ Paketime ekle'
-    btn_pack: '📦 Paketin tamamı'
-    pack_not_found: |
-      Bu paket artık yok: silindi ya da adı değiştirildi.
     sticker_not_found: |
       Bu çıkartma artık <a href="${link}">${title}</a> paketinde yok.
 news:
   join: |
     📢 <a href="${link}">Kanala abone ol</a> — haberler, güncellemeler, yeni özellikler.
   join_btn: '📢 Abone ol'
-  continue: '✅ Devam et'
+  continue: "Devam et"
 userAbout:
   result: |
-    <b>🧑‍🎨 Kullanıcı bilgisi</b>
-    <b>🆔 Kullanıcı ID:</b> <code>${userId}</code>
-    <b>🎨 Bu kullanıcının paketleri:</b>
+    <b>🎨 Paketler — ${user}</b>
     ${packs}
-  no_packs: |
-    <i>Bu kullanıcının paketleri hakkında bilgi bulunmuyor</i>
+  no_packs: "<i>Bu kişinin hiçbir paketini bilmiyorum.</i>"
   select_user: '🧑‍🎨 Kullanıcı seç'
+  unnamed: "isimsiz"
+  forward_hidden: "Bu kişi iletilen mesajlarda hesabını gizliyor. “${button}” düğmesine dokun ve onu seç."
 scenes:
   new_pack:
     auto_title:
@@ -456,17 +330,12 @@ scenes:
       <b>Paket bağlantısı</b>
 
       Yalnızca Latin harfleri, rakamlar ve <code>_</code>. Örneğin: t.me/addstickers/<u>Cikartmalarim</u>
-    ok_held: '✅ Paket oluşturuldu: <a href="${link}">${title}</a>'
+    ok_held: "✅ “${title}” paketi hazır"
     ok: |
-      ✅ Paket oluşturuldu: <a href="${link}">${title}</a>
-
+      ✅ “${title}” paketi hazır
       Eklemek için fotoğraf, video veya çıkartma gönder.
     error:
-      inline_exists: |
-        Zaten bir satır içi paketin var — <b>${title}</b>.
-
-        Yalnızca bir satır içi paketin olabilir: yenisini oluşturursan mevcut olan silinir.
-        Şu anda seçili, çıkartma eklemeye devam edebilirsin.
+      inline_exists: "Satır içi <b>${title}</b> paketin zaten var ve seçili."
       telegram:
         name_invalid: Bu bağlantı kullanılamaz.
         name_occupied: Bu bağlantı zaten alınmış. Başka bir tane dene.
@@ -476,33 +345,18 @@ scenes:
           Daha sonra tekrar dene.
     btn:
       custom_link: '🔗 Kendi bağlantım'
-    custom_link_on: 'Tamam — önce adı gönder, ardından bağlantıyı soracağım.'
   copy:
     progress: |
       ⏳ Kopyalanıyor: ${current}/${total}
     done: |
       ✅ <a href="${link}">${title}</a> paketine kopyalandı
-    done_partial: |
-      ⚠️ <a href="${link}">${title}</a> paketine kopyalandı
-
-      ${success} çıkartma kopyalandı, ${failed} çıkartma kopyalanamadı.
-    done_pending: |
-      ✅ <a href="${link}">${title}</a> paketine kopyalandı
-
-      ${success} çıkartma kopyalandı, ${pending} video hâlâ işleniyor.
-    done_partial_pending: |
-      ⚠️ <a href="${link}">${title}</a> paketine kopyalandı
-
-      ${success} çıkartma kopyalandı, ${failed} kopyalanamadı, ${pending} video hâlâ işleniyor.
+    done_partial: "⚠️ <a href=\"${link}\">${title}</a> paketine kopyalandı: ${success}, kopyalanamayan: ${failed}."
+    done_pending: "✅ <a href=\"${link}\">${title}</a> paketine kopyalandı: ${success}, hâlâ işlenen video: ${pending}."
+    done_partial_pending: "⚠️ <a href=\"${link}\">${title}</a> paketine kopyalandı: ${success}, kopyalanamayan: ${failed}, hâlâ işlenen video: ${pending}."
     pay: |
-      <b>Paket dönüştürme</b>
-
-      Bir paketi başka bir türe dönüştürmek 1 kredi gerektirir
-
-      <b>Mevcut bakiye:</b> ${balance} kredi
-
-      Kredi satın al: /donate
-    pay_btn: '✅ Onayla'
+      <b>Paket türünü dönüştürme</b> — 1 kredi.
+      Bakiye: ${balance}
+    pay_btn: "Onayla"
     error:
       all_failed: |
         ❌ <a href="${originalLink}">${originalTitle}</a> paketinden hiçbir çıkartma kopyalanamadı.
@@ -515,56 +369,33 @@ scenes:
     btn:
       change_type: '🔄 Türü değiştir'
     created: |
-      ✅ Paket oluşturuldu: <a href="${link}">${title}</a>
-
-      Çıkartmalar kopyalanıyor — bitince haber vereceğim.
-  original:
-    enter: |
-      <b>🔎 Orijinali bul</b>
-
-      Bir çıkartma gönder — hangi paketten kopyalandığını göstereyim.
-      Orijinali bulunamazsa dosyasını (PNG/WEBM) alırsın.
-    source_found: |
-      🔎 Kopyalandığı paket: <a href="${link}">${title}</a>
-    error:
-      not_found: |
-        Orijinali bulunamadı. İşte çıkartmanın dosyası:
+      ✅ “${title}” paketi hazır
+      Çıkartmaları kopyalıyorum — bitince haber vereceğim.
   delete:
-    enter: |
-      <b>🗑 Çıkartmayı sil</b>
-
-      Bir çıkartma gönder — onu hemen paketinden silerim (geri yükleyebilirsin). İstediğin kadar gönderebilirsin.
+    prompt: "🗑 Bir çıkartma gönder — onu paketinden kaldırayım."
   rename:
     enter_name: |
       <a href="${link}">${title}</a> için yeni ad:
-    success: |
-      ✅ Yeniden adlandırıldı: <a href="${link}">${title}</a>
-    boost_notice: |
-      Boost "${titleSuffix}" ekini kaldırır → /donate
+    success: "✅ Yeniden adlandırıldı"
+    cut: "Ad, ${max} karakter sınırına kısaltıldı."
   packAbout:
     enter: |
-      <b>🔎 Çıkartma kimin</b>
+      <b>🔎 Çıkartma hakkında</b>
 
-      Bir çıkartma gönder — paketi, sahibini ve diğer paketlerini göstereyim.
-      Ya da bir mesaj ilet — o kişinin paketlerini göstereyim.
-    not_found: |
-      Çıkartma bulunamadı.
+      Bir çıkartma gönder — paketini ve sahibini göstereyim, dosyasını da vereyim.
+      Ya da birinin mesajını ilet — o kişinin paketlerini göstereyim.
     btn:
-      download: '📎 Orijinal dosya'
-      show_all_packs: '📦 Tüm paketler (${count})'
-    result: |
-      <b>📦 Paket:</b> <a href="${link}">${name}</a>
-      🔢 Çıkartma: <code>${stickerCount}</code> | 🏷 #<code>${setId}</code> | ${dcId}
-
-      🧑‍🎨 Sahip ID: <code>${ownerId}</code>
-      ${mention}
-
-      <b>🎨 Bu kullanıcının diğer paketleri:</b>
-      ${otherPacks}
-    no_other_packs: |
-      <i>Bu kullanıcının diğer paketleri hakkında bilgi bulunamadı</i>
-    unknown_owner: '<i>Bilinmiyor</i>'
+      download: "📎 Dosya"
+      show_all_packs: "📦 Sahibinin tüm paketleri (${count})"
     hidden: '<i>[gizli]</i>'
+    prompt: "Bir çıkartma gönder ya da birinin mesajını ilet."
+    no_pack: "Bu çıkartma bir paketten değil."
+    file_gone: "Çıkartmayı göremiyorum — tekrar gönder."
+    pack: "📦 <a href=\"${link}\">${title}</a>"
+    pack_count: "📦 <a href=\"${link}\">${title}</a> (çıkartma: ${count})"
+    source: "🔁 Kaynak: <a href=\"${link}\">${title}</a>"
+    author: "👤 Sahibi: ${mention}"
+    other_packs: "🎨 Sahibinin diğer paketleri: ${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> paketine Boost uygulansın mı?
@@ -574,194 +405,97 @@ scenes:
     btn:
       yes: '⚡ Takviye et'
       no: İptal et
-      buy: '⭐ Kredi satın al'
-    canceled: |
-      İptal edildi
-    success: |
-      ⚡ <a href="${link}">${title}</a> — Boost etkinleştirildi!
-
-      <b>Açılan özellikler:</b>
-      • Başlıkta "${titleSuffix}" eki olmaz — yeniden adlandırdıktan sonra
-      • Paket adı ${titleMaxBoost} karaktere kadar (${titleMax} yerine)
-      • 35 saniyeye kadar videolar
-      • Dönüştürmede öncelik
-      • Aynı anda birden fazla çıkartma
-
-      <i>Eki kaldırmak için paket menüsünde "✏️ Yeniden adlandır" düğmesine dokun.</i>
+      buy: "⚡ Boost satın al"
+    success: "⚡ <a href=\"${link}\">${title}</a> için Boost etkin"
     error:
-      too_fast: Biraz yavaşla — bir saniye sonra tekrar dene.
       not_enough_credits: |
         Yeterli kredi yok. /donate
-      already_boosted: |
-        Zaten Boost uygulanmış.
   catalog:
     publish:
-      publish_new: |
-        👌 <b>Yayınlamak istediğin paketten bir çıkartma gönder</b>
-
-        <i>Başka bir yerde oluşturulmuş olsa bile sana ait herhangi bir paketi yayınlayabilirsin</i>
-      owner_proof: |
-        <b>Bu paketin sahibi olduğunu doğrulamak için birkaç basit adımı izle:</b>
-        1. @Stickers botunu aç
-        2. <code>/packstats</code> komutunu gönder
-        3. İlgili paketi bul ve seç
-        4. Aldığın mesajı bana ilet
-      publish_new_access_denied: |
-        Bu paket senin değil.
-
-        Yalnızca kendi paketlerini yayınlayabilirsin
-      banned: |
-        Bu özelliği kullanman yasaklandı.
-        Yöneticiyle iletişime geç.
-      enter: |
-        <a href="${link}">${title}</a> katalogda yayınlansın mı?
-
-        Diğer kullanıcılar paketini adına veya etiketlerine göre bulabilir.
-
-        <b>Kurallar:</b>
-        • Yalnızca geniş kitleye hitap eden kaliteli paketler
-        • Kişisel fotoğraf veya özel içerik olmamalı
-        • Yasa dışı içerik olmamalı
-      enter_description: |
-        <b>Başkalarının bulabilmesi için paketini kısaca açıkla</b>
-
-        <i>En fazla ${max} hashtag ekle [#], en önemlileri önce</i>
-        <i>Örneğin: #anime #meme #animals #cute #kpop #funny #cat #game</i>
-      current_description: |
-
-        <b>Mevcut açıklama:</b> <i>${description}</i>
-      keep_description: '✅ Açıklamayı koru'
-      select_language: |
-        <b>Paketinin hangi diller için olduğunu seç:</b>
-        <i>Birden fazla seçebilirsin</i>
+      publish_new: "<b>Katalog için paketten bir çıkartma gönder.</b>"
+      owner_proof: "Bu paket burada oluşturulmamış. @Stickers botunun bu paket için <code>/packstats</code> yanıtını bana ilet."
+      banned: "Yayınlama senin için kapatıldı. Sorular — @Ly_oBot"
+      keep_description: "Olduğu gibi kalsın"
+      select_language: "<b>Bu paket hangi diller için?</b> Birden fazla seçebilirsin."
       button_all_languages: Tüm diller
-      button_confirm_language: Onayla
-      no_tags: belirtilmedi
-      confirm: |
-        <b>"<a href="${link}">${title}</a>" çıkartma paketini yayınlamayı onayla</b>
-
-        <b>Açıklama:</b> <i>${description}</i>
-
-        <b>Etiketler:</b> ${tags}
-        <b>Diller:</b> ${languages}
-      button_confirm: '✅ Yayını onayla'
-      success: |
-        Tebrikler! Paketin katalogda yayınlandı, artık diğer kullanıcılar onu bulabilir!
-
-        Paket bilgilerini /packs üzerinden düzenleyebilirsin.
-
-        <i>Paketinin istatistiklerini resmi @Stickers botu üzerinden görebilirsin</i>
+      intro: |
+        <b><a href="${link}">${title}</a> paketini tek satırda anlat ve etiket ekle</b> — böylece bulunur.
+        Örn.: Her güne kediler #cat #meme
+        Kişisel fotoğraf ve kurallara aykırı içerik olmasın.
+      edit_description: |
+        <b><a href="${link}">${title}</a> için yeni açıklama?</b>
+        Şu an: <i>${description}</i>
+      review: "Paket katalogda böyle görünecek:"
+      btn_publish: "Yayınla"
+      btn_save: "Kaydet"
+      btn_languages: "🌐 Diller"
+      btn_description: "✏️ Açıklama"
+      btn_done: "Tamam"
+      btn_open: "Aç ↗"
+      done: "✅ “${title}” katalogda"
+      saved: "✅ Kaydedildi"
     unpublish:
-      success: |
-        Paket katalogdan kaldırıldı.
+      success: "Paket katalogdan kaldırıldı."
   delete_pack:
-    enter: |
-      ⚠️ <a href="${link}">${title}</a> kalıcı olarak silinsin mi?
-
-      Onaylamak için «${confirm}» veya «İptal et» düğmesine dokun.
+    enter: "⚠️ <a href=\"${link}\">${title}</a> kalıcı olarak silinsin mi?"
     confirm: Evet, sil
     success: |
       🗑 Paket silindi
   frame:
-    no_sticker_set: |
-      Henüz bir paket seçmedin. /packs ile bir paket seç ve komutu tekrarla.
-    select_type: |
-      <a href="${example}">&#8203;</a><b>Çıkartma şeklini seç:</b>
-
-      <code>hafif</code> — neredeyse hiç yuvarlatma yok
-      <code>orta</code> — köşeler hafifçe yuvarlatılmış
-      <code>yuvarlak</code> — köşeler belirgin şekilde yuvarlatılmış
-      <code>kare</code> — yuvarlatma olmadan düz köşeler
-      <code>daire</code> — daire şeklinde çıkartma
-
-      <i>Şekli /frame komutuyla değiştirebilirsin</i>
+    select_type: "<a href=\"${example}\">&#8203;</a><b>Çıkartma şeklini seç</b>"
     types:
-      lite: '1. Hafif'
-      medium: '2. Orta'
-      rounded: '3. Yuvarlak'
-      square: '4. Kare'
-      circle: '5. Daire'
+      lite: "Hafif yuvarlak"
+      medium: "Yuvarlak"
+      rounded: "Çok yuvarlak"
+      square: "Kare"
+      circle: "Daire"
     selected: |
       <b>Seçilen çıkartma şekli:</b> ${type}
   photoClear:
     enter: |
-      <b>✂️ Arka planı kaldır</b>
-
-      Bir fotoğraf gönder — arka planı temizlenmiş bir PNG alırsın.
+      Bir fotoğraf gönder — arka planı olmayan bir PNG alacaksın.
       <i>Fotoğrafların için model:</i>
     model:
       ordinary: Standart — insan fotoğrafları için
       general: Genel — her tür fotoğraf için
       anime: Anime — anime görselleri için
       birefnet_general: BirefNet — her tür fotoğraf için
-    add_to_set_btn: '🌟 Pakete ekle'
-    error: |
-      Hay aksi, bir şeyler ters gitti. Tekrar dene.
-    error_timeout: |
-      ⏱ İşlem çok uzun sürdü. Daha sonra ya da daha küçük bir fotoğrafla tekrar dene.
+    error_timeout: "Zamanında işlenemedi. Tekrar dene."
     error_queue_disabled: |
       Bu özellik geçici olarak kullanılamıyor. Daha sonra tekrar dene.
     not_image: 'Fotoğraf veya dosya olarak bir görsel gönder (PNG, JPEG, WebP).'
   videoRound:
-    enter: |
-      <b>⭕ Görüntülü mesaj</b>
-
-      Bir video gönder — onu görüntülü mesaja (yuvarlak) dönüştüreyim.
+    enter: "⭕ Bir video gönder — görüntülü mesaj yapayım."
     not_video: |
       Video, GIF, video çıkartma veya animasyonlu görsel gönder.
     error: |
       Dönüştürülemedi. Başka bir video dene.
-    forbidden: |
-      Sana görüntülü mesaj gönderemiyorum. Gizlilik ayarlarını kontrol et (sesli mesajlara izin verilmiş olmalı).
+    forbidden: "Görüntülü mesaj gönderemiyorum: Telegram gizlilik ayarlarında sesli mesajlara izin ver."
     processing: "⏳ ${position}. sırada"
-    file_too_big: |
-      Dosya çok büyük (en fazla 20 MB). Daha küçük bir video gönder.
-  error:
-    notFound: Paket bulunamadı
-  leave: |
-    İptal edildi
+  leave: "Fotoğraf, video veya GIF gönder — çıkartma yapayım."
   btn:
     cancel: '← İptal et'
+    done: "Tamam"
   unexpected: 'Şu anda başka bir şey bekliyorum — yukarıdaki adımı izle veya «← İptal et» düğmesine dokun.'
   expired: '⌛ ${command} modu bir süre işlem yapılmadığı için kapandı. Devam etmek için ${command} gönder ve tekrar dene.'
 error:
-  stickerset_invalid: |
-    Paket kullanılamıyor. Telegram'da silinmiş olabilir.
   telegram_reasons:
-    telegram_unavailable: |
-      Telegram şu anda aksaklık yaşıyor, dosya eklenmedi. Bir dakika sonra tekrar gönder.
-    sticker_not_in_set: |
-      Bu çıkartma artık pakette değil — daha önce silinmiş olabilir.
-    pack_invalid: |
-      Çıkartma paketi kullanılamıyor. Telegram'da silinmiş olabilir.
-    pack_full: |
-      Paket dolu (Telegram sınırına ulaşıldı). Birkaç çıkartmayı silip tekrar dene.
+    telegram_unavailable: "Telegram'da şu an sorun var, dosya eklenmedi. Bir dakika sonra tekrar dene."
+    pack_full: "Paket dolu. Birkaç çıkartma sil veya yeni bir paket oluştur."
     not_pack_owner: |
       Bu paket başka bir kullanıcıya ait — değiştiremezsin.
-    pack_name_taken: |
-      Bu paket bağlantısı zaten alınmış. Farklı bir ad seç.
     pack_name_invalid: |
       Paket bağlantısının formatı geçersiz. Yalnızca Latin harfleri, rakamlar ve alt çizgi (_) kullanılabilir.
-    invalid_sticker_format: |
-      Bu dosya çıkartma olarak kullanılamaz: format veya boyut hatalı.
     invalid_emoji: |
       İfade geçersiz. Standart bir Unicode ifade gönder.
-    rate_limited: |
-      Telegram biraz beklemeni istiyor — birkaç saniye sonra tekrar dene.
     cannot_reach_user: |
       Kullanıcıya mesaj gönderilemiyor: bot engellenmiş veya sohbet kullanılamıyor.
-  file_too_big: |
-    Dosya çok büyük (en fazla 20 MB).
+  file_too_big: "Dosya çok büyük: en fazla 20 MB."
   download: |
     Dosya indirilemedi. Tekrar dene.
-  banned: |
-    🚫 Erişim engellendi. Sorular için → @ly_oBot
-  access_denied: Erişim engellendi
+  banned: "🚫 Erişim kapalı. Sorular — @Ly_oBot"
   unknown: |
     Bir şeyler ters gitti. Tekrar dene.
-
-    Hâlâ olmuyor mu? @Ly_oBot'a yaz
-  rate_limit: |
-    ⏳ Çok fazla istek. Biraz bekleyip tekrar dene.
-  rate_limit_seconds: |
-    ⏳ Çok fazla istek. ${seconds} saniye bekle.
+    Olmazsa @Ly_oBot'a yaz.
+  rate_limit: "⏳ Birkaç saniye sonra tekrar dene."
+  rate_limit_seconds: "⏳ ${seconds} sn sonra tekrar dene."
