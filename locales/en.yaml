@@ -483,6 +483,7 @@ scenes:
   offer_clear_btn: "✂️ Remove background"
   offer_round: "Make a video message from this video?"
   offer_round_btn: "⭕ Make a video message"
+  stale: "This button no longer works"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram is having trouble, the file wasn't added. Try again in a minute."

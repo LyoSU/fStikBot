@@ -86,7 +86,13 @@ function main () {
     ['new_pack:null', '/new_pack:(.*)/'],
     ['delete_pack:65f0000000000000000000aa', '/delete_pack:(.*)/'],
     ['mosaic:enter', null], // registered with a string, not a regex
-    ['set_language:uk', '/^set_language:(.*)$/']
+    ['set_language:uk', '/^set_language:(.*)$/'],
+    // Wizard steps (scenes/pack-*.js): only the step's own scene takes them;
+    // a stale one is answered by the guard, never by a global handler.
+    ['wiz:type:regular', null],
+    ['wiz:title:0', null],
+    ['wiz:frame:circle', null],
+    ['wiz:delete', null]
   ]
 
   for (const [data, expected] of expectations) {

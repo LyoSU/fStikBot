@@ -483,6 +483,7 @@ scenes:
   offer_clear_btn: "✂️ Прибрати фон"
   offer_round: "Зробити з цього відео кружок?"
   offer_round_btn: "⭕ Зробити кружок"
+  stale: "Ця кнопка вже не діє"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram зараз збоїть, файл не додано. Спробуй ще раз за хвилину."

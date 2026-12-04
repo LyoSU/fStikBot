@@ -7,6 +7,7 @@ const {
 } = require('../utils')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { buildPackMenu } = require('../handlers/pack-menu')
+const { cancelButton, settleQuestion, ask } = require('../utils/wizard-question')
 
 const packRename = new Scene('packRename')
 
@@ -44,15 +45,11 @@ packRename.enter(async (ctx) => {
   ctx.session.scene = { ...(ctx.session.scene || {}), rename: { id: String(stickerSet._id) } }
   await ctx.answerCbQuery().catch(() => {})
 
-  await ctx.replyWithHTML(ctx.i18n.t('scenes.rename.enter_name', {
+  await ask(ctx, ctx.i18n.t('scenes.rename.enter_name', {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: linkFor(ctx, stickerSet)
   }), {
-    reply_markup: Markup.keyboard([
-      [
-        { text: ctx.i18n.t('scenes.btn.cancel') }
-      ]
-    ]).resize()
+    reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
   })
 })
 
@@ -60,10 +57,9 @@ packRename.on('text', async (ctx) => {
   const stickerSet = await loadOwnedPack(ctx, ctx.session.scene?.rename?.id)
 
   if (!stickerSet) {
+    await settleQuestion(ctx)
     await ctx.scene.leave()
-    return ctx.replyWithHTML(ctx.i18n.t('coedit.no_rights'), {
-      reply_markup: Markup.removeKeyboard()
-    })
+    return ctx.replyWithHTML(ctx.i18n.t('coedit.no_rights'))
   }
 
   const titleSuffix = stickerSet.boost ? '' : ` :: @${ctx.options.username}`
@@ -84,10 +80,9 @@ packRename.on('text', async (ctx) => {
   } catch (error) {
     const description = error?.description || error?.message || ''
     if (description.includes('STICKERSET_INVALID')) {
+      await settleQuestion(ctx)
       await ctx.scene.leave()
-      return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), {
-        reply_markup: Markup.removeKeyboard()
-      })
+      return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     }
     // Anything else (e.g. a title Telegram rejects) — stay in the scene so the
     // user can simply send another title.
@@ -98,6 +93,7 @@ packRename.on('text', async (ctx) => {
   stickerSet.contentUpdatedAt = new Date()
   await stickerSet.save()
 
+  await settleQuestion(ctx)
   await ctx.scene.leave()
 
   // Back to the pack's card, with the new title in it as Telegram has it: an
@@ -106,16 +102,7 @@ packRename.on('text', async (ctx) => {
   let notice = ctx.i18n.t('scenes.rename.success')
   if (cut) notice += '\n' + ctx.i18n.t('scenes.rename.cut', { max: charTitleMax })
   const { text, extra } = await buildPackMenu(ctx, stickerSet, { notice, rawTitle: true })
-
-  // One message does both: sent with the reply keyboard removed (a message
-  // can't carry both kinds of keyboard), then given the card's buttons.
-  const message = await ctx.replyWithHTML(text, {
-    disable_web_page_preview: true,
-    reply_markup: Markup.removeKeyboard()
-  })
-  await ctx.telegram.editMessageReplyMarkup(message.chat.id, message.message_id, null, extra.reply_markup)
-    .catch(() => {})
-  return message
+  return ctx.replyWithHTML(text, extra)
 })
 
 module.exports = packRename

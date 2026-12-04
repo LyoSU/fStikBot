@@ -1,0 +1,221 @@
+// Wizard steps (/new, rename, frame, pack delete) ask with inline buttons under
+// the question, not a reply keyboard: an answered question loses its buttons,
+// a stale button gets a toast, and leaving a wizard has no keyboard to clear.
+// Drives the real stage with a fake context; no DB, no Telegram.
+const assert = require('assert')
+const Context = require('telegraf/context')
+// Scene modules build a Telegram client at load; it is never called here.
+process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
+const stage = require('../scenes')
+
+let passed = 0
+let failed = 0
+const test = async (name, fn) => {
+  try {
+    await fn()
+    passed++
+    console.log(`  PASS  ${name}`)
+  } catch (err) {
+    failed++
+    console.log(`  FAIL  ${name}\n        ${err.stack}`)
+  }
+}
+
+// Own data properties, so they shadow Context's getters (message, chat, ...).
+const own = (target, props) => {
+  for (const [key, value] of Object.entries(props)) {
+    Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true })
+  }
+  return target
+}
+
+let nextMessageId = 100
+
+const makeCtx = (session, update) => {
+  const replies = []
+  const api = []
+  const toasts = []
+  const ctx = own(Object.create(Context.prototype), {
+    update: {},
+    message: undefined,
+    callbackQuery: undefined,
+    session,
+    chat: { id: 1, type: 'private' },
+    from: { id: 1, first_name: 'Lina' },
+    config: { charTitleMax: 64 },
+    options: { username: 'TestBot' },
+    db: { StickerSet: { find: async () => [], findById: async () => null } },
+    i18n: { t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}` },
+    replies,
+    api,
+    toasts,
+    telegram: {
+      editMessageReplyMarkup: async (chatId, messageId, inlineId, markup) => api.push({ method: 'editMessageReplyMarkup', messageId, markup }),
+      sendMessage: async (chatId, text, extra) => { api.push({ method: 'sendMessage', text, extra }); return { message_id: nextMessageId++ } },
+      deleteMessage: async () => api.push({ method: 'deleteMessage' })
+    },
+    reply: async (text, extra) => { replies.push({ text, extra }); return { message_id: nextMessageId++ } },
+    replyWithHTML: async (text, extra) => { replies.push({ text, extra }); return { message_id: nextMessageId++ } },
+    answerCbQuery: async (text) => toasts.push(text),
+    editMessageReplyMarkup: async (markup) => api.push({ method: 'editTapped', markup }),
+    editMessageText: async (text) => api.push({ method: 'editMessageText', text }),
+    updateType: update.callbackQuery ? 'callback_query' : 'message',
+    updateSubTypes: update.message ? Object.keys(update.message).filter((k) => !['message_id', 'entities'].includes(k)) : [],
+    ...update
+  })
+  return ctx
+}
+
+// The guard runs right behind the stage (bot/commands.js).
+const run = async (ctx) => {
+  let reachedNext = false
+  await stage.middleware()(ctx, () => stage.guard(ctx, async () => { reachedNext = true }))
+  return reachedNext
+}
+
+const tap = (data, messageId = 1) => ({ callbackQuery: { data, message: { message_id: messageId } } })
+const buttonsOf = (reply) => (reply.extra.reply_markup.inline_keyboard || []).flat()
+
+async function main () {
+  console.log('\nwizard inline buttons\n')
+
+  const session = {}
+
+  await test('/new asks the type with inline buttons: Stickers (primary), Emoji, Cancel', async () => {
+    const ctx = makeCtx(session, { message: { message_id: 1, text: '/new' } })
+    await stage.middleware()(ctx, () => ctx.scene.enter('newPack'))
+    assert.strictEqual(ctx.replies.length, 1)
+    const reply = ctx.replies[0]
+    assert.ok(!Array.isArray(reply.extra.reply_markup.keyboard), 'no reply keyboard')
+    const buttons = buttonsOf(reply)
+    assert.deepStrictEqual(buttons.map((b) => b.callback_data), ['wiz:type:regular', 'wiz:type:custom_emoji', 'scene:cancel'])
+    assert.strictEqual(buttons[0].style, 'primary')
+    assert.ok(session.scene.askId, 'the question is remembered')
+  })
+
+  const typeQuestion = session.scene.askId
+
+  await test('a type tapped: title question with suggestions by index, the type question loses its buttons', async () => {
+    const ctx = makeCtx(session, tap('wiz:type:regular', typeQuestion))
+    await run(ctx)
+    assert.strictEqual(session.__scenes.current, 'newPackTitle')
+    assert.strictEqual(session.scene.newPack.packType, 'regular')
+    assert.ok(ctx.api.some((c) => c.method === 'editMessageReplyMarkup' && c.messageId === typeQuestion && c.markup.inline_keyboard.length === 0))
+    const buttons = buttonsOf(ctx.replies[0])
+    assert.deepStrictEqual(buttons.map((b) => b.callback_data), ['wiz:title:0', 'wiz:link', 'scene:cancel'])
+    assert.strictEqual(buttons[0].text, session.scene.newPack.suggestions[0])
+    assert.ok(buttons.every((b) => Buffer.byteLength(b.callback_data) <= 64))
+  })
+
+  await test('a button of an earlier step: a toast, the wizard stays where it is', async () => {
+    const ctx = makeCtx(session, tap('wiz:type:custom_emoji', typeQuestion))
+    const reachedNext = await run(ctx)
+    assert.strictEqual(reachedNext, false, 'does not fall through')
+    assert.deepStrictEqual(ctx.toasts, ['scenes.stale'])
+    assert.strictEqual(session.__scenes.current, 'newPackTitle')
+    assert.strictEqual(session.scene.newPack.packType, 'regular')
+    assert.strictEqual(ctx.replies.length, 0)
+  })
+
+  await test('an unexpected message in a wizard: "unexpected" with an inline Cancel', async () => {
+    const ctx = makeCtx(session, { message: { message_id: 2, voice: { file_id: 'v' } } })
+    await run(ctx)
+    assert.strictEqual(ctx.replies[0].text, 'scenes.unexpected')
+    assert.deepStrictEqual(buttonsOf(ctx.replies[0]).map((b) => b.callback_data), ['scene:cancel'])
+  })
+
+  await test('inline Cancel leaves the wizard without a keyboard to clear', async () => {
+    const asked = session.scene.askId
+    const ctx = makeCtx(session, tap('scene:cancel', asked))
+    await run(ctx)
+    assert.strictEqual(session.__scenes, undefined)
+    assert.ok(!ctx.api.some((c) => c.method === 'sendMessage'), 'no "⌨️" sent to clear a keyboard')
+    assert.strictEqual(ctx.api.filter((c) => c.markup?.inline_keyboard?.length === 0).length, 1, 'the question loses its buttons once')
+    assert.strictEqual(ctx.replies[0].text, 'scenes.leave')
+  })
+
+  await test('a wizard button after the wizard ended: a toast, nothing else', async () => {
+    const ctx = makeCtx(session, tap('wiz:title:0', 5))
+    const reachedNext = await run(ctx)
+    assert.strictEqual(reachedNext, false)
+    assert.deepStrictEqual(ctx.toasts, ['scenes.stale'])
+    assert.ok(ctx.api.some((c) => c.method === 'editTapped'), 'its buttons go')
+    assert.strictEqual(ctx.replies.length, 0)
+  })
+
+  await test('Cancel under a question of an ended wizard: a toast, no "where next file goes"', async () => {
+    const ctx = makeCtx({}, tap('scene:cancel', 5))
+    await run(ctx)
+    assert.deepStrictEqual(ctx.toasts, ['scenes.stale'])
+    assert.strictEqual(ctx.replies.length, 0)
+  })
+
+  await test('a typed title still works', async () => {
+    const s = {
+      __scenes: { current: 'newPackTitle' },
+      scene: { newPack: { packType: 'regular' }, askId: 7 },
+      userInfo: { id: 'u1', _id: 'u1' }
+    }
+    const ctx = makeCtx(s, { message: { message_id: 3, text: 'My cats' } })
+    // Pack creation is refused at Telegram, so only the hand-over is checked.
+    const calls = []
+    ctx.telegram.callApi = async (method, args) => {
+      calls.push({ method, args })
+      if (method === 'uploadStickerFile') return { file_id: 'ph' }
+      throw Object.assign(new Error('refused'), { description: 'Bad Request: refused' })
+    }
+    ctx.db.StickerSet.exists = async () => false
+    await run(ctx)
+    const create = calls.find((c) => c.method === 'createNewStickerSet')
+    assert.ok(create, 'went on to create the pack')
+    assert.strictEqual(create.args.title, 'My cats :: @TestBot')
+    assert.ok(ctx.api.some((c) => c.method === 'editMessageReplyMarkup' && c.messageId === 7), 'the title question loses its buttons')
+  })
+
+  await test('a text during the type step gets the type question again', async () => {
+    const s = { __scenes: { current: 'newPack' }, scene: { newPack: {} } }
+    const ctx = makeCtx(s, { message: { message_id: 4, text: 'stickers' } })
+    await run(ctx)
+    assert.strictEqual(ctx.replies[0].text, 'scenes.new_pack.pack_type')
+    assert.ok(buttonsOf(ctx.replies[0]).some((b) => b.callback_data === 'wiz:type:regular'))
+  })
+
+  await test('a command during /frame leaves it without a keyboard to clear', async () => {
+    const s = { __scenes: { current: 'packFrame', state: {} }, scene: { askId: 9 } }
+    const ctx = makeCtx(s, { message: { message_id: 5, text: '/packs', entities: [{ type: 'bot_command', offset: 0, length: 6 }] } })
+    const reachedNext = await run(ctx)
+    assert.strictEqual(reachedNext, true, 'the command runs')
+    assert.strictEqual(s.__scenes?.current, undefined)
+    assert.ok(!ctx.api.some((c) => c.method === 'sendMessage'))
+    assert.ok(ctx.api.some((c) => c.method === 'editMessageReplyMarkup' && c.messageId === 9), 'the frame question loses its buttons')
+  })
+
+  await test('a tool mode still clears its reply "Done" on a command', async () => {
+    const s = { __scenes: { current: 'photoClear', expires: Math.floor(Date.now() / 1000) + 60 } }
+    const ctx = makeCtx(s, { message: { message_id: 6, text: '/packs', entities: [{ type: 'bot_command', offset: 0, length: 6 }] } })
+    await run(ctx)
+    assert.ok(ctx.api.some((c) => c.method === 'sendMessage' && c.extra.reply_markup.remove_keyboard))
+  })
+
+  await test('pack delete asks with a red inline confirm and an inline Cancel', async () => {
+    const s = { userInfo: { id: 'u1' } }
+    const ctx = makeCtx(s, tap('delete_pack:p1'))
+    ctx.db.StickerSet.findById = async () => ({ _id: 'p1', owner: 'u1', name: 'cats_by_TestBot', title: 'Cats :: @TestBot', packType: 'regular' })
+    ctx.deleteMessage = async () => {}
+    await stage.middleware()(ctx, () => {
+      ctx.match = ['delete_pack:p1', 'p1']
+      return ctx.scene.enter('packDelete')
+    })
+    const buttons = buttonsOf(ctx.replies[0])
+    assert.deepStrictEqual(buttons.map((b) => b.callback_data), ['wiz:delete', 'scene:cancel'])
+    assert.strictEqual(buttons[0].style, 'danger')
+    assert.ok(!buttons[1].style, 'Cancel is never red')
+  })
+
+  console.log(`\n${passed} passed, ${failed} failed`)
+  if (failed > 0) process.exit(1)
+  console.log('wizard inline test OK')
+  process.exit(0)
+}
+
+main()
