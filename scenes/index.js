@@ -66,13 +66,16 @@ const leaveScene = async (ctx) => {
 }
 
 // Modes that never show a reply keyboard: leaving them has nothing to clear.
+const INLINE_ONLY_SCENE = /^catalog/
 const NO_REPLY_KEYBOARD = /^(photoClear|donate|broadcast|admin)/
 
 // A mode opened from a pack card returns to that card when cancelled.
 const PACK_OF_SCENE = {
   packRename: (ctx) => ctx.session.scene?.rename?.id,
   packDelete: (ctx) => ctx.session.scene?.data?.id,
-  packFrame: (ctx) => ctx.scene.state?.packId
+  packFrame: (ctx) => ctx.scene.state?.packId,
+  ...Object.fromEntries(['catalogPublish', 'catalogEnterDescription', 'catalogSelectLanguage', 'catalogPublishConfirm']
+    .map((id) => [id, (ctx) => ctx.session.scene?.publish?.stickerSet?._id]))
 }
 
 const cardToReturnTo = (ctx) => {
@@ -136,10 +139,21 @@ stage.use((ctx, next) => {
   return next()
 })
 
-stage.hears([/^\/cancel(@\w+)?$/, match('scenes.btn.cancel'), match('scenes.btn.done')], async (ctx) => {
+const exitScene = async (ctx) => {
   const packId = cardToReturnTo(ctx)
   await leaveScene(ctx)
   return backFromScene(ctx, packId)
+}
+
+stage.hears(/^\/cancel(@\w+)?$/, exitScene)
+
+// "Done"/"Cancel" are ordinary words ("Готово"): as plain text they only end
+// a running mode in private chat. Elsewhere they are someone's message — in a
+// group the reply would be spam showing their pack, and inside a scene that
+// doesn't run they mean nothing.
+stage.hears([match('scenes.btn.cancel'), match('scenes.btn.done')], async (ctx, next) => {
+  if (ctx.chat?.type !== 'private' || !ctx.scene.current) return next()
+  return exitScene(ctx)
 })
 
 // An inline "Done" for scenes whose first message already carries inline
@@ -166,7 +180,7 @@ stage.use(async (ctx, next) => {
 // Buttons that work the same inside a scene, so pressing one doesn't abandon it
 // — including the ones scenes put on their own results (/about's download and
 // "all packs", /clear's and /round's "Add to pack").
-const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs|about_file|about_packs)(:|$)/
+const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs|about_file|about_packs|pack_boosted)(:|$)/
 
 // Runs after the stage (see bot/commands.js): whatever the current scene didn't
 // handle arrives here. Telegraf would pass it on to the global handlers while
@@ -198,13 +212,11 @@ stage.guard = async (ctx, next) => {
   const prompt = typeof scene.prompt === 'function' ? await scene.prompt(ctx) : null
   if (prompt) return ctx.replyWithHTML(prompt.text, { ...replyTo, ...prompt.extra })
 
-  return ctx.replyWithHTML(ctx.i18n.t('scenes.unexpected'), {
-    reply_to_message_id: ctx.message.message_id,
-    allow_sending_without_reply: true,
-    reply_markup: Markup.keyboard([
-      [{ text: ctx.i18n.t('scenes.btn.cancel') }]
-    ]).resize()
-  })
+  // The catalog flow is inline-only: a reply keyboard would outlive it.
+  const cancel = INLINE_ONLY_SCENE.test(scene.id)
+    ? Markup.inlineKeyboard([[Markup.callbackButton(ctx.i18n.t('scenes.btn.cancel'), 'scene:cancel')]])
+    : Markup.keyboard([[{ text: ctx.i18n.t('scenes.btn.cancel') }]]).resize()
+  return ctx.replyWithHTML(ctx.i18n.t('scenes.unexpected'), { ...replyTo, reply_markup: cancel })
 }
 
 module.exports = stage

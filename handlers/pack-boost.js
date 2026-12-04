@@ -16,7 +16,7 @@ const composer = new Composer()
 const loadOwnedPack = async (ctx, id) => {
   const stickerSet = await ctx.db.StickerSet.findById(id).catch(() => null)
 
-  if (!stickerSet) {
+  if (!stickerSet || stickerSet.deleted) {
     await ctx.answerCbQuery(ctx.i18n.t('scenes.error.notFound'), true)
     return null
   }

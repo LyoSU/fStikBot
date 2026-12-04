@@ -21,7 +21,7 @@ async function boostOffer (ctx) {
   ctx.session.boostAfterPay = null
 
   const stickerSet = await ctx.db.StickerSet.findById(packId).catch(() => null)
-  if (!stickerSet || stickerSet.boost || String(stickerSet.owner) !== String(ctx.session.userInfo._id)) return null
+  if (!stickerSet || stickerSet.deleted || stickerSet.boost || String(stickerSet.owner) !== String(ctx.session.userInfo._id)) return null
 
   return Markup.inlineKeyboard([[{
     ...Markup.callbackButton(ctx.i18n.t('donate.btn_boost_pack', { title: stripBotSuffix(stickerSet.title) }), `boost:yes:${stickerSet._id}`),

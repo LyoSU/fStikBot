@@ -423,7 +423,11 @@ catalogPublishConfirm.enter(async (ctx) => {
   // A published pack's old tags come back as they were stored: shown as
   // they will be saved.
   publish.tags = normalizeTags(publish.tags).tags
-  const tags = publish.tags.map((tag) => `#${escapeHTML(tag)}`).join(' ')
+  // Hashtags typed in the description are shown there already.
+  const inText = String(publish.description || '').toLowerCase()
+  const tags = publish.tags
+    .filter((tag) => !inText.includes(`#${String(tag).toLowerCase()}`))
+    .map((tag) => `#${escapeHTML(tag)}`).join(' ')
 
   const card = [
     `<b><a href="${packLink(publish.stickerSet)}">${escapeHTML(stripBotSuffix(publish.stickerSet.title))}</a></b>`,
@@ -456,6 +460,8 @@ catalogPublishConfirm.enter(async (ctx) => {
   }
 })
 
+// A "Keep as is" left on the description prompt: the review is already up.
+catalogPublishConfirm.action('catalog:keep_description', (ctx) => ctx.answerCbQuery().catch(() => {}))
 catalogPublishConfirm.action('catalog:languages', (ctx) => ctx.scene.enter('catalogSelectLanguage'))
 catalogPublishConfirm.action('catalog:description', (ctx) => ctx.scene.enter('catalogEnterDescription'))
 

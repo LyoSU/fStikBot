@@ -43,7 +43,8 @@ const CATALOG_OFFER_AT = [50, 90]
 // get forty replies, and every one past the queue cap its own "too many files".
 const SERIES_QUIET_MS = parseInt(process.env.FORWARD_SERIES_QUIET_MS, 10) || 1500
 // "Too many files" is said once per burst; the files refused after it in the
-// same burst go without a reply of their own.
+// same burst get a 🤷 reaction instead of a reply of their own, so none is
+// dropped without a sign.
 const QUEUE_FULL_QUIET_MS = 60 * 1000
 
 // A custom emoji arrives as a text message; the file behind it is a sticker.
@@ -404,7 +405,7 @@ const schedule = (ctx, stickerSet, getItems, replyTo, { after } = {}) => {
 
   if (!queued) {
     metrics.track('queue_full')
-    if (Date.now() - (ctx.session.queueFullAt || 0) < QUEUE_FULL_QUIET_MS) return
+    if (Date.now() - (ctx.session.queueFullAt || 0) < QUEUE_FULL_QUIET_MS) return setReaction(ctx, replyTo, '🤷')
     ctx.session.queueFullAt = Date.now()
     return reply(ctx, ctx.i18n.t('sticker.add.error.queue_full'), replyTo)
   }

@@ -27,7 +27,7 @@ const loadOwnedPack = async (ctx, id) => {
 packRename.enter(async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(ctx.match[2]).catch(() => null)
 
-  if (!stickerSet) {
+  if (!stickerSet || stickerSet.deleted) {
     await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), true)
     return ctx.scene.leave()
   }
