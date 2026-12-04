@@ -519,10 +519,15 @@ composer.command('admincancel', (ctx) => {
     await handleBanUser(ctx, userId, mode)
   })
 })
-composer.hears(/^\/credit\s+(\S+)\s+(-?\d+)$/, requireRight('finance'), async (ctx) => {
+// The id is often pasted as code, which leaves no space before "-20", or on
+// its own line: any whitespace, or none before a sign, separates the two.
+composer.hears(/^\/credit(?:@\w+)?\s+(@\w+|\d+)(?:\s+|(?=[+-]))([+-]?\d+)\s*$/, requireRight('finance'), async (ctx) => {
   const [, userId, amount] = ctx.match
-  await handleSetPremium(ctx, `${userId} ${amount}`)
+  await handleSetPremium(ctx, `${userId} ${amount.replace(/^\+/, '')}`)
 })
+// Anything else after /credit used to fall through to the "send a photo" hint.
+composer.hears(/^\/credit(@\w+)?(\s|$)/, requireRight('finance'), (ctx) =>
+  ctx.replyWithHTML('Usage: <code>/credit &lt;user_id or @username&gt; &lt;±amount&gt;</code>'))
 composer.hears(/^\/refund\s+(.+)$/, requireRight('finance'), async (ctx) => {
   const [, paymentId] = ctx.match
   await handleRefundPayment(ctx, paymentId)

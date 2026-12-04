@@ -16,6 +16,7 @@ const { formatOwnerPacks } = require('../utils/owner-packs')
 const sendStickerAsDocument = require('../utils/send-sticker-as-document')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { doneKeyboard } = require('../utils/scene-exit')
+const { isAnyAdmin } = require('../handlers/admin/_helpers')
 
 // Packs listed on the card itself; the rest are behind "All packs".
 const CARD_PACKS = 15
@@ -52,10 +53,12 @@ const replyWithUserPacks = async (ctx, user) => {
   const links = visiblePackLinks(ctx, await ownerPacks(ctx, user.id), user.id)
   const name = escapeHTML(user.first_name || '') || ctx.i18n.t('userAbout.unnamed')
 
-  return ctx.replyWithHTML(ctx.i18n.t('userAbout.result', {
+  const adminLine = adminOwnerLine(ctx, user.id)
+  const text = ctx.i18n.t('userAbout.result', {
     user: `<a href="tg://user?id=${user.id}">${name}</a>`,
     packs: links.length ? links.slice(0, PACKS_CHUNK).join(', ') : ctx.i18n.t('userAbout.no_packs')
-  }), {
+  })
+  return ctx.replyWithHTML(adminLine ? `${text}\n${adminLine}` : text, {
     disable_web_page_preview: true,
     reply_to_message_id: ctx.message.message_id,
     allow_sending_without_reply: true,
@@ -133,6 +136,13 @@ const resolveOwner = async (ctx, sticker, stickerSet, setInfo) => {
   }
 }
 
+// Moderators check who owns a pack by id (for /credit, /ban, the admin pack
+// tools). The card dropped the id for everyone else; admins still get it,
+// whatever the owner's privacy settings.
+const adminOwnerLine = (ctx, ownerId) => isAnyAdmin(ctx)
+  ? `🛡 <a href="tg://user?id=${ownerId}">owner</a> <code>${ownerId}</code>`
+  : null
+
 const fileButton = (ctx) => Markup.callbackButton(ctx.i18n.t('scenes.packAbout.btn.download'), 'about_file')
 
 const replyWithStickerCard = async (ctx, sticker) => {
@@ -185,6 +195,9 @@ const replyWithStickerCard = async (ctx, sticker) => {
         mention: `<a href="tg://user?id=${ownerId}">${escapeHTML(owner.first_name)}</a>`
       }))
     }
+
+    const adminLine = adminOwnerLine(ctx, ownerId)
+    if (adminLine) lines.push(adminLine)
 
     const all = await ownerPacks(ctx, ownerId)
     const links = visiblePackLinks(ctx, all.filter((pack) => pack.name !== sticker.set_name), ownerId)
