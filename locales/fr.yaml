@@ -337,6 +337,22 @@ callback:
       Paramètres du groupe mis à jour.
 sticker:
   add:
+    no_pack:
+      text: "<b>En faire un sticker ?</b>"
+      btn_sticker: "Créer le sticker"
+      btn_emoji: "Faire un emoji"
+    where:
+      text: "<b>Où l’ajouter ?</b>"
+      moved: "Je l’ajoute à <a href=\"${link}\">${title}</a>."
+      gone: "Le pack <b>${title}</b> n’existe plus dans Telegram."
+      no_access: "Tu n’as plus accès à <b>${title}</b>."
+    full:
+      text: "<a href=\"${link}\">${title}</a> est plein."
+      btn_next: "Créer « ${title} »"
+    copy_offer:
+      text: "Copier tout le pack <b>${title}</b> ?"
+      btn: "Copier"
+    public_one: "Le pack démo accepte un fichier par minute : j’ajoute le premier. Envoie les ${count} autres plus tard."
     rate_limit_wait: |
       ⏳ Telegram demande d'attendre ${seconds} s. Je l'ajouterai moi-même — inutile de le renvoyer.
     ok: |
@@ -366,10 +382,6 @@ sticker:
         ⚠️ Telegram n'a pas confirmé l'ajout : le sticker est peut-être déjà dans le pack. Vérifie le pack avant de renvoyer le fichier.
       reply: |
         Réponds à un sticker.
-      no_selected_pack: |
-        <b>D'abord, un pack pour tes stickers</b>
-
-        Crée-le — et j'y ajoute ce fichier tout de suite.
       no_selected_group_pack: |
         <b>Tu n'as pas choisi de pack de groupe</b>
 
@@ -444,24 +456,20 @@ userAbout:
   select_user: '🧑‍🎨 Choisir un utilisateur'
 scenes:
   new_pack:
-    pack_type: |
-      <b>Quel pack créons-nous ?</b>
-
-      <b>🖼 Stickers</b> — les stickers classiques, à envoyer dans les échanges.
-      <b>✨ Emoji personnalisés</b> — des emoji à insérer dans le texte. Réservés aux abonnés Telegram Premium.
-      <b>🎨 Emoji adaptatifs</b> — monochromes : dessinés d'une seule couleur, ils prennent automatiquement la couleur du texte.
+    auto_title:
+      regular: "Stickers de ${name}"
+      custom_emoji: "Emoji de ${name}"
+    pack_type: "<b>On crée quoi ?</b>"
     regular: '😊 Autocollant'
     custom_emoji: '✨ Emoji personnalisés'
-    custom_emoji_adaptive: '🎨 Emoji adaptatifs'
     pack_title: |
-      <b>Titre du pack</b>
-
-      Il est visible par tous. Écris le tien ou choisis une suggestion ci-dessous.
-      <i>Je créerai le lien du pack à partir du titre.</i>
+      <b>Quel titre pour le pack ?</b>
+      Écris un titre ou choisis ci-dessous.
     pack_name: |
       <b>Lien du pack</b>
 
       Uniquement des lettres latines, des chiffres et <code>_</code>. Exemple : t.me/addstickers/<u>MesStickers</u>
+    ok_held: '✅ Pack créé : <a href="${link}">${title}</a>'
     ok: |
       ✅ Pack créé : <a href="${link}">${title}</a>
 
