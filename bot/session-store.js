@@ -2,12 +2,13 @@
 //
 // For a single-process bot (PM2, 6h restarts) Redis sessions were net
 // negative: free-tier latency spikes, +1 network write per update, extra
-// failure surface. Scenes are short-lived — losing state across a restart
-// is the same UX as the bot briefly going offline.
+// failure surface. Only which mode (scene) is on is kept across a restart,
+// in a small Redis marker (see sceneMarker below).
 //
 // Redis is still used for multi-process state that genuinely needs
 // persistence (broadcast campaigns — see utils/messaging.js).
 const session = require('telegraf/session')
+const { createSceneMarker } = require('../utils/scene-marker')
 
 const SESSION_TTL_SECONDS = 60 * 60 // 1 hour — telegraf checks expires on read
 
@@ -50,11 +51,37 @@ function createMemoryStore () {
 
 const store = createMemoryStore()
 
+// The current mode (scene) also goes to Redis, so a restart doesn't drop it
+// silently (utils/scene-marker.js). The bot's Redis is Bull's: no client of
+// our own. Markers live at most SESSION_TTL_SECONDS, so after that long up
+// there is nothing left from the previous process to read.
+const sceneMarker = createSceneMarker({
+  redis: () => {
+    if (!process.env.REDIS_HOST) return null
+    const { convertQueue } = require('../utils/queues')
+    return convertQueue.disabled ? null : convertQueue.client
+  },
+  sessionTtl: SESSION_TTL_SECONDS,
+  readWindow: SESSION_TTL_SECONDS + 5 * 60
+})
+
+// telegraf/session saves the session after every update: that is when the
+// marker is brought in line with it.
+const sessionStore = {
+  get: (key) => store.get(key),
+  set: (key, value) => {
+    store.set(key, value)
+    sceneMarker.sync(key, value && value.session)
+  }
+}
+
 function sessionMiddleware () {
-  return session({ store, getSessionKey, ttl: SESSION_TTL_SECONDS })
+  return session({ store: sessionStore, getSessionKey, ttl: SESSION_TTL_SECONDS })
 }
 
 module.exports = {
   sessionMiddleware,
+  getSessionKey,
+  sceneMarker,
   _sessionCount: () => store.size
 }

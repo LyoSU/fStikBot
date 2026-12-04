@@ -44,11 +44,11 @@ const queuePosition = async (jobId) => {
   return { position: ids.indexOf(String(jobId)) + 1, total: ids.length || 1 }
 }
 
-async function processVideo (ctx, fileUrl) {
+async function processVideo (ctx, fileUrl, replyToMessageId = ctx.message.message_id) {
   // No ads here: a tool's result is what the person came for.
   ctx.replyWithChatAction('record_video_note').catch(() => {})
 
-  const replyTo = { reply_to_message_id: ctx.message.message_id, allow_sending_without_reply: true }
+  const replyTo = { reply_to_message_id: replyToMessageId, allow_sending_without_reply: true }
   let progress = null
   let refresh = null
 
@@ -122,4 +122,28 @@ videoRound.on('document', async (ctx) => {
   if (fileUrl) await processVideo(ctx, fileUrl)
 })
 
+// The video a message carries that /round can turn into a circle, or null.
+const videoOf = (message) => {
+  if (!message) return null
+  const document = ANIMATED_DOCUMENT.test(message.document?.mime_type || '') ? message.document : null
+  return message.video || message.video_note || message.animation ||
+    (message.sticker?.is_video ? message.sticker : null) || document
+}
+
+// "Make a circle" offered under a video that arrived after /round had
+// switched off (scenes/index.js). The video is the message the offer
+// replies to; the button goes after one tap, so one tap makes one job.
+const fromReply = async (ctx) => {
+  const original = ctx.callbackQuery.message?.reply_to_message
+  const video = videoOf(original)
+  if (!video) return ctx.answerCbQuery(ctx.i18n.t('scenes.videoRound.enter'))
+
+  await ctx.answerCbQuery()
+  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  const fileUrl = await fileLinkOrReply(ctx, video.file_id)
+  if (fileUrl) await processVideo(ctx, fileUrl, original.message_id)
+}
+
 module.exports = [videoRound]
+module.exports.videoOf = videoOf
+module.exports.fromReply = fromReply

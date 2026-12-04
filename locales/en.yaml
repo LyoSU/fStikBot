@@ -475,7 +475,14 @@ scenes:
     cancel: '← Cancel'
     done: "Done"
   unexpected: 'I''m waiting for something else right now — follow the step above, or tap "← Cancel".'
-  expired: '⌛ ${command} mode turned off after a while without activity. To continue, send ${command} and try again.'
+  expired: "⌛ ${command} mode turned off. Send ${command} and try again."
+  reset: "🔄 The bot was updated and this step was reset. Start again: ${command}"
+  offer_delete: "Delete this sticker?"
+  offer_delete_btn: "🗑 Remove from pack"
+  offer_clear: "Remove the background from this photo?"
+  offer_clear_btn: "✂️ Remove background"
+  offer_round: "Make a video message from this video?"
+  offer_round_btn: "⭕ Make a video message"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram is having trouble, the file wasn't added. Try again in a minute."

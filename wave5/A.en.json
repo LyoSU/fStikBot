@@ -1,0 +1,10 @@
+{
+  "scenes.expired": "⌛ ${command} mode turned off. Send ${command} and try again.",
+  "scenes.reset": "🔄 The bot was updated and this step was reset. Start again: ${command}",
+  "scenes.offer_delete": "Delete this sticker?",
+  "scenes.offer_delete_btn": "🗑 Remove from pack",
+  "scenes.offer_clear": "Remove the background from this photo?",
+  "scenes.offer_clear_btn": "✂️ Remove background",
+  "scenes.offer_round": "Make a video message from this video?",
+  "scenes.offer_round_btn": "⭕ Make a video message"
+}

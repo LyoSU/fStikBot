@@ -475,7 +475,14 @@ scenes:
     cancel: '← Скасувати'
     done: "Готово"
   unexpected: 'Зараз я чекаю на іншу дію — виконай крок вище або натисни «← Скасувати».'
-  expired: '⌛ Режим ${command} вимкнувся: давно не було дій. Щоб продовжити, надішли ${command} і повтори.'
+  expired: "⌛ Режим ${command} вимкнувся. Надішли ${command} і повтори."
+  reset: "🔄 Бота оновили, і цей крок скинувся. Почни знову: ${command}"
+  offer_delete: "Видалити цей стікер?"
+  offer_delete_btn: "🗑 Прибрати з паку"
+  offer_clear: "Прибрати фон на цьому фото?"
+  offer_clear_btn: "✂️ Прибрати фон"
+  offer_round: "Зробити з цього відео кружок?"
+  offer_round_btn: "⭕ Зробити кружок"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram зараз збоїть, файл не додано. Спробуй ще раз за хвилину."

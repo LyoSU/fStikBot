@@ -126,3 +126,4 @@ photoClear.action(/^clear_retry:(\d+)$/, retry)
 
 module.exports = [photoClear]
 module.exports.retry = retry
+module.exports.resolveSource = resolveSource

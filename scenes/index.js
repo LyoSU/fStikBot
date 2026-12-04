@@ -3,6 +3,7 @@ const Markup = require('telegraf/markup')
 const I18n = require('telegraf-i18n')
 const metrics = require('../utils/metrics')
 const { replyAfterExit, clearKeyboard } = require('../utils/scene-exit')
+const { getSessionKey, sceneMarker } = require('../bot/session-store')
 
 const { match } = I18n
 
@@ -107,32 +108,133 @@ const leaveSilently = async (ctx) => {
   if (ctx.chat?.type === 'private' && id && !NO_REPLY_KEYBOARD.test(id)) await clearKeyboard(ctx)
 }
 
+const isCommandMessage = (ctx) => {
+  const entity = ctx.message?.entities?.[0]
+  return entity?.type === 'bot_command' && entity.offset === 0
+}
+
+const replyToMessage = (ctx) => ({
+  reply_to_message_id: ctx.message.message_id,
+  allow_sending_without_reply: true
+})
+
+// A restart (deploy, crash) wipes the in-memory sessions, while the mode's
+// keyboard stays on screen: a photo sent under /clear's "Done" went into the
+// pack as a sticker. The first update of a fresh session reads which mode
+// was on (utils/scene-marker.js).
+//
+// Tool modes take one item after another and keep nothing in the session,
+// so they simply go on. mosaic keeps its pack in session.scene and leaves
+// without it, so it is reset like a wizard.
+const RESTORABLE_SCENE = new Set(['deleteSticker', 'packAbout', 'photoClear', 'videoRound'])
+// Admin tools: their users know what happened.
+const SILENT_RESET_SCENE = /^(broadcast|admin)/
+
+// Where a reset wizard starts again: its command, or the pack card.
+const restartCommand = (id) => {
+  if (/^newPack/.test(id)) return '/new'
+  if (id === 'mosaic' || id === 'donate') return `/${id}`
+  return '/packs'
+}
+
+stage.use(async (ctx, next) => {
+  if (ctx.chat?.type !== 'private' || !(ctx.message || ctx.callbackQuery)) return next()
+  const marker = await sceneMarker.load(getSessionKey(ctx), ctx.session)
+  if (!marker || ctx.session.__scenes?.current || !stage.scenes.has(marker.current)) return next()
+
+  if (RESTORABLE_SCENE.has(marker.current)) {
+    ctx.session.__scenes = { current: marker.current, expires: marker.expires }
+    return next()
+  }
+
+  // A wizard's answers so far were in the session and are gone. Its next
+  // step can't be guessed (a typed title must not become a sticker search,
+  // a photo must not go into a pack): say so once, take the keyboard away.
+  // The marker goes with the session save (no scene now).
+  metrics.track(`scene_reset_${marker.current}`)
+  if (!ctx.message || isCommandMessage(ctx) || SILENT_RESET_SCENE.test(marker.current)) return next()
+  return ctx.replyWithHTML(ctx.i18n.t('scenes.reset', { command: restartCommand(marker.current) }), {
+    ...replyToMessage(ctx),
+    reply_markup: { remove_keyboard: true }
+  })
+})
+
+// What a message that came after a tool mode had switched off was meant for,
+// as one button under it. null: nothing to offer.
+const offerAfterExpiry = (ctx, sceneId) => {
+  const message = ctx.message
+  if (sceneId === 'deleteSticker') {
+    const sticker = message.sticker
+    const ours = !ctx.options?.username || sticker?.set_name?.endsWith(`_by_${ctx.options.username}`)
+    return sticker && ours && {
+      text: 'scenes.offer_delete',
+      button: Markup.callbackButton(ctx.i18n.t('scenes.offer_delete_btn'), `delete_sticker:${sticker.file_unique_id}`)
+    }
+  }
+  if (sceneId === 'photoClear') {
+    // clear_retry reads the photo from the message the offer replies to.
+    return photoClear.resolveSource(message) && {
+      text: 'scenes.offer_clear',
+      button: Markup.callbackButton(ctx.i18n.t('scenes.offer_clear_btn'), 'clear_retry:0')
+    }
+  }
+  if (sceneId === 'videoRound') {
+    return videoRound.videoOf(message) && {
+      text: 'scenes.offer_round',
+      button: Markup.callbackButton(ctx.i18n.t('scenes.offer_round_btn'), 'round_make')
+    }
+  }
+  return null
+}
+
 // Runs before telegraf reads the scene: its getter drops an expired scene
 // without a word, and the message would then be handled as if no mode had
-// been on. The user still sees the mode's keyboard, so say it ended and don't
-// act on the message — it was meant for the mode.
+// been on. The user still sees the mode's keyboard, so don't act on the
+// message — it was meant for the mode. When it fits what the mode did, offer
+// that in one button; else say the mode ended.
 stage.use(async (ctx, next) => {
   const raw = ctx.session?.__scenes
   const ttl = IDLE_TTL[raw?.current]
   if (!ttl) return next()
 
   if (raw.expires && raw.expires < nowSeconds()) {
-    const command = SCENE_COMMAND[raw.current]
+    const sceneId = raw.current
     delete ctx.session.__scenes
     ctx.session.scene = null
-    const entity = ctx.message?.entities?.[0]
-    const isCommand = entity?.type === 'bot_command' && entity.offset === 0
-    if (ctx.chat?.type !== 'private' || !ctx.message || isCommand) return next()
-    return ctx.replyWithHTML(ctx.i18n.t('scenes.expired', { command }), {
-      reply_markup: { remove_keyboard: true },
-      reply_to_message_id: ctx.message.message_id,
-      allow_sending_without_reply: true
+    if (ctx.chat?.type !== 'private' || !ctx.message || isCommandMessage(ctx)) return next()
+
+    // /about only reads: give the card it would have given.
+    if (sceneId === 'packAbout') {
+      const sticker = await packAbout.stickerOf(ctx, ctx.message)
+      if (sticker) {
+        await clearKeyboard(ctx)
+        return packAbout.replyWithStickerCard(ctx, sticker)
+      }
+    }
+
+    // A message carries one keyboard: the offer's button wins, the old
+    // mode's keyboard goes without a word.
+    const offer = offerAfterExpiry(ctx, sceneId)
+    if (offer) {
+      await clearKeyboard(ctx)
+      return ctx.replyWithHTML(ctx.i18n.t(offer.text), {
+        ...replyToMessage(ctx),
+        ...Markup.inlineKeyboard([[offer.button]]).extra()
+      })
+    }
+
+    return ctx.replyWithHTML(ctx.i18n.t('scenes.expired', { command: SCENE_COMMAND[sceneId] }), {
+      ...replyToMessage(ctx),
+      reply_markup: { remove_keyboard: true }
     })
   }
 
   raw.expires = nowSeconds() + ttl
   return next()
 })
+
+// "Make a circle" under a video that came after /round switched off.
+stage.action('round_make', (ctx) => videoRound.fromReply(ctx))
 
 stage.use((ctx, next) => {
   if (!ctx.session.scene) ctx.session.scene = {}

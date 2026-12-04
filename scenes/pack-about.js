@@ -310,3 +310,5 @@ const sendAllPacks = async (ctx) => {
 module.exports = packAbout
 module.exports.sendFile = sendFile
 module.exports.sendAllPacks = sendAllPacks
+module.exports.stickerOf = stickerOf
+module.exports.replyWithStickerCard = replyWithStickerCard

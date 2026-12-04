@@ -6,6 +6,7 @@ const Context = require('telegraf/context')
 // Scene modules build a Telegram client at load; it is never called here.
 process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
 const stage = require('../scenes')
+const { sceneMarker } = require('../bot/session-store')
 
 let passed = 0
 let failed = 0
@@ -32,6 +33,7 @@ const own = (target, props) => {
 
 const makeCtx = (session, update) => {
   const replies = []
+  const sent = []
   // telegraf's compose only accepts its own Context; the fields are set on top.
   const ctx = own(Object.create(Context.prototype), {
     update: {},
@@ -42,6 +44,13 @@ const makeCtx = (session, update) => {
     from: { id: 1 },
     i18n: { t: (key, vars) => `${key}${vars ? JSON.stringify(vars) : ''}` },
     replies,
+    sent,
+    options: { username: 'bot' },
+    // clearKeyboard: a message that removes the keyboard, deleted at once.
+    telegram: {
+      sendMessage: async (chatId, text, extra) => { sent.push({ text, extra }); return { message_id: 900 } },
+      deleteMessage: async () => {}
+    },
     reply: async (text, extra) => replies.push({ text, extra }),
     replyWithHTML: async (text, extra) => replies.push({ text, extra }),
     answerCbQuery: async () => {},
@@ -59,20 +68,68 @@ const run = async (ctx) => {
   return reachedNext
 }
 
-const sticker = { message: { message_id: 5, sticker: { file_unique_id: 'x' } }, updateType: 'message' }
+const sticker = { message: { message_id: 5, sticker: { file_unique_id: 'x', set_name: 'cats_by_bot' } }, updateType: 'message' }
+const keyboardCleared = (ctx) => ctx.sent.some((m) => m.extra?.reply_markup?.remove_keyboard)
+const buttonData = (reply) => reply.extra.reply_markup.inline_keyboard.flat().map((b) => b.callback_data)
 
 async function main () {
   console.log('\nscene idle timeout\n')
 
-  await test('expired /delete: says the mode ended, removes the keyboard, does not delete', async () => {
+  await test('expired /delete + a sticker: offers to delete it, does not delete', async () => {
     const session = { __scenes: { current: 'deleteSticker', expires: now() - 1 } }
     const ctx = makeCtx(session, sticker)
     const reachedNext = await run(ctx)
     assert.strictEqual(reachedNext, false, 'message must not reach other handlers')
     assert.strictEqual(session.__scenes, undefined)
     assert.strictEqual(ctx.replies.length, 1)
+    assert.strictEqual(ctx.replies[0].text, 'scenes.offer_delete')
+    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['delete_sticker:x'])
+    assert.strictEqual(ctx.replies[0].extra.reply_to_message_id, 5)
+    assert.ok(keyboardCleared(ctx), 'the old keyboard goes silently')
+  })
+
+  await test('expired /delete + a sticker of another bot: just says the mode ended', async () => {
+    const session = { __scenes: { current: 'deleteSticker', expires: now() - 1 } }
+    const ctx = makeCtx(session, { message: { message_id: 5, sticker: { file_unique_id: 'y', set_name: 'cats' } } })
+    assert.strictEqual(await run(ctx), false)
     assert.ok(ctx.replies[0].text.startsWith('scenes.expired'))
     assert.ok(ctx.replies[0].text.includes('/delete'))
+    assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true })
+  })
+
+  await test('expired /clear + a photo: offers background removal from the replied photo', async () => {
+    const session = { __scenes: { current: 'photoClear', expires: now() - 1 } }
+    const ctx = makeCtx(session, { message: { message_id: 12, photo: [{ file_id: 'p', file_unique_id: 'pu' }] } })
+    assert.strictEqual(await run(ctx), false, 'the photo must not go into a pack')
+    assert.strictEqual(ctx.replies[0].text, 'scenes.offer_clear')
+    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['clear_retry:0'])
+    assert.strictEqual(ctx.replies[0].extra.reply_to_message_id, 12)
+    assert.ok(keyboardCleared(ctx))
+  })
+
+  await test('expired /round + a video: offers a circle', async () => {
+    const session = { __scenes: { current: 'videoRound', expires: now() - 1 } }
+    const ctx = makeCtx(session, { message: { message_id: 13, video: { file_id: 'v' } } })
+    assert.strictEqual(await run(ctx), false)
+    assert.strictEqual(ctx.replies[0].text, 'scenes.offer_round')
+    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['round_make'])
+  })
+
+  await test('expired /about + a sticker: answers with the card', async () => {
+    const session = { __scenes: { current: 'packAbout', expires: now() - 1 } }
+    // No set: the shortest card, no database involved.
+    const ctx = makeCtx(session, { message: { message_id: 14, sticker: { file_unique_id: 'z', file_id: 'z' } } })
+    assert.strictEqual(await run(ctx), false)
+    assert.strictEqual(ctx.replies.length, 1)
+    assert.strictEqual(ctx.replies[0].text, 'scenes.packAbout.no_pack')
+    assert.ok(keyboardCleared(ctx))
+  })
+
+  await test('expired /mosaic + a photo: says the mode ended', async () => {
+    const session = { __scenes: { current: 'mosaic', expires: now() - 1 } }
+    const ctx = makeCtx(session, { message: { message_id: 15, photo: [{ file_id: 'p' }] } })
+    assert.strictEqual(await run(ctx), false)
+    assert.ok(ctx.replies[0].text.includes('/mosaic'))
     assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true })
   })
 
@@ -143,6 +200,60 @@ async function main () {
     assert.ok(ctx.replies[0].text.startsWith('cmd.start.hint'))
     assert.ok(ctx.replies[0].text.includes('"title":"Cats"'))
     assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true })
+  })
+
+  // A restart: a fresh session, the marker says which mode was on.
+  const withMarker = async (marker, fn) => {
+    const load = sceneMarker.load
+    sceneMarker.load = async (key, session) => {
+      if (session.__sceneMark !== undefined) return null
+      session.__sceneMark = marker
+      return marker
+    }
+    try { await fn() } finally { sceneMarker.load = load }
+  }
+
+  await test('restart in /delete: the mode goes on', async () => {
+    await withMarker({ current: 'deleteSticker', expires: now() + 120 }, async () => {
+      const session = {}
+      const ctx = makeCtx(session, { message: { message_id: 16, text: 'hello' } })
+      assert.strictEqual(await runWithGuard(ctx), false)
+      assert.strictEqual(session.__scenes.current, 'deleteSticker')
+      assert.strictEqual(ctx.replies[0].text, 'scenes.delete.prompt')
+    })
+  })
+
+  await test('restart in /new: says the step was reset, does not act on the text', async () => {
+    await withMarker({ current: 'newPackTitle', expires: now() + 3000 }, async () => {
+      const session = {}
+      const ctx = makeCtx(session, { message: { message_id: 17, text: 'My pack' } })
+      assert.strictEqual(await runWithGuard(ctx), false, 'the title must not reach other handlers')
+      assert.ok(!session.__scenes?.current)
+      assert.strictEqual(ctx.replies.length, 1)
+      assert.ok(ctx.replies[0].text.startsWith('scenes.reset'))
+      assert.ok(ctx.replies[0].text.includes('/new'))
+      assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true })
+    })
+  })
+
+  await test('restart in a pack wizard + a command: the command runs', async () => {
+    await withMarker({ current: 'packRename', expires: now() + 3000 }, async () => {
+      const ctx = makeCtx({}, { message: { message_id: 18, text: '/packs', entities: [{ type: 'bot_command', offset: 0, length: 6 }] } })
+      assert.strictEqual(await runWithGuard(ctx), true)
+      assert.strictEqual(ctx.replies.length, 0)
+    })
+  })
+
+  await test('the marker is read once per session', async () => {
+    let reads = 0
+    const load = sceneMarker.load
+    sceneMarker.load = async (key, session) => { if (session.__sceneMark === undefined) { reads++; session.__sceneMark = null } return null }
+    try {
+      const session = {}
+      await runWithGuard(makeCtx(session, { message: { message_id: 19, text: 'a' } }))
+      await runWithGuard(makeCtx(session, { message: { message_id: 20, text: 'b' } }))
+      assert.strictEqual(reads, 1)
+    } finally { sceneMarker.load = load }
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)
