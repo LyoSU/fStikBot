@@ -176,7 +176,7 @@ donate:
 
     <b>Boost nə verir:</b>
     • Adda "<code>${titleSuffix}</code>" olmur
-    • 64 simvola qədər ad (35 əvəzinə)
+    • ${titleMaxBoost} simvola qədər ad (${titleMax} əvəzinə)
     • 35 saniyəyə qədər video
     • Prioritet çevrilmə növbəsi
     • Eyni anda bir neçə stiker
@@ -193,9 +193,12 @@ donate:
   error:
     already_donated: |
       Bu ödəniş üçün artıq kredit almısan
-    error: |
-      Ödəniş emal edilərkən xəta baş verdi
+    not_charged: |
+      Ödəniş keçmədi, ulduz silinmədi. Yenidən cəhd et.
+    charged: |
+      Ulduzlar silindi, amma xəta səbəbindən kreditlər əlavə olunmadı. @Ly_oBot-a yaz — əl ilə əlavə edəcəyik.
 coedit:
+  link_dead: Bu paket linki artıq işləmir.
   info: |
     <b>👥 Birgə redaktə</b> <a href="${link}">${title}</a>
 
@@ -381,7 +384,7 @@ sticker:
       unconfirmed: |
         ⚠️ Telegram əlavə olunmanı təsdiqləmədi — stiker artıq paketdə ola bilər. Faylı yenidən göndərməzdən əvvəl paketi yoxla.
       reply: |
-        Stikerə cavab ver.
+        /ss əmrini foto, video, GIF və ya stikerə cavab olaraq göndər.
       no_selected_group_pack: |
         <b>Qrup paketi seçməmisən</b>
 
@@ -411,6 +414,8 @@ sticker:
       invalid_video: |
         Video faylın formatı yanlışdır (WEBM tələb olunur).
       file_type:
+        heic: |
+          HEIC dəstəklənmir. Şəkli fayl kimi yox, foto kimi göndər — Telegram onu JPEG-ə çevirəcək.
         unknown: |
           Bu fayl növü dəstəklənmir.
 
@@ -598,7 +603,7 @@ scenes:
 
       <b>Açılan imkanlar:</b>
       • «${titleSuffix}» şəkilçisi olmayan ad — adı dəyişdikdən sonra
-      • Adda 64 simvola qədər (35 əvəzinə)
+      • Adda ${titleMaxBoost} simvola qədər (${titleMax} əvəzinə)
       • 35 saniyəyə qədər video
       • Çevrilmədə prioritet
       • Eyni anda bir neçə stiker
