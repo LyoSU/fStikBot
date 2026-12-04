@@ -14,25 +14,24 @@ cmd:
       こんにちは、${groupTitle}！ステッカーや絵文字を作成するボットです。
 
       グループパックにステッカーを追加するには、写真・動画・GIF・ステッカーに返信して /ss を送信してください。
-    catalog: "<b>🔍 ステッカーカタログ</b>"
+    catalog: "<b>🗂 ステッカーカタログ</b>"
     commands:
       ss: '➕ グループパックに追加'
-      start: '📜 メニュー'
       packs: '📁 マイパック'
       new: '➕ 新規パック'
-      catalog: '🌐 カタログ'
+      catalog: "🗂 カタログ"
       publish: '📤 公開'
       original: "🔎 ステッカーについて"
       round: '⭕ 丸い動画'
       clear: '✂️ 背景を削除'
       lang: '🌐 言語'
-      donate: '⭐ 支援する'
+      donate: "⭐ 支援する"
       add_to_group: '👥 グループに追加'
       guide: '❓ ヘルプ'
+      delete: "🗑 ステッカーを削除"
     btn:
       new: '➕ 新規パック'
-      catalog: '🔍 カタログ'
-      catalog_app: '📱 Android版をダウンロード'
+      catalog: "🗂 カタログを開く"
     hint: '写真・動画・GIF・ステッカーを送信すると、<a href="${link}">${title}</a> に追加します。'
     hello: "こんにちは、${name}さん！"
     add_to_group: "グループに追加してください — グループでは写真に /ss で返信するとステッカーになります。"
@@ -111,10 +110,10 @@ cmd:
     ポリシー全文：https://telegra.ph/fStikBot-privacy-08-15 · お問い合わせ — @Ly_oBot
 donate:
   menu: |
-    ⚡ 1クレジット = パック1つのBoost：サフィックスなし、名前は最大${titleMaxBoost}文字、動画は最大35秒、優先処理。
+    ⚡ 1クレジット = パック1つのBoost：名前は「${titleSuffix}」なしで最大${titleMaxBoost}文字、動画は最大35秒、優先処理。
     <b>残高：</b>${balance}
   invoice_title: "⚡ Boost用クレジット：${amount}"
-  description: "1クレジット = パック1つのBoost：サフィックスなし、より長い名前、動画は最大35秒、優先処理。"
+  description: "1クレジット = パック1つのBoost：「 :: @fStikBot」なしのより長い名前、動画は最大35秒、優先処理。"
   update: "✅ クレジット：+${amount}、残高：${balance}"
   error:
     already_donated: "この支払いはすでに反映されています。"
@@ -127,15 +126,12 @@ donate:
 coedit:
   link_dead: このパックのリンクは無効になりました。
   info: |
-    <b>👥 共同編集</b> <a href="${link}">${title}</a>
+    <b>👥 共有アクセス</b> <a href="${link}">${title}</a>
 
     下のボタンでリンクを送ってください。開いた人はパックに参加します。
-
-    <b>新しいメンバー：</b>${defaultRole}
-    <b>メンバー：</b>${count}
   btn:
     send: '📤 リンクを送信'
-    reset: '🔁 リンクをリセット'
+    reset: "🔁 新しいリンク"
     activity: '🧾 履歴'
     default_role: '⚙️ 新規：${role}'
     clear: '🧹 全員を削除'
@@ -155,7 +151,7 @@ coedit:
 
     <b>権限：</b>${role}
     <b>参加日：</b>${date}
-    <b>操作数：</b>${actions}
+    <b>30日間の操作数：</b>${actions}
   clear_confirm: |
     <b>${title}</b> からすべてのメンバー（${count}人）を削除しますか？リンクもリセットされます。
   cleared: 'メンバー全員を削除し、リンクをリセットしました。'
@@ -192,6 +188,7 @@ callback:
       hidden: パックを非表示にしました
       restored: "パックを元に戻しました。"
       boosted: "Boostはすでに有効です"
+      catalog_min: "カタログには${min}枚以上必要です（現在${count}枚）"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -207,20 +204,22 @@ callback:
       restore: "↩️ 元に戻す"
       use_pack: "📦 パックを開く"
       boost: '⚡ ブースト'
-      frame: '🖼 フレーム'
+      frame: "🖼 ステッカーの形"
       rename: '✏️ 名前を変更'
       coedit: '👥 共同編集'
       open_studio: '🎨 スタジオで開く'
       catalog_add: '🗂 カタログに公開'
-      catalog_edit: '📝 カタログで編集'
-      catalog_delete: '🗑 カタログから削除'
+      catalog_edit: "📝 説明と言語を変更"
+      catalog_delete: "カタログから外す"
       catalog_share: '🔗️️ 共有'
-      catalog_open: '📂 カタログで開く'
+      catalog_open: "🗂 カタログで開く"
       mosaic: '🧩 モザイク'
       send_to_chat: "↪ チャットに送る"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 カタログ"
+      catalog: "🗂 カタログに公開"
       manage: "⚙️ 管理"
+      catalog_on: "🗂 カタログ掲載中 ✓"
+      catalog_return: "↩️ カタログに戻す"
     error:
       restore: |
         パックを復元できません。
@@ -233,6 +232,8 @@ callback:
         rights:
           all: "全員"
           admins: "管理者のみ"
+    catalog_header: "<a href=\"${link}\">${title}</a> · カタログ掲載中"
+    catalog_removed: "<a href=\"${link}\">${title}</a> · カタログから外しました"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -248,6 +249,7 @@ callback:
       not_found: "ステッカーが見つかりません。"
   group_settings:
     title: "グループのパックでステッカーを追加・削除できる人："
+    admin_only: "権限を変更できるのは管理者のみです。"
 sticker:
   add:
     no_pack:
@@ -259,6 +261,7 @@ sticker:
       moved: "<a href=\"${link}\">${title}</a> に追加します。"
       gone: "パック <b>${title}</b> はTelegramにもうありません。"
       no_access: "<b>${title}</b> へのアクセス権がなくなりました。"
+      btn_more: "他のパック"
     full:
       text: "<a href=\"${link}\">${title}</a> はいっぱいです。"
       btn_next: "「${title}」を作成"
@@ -294,6 +297,7 @@ sticker:
       too_big: "動画が大きすぎます：15 MB・65秒までです。"
       queue_full: "⏳ キューがいっぱいです。これらが終わってから、残りを送ってください。"
       invalid_file: "このファイルを処理できませんでした。別のファイルをお試しください。"
+      have_already_emoji: "すでにパックにあります。絵文字を送ると変更します。"
     album_progress: "⏳ 追加中：${current}/${total}"
     album_done: '✅ ${total}件中${added}件を <a href="${link}">${title}</a> に追加しました'
     album_converting: "⏳ あと${count}本の動画を処理中です — できあがったら返信します。"
@@ -395,13 +399,14 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a>（ステッカー ${count}個）"
     source: "🔁 コピー元：<a href=\"${link}\">${title}</a>"
     author: "👤 作者：${mention}"
-    other_packs: "🎨 作者の他のパック：${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">作者</a>の他のパック：${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> をブーストしますか？
+      名前は「${titleSuffix}」なしで最大${titleMaxBoost}文字、動画は最大35秒、優先処理。
 
       <b>価格：</b>1クレジット
-      <b>残高：</b>${balance} クレジット
+      <b>残高：</b>${balance}
     btn:
       yes: '⚡ ブーストする'
       no: キャンセル
@@ -431,11 +436,10 @@ scenes:
       btn_languages: "🌐 言語"
       btn_description: "✏️ 説明"
       btn_done: "完了"
-      btn_open: "開く ↗"
       done: "✅ 「${title}」をカタログに公開しました"
       saved: "✅ 保存しました"
     unpublish:
-      success: "パックをカタログから外しました。"
+      returned: "パックをカタログに戻しました"
   delete_pack:
     enter: "⚠️ <a href=\"${link}\">${title}</a> を完全に削除しますか？"
     confirm: はい、削除します
@@ -452,18 +456,12 @@ scenes:
     selected: |
       <b>選択したフレーム：</b>${type}
   photoClear:
-    enter: |
-      写真を送ると、背景なしのPNGが届きます。
-      <i>写真用モデル：</i>
-    model:
-      ordinary: 標準 — 人物写真向け
-      general: 汎用 — あらゆる写真向け
-      anime: アニメ — アニメ画像向け
-      birefnet_general: BirefNet — あらゆる写真向け
+    enter: "✂️ 写真を送ると、背景を削除します。"
     error_timeout: "時間内に処理できませんでした。もう一度お試しください。"
     error_queue_disabled: |
       この機能は一時的にご利用いただけません。しばらくしてからお試しください。
     not_image: '写真、または画像ファイル（PNG、JPEG、WebP）を送信してください。'
+    retry: "↻ 別のバリエーション"
   videoRound:
     enter: "⭕ 動画を送ると、丸いビデオメッセージにします。"
     not_video: |
