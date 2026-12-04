@@ -6,6 +6,7 @@ const packLink = require('../utils/pack-link')
 const { syncBalance } = require('../utils/session-balance')
 const { editPackMenu, isOwner } = require('./pack-menu')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const log = require('../utils/logger').scope('boost')
 
 const composer = new Composer()
 
@@ -26,6 +27,29 @@ const loadOwnedPack = async (ctx, id) => {
   return stickerSet
 }
 
+// A boosted pack needs no suffix, so it goes at once instead of waiting for
+// the next rename. Quietly: on failure the title keeps the suffix and the
+// next rename drops it as before.
+const dropBotSuffix = async (ctx, stickerSet) => {
+  const suffix = ` :: @${ctx.options.username}`
+  const title = String(stickerSet.title || '')
+  if (!title.endsWith(suffix) || title.length === suffix.length) return
+
+  const clean = title.slice(0, -suffix.length)
+  try {
+    await ctx.telegram.callApi('setStickerSetTitle', { name: stickerSet.name, title: clean })
+  } catch (error) {
+    log.warn('could not drop the bot suffix:', stickerSet.name, error?.description || error?.message)
+    return
+  }
+
+  stickerSet.title = clean
+  await ctx.db.StickerSet.updateOne(
+    { _id: stickerSet._id },
+    { $set: { title: clean, contentUpdatedAt: new Date() } }
+  ).catch((error) => log.warn('could not save the title without the suffix:', stickerSet.name, error?.message))
+}
+
 composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
   window: 3000,
   limit: 1,
@@ -35,7 +59,7 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
   if (!stickerSet) return
 
   if (ctx.match[1] === 'no') {
-    await ctx.answerCbQuery(ctx.i18n.t('scenes.boost.canceled'))
+    await ctx.answerCbQuery()
     return editPackMenu(ctx, stickerSet)
   }
 
@@ -69,6 +93,7 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
   stickerSet.boost = true
 
   await ctx.answerCbQuery()
+  await dropBotSuffix(ctx, stickerSet)
   return editPackMenu(ctx, stickerSet, {
     notice: ctx.i18n.t('scenes.boost.success', {
       title: escapeHTML(stripBotSuffix(stickerSet.title)),
@@ -96,14 +121,15 @@ composer.action(/^boost:(.+)$/, async (ctx) => {
   const { balance } = ctx.session.userInfo
   const back = Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.no'), `pack_menu:${stickerSet._id}`)
 
-  // With no credits a "Boost" button could only fail; offer the purchase.
+  // With no credits a "Boost" button could only fail; offer the purchase. The
+  // pack id rides along, so the receipt can offer the boost for this pack.
   const buttons = balance >= 1
     ? [
-        { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.yes'), `boost:yes:${stickerSet._id}`), style: 'success' },
+        { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.yes'), `boost:yes:${stickerSet._id}`), style: 'primary' },
         Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.no'), `boost:no:${stickerSet._id}`)
       ]
     : [
-        { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), 'donate:topup'), style: 'success' },
+        { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), `donate:topup:${stickerSet._id}`), style: 'primary' },
         back
       ]
 
@@ -122,3 +148,4 @@ composer.action(/^boost:(.+)$/, async (ctx) => {
 })
 
 module.exports = composer
+module.exports.dropBotSuffix = dropBotSuffix

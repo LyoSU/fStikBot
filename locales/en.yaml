@@ -145,27 +145,11 @@ cmd:
       Animations and videos aren't supported. Send a static sticker, a photo, or a PNG/JPEG/WebP file.
 donate:
   menu: |
-    <b>⭐ Support the bot</b>
-
-    <b>Balance:</b> ${balance} credits
-    1 credit = boost for one pack
-
-    <b>Boost gives you:</b>
-    • No "<code>${titleSuffix}</code>" in the title
-    • Title up to ${titleMaxBoost} characters (instead of ${titleMax})
-    • Videos up to 35 seconds
-    • Priority conversion queue
-    • Multiple stickers at once
-    • No ads
-
-    <b>How many credits to buy?</b>
-  invoice_title: '${amount} Credits'
-  description: |
-    By buying credits, you support the bot's development and unlock extra features.
-  update: |
-    <b>🔄 Balance updated</b>
-
-    Balance: <code>${balance}</code> credits (added <code>${amount}</code> credits)
+    ⚡ 1 credit = a boost for one pack: no suffix, title up to ${titleMaxBoost} characters, videos up to 35 s, priority.
+    <b>Balance:</b> ${balance}
+  invoice_title: "⚡ Boost credits: ${amount}"
+  description: "1 credit = a boost for one pack: no suffix, a longer title, videos up to 35 s, priority."
+  update: "✅ Credits: +${amount}, balance: ${balance}"
   error:
     already_donated: |
       You have already received credits for this payment.
@@ -173,6 +157,8 @@ donate:
       The payment didn't go through, no Stars were taken. Please try again.
     charged: |
       Your Stars were taken, but a glitch kept the credits from arriving. Message @Ly_oBot and we'll add them by hand.
+  btn_back: "‹ Back"
+  btn_boost_pack: "⚡ Boost “${title}” · 1 credit"
 coedit:
   link_dead: This pack link no longer works.
   info: |
@@ -549,20 +535,8 @@ scenes:
     btn:
       yes: '⚡ Boost'
       no: Cancel
-      buy: '⭐ Buy credits'
-    canceled: |
-      Canceled
-    success: |
-      ⚡ <a href="${link}">${title}</a> — boost activated!
-
-      <b>Unlocked:</b>
-      • Title without the "${titleSuffix}" suffix — after renaming
-      • Up to ${titleMaxBoost} characters in the title (instead of ${titleMax})
-      • Videos up to 35 seconds
-      • Conversion priority
-      • Multiple stickers at once
-
-      <i>To remove the suffix, tap "✏️ Rename" in the pack menu.</i>
+      buy: "⚡ Buy a boost"
+    success: "⚡ Boost is on for <a href=\"${link}\">${title}</a>"
     error:
       too_fast: Not so fast — try again in a second.
       not_enough_credits: |
@@ -572,9 +546,8 @@ scenes:
   catalog:
     publish:
       publish_new: |
-        👌 <b>Send a sticker from the pack you want to publish</b>
-
-        <i>You can publish any pack of yours, even one created elsewhere</i>
+        <b>Send a sticker from the pack for the catalog</b>
+        Any pack of yours works, even one made elsewhere.
       owner_proof: |
         <b>To confirm you own this pack, follow a few simple steps:</b>
         1. Open the @Stickers bot
@@ -588,44 +561,25 @@ scenes:
       banned: |
         You've been banned from this feature.
         Contact the administrator.
-      enter: |
-        Publish <a href="${link}">${title}</a> to the catalog?
-
-        Other users will be able to find your pack by title or tags.
-
-        <b>Rules:</b>
-        • Only high-quality packs for a broad audience
-        • No personal photos or private content
-        • Nothing illegal
-      enter_description: |
-        <b>Briefly describe your pack so others can find it</b>
-
-        <i>Add up to ${max} hashtags [#], the most important first</i>
-        <i>For example: #anime #meme #animals #cute #kpop #funny #cat #game</i>
-      current_description: |
-
-        <b>Current description:</b> <i>${description}</i>
-      keep_description: '✅ Keep description'
-      select_language: |
-        <b>Choose the languages your pack is meant for:</b>
-        <i>You can select several</i>
+      keep_description: "Keep as is"
+      select_language: "<b>Which languages is this pack for?</b> You can pick several."
       button_all_languages: Any language
-      button_confirm_language: Confirm
-      no_tags: not specified
-      confirm: |
-        <b>Confirm publishing the sticker pack "<a href="${link}">${title}</a>"</b>
-
-        <b>Description:</b> <i>${description}</i>
-
-        <b>Tags:</b> ${tags}
-        <b>Languages:</b> ${languages}
-      button_confirm: '✅ Publish'
-      success: |
-        Your pack is now published in the catalog where others can find it!
-
-        You can edit the pack info via /packs.
-
-        <i>You can view your pack's statistics via the official @Stickers bot</i>
+      intro: |
+        <b>Describe <a href="${link}">${title}</a> in one line and add tags</b> so people can find it.
+        E.g.: Cats for every day #cat #meme
+        No personal photos, nothing against the rules.
+      edit_description: |
+        <b>New description for <a href="${link}">${title}</a>?</b>
+        Now: <i>${description}</i>
+      review: "This is how the pack will look in the catalog:"
+      btn_publish: "Publish"
+      btn_save: "Save changes"
+      btn_languages: "🌐 Languages"
+      btn_description: "✏️ Description"
+      btn_done: "Done"
+      btn_open: "Open ↗"
+      done: "✅ “${title}” is in the catalog"
+      saved: "✅ Saved"
     unpublish:
       success: |
         The pack was removed from the catalog.
