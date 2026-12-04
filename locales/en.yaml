@@ -212,7 +212,7 @@ callback:
       catalog_edit: "📝 Edit description and languages"
       catalog_delete: "Remove from catalog"
       catalog_share: '🔗️️ Share'
-      catalog_open: '📂 Open in catalog'
+      catalog_open: "🗂 Open in catalog"
       mosaic: '🧩 Mosaic'
       send_to_chat: "↪ Send to a chat"
       boost_on: "⚡ Boost ✓"

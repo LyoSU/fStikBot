@@ -212,7 +212,7 @@ callback:
       catalog_edit: "📝 Змінити опис і мови"
       catalog_delete: "Прибрати з каталогу"
       catalog_share: '🔗 Поділитися'
-      catalog_open: '📂 Відкрити в каталозі'
+      catalog_open: "🗂 Відкрити в каталозі"
       mosaic: '🧩 Мозаїка'
       send_to_chat: "↪ Надіслати в чат"
       boost_on: "⚡ Буст ✓"
