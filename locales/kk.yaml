@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (стикерлер: ${count})"
     source: "🔁 <a href=\"${link}\">${title}</a> жинағынан көшірілген"
     author: "👤 Автор: ${mention}"
-    other_packs: "🎨 Автордың басқа жинақтары: ${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">Автордың</a> басқа жинақтары: ${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> жинағына Boost қосасың ба?

@@ -1106,6 +1106,7 @@
             {
               "t": "scenes.packAbout.other_packs",
               "vars": {
+                "authorLink": "tg://user?id=123456789",
                 "packs": "\n<blockquote expandable>🔒 <a href=\"https://t.me/addemoji/emodzi_liny_by_fStikBot\">Емодзі Ліни</a></blockquote>"
               }
             }
@@ -1149,6 +1150,7 @@
             {
               "t": "scenes.packAbout.other_packs",
               "vars": {
+                "authorLink": "tg://user?id=123456789",
                 "packs": "\n<blockquote expandable><a href=\"https://t.me/addstickers/memesua_1\">MemesUA 1</a>\n<a href=\"https://t.me/addstickers/memesua_2\">MemesUA 2</a>\n<a href=\"https://t.me/addstickers/memesua_3\">MemesUA 3</a>\n<a href=\"https://t.me/addstickers/memesua_4\">MemesUA 4</a>\n<a href=\"https://t.me/addstickers/memesua_5\">MemesUA 5</a>\n<a href=\"https://t.me/addstickers/memesua_6\">MemesUA 6</a>\n<a href=\"https://t.me/addstickers/memesua_7\">MemesUA 7</a>\n<a href=\"https://t.me/addstickers/memesua_8\">MemesUA 8</a>\n<a href=\"https://t.me/addstickers/memesua_9\">MemesUA 9</a>\n<a href=\"https://t.me/addstickers/memesua_10\">MemesUA 10</a>\n<a href=\"https://t.me/addstickers/memesua_11\">MemesUA 11</a>\n<a href=\"https://t.me/addstickers/memesua_12\">MemesUA 12</a>\n<a href=\"https://t.me/addstickers/memesua_13\">MemesUA 13</a>\n<a href=\"https://t.me/addstickers/memesua_14\">MemesUA 14</a>\n<a href=\"https://t.me/addstickers/memesua_15\">MemesUA 15</a></blockquote>"
               }
             }

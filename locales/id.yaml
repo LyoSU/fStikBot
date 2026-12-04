@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (stiker: ${count})"
     source: "🔁 Disalin dari <a href=\"${link}\">${title}</a>"
     author: "👤 Pembuat: ${mention}"
-    other_packs: "🎨 Paket lain dari pembuat: ${packs}"
+    other_packs: "🎨 Paket lain dari <a href=\"${authorLink}\">pembuat</a>: ${packs}"
   boost:
     sure: |
       Boost <a href="${link}">${title}</a>?

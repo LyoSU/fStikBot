@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (الملصقات: ${count})"
     source: "🔁 منسوخة من <a href=\"${link}\">${title}</a>"
     author: "👤 المنشئ: ${mention}"
-    other_packs: "🎨 حزم أخرى للمنشئ: ${packs}"
+    other_packs: "🎨 حزم أخرى <a href=\"${authorLink}\">للمنشئ</a>: ${packs}"
   boost:
     sure: |
       ترقية <a href="${link}">${title}</a> عبر Boost؟

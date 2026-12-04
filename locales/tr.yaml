@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (çıkartma: ${count})"
     source: "🔁 Kaynak: <a href=\"${link}\">${title}</a>"
     author: "👤 Sahibi: ${mention}"
-    other_packs: "🎨 Sahibinin diğer paketleri: ${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">Sahibinin</a> diğer paketleri: ${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> paketine Boost uygulansın mı?

@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a>（${count} 张贴纸）"
     source: "🔁 复制自 <a href=\"${link}\">${title}</a>"
     author: "👤 作者：${mention}"
-    other_packs: "🎨 作者的其他贴纸包：${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">作者</a>的其他贴纸包：${packs}"
   boost:
     sure: |
       要为 <a href="${link}">${title}</a> 开启 Boost 吗？

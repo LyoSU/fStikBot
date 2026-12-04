@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (Sticker: ${count})"
     source: "🔁 Kopiert aus <a href=\"${link}\">${title}</a>"
     author: "👤 Autor: ${mention}"
-    other_packs: "🎨 Andere Pakete des Autors: ${packs}"
+    other_packs: "🎨 Andere Pakete des <a href=\"${authorLink}\">Autors</a>: ${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> boosten?

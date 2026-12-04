@@ -198,7 +198,10 @@ const replyWithStickerCard = async (ctx, sticker) => {
     const all = await ownerPacks(ctx, ownerId)
     const links = visiblePackLinks(ctx, all.filter((pack) => pack.name !== sticker.set_name), ownerId)
     if (links.length) {
+      // "Author" is a tg:// link to the owner: it opens their profile when
+      // Telegram allows it, without the card naming them.
       lines.push(ctx.i18n.t('scenes.packAbout.other_packs', {
+        authorLink: `tg://user?id=${ownerId}`,
         packs: '\n' + packList(links.slice(0, CARD_PACKS))
       }))
     }

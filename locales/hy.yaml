@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (ստիկերներ՝ ${count})"
     source: "🔁 Պատճենված է՝ <a href=\"${link}\">${title}</a>"
     author: "👤 Հեղինակ՝ ${mention}"
-    other_packs: "🎨 Հեղինակի մյուս փաթեթները՝ ${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">Հեղինակի</a> մյուս փաթեթները՝ ${packs}"
   boost:
     sure: |
       Ակտիվացնե՞լ բուստը <a href="${link}">${title}</a> փաթեթի համար։

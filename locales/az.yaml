@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (stiker: ${count})"
     source: "🔁 <a href=\"${link}\">${title}</a> paketindən kopyalanıb"
     author: "👤 Müəllif: ${mention}"
-    other_packs: "🎨 Müəllifin digər paketləri: ${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">Müəllifin</a> digər paketləri: ${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> paketinə Boost tətbiq edilsin?

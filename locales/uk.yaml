@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a> (стікерів: ${count})"
     source: "🔁 Скопійовано з <a href=\"${link}\">${title}</a>"
     author: "👤 Автор: ${mention}"
-    other_packs: "🎨 Інші паки автора: ${packs}"
+    other_packs: "🎨 Інші паки <a href=\"${authorLink}\">автора</a>: ${packs}"
   boost:
     sure: |
       Бустнути <a href="${link}">${title}</a>?

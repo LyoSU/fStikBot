@@ -399,7 +399,7 @@ scenes:
     pack_count: "📦 <a href=\"${link}\">${title}</a>（ステッカー ${count}個）"
     source: "🔁 コピー元：<a href=\"${link}\">${title}</a>"
     author: "👤 作者：${mention}"
-    other_packs: "🎨 作者の他のパック：${packs}"
+    other_packs: "🎨 <a href=\"${authorLink}\">作者</a>の他のパック：${packs}"
   boost:
     sure: |
       <a href="${link}">${title}</a> をブーストしますか？
