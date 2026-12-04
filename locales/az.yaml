@@ -475,7 +475,15 @@ scenes:
     cancel: '← Ləğv et'
     done: "Hazırdır"
   unexpected: 'Hazırda başqa addım gözləyirəm — yuxarıdakı addımı yerinə yetir və ya «← Ləğv et» düyməsinə toxun.'
-  expired: '⌛ ${command} rejimi bir müddət fəaliyyət olmadığı üçün söndü. Davam etmək üçün ${command} göndər və təkrarla.'
+  expired: "⌛ ${command} rejimi söndü. ${command} göndər və yenidən cəhd et."
+  reset: "🔄 Bot yeniləndi və bu addım sıfırlandı. Yenidən başla: ${command}"
+  offer_delete: "Bu stikeri silək?"
+  offer_delete_btn: "🗑 Paketdən çıxar"
+  offer_clear: "Bu fotonun fonunu silək?"
+  offer_clear_btn: "✂️ Fonu sil"
+  offer_round: "Bu videodan dairəvi video düzəldək?"
+  offer_round_btn: "⭕ Dairəvi video düzəlt"
+  stale: "Bu düymə artıq işləmir"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram-da hazırda nasazlıq var, fayl əlavə olunmadı. Bir dəqiqədən sonra yenidən cəhd et."

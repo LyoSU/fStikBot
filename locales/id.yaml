@@ -475,7 +475,15 @@ scenes:
     cancel: '← Batal'
     done: "Selesai"
   unexpected: 'Aku sedang menunggu respons lain saat ini — ikuti langkah di atas, atau ketuk "← Batal".'
-  expired: '⌛ Mode ${command} mati karena lama tidak ada aktivitas. Untuk lanjut, kirim ${command} lalu ulangi.'
+  expired: "⌛ Mode ${command} mati. Kirim ${command} dan coba lagi."
+  reset: "🔄 Bot diperbarui dan langkah ini diulang. Mulai lagi: ${command}"
+  offer_delete: "Hapus stiker ini?"
+  offer_delete_btn: "🗑 Hapus dari paket"
+  offer_clear: "Hapus latar foto ini?"
+  offer_clear_btn: "✂️ Hapus latar"
+  offer_round: "Buat pesan video bulat dari video ini?"
+  offer_round_btn: "⭕ Buat video bulat"
+  stale: "Tombol ini sudah tidak berfungsi"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram sedang bermasalah, file tidak ditambahkan. Coba lagi dalam satu menit."

@@ -475,7 +475,15 @@ scenes:
     cancel: '← İptal et'
     done: "Tamam"
   unexpected: 'Şu anda başka bir şey bekliyorum — yukarıdaki adımı izle veya «← İptal et» düğmesine dokun.'
-  expired: '⌛ ${command} modu bir süre işlem yapılmadığı için kapandı. Devam etmek için ${command} gönder ve tekrar dene.'
+  expired: "⌛ ${command} modu kapandı. ${command} gönder ve tekrar dene."
+  reset: "🔄 Bot güncellendi ve bu adım sıfırlandı. Baştan başla: ${command}"
+  offer_delete: "Bu çıkartma silinsin mi?"
+  offer_delete_btn: "🗑 Paketten çıkar"
+  offer_clear: "Bu fotoğrafın arka planı kaldırılsın mı?"
+  offer_clear_btn: "✂️ Arka planı kaldır"
+  offer_round: "Bu videodan yuvarlak video yapılsın mı?"
+  offer_round_btn: "⭕ Yuvarlak video yap"
+  stale: "Bu düğme artık çalışmıyor"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram'da şu an sorun var, dosya eklenmedi. Bir dakika sonra tekrar dene."

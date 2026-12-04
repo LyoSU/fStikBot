@@ -475,7 +475,15 @@ scenes:
     cancel: '← Abbrechen'
     done: "Fertig"
   unexpected: 'Gerade erwarte ich etwas anderes — folge dem Schritt oben oder tippe auf „← Abbrechen“.'
-  expired: '⌛ Der Modus ${command} wurde nach einer Weile ohne Aktivität beendet. Sende ${command} und versuche es erneut.'
+  expired: "⌛ Der Modus ${command} ist aus. Sende ${command} und versuche es erneut."
+  reset: "🔄 Der Bot wurde aktualisiert, dieser Schritt wurde zurückgesetzt. Fang neu an: ${command}"
+  offer_delete: "Diesen Sticker löschen?"
+  offer_delete_btn: "🗑 Aus dem Paket entfernen"
+  offer_clear: "Hintergrund aus diesem Foto entfernen?"
+  offer_clear_btn: "✂️ Hintergrund entfernen"
+  offer_round: "Aus diesem Video eine Videonachricht machen?"
+  offer_round_btn: "⭕ Videonachricht machen"
+  stale: "Diese Schaltfläche funktioniert nicht mehr"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram hat gerade Störungen, die Datei wurde nicht hinzugefügt. Versuche es in einer Minute erneut."

@@ -475,7 +475,15 @@ scenes:
     cancel: '← Bekor qilish'
     done: "Tayyor"
   unexpected: 'Hozir boshqa amal kutilmoqda — yuqoridagi qadamni bajaring yoki «← Bekor qilish» tugmasini bosing.'
-  expired: '⌛ ${command} rejimi uzoq vaqt harakat boʻlmagani uchun oʻchdi. Davom etish uchun ${command} yuboring va qaytaring.'
+  expired: "⌛ ${command} rejimi oʻchdi. ${command} yubor va qayta urinib koʻr."
+  reset: "🔄 Bot yangilandi va bu qadam qayta boshlandi. Qaytadan boshla: ${command}"
+  offer_delete: "Bu stikerni oʻchiraymi?"
+  offer_delete_btn: "🗑 Toʻplamdan olib tashlash"
+  offer_clear: "Bu rasmning fonini olib tashlaymi?"
+  offer_clear_btn: "✂️ Fonni olib tashlash"
+  offer_round: "Bu videodan dumaloq video qilaymi?"
+  offer_round_btn: "⭕ Dumaloq video qilish"
+  stale: "Bu tugma endi ishlamaydi"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegramda hozir uzilishlar bor, fayl qoʻshilmadi. Bir daqiqadan soʻng qayta urinib koʻring."

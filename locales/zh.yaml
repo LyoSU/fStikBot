@@ -475,7 +475,15 @@ scenes:
     cancel: '← 取消'
     done: "完成"
   unexpected: '我现在正在等待其他内容 — 请按照上述步骤操作，或点击“← 取消”。'
-  expired: '⌛ 由于一段时间没有操作，${command} 模式已关闭。要继续，请发送 ${command} 后重试。'
+  expired: "⌛ ${command} 模式已关闭。发送 ${command} 再试一次。"
+  reset: "🔄 机器人已更新，此步骤已重置。重新开始：${command}"
+  offer_delete: "删除这个贴纸？"
+  offer_delete_btn: "🗑 从贴纸包移除"
+  offer_clear: "去除这张照片的背景？"
+  offer_clear_btn: "✂️ 去除背景"
+  offer_round: "用这个视频制作圆形视频消息？"
+  offer_round_btn: "⭕ 制作圆形视频"
+  stale: "此按钮已失效"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram 当前出现故障，文件未添加。请一分钟后再试。"

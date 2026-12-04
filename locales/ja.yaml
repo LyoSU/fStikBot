@@ -475,7 +475,15 @@ scenes:
     cancel: '← キャンセル'
     done: "完了"
   unexpected: '別の操作の待機中です。上の指示に従うか、「← キャンセル」をタップしてください。'
-  expired: '⌛ しばらく操作がなかったため ${command} モードを終了しました。続けるには ${command} を送ってからもう一度どうぞ。'
+  expired: "⌛ ${command} モードが終了しました。${command} を送ってもう一度どうぞ。"
+  reset: "🔄 ボットが更新され、このステップはリセットされました。もう一度：${command}"
+  offer_delete: "このステッカーを削除しますか？"
+  offer_delete_btn: "🗑 パックから外す"
+  offer_clear: "この写真の背景を消しますか？"
+  offer_clear_btn: "✂️ 背景を消す"
+  offer_round: "この動画から丸いビデオメッセージを作りますか？"
+  offer_round_btn: "⭕ 丸いビデオを作る"
+  stale: "このボタンはもう使えません"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegramに不具合が起きているため、ファイルを追加できませんでした。1分後にもう一度お試しください。"
