@@ -20,9 +20,7 @@ cmd:
   start:
     enter: |
       你好，${name}！
-      我可以用照片、视频和 GIF 制作贴纸和表情。
-
-      💬 @fStikCommunity
+      发送照片、视频或 GIF，我来做成贴纸。
     group: |
       你好，${groupTitle}！我可以制作贴纸和表情。
 
@@ -56,8 +54,8 @@ cmd:
       new: '➕ 新建贴纸包'
       catalog: '🔍 目录'
       catalog_app: '📱 下载 Android 应用'
-    current_pack: '📦 贴纸将添加到：<a href="${link}">${title}</a>'
     hint: '发送照片、视频、GIF 或贴纸，我会把它添加到 <a href="${link}">${title}</a>。'
+    hello: "你好，${name}！"
   guide:
     web: |
       <b>📖 使用指南</b>
@@ -121,6 +119,7 @@ cmd:
       请先在 /packs 中选择贴纸包，再发送 /emoji 🌟
     done: 表情已成功更改。
     error: 更改表情时出错！
+    pack_done: "新贴纸的表情 — ${emoji}"
   paysupport: |
     <b>💳 付款问题</b>
 
@@ -271,27 +270,20 @@ callback:
       hidden: 贴纸包已隐藏
       restored: 贴纸包已恢复
     set_pack: |
-      ✅ 已选择 <a href="${link}">${title}</a>
+      <a href="${link}">${title}</a>
 
       发送照片、视频或贴纸即可添加。
     set_inline_pack: |
-      ✅ 已选择 <u>${title}</u>
+      <u>${title}</u>
 
-      使用方法：在任意聊天中输入 <code>@${botUsername} </code>
-    boost:
-      info: |
-        \n⚡ <b><a href="https://t.me/${botUsername}?start=boost">助力</a></b>：${boostStatus}
-      status:
-        on: '已开启'
-        off: '未开启'
+      在任意聊天中输入 <code>@${botUsername} </code>即可使用。
     hidden: 贴纸包 <a href="${link}">${title}</a> 已从你的列表中隐藏。
     restored: 贴纸包 <a href="${link}">${title}</a> 已恢复到你的列表。
-    studio_hint: '工作室是可选的：这些在这个机器人里同样都能做。'
     btn:
       hide: '👁 隐藏贴纸包'
       delete: '🗑 删除贴纸包'
       restore: '✅ 恢复'
-      use_pack: '📦 使用贴纸包'
+      use_pack: "📦 打开贴纸包"
       boost: '⚡ 助力'
       frame: '🖼 形状'
       rename: '✏️ 重命名'
@@ -304,6 +296,7 @@ callback:
       catalog_share: '🔗️️ 分享'
       catalog_open: '📂 在目录中打开'
       mosaic: '🧩 拼图'
+      send_to_chat: "↪ 发送到聊天"
     error:
       restore: |
         无法恢复该贴纸包。
@@ -330,7 +323,7 @@ callback:
     restored: 贴纸已保存到当前贴纸包。
     btn:
       delete: '🗑 删除'
-      copy: '🌟 复制'
+      copy: "➕ 再添加一次"
       restore: '✅ 恢复'
     error:
       not_found: |
@@ -358,19 +351,11 @@ sticker:
     public_one: "演示贴纸包每分钟只接收一个文件：先添加第一个。其余 ${count} 个请稍后发送。"
     rate_limit_wait: |
       ⏳ Telegram 要求等待 ${seconds} 秒。我会自动添加，无需再次发送。
-    ok: |
-      ✅ 已添加到 <a href="${link}">${title}</a>
-
-      <i>你可以为该贴纸发送对应表情</i>
+    ok: "✅ 已添加到 <a href=\"${link}\">${title}</a>"
     ok_inline: |
       ✅ 已添加到 <u>${title}</u>
-    ok_repainting_notice: |
-      ⚠️ 这是单色表情：在普通贴纸包中它会保持白色，在浅色背景上几乎不可见。
-      如需随文字颜色自适应变化，请通过 /new 另建一个“🎨 自适应表情”贴纸包。
-    converting_process: |
-      ⏳ 正在转换：${progress}/${total}
-
-      <i>Boost = 优先处理 → /donate</i>
+    ok_repainting_notice: "在这个贴纸包里它会显示为白色。"
+    converting_process: "⏳ 排队中：第 ${progress} 位"
     catalog_offer: |
       想分享贴纸包 <a href="${link}">${title}</a> 吗？
       发布到目录，让其他人也能找到它。
@@ -385,20 +370,14 @@ sticker:
         ⚠️ Telegram 没有确认添加成功——贴纸可能已经在贴纸包里了。再次发送文件前，请先查看贴纸包。
       reply: |
         请回复一张照片、视频、GIF 或贴纸并发送 /ss。
-      no_selected_group_pack: |
-        <b>你还没有选择群组贴纸包</b>
-
-        请使用 /packs 命令选择贴纸包
+      no_selected_group_pack: "这个群组还没有贴纸包。"
       no_rights: |
         你没有向此贴纸包添加贴纸的权限。
       stickers_too_much: |
         此贴纸包的贴纸数量已达上限。
 
         你可以使用 /new 命令创建新贴纸包。
-      have_already: |
-        <b>该贴纸已在贴纸包中</b>
-
-        如需更改对应表情，请在下一条消息中发送。
+      have_already: "已在贴纸包中。"
       stickerset_invalid: |
         机器人无法访问所选的贴纸包。
 
@@ -734,10 +713,7 @@ scenes:
       转换失败。请换一个视频试试。
     forbidden: |
       无法向你发送圆形视频消息。请检查隐私设置（需允许语音和视频消息）。
-    processing: |
-      ⏳ 正在转换：${position}/${total}
-
-      <i>Boost = 优先处理 → /donate</i>
+    processing: "⏳ 排队中：第 ${position} 位"
     file_too_big: |
       文件太大（最大 20 MB）。请发送更小的视频。
   error:
