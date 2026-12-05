@@ -3,6 +3,7 @@ const emojiRegex = require('emoji-regex')
 const { db } = require('../database')
 const { convertQueue, removebgQueue } = require('./queues')
 const { runQueueJob } = require('./queue-job')
+const { removebgPlace } = require('./removebg-priority')
 const { convertPriority, convertRank, maxVideoDuration, queueTooBusy } = require('./video-convert-rules')
 const downloadFileByUrl = require('./download-file-by-url')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
@@ -244,7 +245,13 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     if (stickerSet?.boost) priority = 5
     else if (ctx.i18n.locale() === 'ru') priority = 15
 
-    const removed = await runQueueJob(removebgQueue, { fileUrl }, { priority, timeoutMs: REMOVEBG_TIMEOUT_MS })
+    const place = removebgPlace(ctx.from?.id, priority)
+    let removed
+    try {
+      removed = await runQueueJob(removebgQueue, { fileUrl }, { priority: place.priority, timeoutMs: REMOVEBG_TIMEOUT_MS })
+    } finally {
+      place.release()
+    }
 
     if (removed.error) {
       return { error: { i18nKey: removed.error === 'timeout' ? 'sticker.add.error.timeout' : 'sticker.add.error.convert' } }

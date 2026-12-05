@@ -2,6 +2,7 @@ const Scene = require('telegraf/scenes/base')
 const sharp = require('sharp')
 const { removebgQueue } = require('../utils/queues')
 const { runQueueJob } = require('../utils/queue-job')
+const { removebgPlace } = require('../utils/removebg-priority')
 const { doneKeyboard } = require('../utils/scene-exit')
 
 // As long as the converter keeps a removebg job: in a burst the line can run
@@ -67,10 +68,16 @@ const removeBackground = async (ctx, source, replyToMessageId, modelIndex = 0) =
     return ctx.replyWithHTML(ctx.i18n.t(err.message?.includes('file is too big') ? 'error.file_too_big' : 'error.download'), replyTo)
   }
 
-  const outcome = await runQueueJob(removebgQueue, { fileUrl, model }, {
-    priority: ctx.i18n.locale() === 'ru' ? 15 : 10,
-    timeoutMs: TIMEOUT_MS
-  })
+  const place = removebgPlace(ctx.from?.id, ctx.i18n.locale() === 'ru' ? 15 : 10)
+  let outcome
+  try {
+    outcome = await runQueueJob(removebgQueue, { fileUrl, model }, {
+      priority: place.priority,
+      timeoutMs: TIMEOUT_MS
+    })
+  } finally {
+    place.release()
+  }
 
   if (outcome.error) {
     const key = {
