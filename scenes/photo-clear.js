@@ -4,7 +4,9 @@ const { removebgQueue } = require('../utils/queues')
 const { runQueueJob } = require('../utils/queue-job')
 const { doneKeyboard } = require('../utils/scene-exit')
 
-const TIMEOUT_MS = 30 * 1000
+// As long as the converter keeps a removebg job: in a burst the line can run
+// past a minute, and an answer late is better than a timeout.
+const TIMEOUT_MS = 120 * 1000
 
 // Background-removal models the worker knows. The first one suits most
 // pictures; "Another variant" under a result runs the next one in this order.

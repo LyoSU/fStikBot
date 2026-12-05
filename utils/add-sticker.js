@@ -21,7 +21,7 @@ const log = require('./logger').scope('add-sticker')
 const MAX_EMOJI_LIST = 20
 
 // Background removal for a "!" caption shares the /clear queue.
-const REMOVEBG_TIMEOUT_MS = 60 * 1000
+const REMOVEBG_TIMEOUT_MS = 120 * 1000
 
 // addSticker return contract (single shape — caller always renders via
 // addStickerText, addSticker never calls ctx.reply directly):
