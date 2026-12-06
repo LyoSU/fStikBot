@@ -334,6 +334,7 @@ scenes:
       <b>Paket-Link</b>
 
       Nur lateinische Buchstaben, Ziffern und <code>_</code>. Beispiel: t.me/addstickers/<u>MeineSticker</u>
+    pack_name_first: 'Der Link lässt sich nach dem Erstellen nicht mehr ändern, deshalb zuerst er. Den Titel frage ich danach.'
     ok_held: "✅ Paket „${title}“ ist fertig"
     ok: |
       ✅ Paket „${title}“ ist fertig
@@ -348,7 +349,7 @@ scenes:
 
           Versuche es später erneut.
     btn:
-      custom_link: '🔗 Eigener Link'
+      custom_link: '🔗 Eigenen Link festlegen'
   copy:
     progress: |
       ⏳ Wird kopiert: ${current}/${total}
