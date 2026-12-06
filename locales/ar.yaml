@@ -334,6 +334,7 @@ scenes:
       <b>رابط الحزمة</b>
 
       أحرف إنجليزية وأرقام و<code>_</code> فقط. مثال: t.me/addstickers/<u>MyStickers</u>
+    pack_name_first: 'لا يمكن تغيير الرابط بعد إنشاء الحزمة، لذا نبدأ به. سأسأل عن الاسم بعد ذلك.'
     ok_held: "✅ الحزمة «${title}» جاهزة"
     ok: |
       ✅ الحزمة «${title}» جاهزة
@@ -348,7 +349,7 @@ scenes:
 
           حاول مجددًا لاحقًا.
     btn:
-      custom_link: '🔗 رابط مخصص'
+      custom_link: '🔗 تعيين رابط خاص بي'
   copy:
     progress: |
       ⏳ جارٍ النسخ: ${current}/${total}
