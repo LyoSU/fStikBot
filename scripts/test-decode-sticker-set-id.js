@@ -25,9 +25,9 @@ const signed = (u64) => BigInt.asIntN(64, u64)
 const standardId = (owner, set) => signed((BigInt(owner) << 32n) | BigInt(set))
 
 // Extended format (owners past 32 bits): byte 24-31 is 0xff, the upper half
-// holds owner - 0x180000000 as a signed 32-bit value.
+// holds owner - 2^32.
 const extendedId = (owner, set, dc) => signed(
-  (BigInt.asUintN(32, BigInt(owner) - 0x180000000n) << 32n) | (0xffn << 24n) | (BigInt(dc) << 20n) | BigInt(set)
+  ((BigInt(owner) - 0x100000000n) << 32n) | (0xffn << 24n) | (BigInt(dc) << 20n) | BigInt(set)
 )
 
 test('standard format, small owner id', () => {
@@ -57,6 +57,21 @@ for (const owner of [2 ** 32, 5000000000, 6442450943, 6442450944, 8000000000, 2 
     assert.strictEqual(decoded.isExtended, true)
   })
 }
+
+// A real pair: Darkness63_by_fStikBot was made by the bot for 6512927799; the
+// old decoder (signed upper half + 0x180000000) gave 4365444151 for its id, so
+// the id's upper half is 0x84336437.
+test('extended format, real owner 6512927799', () => {
+  const id = signed((0x84336437n << 32n) | (0xffn << 24n))
+  assert.strictEqual(decodeStickerSetId(id).ownerId, 6512927799)
+})
+
+// The other shape of an owner with bit 31: the upper half without it and 0x3f
+// in byte 16-23 (owner 7978122505 = 0x1DB887D09, upper half 0x5B887D09).
+test('extended format, bit 31 from the 0x3f flag', () => {
+  const id = signed((0x5B887D09n << 32n) | (0xffn << 24n) | (0x3fn << 16n) | 2n)
+  assert.strictEqual(decodeStickerSetId(id).ownerId, 7978122505)
+})
 
 test('an unsigned id decodes the same as its signed form', () => {
   const id = extendedId(5000000000, 1, 4)

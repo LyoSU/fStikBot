@@ -96,8 +96,22 @@ const sourcePackOf = async (ctx, copy, setName) => {
 }
 
 // Owner from the database, or decoded from the set id via MTProto (and saved).
+// A pack the bot made for one of its users has that user as `owner`: their
+// telegram_id is the truth, and Studio publishes as ownerTelegramId, so a
+// decoded guess is never saved over it.
 const resolveOwner = async (ctx, sticker, stickerSet, setInfo) => {
   if (stickerSet?.ownerTelegramId) return stickerSet.ownerTelegramId
+
+  // Only a pack the bot made: a third-party pack's `owner` is whoever put it
+  // in the catalog (a moderator may), not its author.
+  if (stickerSet?.owner && stickerSet.create === true && !stickerSet.thirdParty) {
+    const owner = await ctx.db.User.findById(stickerSet.owner).select('telegram_id').lean().catch(() => null)
+    if (owner?.telegram_id) {
+      stickerSet.ownerTelegramId = owner.telegram_id
+      await stickerSet.save().catch(() => {})
+      return owner.telegram_id
+    }
+  }
 
   const mtproto = await telegramApi.getClient()
   if (!mtproto) return null

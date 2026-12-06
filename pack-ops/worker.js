@@ -435,8 +435,15 @@ function createWorker ({ repo, store, telegram, publish, now = () => new Date() 
   // An owner Telegram refused the commit for (never started the bot, or
   // blocked it) is marked unreachable, so Studio can ask them to start the bot
   // before their next upload instead of after it. The commit is final either way.
+  // "Not started" on a pack that exists is not the owner's doing: the bot made
+  // it for them, so it is a wrong ownerTelegramId, and marking them made Studio
+  // tell someone who never blocked the bot to unblock it, again after every try.
   async function markOwner (commit) {
     if (commit?.status !== 'failed' || !OWNER_CODES.has(commit.error)) return
+    if (commit.error === 'bot_not_started' && !commit.create) {
+      log.warn(`commit ${commit._id}: Telegram doesn't know owner ${commit.ownerTelegramId} of ${commit.name}, not marking them`)
+      return
+    }
     try {
       await repo.markUnreachable(commit.ownerTelegramId)
     } catch (err) {

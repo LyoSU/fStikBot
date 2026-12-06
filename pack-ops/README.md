@@ -298,8 +298,9 @@ queued → preparing → pending → running → succeeded (+ synced)
   go to `publishCommit`, skipping packs whose lock is held (their holder is on it). The pack lock keeps two processes from running one; `runCommit` extends it every 30 s while it runs.
   A 429 longer than 5 s ends the run with the commit `pending` until the limit is over (`runAfter`), as prepare does with `prepareAfter`:
   sleeping it out (up to 300 s a call) held up every publish behind it. Commits never put back go first.
-- **Owner unreachable**: a commit that fails as `bot_not_started` or `bot_blocked` sets `blocked` on the owner's
-  `User`, as a broadcast's 403 does; their next update to the bot clears it (`utils/user-update.js`). The Studio API
+- **Owner unreachable**: a commit that fails as `bot_blocked`, or as `bot_not_started` while creating a pack, sets
+  `blocked` on the owner's `User` (`bot_not_started` on a pack that exists is a wrong `ownerTelegramId`, not the
+  owner's doing, and marks nobody), as a broadcast's 403 does; their next update to the bot clears it (`utils/user-update.js`). The Studio API
   reads it to ask them to start the bot before they upload anything.
 - **Sync**: a `succeeded` commit with no `synced` has the bot's own sticker
   docs brought in line with `getStickerSet`: an upsert per final sticker

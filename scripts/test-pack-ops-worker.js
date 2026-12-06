@@ -435,8 +435,18 @@ const threeAssets = () => ['x', 'y', 'z'].map((id) => asset(id))
       await w.worker.step()
       assert.strictEqual(w.commits[0].status, 'failed')
       assert.strictEqual(w.commits[0].error, code)
-      assert.deepStrictEqual(w.unreachable, [OWNER], 'the owner is marked unreachable')
+      // An existing pack the bot made for its owner: "not started" is a wrong
+      // owner id, not the owner's doing, so nobody is marked.
+      assert.deepStrictEqual(w.unreachable, code === 'bot_blocked' ? [OWNER] : [], 'only a blocked bot marks the owner of an existing pack')
     }
+  })
+
+  await test('a new pack whose owner never started the bot marks them unreachable', async () => {
+    const w = world({ commits: [commit({ create: { state: 'pending' } })], assets: threeAssets() })
+    w.uploadFails[0] = telegramError(400, 'Bad Request: user not found')
+    await w.worker.step()
+    assert.strictEqual(w.commits[0].error, 'bot_not_started')
+    assert.deepStrictEqual(w.unreachable, [OWNER])
   })
 
   await test('an owner refused in the run is marked unreachable too; other failures mark nobody', async () => {
