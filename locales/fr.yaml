@@ -334,6 +334,7 @@ scenes:
       <b>Lien du pack</b>
 
       Uniquement des lettres latines, des chiffres et <code>_</code>. Exemple : t.me/addstickers/<u>MesStickers</u>
+    pack_name_first: 'Le lien ne peut plus être modifié après la création, il vient donc en premier. Je te demanderai le titre ensuite.'
     ok_held: "✅ Le pack « ${title} » est prêt"
     ok: |
       ✅ Le pack « ${title} » est prêt
@@ -348,7 +349,7 @@ scenes:
 
           Réessaie plus tard.
     btn:
-      custom_link: '🔗 Mon propre lien'
+      custom_link: '🔗 Choisir mon propre lien'
   copy:
     progress: |
       ⏳ Copie : ${current}/${total}
