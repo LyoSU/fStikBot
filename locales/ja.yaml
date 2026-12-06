@@ -334,6 +334,7 @@ scenes:
       <b>パックのリンク</b>
 
       半角英数字と <code>_</code> のみ使用できます。例：t.me/addstickers/<u>MyStickers</u>
+    pack_name_first: 'リンクは作成後に変更できないため、先に決めます。タイトルはその次に聞きます。'
     ok_held: "✅ パック「${title}」ができました"
     ok: |
       ✅ パック「${title}」ができました
@@ -348,7 +349,7 @@ scenes:
 
           しばらくしてからもう一度お試しください。
     btn:
-      custom_link: '🔗 リンクを自分で指定'
+      custom_link: '🔗 リンクを自分で決める'
   copy:
     progress: |
       ⏳ コピー中：${current}/${total}

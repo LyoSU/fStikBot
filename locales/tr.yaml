@@ -334,6 +334,7 @@ scenes:
       <b>Paket bağlantısı</b>
 
       Yalnızca Latin harfleri, rakamlar ve <code>_</code>. Örneğin: t.me/addstickers/<u>Cikartmalarim</u>
+    pack_name_first: 'Bağlantı paket oluşturulduktan sonra değiştirilemez, bu yüzden önce o. Adı sonra soracağım.'
     ok_held: "✅ “${title}” paketi hazır"
     ok: |
       ✅ “${title}” paketi hazır
@@ -348,7 +349,7 @@ scenes:
 
           Daha sonra tekrar dene.
     btn:
-      custom_link: '🔗 Kendi bağlantım'
+      custom_link: '🔗 Kendi bağlantımı belirle'
   copy:
     progress: |
       ⏳ Kopyalanıyor: ${current}/${total}

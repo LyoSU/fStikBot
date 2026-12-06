@@ -334,6 +334,7 @@ scenes:
       <b>Адреса паку</b>
 
       Лише латинські літери, цифри та <code>_</code>. Наприклад: t.me/addstickers/<u>MyStickers</u>
+    pack_name_first: 'Адресу не можна змінити після створення, тому спершу вона. Назву спитаю наступною.'
     ok_held: "✅ Пак «${title}» готовий"
     ok: |
       ✅ Пак «${title}» готовий
@@ -348,7 +349,7 @@ scenes:
 
           Спробуй пізніше.
     btn:
-      custom_link: '🔗 Своя адреса паку'
+      custom_link: '🔗 Задати свою адресу'
   copy:
     progress: |
       ⏳ Копіюю: ${current}/${total}

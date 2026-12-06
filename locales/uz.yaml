@@ -334,6 +334,7 @@ scenes:
       <b>Toʻplam havolasi</b>
 
       Faqat lotin harflari, raqamlar va <code>_</code>. Masalan: t.me/addstickers/<u>MeningStikerlarim</u>
+    pack_name_first: 'Havolani to‘plam yaratilgandan keyin o‘zgartirib bo‘lmaydi, shuning uchun avval u. Nomini keyin so‘rayman.'
     ok_held: "✅ «${title}» toʻplami tayyor"
     ok: |
       ✅ «${title}» toʻplami tayyor
@@ -348,7 +349,7 @@ scenes:
 
           Keyinroq urinib koʻring.
     btn:
-      custom_link: '🔗 Maxsus havola'
+      custom_link: '🔗 O‘z havolamni belgilash'
   copy:
     progress: |
       ⏳ Nusxalanmoqda: ${current}/${total}

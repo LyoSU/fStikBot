@@ -334,6 +334,7 @@ scenes:
       <b>Pack link</b>
 
       Only Latin letters, digits, and <code>_</code>. For example: t.me/addstickers/<u>MyStickers</u>
+    pack_name_first: 'The link can''t be changed after the pack is created, so it comes first. I''ll ask for the title next.'
     ok_held: "✅ \"${title}\" is ready"
     ok: |
       ✅ "${title}" is ready
@@ -348,7 +349,7 @@ scenes:
 
           Try again later.
     btn:
-      custom_link: '🔗 Custom link'
+      custom_link: '🔗 Set my own link'
   copy:
     progress: |
       ⏳ Copying: ${current}/${total}

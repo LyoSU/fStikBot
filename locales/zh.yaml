@@ -334,6 +334,7 @@ scenes:
       <b>贴纸包链接</b>
 
       仅限英文字母、数字和 <code>_</code>。例如：t.me/addstickers/<u>MyStickers</u>
+    pack_name_first: '链接在创建后无法更改，所以先设置它。接下来我会问名称。'
     ok_held: "✅ 贴纸包“${title}”已就绪"
     ok: |
       ✅ 贴纸包“${title}”已就绪
@@ -348,7 +349,7 @@ scenes:
 
           请稍后再试。
     btn:
-      custom_link: '🔗 自定义链接'
+      custom_link: '🔗 自己设置链接'
   copy:
     progress: |
       ⏳ 正在复制：${current}/${total}

@@ -338,6 +338,9 @@ newPackName.enter((ctx) => {
   const ownName = !!ctx.session.scene?.newPack?.name
   let text = ctx.i18n.t('scenes.new_pack.pack_name')
   if (error) text = ownName ? ctx.i18n.t(error) : `${ctx.i18n.t(error)}\n\n${text}`
+  // Asked from the title step, before any title: say why the address comes
+  // first, or the order reads as backwards.
+  else if (!ctx.session.scene?.newPack?.title) text += `\n\n${ctx.i18n.t('scenes.new_pack.pack_name_first')}`
 
   return ask(ctx, text, {
     ...replyTo(ctx),

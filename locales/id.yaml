@@ -334,6 +334,7 @@ scenes:
       <b>Tautan paket</b>
 
       Hanya huruf Latin, angka, dan <code>_</code>. Contoh: t.me/addstickers/<u>StikerKu</u>
+    pack_name_first: 'Tautan tidak bisa diubah setelah paket dibuat, jadi tautan dulu. Judulnya akan kutanyakan berikutnya.'
     ok_held: "✅ Paket “${title}” siap"
     ok: |
       ✅ Paket “${title}” siap
@@ -348,7 +349,7 @@ scenes:
 
           Coba lagi nanti.
     btn:
-      custom_link: '🔗 Tautan sendiri'
+      custom_link: '🔗 Atur tautan sendiri'
   copy:
     progress: |
       ⏳ Menyalin: ${current}/${total}
