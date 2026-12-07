@@ -476,6 +476,7 @@ scenes:
   btn:
     cancel: '← Cancel'
     done: "Done"
+    back: "‹ Back"
   unexpected: 'I''m waiting for something else right now. Finish the step above or tap Cancel.'
   expired: "⌛ ${command} timed out. Send ${command} and try again."
   reset: "🔄 The bot just updated, so this step was reset. Start again: ${command}"

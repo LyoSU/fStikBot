@@ -21,7 +21,7 @@ const log = require('../utils/logger').scope('pack-new')
 const metrics = require('../utils/metrics')
 const { syncBalance } = require('../utils/session-balance')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
-const { cancelButton, settleQuestion, ask, takeQuestion, staleToast } = require('../utils/wizard-question')
+const { cancelButton, settleQuestion, askInPlace, takeQuestion, staleToast } = require('../utils/wizard-question')
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -129,9 +129,27 @@ const startWaitMessage = async (ctx) => {
   }
 }
 
-const buyCreditsKeyboard = (ctx) => Markup.inlineKeyboard([
-  { ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), 'donate:topup'), style: 'primary' }
-])
+const buyCreditsButton = (ctx) => ({ ...Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.buy'), 'donate:topup'), style: 'primary' })
+
+// A copy's "Change pack type": back to the type question, the copy kept.
+const retypeButton = (ctx) => Markup.callbackButton(ctx.i18n.t('scenes.copy.btn.change_type'), 'wiz:retype')
+
+const retype = async (ctx) => {
+  if (!takeQuestion(ctx)) return staleToast(ctx)
+  await ctx.answerCbQuery().catch(() => {})
+  const { newPack, copyPack } = ctx.session.scene || {}
+  if (!copyPack) return ctx.scene.leave()
+  return ctx.scene.enter('newPack', { copyPack, newPack: { fillColor: newPack?.fillColor }, chooseType: true })
+}
+
+// Open the pack, or send it to a chat (inline), and its menu (pack_menu:<id>,
+// edited in place): under every message that ends the wizard with a pack.
+const packButtons = (ctx, stickerSet) => Markup.inlineKeyboard([[
+  stickerSet.inline
+    ? Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
+    : Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(stickerSet)}`),
+  Markup.callbackButton(ctx.i18n.t('callback.pack.btn.manage'), `pack_menu:${stickerSet.id}`)
+]])
 
 const replyTo = (ctx) => ({
   reply_to_message_id: ctx.message?.message_id,
@@ -200,8 +218,9 @@ newPack.enter(async (ctx) => {
   // Started from a /packs tab: the type is already chosen.
   if (ctx.session.scene.newPack.packType && !ctx.session.scene.copyPack) return ctx.scene.enter('newPackTitle')
 
+  // Back here by "Change pack type": the tapped question turns into this one.
   const { text, extra } = typeQuestion(ctx)
-  await ask(ctx, text, extra)
+  await askInPlace(ctx, text, extra)
 })
 
 newPack.action(/^wiz:type:(regular|custom_emoji)$/, async (ctx) => {
@@ -230,20 +249,24 @@ newPack.on('message', holdOrNext)
 
 const newPackCopyPay = new Scene('newPackCopyPay')
 
-newPackCopyPay.enter(async (ctx) => {
-  const { balance } = ctx.session.userInfo
-  const text = ctx.i18n.t('scenes.copy.pay', { balance })
-
-  if (balance < 1) {
-    return ctx.replyWithHTML(text, { reply_markup: buyCreditsKeyboard(ctx) })
+// Without credits the first button buys them; either way the person can pick
+// another type or cancel, never stuck on the price.
+const payQuestion = (ctx) => {
+  const balance = ctx.session.userInfo?.balance || 0
+  const first = balance < 1
+    ? buyCreditsButton(ctx)
+    : { ...Markup.callbackButton(ctx.i18n.t('scenes.copy.pay_btn'), 'wiz:pay'), style: 'primary' }
+  return {
+    text: ctx.i18n.t('scenes.copy.pay', { balance }),
+    extra: { reply_markup: Markup.inlineKeyboard([[first], [retypeButton(ctx)], [cancelButton(ctx)]]) }
   }
+}
 
-  await ask(ctx, text, {
-    reply_markup: Markup.inlineKeyboard([
-      [{ ...Markup.callbackButton(ctx.i18n.t('scenes.copy.pay_btn'), 'wiz:pay'), style: 'primary' }],
-      [cancelButton(ctx)]
-    ])
-  })
+newPackCopyPay.prompt = payQuestion
+
+newPackCopyPay.enter(async (ctx) => {
+  const { text, extra } = payQuestion(ctx)
+  await askInPlace(ctx, text, extra)
 })
 
 newPackCopyPay.action('wiz:pay', async (ctx) => {
@@ -252,10 +275,11 @@ newPackCopyPay.action('wiz:pay', async (ctx) => {
   return ctx.scene.enter('newPackTitle')
 })
 
+newPackCopyPay.action('wiz:retype', retype)
+
 const newPackTitle = new Scene('newPackTitle')
 
-newPackTitle.enter(async (ctx) => {
-  if (!ctx.session.scene?.newPack) return ctx.scene.leave()
+const titleQuestion = async (ctx) => {
   const { newPack, copyPack } = ctx.session.scene
 
   // One suggestion in the user's language ("Lina — stickers"); random English
@@ -278,13 +302,20 @@ newPackTitle.enter(async (ctx) => {
   newPack.suggestions = suggestions
   const keyboard = suggestions.map((name, index) => [Markup.callbackButton(name, `wiz:title:${index}`)])
   if (!newPack.inline && !newPack.name) keyboard.push([Markup.callbackButton(ctx.i18n.t('scenes.new_pack.btn.custom_link'), 'wiz:link')])
-  if (copyPack) keyboard.push([Markup.callbackButton(ctx.i18n.t('scenes.copy.btn.change_type'), 'wiz:retype')])
+  if (copyPack) keyboard.push([retypeButton(ctx)])
   keyboard.push([cancelButton(ctx)])
 
-  await ask(ctx, text, {
-    disable_web_page_preview: true,
-    reply_markup: Markup.inlineKeyboard(keyboard)
-  })
+  return { text, extra: { disable_web_page_preview: true, reply_markup: Markup.inlineKeyboard(keyboard) } }
+}
+
+// Something other than a title (a sticker during a copy, a voice) gets the
+// title question again, not "unexpected".
+newPackTitle.prompt = (ctx) => ctx.session.scene?.newPack ? titleQuestion(ctx) : null
+
+newPackTitle.enter(async (ctx) => {
+  if (!ctx.session.scene?.newPack) return ctx.scene.leave()
+  const { text, extra } = await titleQuestion(ctx)
+  await askInPlace(ctx, text, extra)
 })
 
 // A suggestion tapped or a title typed: cut to the limit, and said so on the
@@ -313,13 +344,7 @@ newPackTitle.action('wiz:link', async (ctx) => {
   return ctx.scene.enter('newPackName')
 })
 
-newPackTitle.action('wiz:retype', async (ctx) => {
-  if (!takeQuestion(ctx)) return staleToast(ctx)
-  await ctx.answerCbQuery().catch(() => {})
-  const { newPack, copyPack } = ctx.session.scene || {}
-  if (!copyPack) return ctx.scene.leave()
-  return ctx.scene.enter('newPack', { copyPack, newPack: { fillColor: newPack?.fillColor }, chooseType: true })
-})
+newPackTitle.action('wiz:retype', retype)
 
 newPackTitle.on('text', (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
@@ -333,20 +358,35 @@ const newPackName = new Scene('newPackName')
 // Entered with { error } when Telegram refused an address: a refused address
 // the user typed gets just the reason — one message, the rules are known by
 // then. Refused generated addresses also get the rules.
-newPackName.enter((ctx) => {
-  const { error } = ctx.scene.state || {}
+const nameQuestion = (ctx, error) => {
   const ownName = !!ctx.session.scene?.newPack?.name
+  // Asked from the title step, before any title: it can go back there.
+  const fromTitle = !error && !ctx.session.scene?.newPack?.title
   let text = ctx.i18n.t('scenes.new_pack.pack_name')
   if (error) text = ownName ? ctx.i18n.t(error) : `${ctx.i18n.t(error)}\n\n${text}`
-  // Asked from the title step, before any title: say why the address comes
-  // first, or the order reads as backwards.
-  else if (!ctx.session.scene?.newPack?.title) text += `\n\n${ctx.i18n.t('scenes.new_pack.pack_name_first')}`
+  // Say why the address comes first, or the order reads as backwards.
+  else if (fromTitle) text += `\n\n${ctx.i18n.t('scenes.new_pack.pack_name_first')}`
 
-  return ask(ctx, text, {
-    ...replyTo(ctx),
-    disable_web_page_preview: true,
-    reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
-  })
+  const keyboard = [[cancelButton(ctx)]]
+  if (fromTitle) keyboard.unshift([Markup.callbackButton(ctx.i18n.t('scenes.btn.back'), 'wiz:back')])
+  return { text, extra: { disable_web_page_preview: true, reply_markup: Markup.inlineKeyboard(keyboard) } }
+}
+
+newPackName.prompt = (ctx) => nameQuestion(ctx)
+
+// "Set my own link" turns the title question into this one; a refused
+// address (entered with { error }) is a new message under the waits.
+newPackName.enter((ctx) => {
+  const { text, extra } = nameQuestion(ctx, ctx.scene.state?.error)
+  return askInPlace(ctx, text, { ...replyTo(ctx), ...extra })
+})
+
+// Changed their mind about an own address: the title question again, in place.
+newPackName.action('wiz:back', async (ctx) => {
+  if (!takeQuestion(ctx)) return staleToast(ctx)
+  await ctx.answerCbQuery().catch(() => {})
+  if (!ctx.session.scene?.newPack) return ctx.scene.leave()
+  return ctx.scene.enter('newPackTitle')
 })
 
 newPackName.on('text', (ctx) => {
@@ -553,8 +593,10 @@ const copyRemaining = async (ctx, { copyPack, userStickerSet, seeded, seedAttemp
   else if (failed > 0) key = 'scenes.copy.done_partial'
   else if (pending > 0) key = 'scenes.copy.done_pending'
 
+  // A minute or two after the start: the pack's buttons, not a bare line.
   return ctx.replyWithHTML(ctx.i18n.t(key, { ...links, success, failed, pending }), {
-    disable_web_page_preview: true
+    disable_web_page_preview: true,
+    reply_markup: packButtons(ctx, userStickerSet)
   })
 }
 
@@ -604,16 +646,7 @@ const createdCard = (ctx, stickerSet, { copy, note }) => {
   }).trimEnd()
   if (note) text += '\n' + note
 
-  const open = stickerSet.inline
-    ? Markup.switchToChatButton(ctx.i18n.t('callback.pack.btn.send_to_chat'), '')
-    : Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(stickerSet)}`)
-  return [text, {
-    disable_web_page_preview: true,
-    reply_markup: Markup.inlineKeyboard([[
-      open,
-      Markup.callbackButton(ctx.i18n.t('callback.pack.btn.manage'), `pack_menu:${stickerSet.id}`)
-    ]])
-  }]
+  return [text, { disable_web_page_preview: true, reply_markup: packButtons(ctx, stickerSet) }]
 }
 
 const newPackConfirm = new Scene('newPackConfirm')
@@ -653,7 +686,7 @@ newPackConfirm.enter(async (ctx) => {
 
       await ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.error.inline_exists', {
         title: escapeHTML(stripBotSuffix(existingInline.title))
-      }))
+      }), { reply_markup: packButtons(ctx, existingInline) })
 
       ctx.session.scene = {}
       return ctx.scene.leave()
@@ -676,9 +709,10 @@ newPackConfirm.enter(async (ctx) => {
   if (copyPack && copyPack.sticker_type !== packType) {
     charged = await chargeCopy(ctx)
     if (!charged) {
-      // The text links to /donate, so the buy button isn't needed for this
-      // rare race.
-      await ctx.replyWithHTML(ctx.i18n.t('scenes.boost.error.not_enough_credits'))
+      // A rare race (credits spent meanwhile): the way to buy them, as a button.
+      await ctx.replyWithHTML(ctx.i18n.t('scenes.boost.error.not_enough_credits'), {
+        reply_markup: Markup.inlineKeyboard([buyCreditsButton(ctx)])
+      })
       return abandon(ctx, newPack)
     }
   }
