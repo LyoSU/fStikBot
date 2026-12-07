@@ -2,18 +2,18 @@
 language_name: '🇧🇷 Português'
 name: fStik — Stickers e Emojis
 description:
-  long: "Envie uma foto, vídeo ou GIF — eu transformo em sticker ou emoji."
+  long: "Envie uma foto, vídeo ou GIF e eu transformo em sticker ou emoji."
   short: "Stickers e emojis de fotos, vídeos e GIFs. 🇺🇦"
 ratelimit: "O pacote de demonstração aceita um arquivo por minuto."
 cmd:
   start:
     enter: |
       Olá, ${name}!
-      Envie uma foto, vídeo ou GIF — eu faço um sticker.
+      Envie uma foto, vídeo ou GIF e eu faço stickers.
     group: |
       Olá, ${groupTitle}! Eu crio stickers e emojis.
 
-      Para adicionar um sticker ao pacote do grupo, use /ss em resposta a uma foto, vídeo, GIF ou sticker.
+      Para adicionar um sticker ao pacote do grupo, responda com /ss a uma foto, vídeo, GIF ou sticker.
     catalog: "<b>🗂 Catálogo de stickers</b>"
     commands:
       ss: '➕ Adicionar ao pacote do grupo'
@@ -32,11 +32,11 @@ cmd:
     btn:
       new: '➕ Novo pacote'
       catalog: "🗂 Abrir catálogo"
-    hint: 'Envie uma foto, vídeo, GIF ou sticker — eu adiciono em <a href="${link}">${title}</a>.'
+    hint: 'Envie uma foto, vídeo, GIF ou sticker e eu adiciono em <a href="${link}">${title}</a>.'
     hello: "Olá, ${name}!"
-    add_to_group: "Adicione-me a um grupo — lá, responda /ss a uma foto para fazer um sticker."
+    add_to_group: "Adicione-me a um grupo. Lá, dá para fazer um sticker respondendo /ss a uma foto."
   guide:
-    web: "Envie uma foto, vídeo ou GIF — eu faço um sticker. Seus pacotes — /packs."
+    web: "Envie uma foto, vídeo ou GIF e eu faço um sticker. Seus pacotes ficam em /packs."
     btn:
       open: '📖 Abrir guia'
       back: "‹ Voltar"
@@ -55,7 +55,7 @@ cmd:
       custom_emoji: Emojis
       inline: Inline
       shared: "Compartilhados"
-    empty: "Ainda não há pacotes. Envie uma foto — eu faço o primeiro."
+    empty: "Você ainda não tem pacotes. Envie uma foto e fazemos o primeiro."
     inline_title: Pacote inline
     select_group_pack_info: |
       <b>📁 Escolher pacote</b>
@@ -66,76 +66,77 @@ cmd:
     hidden_info: |
       <b>🗄 Pacotes ocultos</b>
 
-      Toque em um pacote para trazê-lo de volta ou excluí-lo.
+      Toque em um pacote para trazê-lo de volta ou apagá-lo.
     hidden_empty: 'Nenhum pacote oculto por aqui.'
-    group_admin_only: 'Só os administradores do grupo podem escolher o pacote do grupo.'
+    group_admin_only: 'Só os administradores podem escolher o pacote do grupo.'
   emoji:
-    info: "Envie <code>/emoji 🌟</code> e os novos stickers terão 🌟."
+    info: "Envie <code>/emoji 🌟</code> e os novos stickers vão sair com 🌟."
     no_pack_selected: "Primeiro escolha um pacote em /packs."
-    done: Emoji alterado com sucesso.
-    pack_done: "Emoji para novos stickers — ${emoji}"
-  paysupport: "Dúvidas sobre pagamento — fale com @Ly_oBot."
+    done: Emoji alterado.
+    pack_done: "Agora os novos stickers vão sair com ${emoji}"
+  paysupport: "Tem alguma dúvida sobre pagamento? Fale com @Ly_oBot."
   mosaic:
     enter: |
       🧩 Mosaico para <b>${packTitle}</b>
 
-      Envie uma foto — vou cortá-la em uma grade de emojis.
+      Envie uma foto e eu corto ela em uma grade de emojis.
     no_pack: |
-      O mosaico funciona com um pacote de emojis personalizados.
+      O mosaico só funciona com um pacote de emojis.
       Escolha um dos seus abaixo ou crie um novo.
     choose_grid: |
       📐 Escolha o tamanho da grade:
     btn:
       recommended: "✅ ${rows}×${cols}"
-      option: "${rows}×${cols} · ${total} un."
+      option: "${rows}×${cols}, ${total} un."
       custom: "✏️ Personalizado"
       undo: "🗑 Apagar mosaico"
     custom_prompt: |
       Digite o tamanho da grade (ex.: 3x4):
     custom_invalid: "Escreva assim: 3x4. Até 10 linhas e colunas, 50 no total."
-    no_space: "O pacote tem espaço para ${freeSlots}, mas são necessários ${total}. Escolha uma grade menor."
-    blurry_warning: "⚠️ A foto é pequena — a grade vai ficar borrada."
+    no_space: "O pacote tem espaço para ${freeSlots}, mas precisa de ${total}. Escolha uma grade menor."
+    blurry_warning: "⚠️ A foto é pequena demais, então a grade vai ficar borrada."
     uploading: "⏳ Enviando ${current}/${total}..."
     done: "✅ Mosaico ${rows}×${cols} adicionado."
     undo_done: "🗑 Mosaico removido."
     undo_failed: |
-      ❌ Não foi possível apagar alguns emojis. Tente apagá-los manualmente.
+      ❌ Não deu para apagar alguns emojis. Apague-os manualmente.
     reject_media: "O mosaico só funciona com uma foto ou um sticker estático."
-    prompt: "Envie uma foto — eu corto em uma grade de emojis."
+    prompt: "Envie uma foto e eu corto ela em uma grade de emojis."
   privacy: |
-    🔒 O bot guarda só os dados sem os quais não funciona.
+    🔒 O bot guarda só o que precisa para funcionar.
     Os pacotes no Telegram são públicos.
     O bot não é para menores de 18 anos.
 
-    Política completa: https://telegra.ph/fStikBot-privacy-08-15 · dúvidas — @Ly_oBot
+    Política completa: https://telegra.ph/fStikBot-privacy-08-15
+    Qualquer dúvida, fale com @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 crédito = Boost para um pacote: título sem “${titleSuffix}” e com até ${titleMaxBoost} caracteres, vídeos de até 35 s, prioridade.
+    ⚡ 1 crédito = Boost para um pacote. Título sem ${titleSuffix} e com até ${titleMaxBoost} caracteres, vídeos de até 35 s e seus arquivos são processados primeiro.
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Créditos de Boost: ${amount}"
-  description: "1 crédito = Boost para um pacote: título mais longo sem “ :: @fStikBot”, vídeos de até 35 s, prioridade."
-  update: "✅ Créditos: +${amount}, saldo: ${balance}"
+  description: "1 crédito = Boost para um pacote. Título mais longo sem :: @fStikBot, vídeos de até 35 s e seus arquivos são processados primeiro."
+  update: "✅ Adicionei ${amount} créd., agora seu saldo é ${balance}"
   error:
-    already_donated: "Este pagamento já foi creditado."
+    already_donated: "Este pagamento já foi creditado, tudo certo."
     not_charged: |
-      O pagamento não foi concluído e nenhuma estrela foi cobrada. Tente de novo.
+      O pagamento não foi concluído e suas estrelas continuam com você. Tente de novo.
     charged: |
       As estrelas foram cobradas, mas uma falha impediu os créditos. Fale com @Ly_oBot e adicionaremos à mão.
   btn_back: "‹ Voltar"
-  btn_boost_pack: "⚡ Boost para “${title}” · 1 crédito"
+  btn_boost_pack: "⚡ Boost para ${title} (1 crédito)"
 coedit:
   link_dead: Este link do pacote não funciona mais.
   info: |
     <b>👥 Acesso compartilhado</b> <a href="${link}">${title}</a>
 
-    Envie o link com o botão abaixo: quem abrir entra no pacote.
+    Envie o link pelo botão abaixo. Quem abrir entra no pacote.
   btn:
     send: '📤 Enviar link'
     reset: "🔁 Novo link"
     activity: '🧾 Atividade'
     default_role: '⚙️ Novos: ${role}'
     clear: '🧹 Remover todos'
-    clear_confirm: '⚠️ Remover todos'
+    clear_confirm: '⚠️ Sim, remover todos'
     remove: '🚫 Remover acesso'
     leave: '🚪 Sair do pacote'
     back: '‹ Voltar'
@@ -144,7 +145,7 @@ coedit:
     editor: adiciona e apaga
     contributor: só adiciona
   share: |
-    Abra o link e toque em "Iniciar" para colaborar no pacote "${title}"
+    Abra o link e toque em Iniciar para entrar no pacote ${title}
   reset: "🔁 O link antigo não funciona mais."
   member: |
     <b>👤 ${name}</b>
@@ -153,19 +154,19 @@ coedit:
     <b>Entrada:</b> ${date}
     <b>Ações em 30 dias:</b> ${actions}
   clear_confirm: |
-    Remover todos os membros (${count}) de <b>${title}</b>? O link também será substituído.
-  cleared: 'Todos foram removidos e o link foi substituído.'
-  joined: "👥 Você está no pacote <a href=\"${link}\">${title}</a> — ${role}. Envie fotos ou stickers, eu adiciono aqui."
+    Remover o acesso a <b>${title}</b> de todos os membros (${count})? O link também vai deixar de funcionar.
+  cleared: 'Pronto, o acesso de todos foi removido e o link antigo não funciona mais.'
+  joined: "👥 Você está no pacote <a href=\"${link}\">${title}</a>, sua função: ${role}. Envie fotos ou stickers que eu adiciono aqui."
   joined_notice: "👥 ${name} agora está no pacote <a href=\"${link}\">${title}</a>."
   left: "🚪 Você não está mais no pacote <b>${title}</b>."
   left_notice: "🚪 ${name} não está mais no pacote <b>${title}</b>."
-  removed_notice: 'Você foi removido da colaboração de <b>${title}</b>.'
+  removed_notice: 'Seu acesso a <b>${title}</b> foi removido.'
   role_notice: 'Sua função em <b>${title}</b> agora é: ${role}.'
   no_access: 'Você não tem mais acesso a este pacote. Escolha outro em /packs.'
-  no_rights: "Sua função neste pacote não permite isso."
+  no_rights: "Sua função neste pacote não permite fazer isso."
   your_role: '👥 Sua função: ${role}'
   activity: |
-    <b>🧾 Atividade</b> — <a href="${link}">${title}</a>
+    <b>🧾 Atividade</b> em <a href="${link}">${title}</a>
 
     ${entries}
   activity_empty: '<i>Nada ainda.</i>'
@@ -174,19 +175,19 @@ coedit:
     delete: '🗑 apagou um sticker'
     restore: '♻️ restaurou um sticker'
     emoji: '😀 alterou um emoji'
-    join: "👋 agora está no pacote"
-    leave: "🚪 não está mais no pacote"
-    removed: '🚫 removeu ${target}'
+    join: "👋 entrou no pacote"
+    leave: "🚪 saiu do pacote"
+    removed: '🚫 removeu o acesso de ${target}'
     role: '🔧 ${target}: ${role}'
-    reset: '🔁 substituiu o link'
-    clear: '🧹 removeu todos (${count})'
+    reset: '🔁 trocou o link'
+    clear: '🧹 removeu o acesso de todos (${count})'
 callback:
   pack:
     answerCbQuer:
       not_found: "Pacote não encontrado."
       not_owner: Este pacote não é seu
       hidden: Pacote ocultado
-      restored: "O pacote está de volta."
+      restored: "Pacote recuperado."
       boosted: "O Boost já está ativo"
       catalog_min: "O catálogo aceita pacotes a partir de ${min} stickers, este tem ${count}"
     set_pack: |
@@ -197,7 +198,7 @@ callback:
       <b>${title}</b>
 
       Use com <code>@${botUsername} </code>em qualquer chat.
-    hidden: Pacote <a href="${link}">${title}</a> ocultado da sua lista.
+    hidden: Ocultei <a href="${link}">${title}</a> da sua lista.
     btn:
       hide: '👁 Ocultar pacote'
       delete: '🗑 Apagar pacote'
@@ -211,10 +212,10 @@ callback:
       catalog_add: '🗂 Adicionar ao catálogo'
       catalog_edit: "📝 Editar descrição e idiomas"
       catalog_delete: "Remover do catálogo"
-      catalog_share: '🔗️️ Compartilhar'
-      catalog_open: "🗂 Abrir no catálogo"
+      catalog_share: '🔗 Compartilhar'
+      catalog_open: "🗂 Catálogo"
       mosaic: '🧩 Mosaico'
-      send_to_chat: "↪ Enviar para um chat"
+      send_to_chat: "↪ Enviar no chat"
       boost_on: "⚡ Boost ✓"
       catalog: "🗂 Pôr no catálogo"
       manage: "⚙️ Gerenciar"
@@ -222,7 +223,7 @@ callback:
       catalog_return: "↩️ Voltar ao catálogo"
     error:
       restore: |
-        Não é possível restaurar o pacote.
+        Não foi possível recuperar o pacote.
     select_group:
       success: |
         Pacote <a href="${link}">${title}</a> escolhido para o grupo.
@@ -232,19 +233,19 @@ callback:
         rights:
           all: "todos"
           admins: "só admins"
-    catalog_header: "<a href=\"${link}\">${title}</a> · no catálogo"
-    catalog_removed: "<a href=\"${link}\">${title}</a> · removido do catálogo"
+    catalog_header: "<a href=\"${link}\">${title}</a> já está no catálogo"
+    catalog_removed: "<a href=\"${link}\">${title}</a> foi removido do catálogo"
   sticker:
     answerCbQuery:
       in_progress: |
-        ⏳ Adicionando…
-      delete: Sticker apagado do pacote.
-      restored: "O sticker está de volta."
+        ⏳ Já estou adicionando…
+      delete: Pronto, sticker apagado do pacote.
+      restored: "Sticker recuperado."
     btn:
       delete: '🗑 Apagar'
-      copy: "➕ Adicionar de novo"
+      copy: "➕ De novo"
       restore: "↩️ Restaurar"
-      add_to_pack: "➕ Adicionar ao pacote"
+      add_to_pack: "➕ Adicionar"
     error:
       not_found: "Sticker não encontrado."
   group_settings:
@@ -258,67 +259,67 @@ sticker:
       btn_emoji: "Fazer emoji"
     where:
       text: "<b>Onde adicionar?</b>"
-      moved: "Adicionando a <a href=\"${link}\">${title}</a>."
+      moved: "Adicionando em <a href=\"${link}\">${title}</a>."
       gone: "O pacote <b>${title}</b> não existe mais no Telegram."
       no_access: "Você não tem mais acesso a <b>${title}</b>."
       btn_more: "Outros pacotes"
     full:
-      text: "<a href=\"${link}\">${title}</a> está cheio."
-      btn_next: "Criar “${title}”"
+      text: "O pacote <a href=\"${link}\">${title}</a> está cheio."
+      btn_next: "Criar ${title}"
     copy_offer:
       text: "Copiar o pacote <b>${title}</b> inteiro?"
       btn: "Copiar"
-    public_one: "O pacote demo aceita um arquivo por minuto: adiciono o primeiro. Envie os outros ${count} depois."
-    rate_limit_wait: "⏳ Espere ${seconds} s — eu mesmo adiciono."
+    public_one: "O pacote demo aceita um arquivo por minuto. Já estou adicionando o primeiro, envie os outros ${count} um pouco depois."
+    rate_limit_wait: "⏳ Espere ${seconds} s, eu mesmo adiciono."
     ok: "✅ Adicionado a <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Adicionado a <b>${title}</b>"
     ok_repainting_notice: "Neste pacote ele vai ficar branco."
     converting_process: "⏳ Na fila: ${progress}º"
     catalog_offer: |
-      Quer compartilhar o pacote <a href="${link}">${title}</a>?
-      Adicione-o ao catálogo para que outras pessoas possam encontrá-lo.
-    quote: "Não faço sticker a partir de texto. Para citações, existe o @QuotlyBot."
+      Quer compartilhar <a href="${link}">${title}</a>?
+      Adicione ao catálogo para outras pessoas encontrarem.
+    quote: "Não faço sticker a partir de texto. Para citações, tente o @QuotlyBot."
     error:
-      rate_limit_long: "⏳ O Telegram limitou temporariamente a adição de stickers. Tente de novo em ${minutes} min."
-      in_progress: "⏳ Já estou adicionando — o resultado vai aparecer aqui."
+      rate_limit_long: "⏳ O Telegram limitou por um tempo a adição de stickers. Tente de novo em ${minutes} min."
+      in_progress: "⏳ Já estou adicionando, o resultado vai aparecer aqui."
       unconfirmed: |
-        ⚠️ O Telegram não confirmou a adição — o sticker pode já estar no pacote. Confira o pacote antes de enviar o arquivo novamente.
+        ⚠️ O Telegram não respondeu se adicionou o sticker. Ele já pode estar no pacote, confira antes de enviar de novo.
       reply: |
         Envie /ss em resposta a uma foto, vídeo, GIF ou sticker.
       no_selected_group_pack: "Este grupo ainda não tem pacote."
       no_rights: |
-        Você não tem permissão para adicionar stickers a este pacote.
+        Você não pode adicionar stickers a este pacote.
       have_already: "Já está no pacote."
       file_type:
-        heic: "HEIC não é suportado. Envie como foto, não como arquivo."
+        heic: "Não consigo abrir arquivos HEIC. Envie como foto, não como arquivo."
         unknown: "Este arquivo não serve. Envie uma foto, vídeo, GIF ou sticker."
-      timeout: "Estamos com muita demanda agora. Tente de novo em alguns minutos."
+      timeout: "Tem muitos arquivos na fila agora. Tente de novo em alguns minutos."
       convert: "Não foi possível processar o arquivo. Tente de novo."
       too_big: "O vídeo é grande demais: até 15 MB e 65 s."
-      queue_full: "⏳ A fila está cheia. Espere estes terminarem e envie o resto."
+      queue_full: "⏳ Já tem muita coisa na fila. Espere estes terminarem e envie o resto."
       invalid_file: "Não foi possível processar este arquivo. Tente outro."
       have_already_emoji: "Já está no pacote. Envie um emoji e eu troco."
     album_progress: "⏳ Adicionando: ${current}/${total}"
     album_done: '✅ Adicionados ${added} de ${total} a <a href="${link}">${title}</a>'
-    album_converting: "⏳ Mais ${count} vídeos em processamento — respondo quando estiverem prontos."
+    album_converting: "⏳ Ainda estou processando ${count} vídeos, aviso quando ficarem prontos."
     album_duplicates: '♻️ Já estão no pacote: ${count}.'
     album_failed: '⚠️ Não foi possível adicionar: ${count}.'
   link:
     sticker_not_found: |
-      Este sticker não está mais em <a href="${link}">${title}</a>.
+      Este sticker não está mais no pacote <a href="${link}">${title}</a>.
 news:
   join: |
-    📢 <a href="${link}">Inscreva-se no canal</a> — novidades, atualizações e novos recursos.
+    📢 <a href="${link}">Inscreva-se no canal</a>, lá saem as novidades e novos recursos.
   join_btn: '📢 Inscrever-se'
   continue: "Continuar"
 userAbout:
   result: |
-    <b>🎨 Pacotes — ${user}</b>
+    <b>🎨 Pacotes: ${user}</b>
     ${packs}
   no_packs: "<i>Não conheço pacotes dessa pessoa.</i>"
   select_user: '🧑‍🎨 Escolher usuário'
   unnamed: "sem nome"
-  forward_hidden: "Essa pessoa oculta o perfil em mensagens encaminhadas. Toque em “${button}” e escolha-a."
+  forward_hidden: "Essa pessoa oculta o perfil em mensagens encaminhadas. Toque em ${button} e escolha-a."
 scenes:
   new_pack:
     auto_title:
@@ -334,20 +335,20 @@ scenes:
       <b>Link do pacote</b>
 
       Apenas letras latinas, números e <code>_</code>. Exemplo: t.me/addstickers/<u>MeusStickers</u>
-    pack_name_first: 'O link não pode ser alterado depois de criar o pacote, por isso ele vem primeiro. O título eu pergunto em seguida.'
-    ok_held: "✅ O pacote “${title}” está pronto"
+    pack_name_first: 'O link não pode ser mudado depois, então vamos começar por ele. O título eu pergunto em seguida.'
+    ok_held: "✅ O pacote ${title} está pronto"
     ok: |
-      ✅ O pacote “${title}” está pronto
-      Envie uma foto, vídeo ou sticker para adicionar.
+      ✅ O pacote ${title} está pronto
+      Envie uma foto, vídeo ou sticker e eu adiciono.
     error:
       inline_exists: "Você já tem o pacote inline <b>${title}</b>, e ele está selecionado."
       telegram:
-        name_invalid: Não é possível usar este link.
-        name_occupied: Este link já está em uso. Escolha outro.
+        name_invalid: Não dá para usar esse link.
+        name_occupied: Esse link já está em uso. Tente outro.
         upload_failed: |
-          O bot não consegue enviar os stickers para o Telegram.
+          O Telegram não está aceitando stickers do bot agora.
 
-          Tente novamente mais tarde.
+          Tente um pouco mais tarde.
     btn:
       custom_link: '🔗 Definir meu próprio link'
   copy:
@@ -355,29 +356,29 @@ scenes:
       ⏳ Copiando: ${current}/${total}
     done: |
       ✅ Copiado para <a href="${link}">${title}</a>
-    done_partial: "⚠️ Copiado para <a href=\"${link}\">${title}</a>: ${success}, falharam — ${failed}."
-    done_pending: "✅ Copiado para <a href=\"${link}\">${title}</a>: ${success}, vídeos ainda em processamento — ${pending}."
-    done_partial_pending: "⚠️ Copiado para <a href=\"${link}\">${title}</a>: ${success}, falharam — ${failed}, vídeos ainda em processamento — ${pending}."
+    done_partial: "⚠️ Copiado para <a href=\"${link}\">${title}</a>: ${success}. Falharam: ${failed}."
+    done_pending: "✅ Copiado para <a href=\"${link}\">${title}</a>: ${success}. Vídeos ainda em processamento: ${pending}."
+    done_partial_pending: "⚠️ Copiado para <a href=\"${link}\">${title}</a>: ${success}. Falharam: ${failed}. Vídeos ainda em processamento: ${pending}."
     pay: |
-      <b>Mudar o tipo do pacote</b> — 1 crédito.
+      <b>Mudar o tipo do pacote</b> custa 1 crédito.
       Saldo: ${balance}
     pay_btn: "Confirmar"
     error:
       all_failed: |
         ❌ Não foi possível copiar nenhum sticker de <a href="${originalLink}">${originalTitle}</a>.
 
-        O pacote não foi criado.
+        Por isso não criei o novo pacote.
     title: |
       <b>📋 Copiando <a href="${originalLink}">${originalTitle}</a></b> (${count})
 
-      Título da sua cópia — digite o seu ou escolha um abaixo.
+      Qual será o nome da cópia? Escreva um nome ou escolha abaixo.
     btn:
       change_type: '🔄 Mudar tipo'
     created: |
-      ✅ O pacote “${title}” está pronto
-      Copiando os stickers — aviso quando terminar.
+      ✅ O pacote ${title} está pronto
+      Estou copiando os stickers, aviso quando terminar.
   delete:
-    prompt: "🗑 Envie um sticker — eu removo do pacote."
+    prompt: "🗑 Envie um sticker e eu tiro do pacote."
   rename:
     enter_name: |
       Novo título para <a href="${link}">${title}</a>:
@@ -387,15 +388,15 @@ scenes:
     enter: |
       <b>🔎 Sobre um sticker</b>
 
-      Envie um sticker — mostro o pacote e o autor e te dou o arquivo.
-      Ou encaminhe uma mensagem de alguém — mostro os pacotes dessa pessoa.
+      Envie um sticker que eu mostro o pacote, o autor e mando o arquivo.
+      Ou encaminhe uma mensagem de alguém que eu mostro os pacotes dessa pessoa.
     btn:
       download: "📎 Arquivo"
       show_all_packs: "📦 Todos os pacotes do autor (${count})"
     hidden: '<i>[oculto]</i>'
     prompt: "Envie um sticker ou encaminhe uma mensagem de alguém."
     no_pack: "Este sticker não é de nenhum pacote."
-    file_gone: "Não estou vendo o sticker — envie de novo."
+    file_gone: "Não estou vendo o sticker, envie de novo."
     pack: "📦 <a href=\"${link}\">${title}</a>"
     pack_count: "📦 <a href=\"${link}\">${title}</a> · stickers: ${count}"
     source: "🔁 Copiado de <a href=\"${link}\">${title}</a>"
@@ -404,7 +405,7 @@ scenes:
   boost:
     sure: |
       Ativar Boost em <a href="${link}">${title}</a>?
-      Título sem “${titleSuffix}” e com até ${titleMaxBoost} caracteres, vídeos de até 35 s, prioridade.
+      Título sem ${titleSuffix} e com até ${titleMaxBoost} caracteres, vídeos de até 35 s e seus arquivos são processados primeiro.
 
       <b>Preço:</b> 1 crédito
       <b>Saldo:</b> ${balance}
@@ -415,17 +416,17 @@ scenes:
     success: "⚡ Boost ativo para <a href=\"${link}\">${title}</a>"
     error:
       not_enough_credits: |
-        Créditos insuficientes. /donate
+        Créditos insuficientes. Recarregue em /donate
   catalog:
     publish:
       publish_new: "<b>Envie um sticker do pacote para o catálogo.</b>"
       owner_proof: "Este pacote não foi criado aqui. Encaminhe para mim a resposta do @Stickers a <code>/packstats</code> para este pacote."
-      banned: "A publicação está desativada para você. Dúvidas — @Ly_oBot"
+      banned: "Você não pode publicar no catálogo. Qualquer dúvida, fale com @Ly_oBot"
       keep_description: "Manter como está"
       select_language: "<b>Para quais idiomas é este pacote?</b> Pode escolher vários."
       button_all_languages: Qualquer idioma
       intro: |
-        <b>Descreva <a href="${link}">${title}</a> em uma linha e adicione tags</b> para que o encontrem.
+        <b>Descreva <a href="${link}">${title}</a> em uma linha e adicione tags</b>, assim fica mais fácil encontrar.
         Ex.: Gatinhos para todo dia #cat #meme
         Sem fotos pessoais nem nada contra as regras.
       edit_description: |
@@ -437,12 +438,12 @@ scenes:
       btn_languages: "🌐 Idiomas"
       btn_description: "✏️ Descrição"
       btn_done: "Pronto"
-      done: "✅ “${title}” está no catálogo"
+      done: "✅ ${title} já está no catálogo"
       saved: "✅ Salvo"
     unpublish:
       returned: "O pacote voltou ao catálogo"
   delete_pack:
-    enter: "⚠️ Excluir <a href=\"${link}\">${title}</a> para sempre?"
+    enter: "⚠️ Apagar <a href=\"${link}\">${title}</a> para sempre?"
     confirm: Sim, apagar
     success: |
       🗑 Pacote apagado
@@ -457,52 +458,53 @@ scenes:
     selected: |
       <b>Formato escolhido:</b> ${type}
   photoClear:
-    enter: "✂️ Envie uma foto — eu removo o fundo."
-    error_timeout: "Não deu para processar a tempo. Tente de novo."
+    enter: "✂️ Envie uma foto e eu tiro o fundo."
+    error_timeout: "Não deu tempo de processar. Tente de novo."
     error_queue_disabled: |
-      Este recurso está temporariamente indisponível. Tente mais tarde.
+      Isso não está funcionando agora. Tente um pouco mais tarde.
     not_image: 'Envie uma foto ou uma imagem como arquivo (PNG, JPEG, WebP).'
     retry: "↻ Outra variante"
   videoRound:
-    enter: "⭕ Envie um vídeo — eu faço uma mensagem de vídeo redonda."
+    enter: "⭕ Envie um vídeo e eu faço um vídeo redondo."
     not_video: |
       Envie um vídeo, GIF, sticker de vídeo ou imagem animada.
     error: |
-      Não foi possível converter. Tente outro vídeo.
-    forbidden: "Não consigo enviar a mensagem de vídeo: permita mensagens de voz nas configurações de privacidade do Telegram."
+      Não deu para fazer um vídeo redondo com esse vídeo. Tente outro.
+    forbidden: "Não consigo enviar vídeo redondo: permita mensagens de voz nas configurações de privacidade do Telegram."
     processing: "⏳ Na fila: ${position}º"
-  leave: "Envie uma foto, vídeo ou GIF — eu faço um sticker."
+  leave: "Envie uma foto, vídeo ou GIF e eu faço um sticker."
   btn:
     cancel: '← Cancelar'
     done: "Pronto"
-  unexpected: 'Estou aguardando outra ação agora — siga o passo acima ou toque em «← Cancelar».'
-  expired: "⌛ O modo ${command} desligou. Envia ${command} e tenta de novo."
-  reset: "🔄 O bot foi atualizado e este passo foi reiniciado. Começa de novo: ${command}"
+  unexpected: 'Agora estou esperando outra coisa. Siga o passo acima ou toque em Cancelar.'
+  expired: "⌛ O modo ${command} expirou. Envie ${command} e tente de novo."
+  reset: "🔄 O bot foi atualizado e este passo foi reiniciado. Comece de novo: ${command}"
   offer_delete: "Apagar este sticker?"
   offer_delete_btn: "🗑 Tirar do pacote"
   offer_clear: "Tirar o fundo desta foto?"
   offer_clear_btn: "✂️ Tirar o fundo"
-  offer_round: "Fazer uma mensagem de vídeo com este vídeo?"
-  offer_round_btn: "⭕ Fazer mensagem de vídeo"
-  stale: "Este botão já não funciona"
+  offer_round: "Fazer um vídeo redondo com este vídeo?"
+  offer_round_btn: "⭕ Fazer vídeo redondo"
+  stale: "Este botão não funciona mais"
 error:
   telegram_reasons:
-    telegram_unavailable: "O Telegram está com falhas agora, o arquivo não foi adicionado. Tente de novo em um minuto."
-    pack_full: "O pacote está cheio. Exclua alguns stickers ou crie um novo."
+    telegram_unavailable: "O Telegram está falhando agora, então o arquivo não entrou. Tente de novo em um minuto."
+    file_unavailable: "O Telegram não entregou este arquivo. Envie de novo ou tente outro."
+    pack_full: "O pacote já está cheio. Apague alguns stickers ou crie um novo."
     not_pack_owner: |
-      Este pacote pertence a outro usuário — não é possível alterá-lo.
+      Esse pacote é de outra pessoa, não dá para alterar.
     pack_name_invalid: |
-      O link do pacote tem formato inválido. Use apenas letras latinas, números e sublinhado (_).
+      Esse link não serve. Use só letras latinas, números e _
     invalid_emoji: |
-      Emoji inválido. Envie um emoji Unicode padrão.
+      O Telegram não aceita esse emoji. Envie um emoji comum.
     cannot_reach_user: |
-      Não consigo enviar mensagem ao usuário: o bot foi bloqueado ou o chat está indisponível.
+      Não consigo falar com essa pessoa: ela bloqueou o bot ou o chat não está disponível.
   file_too_big: "O arquivo é grande demais: até 20 MB."
   download: |
     Não foi possível baixar o arquivo. Tente de novo.
-  banned: "🚫 Acesso bloqueado. Dúvidas — @Ly_oBot"
+  banned: "🚫 Acesso bloqueado. Qualquer dúvida, fale com @Ly_oBot"
   unknown: |
     Algo deu errado. Tente de novo.
-    Não resolveu — fale com @Ly_oBot.
+    Se não resolver, fale com @Ly_oBot.
   rate_limit: "⏳ Tente de novo em alguns segundos."
   rate_limit_seconds: "⏳ Tente de novo em ${seconds} s."
