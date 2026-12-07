@@ -69,9 +69,30 @@ function paymentContext ({ packId, pack }) {
     assert.strictEqual(button.text, 'donate.btn_boost_pack:Cats')
   })
 
-  await test('no offer without a pack, for a boosted one or a foreign one', async () => {
+  await test('a top-up without a pack offers the selected pack and My packs', async () => {
+    const pack = { _id: 's2', owner: 'u1', title: 'Dogs :: @fStikBot', boost: false }
+    const { ctx, user } = paymentContext({ packId: undefined, pack })
+    ctx.session.userInfo.stickerSet = { _id: 's2' }
+    await onSuccessfulPayment(ctx)
+    assert.strictEqual(user.balance, 3)
+    const rows = ctx.replies[0].extra.reply_markup.inline_keyboard
+    assert.strictEqual(rows[0][0].callback_data, 'boost:yes:s2')
+    assert.strictEqual(rows[0][0].text, 'donate.btn_boost_pack:Dogs')
+    assert.strictEqual(rows[1][0].callback_data, 'packs:0')
+  })
+
+  await test('a top-up with nothing boostable still gets My packs', async () => {
+    for (const pack of [null, { _id: 's2', owner: 'u1', title: 'x', boost: true }, { _id: 's2', owner: 'u1', title: 'x', hide: true }]) {
+      const { ctx } = paymentContext({ packId: undefined, pack })
+      if (pack) ctx.session.userInfo.stickerSet = { _id: 's2' }
+      await onSuccessfulPayment(ctx)
+      const rows = ctx.replies[0].extra.reply_markup.inline_keyboard
+      assert.deepStrictEqual(rows.map((row) => row.map((b) => b.callback_data)), [['packs:0']])
+    }
+  })
+
+  await test('no offer for a boosted, foreign or missing pack it was bought for', async () => {
     for (const setup of [
-      { packId: undefined },
       { packId: 's1', pack: { _id: 's1', owner: 'u1', title: 'x', boost: true } },
       { packId: 's1', pack: { _id: 's1', owner: 'u2', title: 'x', boost: false } },
       { packId: 's1', pack: null }
@@ -156,6 +177,37 @@ function paymentContext ({ packId, pack }) {
     assert.strictEqual(isRepeatTap('7:5', 3000), true)
     assert.strictEqual(isRepeatTap('7:10', 3000), false)
     assert.strictEqual(isRepeatTap('7:5', 7000), false)
+  })
+
+  await test('a stale Boost with no credits turns into the buy screen', async () => {
+    const boostComposer = require('../handlers/pack-boost')
+    const pack = { _id: 's1', owner: 'u1', name: 'cats_by_fStikBot', title: 'Cats', boost: false }
+    const answers = []
+    const edits = []
+    const userInfo = { _id: 'u1', id: 'u1', balance: 2 }
+    // Composer checks for a real Context; the update drives its getters.
+    const Context = require('telegraf/context')
+    const ctx = Object.assign(new Context({
+      callback_query: { id: 'q', data: 'boost:yes:s1', from: { id: 1 }, message: { chat: { id: 1, type: 'private' }, message_id: 5 } }
+    }, {}, {}), {
+      options: { username: 'fStikBot' },
+      config: { premiumCharTitleMax: 128 },
+      session: { userInfo },
+      i18n: { t: (key) => key },
+      answerCbQuery: async (text, alert) => { answers.push([text, alert]) },
+      editMessageText: async (text, extra) => { edits.push(extra.reply_markup.inline_keyboard) },
+      db: {
+        StickerSet: { findById: async () => pack },
+        User: {
+          findOneAndUpdate: async () => null,
+          findById: async () => ({ balance: 0 })
+        }
+      }
+    })
+    await boostComposer.middleware()(ctx, async () => {})
+    assert.deepStrictEqual(answers, [['scenes.boost.error.no_credits', undefined]])
+    assert.strictEqual(userInfo.balance, 0)
+    assert.strictEqual(edits[0][0][0].callback_data, 'donate:topup:s1')
   })
 
   if (failed) process.exit(1)

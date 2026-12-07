@@ -76,8 +76,14 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
     { new: true, projection: { balance: 1 } }
   )
   if (!charged) {
-    // Money: the one alert that stays modal.
-    return ctx.answerCbQuery(ctx.i18n.t('scenes.boost.error.not_enough_credits'), true)
+    // An old "Boost" button with the credits gone. The alert used to say
+    // "top up in /donate", which can't be tapped in an alert, and left the
+    // button in place; the screen turns into its no-credits state instead,
+    // with "Buy a boost" right there.
+    const user = await ctx.db.User.findById(ctx.session.userInfo._id, { balance: 1 }).catch(() => null)
+    syncBalance(ctx.session.userInfo, user ? user.balance : 0)
+    await ctx.answerCbQuery(ctx.i18n.t('scenes.boost.error.no_credits'))
+    return showBoostScreen(ctx, stickerSet)
   }
 
   const boosted = await ctx.db.StickerSet.updateOne(
@@ -118,7 +124,12 @@ composer.action(/^boost:(.+)$/, async (ctx) => {
   const stickerSet = await loadOwnedPack(ctx, ctx.match[1])
   if (!stickerSet) return
   await ctx.answerCbQuery()
+  return showBoostScreen(ctx, stickerSet)
+})
 
+// The boost screen in place of the message tapped: the pack menu, or this
+// screen itself when a stale "Boost" found no credits.
+async function showBoostScreen (ctx, stickerSet) {
   const { balance } = ctx.session.userInfo
   const back = Markup.callbackButton(ctx.i18n.t('scenes.boost.btn.no'), `pack_menu:${stickerSet._id}`)
 
@@ -149,7 +160,7 @@ composer.action(/^boost:(.+)$/, async (ctx) => {
   }
 
   return ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
-})
+}
 
 module.exports = composer
 module.exports.dropBotSuffix = dropBotSuffix

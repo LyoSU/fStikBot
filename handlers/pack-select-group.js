@@ -41,8 +41,13 @@ module.exports = async (ctx, next) => {
   })
   const group = stickerSet && await ctx.db.Group.findOne({ telegram_id: ctx.chat.id })
 
+  // The picker leads to a pack that does exist.
   if (!stickerSet || !group) {
-    return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
+    return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), {
+      reply_markup: Markup.inlineKeyboard([
+        Markup.switchToCurrentChatButton(ctx.i18n.t('cmd.packs.select_group_pack'), 'select_group_pack')
+      ])
+    })
   }
 
   group.stickerSet = stickerSet
@@ -53,8 +58,8 @@ module.exports = async (ctx, next) => {
     link: packLink(stickerSet),
     title: escapeHTML(stripBotSuffix(stickerSet.title))
   }), {
-    // Who may add and delete: two toggles, flipped in place.
-    reply_markup: rightsKeyboard(ctx, group),
+    // "Open pack", then who may add and delete: two toggles, flipped in place.
+    reply_markup: rightsKeyboard(ctx, group, stickerSet),
     disable_web_page_preview: true
   })
 }

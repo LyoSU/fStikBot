@@ -75,6 +75,9 @@ module.exports = (bot, privateMessage, {
   // The guard right behind it catches what the current scene didn't handle.
   bot.use(scenes)
   bot.use(scenes.guard)
+  // After /copy or /restore a sticker names the pack instead of being added
+  // to the selected one. Sees the next update first, so any other step ends it.
+  bot.use(handleCopyPack.watch(handleRestorePack))
 
   // Admin panel + news-channel onboarding
   privateMessage.use(require('../handlers/admin'))
@@ -222,8 +225,8 @@ module.exports = (bot, privateMessage, {
   privateMessage.action(/^(catalog|search_catalog)$/, handleCatalog)
   privateMessage.command('public', handleSelectPack)
   privateMessage.command('emoji', handleEmoji)
-  privateMessage.command('copy', (ctx) => ctx.replyWithHTML(ctx.i18n.t('cmd.copy')))
-  privateMessage.command('restore', (ctx) => ctx.replyWithHTML(ctx.i18n.t('cmd.restore')))
+  privateMessage.command('copy', handleCopyPack.askForPack('copy'))
+  privateMessage.command('restore', handleCopyPack.askForPack('restore'))
   // /original and /about open one "About a sticker" mode (scenes/pack-about.js).
   privateMessage.command(['original', 'about'], (ctx) => ctx.scene.enter('packAbout'))
   privateMessage.action(/^(about|pack_about|original)$/, (ctx) => ctx.scene.enter('packAbout'))

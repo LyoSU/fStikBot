@@ -1,5 +1,8 @@
 const Composer = require('telegraf/composer')
 const Markup = require('telegraf/markup')
+const escapeHTML = require('../utils/html-escape')
+const packLink = require('../utils/pack-link')
+const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const composer = new Composer()
 
@@ -10,23 +13,46 @@ const isGroupAdmin = (ctx) => ctx.telegram.getChatAdministrators(ctx.chat.id)
   .then((admins) => admins.some((admin) => admin.user.id === ctx.from?.id))
   .catch(() => false)
 
+// The group's pack (populated), when it still exists.
+const groupPack = (group) => {
+  const pack = group?.stickerSet
+  return pack?.name && !pack.deleted ? pack : null
+}
+
 /**
- * Who may add to / delete from the group's pack: two buttons that flip
- * between "everyone" and "admins" in place. They used to be two sentences
- * that typed "/group_settings add all" into the chat.
+ * The group's pack with "Open pack" and "Select pack" (the inline picker,
+ * handlers/inline-query.js), then who may add to / delete from it: two
+ * buttons that flip between "everyone" and "admins" in place. They used to
+ * be two sentences that typed "/group_settings add all" into the chat, and
+ * the pack was named nowhere.
  *
  * @param {Object} ctx
  * @param {Object} [group] Group document; defaults apply without one
+ * @param {Object} [pack] The group's pack; without it only "Select pack"
  */
-const rightsKeyboard = (ctx, group) => Markup.inlineKeyboard(RIGHTS.map((type) => {
-  const who = group?.settings?.rights?.[type] === 'admins' ? 'admins' : 'all'
-  return [Markup.callbackButton(
-    ctx.i18n.t(`callback.pack.select_group.access_rights.${type}`, {
-      who: ctx.i18n.t(`callback.pack.select_group.access_rights.rights.${who}`)
-    }),
-    `group_rights:${type}`
-  )]
-}))
+const rightsKeyboard = (ctx, group, pack) => {
+  const select = Markup.switchToCurrentChatButton(ctx.i18n.t('cmd.packs.select_group_pack'), 'select_group_pack')
+  const packRow = pack
+    ? [Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(pack)}`), select]
+    : [select]
+
+  return Markup.inlineKeyboard([packRow, ...RIGHTS.map((type) => {
+    const who = group?.settings?.rights?.[type] === 'admins' ? 'admins' : 'all'
+    return [Markup.callbackButton(
+      ctx.i18n.t(`callback.pack.select_group.access_rights.${type}`, {
+        who: ctx.i18n.t(`callback.pack.select_group.access_rights.rights.${who}`)
+      }),
+      `group_rights:${type}`
+    )]
+  })])
+}
+
+// Which pack the group has, then the rights question.
+const settingsText = (ctx, pack) => (pack
+  ? ctx.i18n.t('callback.group_settings.pack', { link: packLink(pack), title: escapeHTML(stripBotSuffix(pack.title)) })
+  : ctx.i18n.t('callback.group_settings.no_pack')) + '\n\n' + ctx.i18n.t('callback.group_settings.title')
+
+const findGroup = (ctx) => ctx.db.Group.findOne({ telegram_id: ctx.chat.id }).populate('stickerSet')
 
 composer.action(/^group_rights:(add|delete)$/, async (ctx) => {
   if (!isGroup(ctx)) return ctx.answerCbQuery()
@@ -36,7 +62,7 @@ composer.action(/^group_rights:(add|delete)$/, async (ctx) => {
     return ctx.answerCbQuery(ctx.i18n.t('callback.group_settings.admin_only'))
   }
 
-  const group = await ctx.db.Group.findOne({ telegram_id: ctx.chat.id })
+  const group = await findGroup(ctx)
   if (!group) return ctx.answerCbQuery()
 
   const type = ctx.match[1]
@@ -45,7 +71,8 @@ composer.action(/^group_rights:(add|delete)$/, async (ctx) => {
   await group.save()
 
   await ctx.answerCbQuery()
-  return ctx.editMessageReplyMarkup(rightsKeyboard(ctx, group)).catch(() => {})
+  // The whole keyboard, pack row included: a toggle must not drop it.
+  return ctx.editMessageReplyMarkup(rightsKeyboard(ctx, group, groupPack(group))).catch(() => {})
 })
 
 // "/group_settings" shows the buttons. The old "/group_settings add all" form
@@ -53,7 +80,7 @@ composer.action(/^group_rights:(add|delete)$/, async (ctx) => {
 composer.command('group_settings', async (ctx) => {
   if (!isGroup(ctx) || !await isGroupAdmin(ctx)) return
 
-  const group = await ctx.db.Group.findOne({ telegram_id: ctx.chat.id })
+  const group = await findGroup(ctx)
   if (!group) return
 
   const [, type, rights] = ctx.message.text.split(' ')
@@ -63,10 +90,13 @@ composer.command('group_settings', async (ctx) => {
     await group.save()
   }
 
-  return ctx.replyWithHTML(ctx.i18n.t('callback.group_settings.title'), {
-    reply_markup: rightsKeyboard(ctx, group)
+  const pack = groupPack(group)
+  return ctx.replyWithHTML(settingsText(ctx, pack), {
+    reply_markup: rightsKeyboard(ctx, group, pack),
+    disable_web_page_preview: true
   })
 })
 
 module.exports = composer
 module.exports.rightsKeyboard = rightsKeyboard
+module.exports.settingsText = settingsText

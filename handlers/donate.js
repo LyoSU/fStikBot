@@ -12,21 +12,39 @@ const donateMenu = (ctx) => ctx.scene.enter('donate')
 
 // A purchase started on a pack's boost screen carries the pack on its Payment
 // (scenes/donate.js puts it in the package buttons), so the receipt can offer
-// the boost for it. Only an offer: the credit is spent when the button is
+// the boost for it. A top-up from /donate or /boost has no pack: the offer is
+// for the selected pack, plus "My packs" for any other, so the credit just
+// bought is a tap away. Only an offer: the credit is spent when the button is
 // tapped (handlers/pack-boost.js), never by the payment itself. Anything going
 // wrong here only drops the button — the payment is already credited and the
 // receipt must still go out.
 async function boostOffer (ctx, payment) {
-  const packId = payment.packId
-  if (!packId) return null
+  const { userInfo } = ctx.session
+  const packId = payment.packId || userInfo.stickerSet?._id || userInfo.stickerSet
 
-  const stickerSet = await ctx.db.StickerSet.findById(packId).catch(() => null)
-  if (!stickerSet || stickerSet.deleted || stickerSet.boost || String(stickerSet.owner) !== String(ctx.session.userInfo._id)) return null
+  let stickerSet = null
+  if (packId) {
+    try {
+      stickerSet = await ctx.db.StickerSet.findById(packId)
+    } catch (error) {
+      // Bought for this pack: without it there is nothing to offer.
+      if (payment.packId) throw error
+    }
+  }
+  const boostable = !!stickerSet && !stickerSet.deleted && !stickerSet.boost && !stickerSet.hide &&
+    String(stickerSet.owner) === String(userInfo._id)
 
-  return Markup.inlineKeyboard([[{
-    ...Markup.callbackButton(ctx.i18n.t('donate.btn_boost_pack', { title: stripBotSuffix(stickerSet.title) }), `boost:yes:${stickerSet._id}`),
-    style: 'primary'
-  }]])
+  if (payment.packId && !boostable) return null
+
+  const rows = []
+  if (boostable) {
+    rows.push([{
+      ...Markup.callbackButton(ctx.i18n.t('donate.btn_boost_pack', { title: stripBotSuffix(stickerSet.title) }), `boost:yes:${stickerSet._id}`),
+      style: 'primary'
+    }])
+  }
+  if (!payment.packId) rows.push([Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:0')])
+  return Markup.inlineKeyboard(rows)
 }
 
 // Invoice payloads are Payment _ids; a malformed one must not throw a CastError.
