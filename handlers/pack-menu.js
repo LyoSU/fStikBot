@@ -3,12 +3,13 @@
 // (boost, hide/restore, catalog). There used to be three hand-built menus that
 // disagreed on which buttons a pack had.
 //
-// The owner's menu is a flat grid of at most five rows where every button has
-// a fixed place: boost stays where it is once active ("⚡ Boost ✓"), the
-// catalog actions sit behind one catalog button, and "Hide" (a member's
-// "Leave") has the bottom row to itself, away from the working buttons.
+// The owner's menu is a flat grid where every button has a fixed place: boost
+// stays where it is once active ("⚡ Boost ✓"), the catalog actions sit behind
+// one catalog button, and "Hide" (a member's "Leave") has a row to itself,
+// away from the working buttons. "📁 My packs" closes every menu.
 const Composer = require('telegraf/composer')
 const Markup = require('telegraf/markup')
+const emojiRegex = require('emoji-regex')
 const escapeHTML = require('../utils/html-escape')
 const packLink = require('../utils/pack-link')
 const coedit = require('../utils/coedit')
@@ -107,6 +108,30 @@ const packAccess = async (ctx, stickerSet) => isOwner(ctx, stickerSet)
   ? { role: 'owner' }
   : coedit.getAccess(ctx, stickerSet)
 
+// The emoji a sticker gets when none comes with it (utils/add-sticker.js).
+const DEFAULT_EMOJI = '🌟'
+const QUICK_EMOJI = ['🌟', '😀', '😂', '😍', '🥰', '😎', '😢', '😡', '👍', '❤️', '🔥', '🎉']
+const packEmoji = (stickerSet) => stickerSet.emojiSuffix || DEFAULT_EMOJI
+// Only the first one on the button: /emoji takes several.
+const firstEmoji = (text) => (String(text).match(emojiRegex()) || [DEFAULT_EMOJI])[0]
+
+// The list a pack was opened from, as the callback data of its page, out of
+// set_pack:<id>:<list|hidden>:<type>:<page> (handlers/packs.js). Buttons from
+// older messages carry only the id: null, and the menu goes back to the
+// pack's own tab.
+const parseOrigin = ([kind, type, page]) => {
+  if (!['list', 'hidden'].includes(kind) || !['regular', 'custom_emoji', 'inline', 'shared'].includes(type)) return null
+  return `packs:${kind}:${type}:${Math.max(0, parseInt(page, 10) || 0)}`
+}
+
+// The list "📁 My packs" goes back to when the menu wasn't opened from one:
+// the pack's own tab (or the hidden list, for a hidden pack).
+const defaultBack = (ctx, stickerSet) => {
+  if (!isOwner(ctx, stickerSet)) return 'packs:list:shared:0'
+  const type = stickerSet.inline ? 'inline' : (stickerSet.packType || 'regular')
+  return `packs:${stickerSet.hide === true ? 'hidden' : 'list'}:${type}:0`
+}
+
 /**
  * Text and keyboard for a pack's menu.
  *
@@ -116,9 +141,10 @@ const packAccess = async (ctx, stickerSet) => isOwner(ctx, stickerSet)
  * @param {string} [options.notice] HTML line shown above the menu (e.g. boost result)
  * @param {string} [options.text] HTML replacing the menu's own text
  * @param {boolean} [options.rawTitle] show the title with the bot's suffix
+ * @param {string} [options.back] callback data of the /packs page the menu was opened from
  * @returns {Promise<{text: string, extra: Object}>}
  */
-async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride, rawTitle } = {}) {
+async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride, rawTitle, back } = {}) {
   const t = (key) => ctx.i18n.t(key)
   const owner = isOwner(ctx, stickerSet)
   const access = await packAccess(ctx, stickerSet)
@@ -161,19 +187,29 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride, raw
         catalogButton(ctx, stickerSet),
         Markup.callbackButton(t('callback.pack.btn.coedit'), `coedit:${id}`)
       ),
+      // Both shape what a new sticker gets.
       row(
         Markup.callbackButton(t('callback.pack.btn.frame'), `set_frame:${id}`),
-        mosaic
+        emojiButton(ctx, stickerSet)
       ),
+      // Three in a row would cut "Sticker shape" off.
+      row(mosaic),
       row(Markup.callbackButton(t('callback.pack.btn.hide'), `hide_pack:${id}`))
     )
   } else if (access) {
+    const settings = !stickerSet.inline && coedit.can(access, 'settings')
     keyboard.push(
-      row(!stickerSet.inline && coedit.can(access, 'settings') && Markup.callbackButton(t('callback.pack.btn.frame'), `set_frame:${id}`)),
-      // Leaving takes no confirmation: it gets the bottom row to itself.
+      row(
+        settings && Markup.callbackButton(t('callback.pack.btn.frame'), `set_frame:${id}`),
+        settings && emojiButton(ctx, stickerSet)
+      ),
+      // Leaving asks first (handlers/coedit.js); still the bottom row of its own.
       row(member && Markup.callbackButton(t('coedit.btn.leave'), `ce:leave:${id}`))
     )
   }
+
+  // Back to the list, under everything else.
+  keyboard.push([Markup.callbackButton(t('cmd.start.commands.packs'), back || defaultBack(ctx, stickerSet))])
 
   return {
     text,
@@ -199,6 +235,41 @@ const editOrReply = async (ctx, text, extra) => {
   }
 }
 
+const emojiButton = (ctx, stickerSet) => Markup.callbackButton(
+  ctx.i18n.t('callback.pack.btn.emoji', { emoji: firstEmoji(packEmoji(stickerSet)) }),
+  `pack_emoji:${stickerSet.id}`
+)
+
+// The emoji new stickers of a pack get, picked from a few with one tap.
+// `/emoji 😎` (handlers/emoji.js) takes any emoji, but only for the selected
+// pack, so the hint is shown on that pack only. `back`: false when the screen
+// is its own message (/emoji), not the menu's.
+function emojiScreen (ctx, stickerSet, { back = true } = {}) {
+  const t = (key, params) => ctx.i18n.t(key, params)
+  const current = packEmoji(stickerSet)
+  const selected = coedit.idOf(ctx.session.userInfo?.stickerSet) === String(stickerSet.id)
+
+  let text = t('callback.pack.emoji', {
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
+    link: packLink(stickerSet),
+    emoji: current
+  })
+  if (selected) text += '\n' + t('callback.pack.emoji_any')
+
+  const buttons = QUICK_EMOJI.map((emoji, index) => Markup.callbackButton(
+    (emoji === current ? '✓ ' : '') + emoji,
+    `pack_emoji:${stickerSet.id}:${index}`
+  ))
+  const keyboard = []
+  for (let i = 0; i < buttons.length; i += 4) keyboard.push(buttons.slice(i, i + 4))
+  if (back) keyboard.push([Markup.callbackButton(t('cmd.guide.btn.back'), `pack_view:${stickerSet.id}`)])
+
+  return {
+    text,
+    extra: { parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: Markup.inlineKeyboard(keyboard) }
+  }
+}
+
 // Re-render the menu in the message the button was pressed on. Falls back to a
 // new message when that one can't be edited (too old, or it's a banner photo).
 async function editPackMenu (ctx, stickerSet, options) {
@@ -215,6 +286,56 @@ async function refreshPackMenu (ctx, chatId, messageId, stickerSet, options) {
 
 // Buttons of the menu that keep the user in it.
 const actions = new Composer()
+
+// The pack, if the caller may see its menu (the owner or a member). Answers
+// the button itself when not.
+const loadViewable = async (ctx, id) => {
+  const stickerSet = await ctx.db.StickerSet.findById(id).catch(() => null)
+  if (!stickerSet || stickerSet.deleted) {
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
+    return null
+  }
+  if (!await packAccess(ctx, stickerSet)) {
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner'))
+    return null
+  }
+  return stickerSet
+}
+
+// pack_view:<id> — back to the menu for anyone who can open it; pack_menu:<id>
+// (handlers/pack-boost.js) is the owner's only.
+actions.action(/^pack_view:([0-9a-f]{24})$/, async (ctx) => {
+  const stickerSet = await loadViewable(ctx, ctx.match[1])
+  if (!stickerSet) return
+  await ctx.answerCbQuery()
+  return editPackMenu(ctx, stickerSet)
+})
+
+// pack_emoji:<id> — the emoji screen; pack_emoji:<id>:<n> picks QUICK_EMOJI[n]
+// and goes back to the menu, whose button now shows it.
+actions.action(/^pack_emoji:([0-9a-f]{24})(?::(\d+))?$/, async (ctx) => {
+  const stickerSet = await loadViewable(ctx, ctx.match[1])
+  if (!stickerSet) return
+  if (!await coedit.allowed(ctx, stickerSet, 'settings')) {
+    return ctx.answerCbQuery(ctx.i18n.t('coedit.no_rights'))
+  }
+
+  const emoji = ctx.match[2] !== undefined && QUICK_EMOJI[parseInt(ctx.match[2], 10)]
+  if (!emoji) {
+    await ctx.answerCbQuery()
+    const { text, extra } = emojiScreen(ctx, stickerSet)
+    return editOrReply(ctx, text, extra)
+  }
+
+  if (emoji !== stickerSet.emojiSuffix) {
+    stickerSet.emojiSuffix = emoji
+    await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { $set: { emojiSuffix: emoji } })
+    const selected = ctx.session.userInfo.stickerSet
+    if (coedit.idOf(selected) === String(stickerSet._id) && typeof selected === 'object') selected.emojiSuffix = emoji
+  }
+  await ctx.answerCbQuery(ctx.i18n.t('cmd.emoji.pack_done', { emoji }))
+  return editPackMenu(ctx, stickerSet)
+})
 
 // "⚡ Boost ✓" keeps its place in the grid; a tap only says it's on.
 actions.action(/^pack_boosted:/, (ctx) => ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.boosted')).catch(() => {}))
@@ -278,6 +399,8 @@ module.exports = {
   editPackMenu,
   refreshPackMenu,
   buildPackMenu,
+  emojiScreen,
+  parseOrigin,
   isOwner,
   actions,
   catalogRemovedScreen,
