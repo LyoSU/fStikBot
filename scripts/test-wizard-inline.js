@@ -58,7 +58,7 @@ const makeCtx = (session, update) => {
     replyWithHTML: async (text, extra) => { replies.push({ text, extra }); return { message_id: nextMessageId++ } },
     answerCbQuery: async (text) => toasts.push(text),
     editMessageReplyMarkup: async (markup) => api.push({ method: 'editTapped', markup }),
-    editMessageText: async (text) => api.push({ method: 'editMessageText', text }),
+    editMessageText: async (text, extra) => { api.push({ method: 'editMessageText', text, extra }); return true },
     updateType: update.callbackQuery ? 'callback_query' : 'message',
     updateSubTypes: update.message ? Object.keys(update.message).filter((k) => !['message_id', 'entities'].includes(k)) : [],
     ...update
@@ -75,6 +75,7 @@ const run = async (ctx) => {
 
 const tap = (data, messageId = 1) => ({ callbackQuery: { data, message: { message_id: messageId } } })
 const buttonsOf = (reply) => (reply.extra.reply_markup.inline_keyboard || []).flat()
+const editsOf = (ctx) => ctx.api.filter((c) => c.method === 'editMessageText')
 
 async function main () {
   console.log('\nwizard inline buttons\n')
@@ -95,13 +96,15 @@ async function main () {
 
   const typeQuestion = session.scene.askId
 
-  await test('a type tapped: title question with suggestions by index, the type question loses its buttons', async () => {
+  await test('a type tapped: the type question turns into the title question, suggestions by index', async () => {
     const ctx = makeCtx(session, tap('wiz:type:regular', typeQuestion))
     await run(ctx)
     assert.strictEqual(session.__scenes.current, 'newPackTitle')
     assert.strictEqual(session.scene.newPack.packType, 'regular')
-    assert.ok(ctx.api.some((c) => c.method === 'editMessageReplyMarkup' && c.messageId === typeQuestion && c.markup.inline_keyboard.length === 0))
-    const buttons = buttonsOf(ctx.replies[0])
+    assert.strictEqual(ctx.replies.length, 0, 'no new message')
+    assert.strictEqual(editsOf(ctx).length, 1)
+    assert.strictEqual(session.scene.askId, typeQuestion, 'the same message is the current question')
+    const buttons = buttonsOf(editsOf(ctx)[0])
     assert.deepStrictEqual(buttons.map((b) => b.callback_data), ['wiz:title:0', 'wiz:link', 'scene:cancel'])
     assert.strictEqual(buttons[0].text, session.scene.newPack.suggestions[0])
     assert.ok(buttons.every((b) => Buffer.byteLength(b.callback_data) <= 64))
@@ -117,11 +120,13 @@ async function main () {
     assert.strictEqual(ctx.replies.length, 0)
   })
 
-  await test('an unexpected message in a wizard: "unexpected" with an inline Cancel', async () => {
+  await test('an unexpected message at the title step: the title question again, as a new message', async () => {
     const ctx = makeCtx(session, { message: { message_id: 2, voice: { file_id: 'v' } } })
     await run(ctx)
-    assert.strictEqual(ctx.replies[0].text, 'scenes.unexpected')
-    assert.deepStrictEqual(buttonsOf(ctx.replies[0]).map((b) => b.callback_data), ['scene:cancel'])
+    assert.strictEqual(ctx.replies[0].text, 'scenes.new_pack.pack_title')
+    assert.deepStrictEqual(buttonsOf(ctx.replies[0]).map((b) => b.callback_data), ['wiz:title:0', 'wiz:link', 'scene:cancel'])
+    assert.strictEqual(editsOf(ctx).length, 0)
+    assert.notStrictEqual(session.scene.askId, typeQuestion, 'the new copy is the current question')
   })
 
   await test('inline Cancel leaves the wizard without a keyboard to clear', async () => {
@@ -192,7 +197,7 @@ async function main () {
     const a = makeCtx(s, tap('wiz:type:regular', 41))
     const b = makeCtx(s, tap('wiz:type:regular', 41))
     await Promise.all([run(a), run(b)])
-    const titleQuestions = [...a.replies, ...b.replies].filter((r) => r.text === 'scenes.new_pack.pack_title')
+    const titleQuestions = [...a.replies, ...b.replies, ...editsOf(a), ...editsOf(b)].filter((r) => r.text === 'scenes.new_pack.pack_title')
     assert.strictEqual(titleQuestions.length, 1)
     assert.deepStrictEqual([...a.toasts, ...b.toasts].filter(Boolean), ['scenes.stale'])
   })

@@ -33,6 +33,22 @@ const ask = async (ctx, text, extra = {}) => {
   return message
 }
 
+// The next question, reached by a tap on the current one: the tapped message
+// turns into it, so a wizard is one message instead of one per step. Reached
+// any other way (a typed answer, which can't be edited, a button elsewhere,
+// a message that can't be edited) it is asked as a new message.
+const askInPlace = async (ctx, text, extra = {}) => {
+  const data = ctx.session?.scene
+  const tapped = ctx.callbackQuery?.message?.message_id
+  if (!tapped || !data?.takenId || data.takenId !== tapped) return ask(ctx, text, extra)
+  const { reply_to_message_id: _replyTo, allow_sending_without_reply: _allow, ...edit } = extra
+  const edited = await ctx.editMessageText(text, { parse_mode: 'HTML', ...edit }).catch(() => null)
+  if (!edited) return ask(ctx, text, extra)
+  data.takenId = null
+  data.askId = tapped
+  return edited
+}
+
 // A tap on the current question's button, taken once: the question stops
 // being current before anything is awaited, so a second tap of it (or of
 // another of its buttons) is stale and the step can't run twice. Its buttons
@@ -66,4 +82,4 @@ const answerInPlace = async (ctx, text, extra = {}) => {
   return ctx.replyWithHTML(text, extra)
 }
 
-module.exports = { cancelButton, settleQuestion, ask, answerInPlace, takeQuestion, staleToast }
+module.exports = { cancelButton, settleQuestion, ask, askInPlace, answerInPlace, takeQuestion, staleToast }
