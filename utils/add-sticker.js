@@ -12,6 +12,7 @@ const { isVideoContainer, sniffMedia } = require('./sniff-media')
 const { isInCopyScope } = require('./retry-api')
 const { getStickerCooldown, buildCooldownError } = require('./sticker-cooldown')
 const { canAddByFileId } = require('./file-id-reuse')
+const { fileLinkForAdd } = require('./file-link')
 const { uploadSticker, tryAddByFileId, uploadRetargetedTgs, internalError } = require('./sticker-upload')
 const { isVideoInput, isVideoNoteInput, initialFormat, urlPathname: pathOf, formatFromPath, hasImageExtension } = require('./sticker-format')
 // Registers the convert-queue result handlers.
@@ -171,13 +172,7 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
       if (byFileId) return byFileId
     }
 
-    const fileUrl = await ctx.telegram.getFileLink(stickerFile).catch((error) => {
-      return {
-        error: {
-          telegram: error
-        }
-      }
-    })
+    const fileUrl = await fileLinkForAdd(ctx, stickerFile)
 
     if (fileUrl.error) {
       return fileUrl
@@ -203,13 +198,7 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
   if (stickerFile.fileUrl) {
     fileUrl = stickerFile.fileUrl
   } else {
-    fileUrl = await ctx.telegram.getFileLink(stickerFile).catch((error) => {
-      return {
-        error: {
-          telegram: error
-        }
-      }
-    })
+    fileUrl = await fileLinkForAdd(ctx, stickerFile)
 
     if (fileUrl.error) {
       return fileUrl

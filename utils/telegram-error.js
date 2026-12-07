@@ -5,6 +5,8 @@
 const ERROR_PATTERNS = [
   { match: /STICKER_INVALID|STICKER_NOT_FOUND|STICKER_ALREADY_DELETED/i, reason: 'sticker_not_in_set' },
   { match: /STICKERSET_INVALID|STICKERSET_NOT_FOUND/i, reason: 'pack_invalid' },
+  // getFile: Telegram does not hand the file out (utils/file-link.js).
+  { match: /wrong file_id|file is temporarily unavailable/i, reason: 'file_unavailable' },
   { match: /STICKERS_TOO_MUCH/i, reason: 'pack_full' },
   { match: /STICKERSET_OWNER_ANOTHER/i, reason: 'not_pack_owner' },
   { match: /sticker set name is already occupied/i, reason: 'pack_name_taken' },
