@@ -1,6 +1,10 @@
 const emojiRegex = require('emoji-regex')
+const Markup = require('telegraf/markup')
+const escapeHTML = require('../utils/html-escape')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
+const { stripBotSuffix } = require('../utils/auto-pack-title')
+const { matchTelegramErrorReason } = require('../utils/telegram-error')
 
 // How long after a sticker lands an emoji message without a remembered sticker
 // still applies to the pack's last one.
@@ -29,6 +33,34 @@ const ackEmoji = (ctx) => ctx.tg.callApi('setMessageReaction', {
   message_id: ctx.message.message_id,
   reaction: [{ type: 'emoji', emoji: '👌' }]
 }).catch(() => ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.done'), replyTo(ctx)))
+
+// setStickerEmojiList said STICKERSET_INVALID: the sticker's pack is gone
+// from Telegram (deleted in @Stickers) while our rows still list it. Checked
+// once more by name before the pack is marked deleted, then the person is
+// told so, with the way to another pack, instead of "something went wrong".
+const packGone = async (ctx, sticker) => {
+  ctx.session.previousSticker = null
+  const stickerSet = await ctx.db.StickerSet.findById(sticker.stickerSet).catch(() => null)
+  if (!stickerSet) return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), replyTo(ctx))
+
+  const gone = await ctx.tg.getStickerSet(stickerSet.name)
+    .then(() => false)
+    .catch((error) => matchTelegramErrorReason(error) === 'pack_invalid')
+  if (!gone) return ctx.replyWithHTML(ctx.i18n.t('error.unknown'), replyTo(ctx))
+
+  await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { deleted: true, deletedAt: new Date() }).catch(() => {})
+  if (coedit.idOf(ctx.session.userInfo?.stickerSet) === coedit.idOf(stickerSet)) ctx.session.userInfo.stickerSet = null
+
+  return ctx.replyWithHTML(ctx.i18n.t('sticker.add.where.gone', {
+    title: escapeHTML(stripBotSuffix(stickerSet.title || stickerSet.name))
+  }), {
+    ...replyTo(ctx),
+    reply_markup: Markup.inlineKeyboard([[
+      Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:null'),
+      Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')
+    ]])
+  })
+}
 
 const replyTo = (ctx) => ({
   reply_to_message_id: ctx.message.message_id,
@@ -123,12 +155,14 @@ module.exports = async (ctx, next) => {
   const refusal = await emojiRefusal(ctx, sticker)
   if (refusal) return ctx.replyWithHTML(ctx.i18n.t(refusal), replyTo(ctx))
 
+  let packInvalid = false
   const updateResult = await ctx.tg.callApi('setStickerEmojiList', {
     sticker: sticker.getFileId(),
     emoji_list: emojis
   }).catch(async (error) => {
     const description = error?.description || error?.message || ''
     console.error('setStickerEmojiList failed:', description)
+    if (matchTelegramErrorReason(error) === 'pack_invalid') packInvalid = true
 
     // Telegram says the sticker is gone (removed via a client / @Stickers)
     // while our row still says deleted:false — sync so the next attempt
@@ -149,6 +183,8 @@ module.exports = async (ctx, next) => {
     coedit.track(ctx.db, { _id: sticker.stickerSet }, ctx.from, 'emoji', { fileUniqueId: sticker.fileUniqueId })
 
     await ackEmoji(ctx)
+  } else if (packInvalid) {
+    await packGone(ctx, sticker)
   } else {
     await ctx.replyWithHTML(ctx.i18n.t('error.unknown'), {
       reply_to_message_id: ctx.message.message_id,

@@ -247,6 +247,67 @@ const tgError = (description) => {
     assert.strictEqual(sticker.saved, undefined)
   })
 
+  // The pack was deleted in @Stickers while our rows still list it: the add
+  // said "already in the pack", and the emoji change it offered then failed.
+  const packInvalidCtx = ({ packAlive }) => {
+    const sticker = fakeSticker('dup', 'file_dup', { stickerSet: 'p1' })
+    const pack = { _id: 'p1', owner: 'owner', editors: [], name: 'gone_by_bot', title: 'Котики :: @fStikBot' }
+    const ctx = makeCtx({
+      previousSticker: { id: 'dup' },
+      byId: sticker,
+      setStickers: [],
+      fromDb: null,
+      callApi: async () => { throw tgError('Bad Request: STICKERSET_INVALID') },
+      pack
+    })
+    ctx.session.userInfo.stickerSet = { _id: 'p1', name: 'gone_by_bot', inline: false }
+    ctx.updates = []
+    // The access check chains .select().lean(); packGone awaits the query.
+    ctx.db.StickerSet.findById = () => Object.assign(Promise.resolve(pack), { select: () => ({ lean: async () => pack }) })
+    ctx.db.StickerSet.updateOne = async (filter, update) => { ctx.updates.push({ filter, update }) }
+    ctx.tg.getStickerSet = async () => {
+      if (packAlive) return { stickers: [] }
+      throw tgError('Bad Request: STICKERSET_INVALID')
+    }
+    ctx.replyWithHTML = async function (text, extra) { this.replies.push({ text, extra }) }
+    return { ctx, sticker }
+  }
+
+  await test('STICKERSET_INVALID on a pack Telegram no longer has: pack marked deleted, person told so', async () => {
+    const { ctx, sticker } = packInvalidCtx({ packAlive: false })
+    const origError = console.error
+    console.error = () => {}
+    try {
+      await handler(ctx, async () => { throw new Error('next() must not be called') })
+    } finally {
+      console.error = origError
+    }
+
+    assert.strictEqual(sticker.deleted, false)
+    assert.strictEqual(ctx.updates.length, 1)
+    assert.strictEqual(ctx.updates[0].update.deleted, true)
+    assert.strictEqual(ctx.session.userInfo.stickerSet, null)
+    assert.strictEqual(ctx.session.previousSticker, null)
+    assert.strictEqual(ctx.replies.length, 1)
+    assert.strictEqual(ctx.replies[0].text, 'sticker.add.where.gone')
+    assert.ok(ctx.replies[0].extra.reply_markup.inline_keyboard[0].length === 2)
+  })
+
+  await test('STICKERSET_INVALID while the pack is still there: nothing marked, the usual error', async () => {
+    const { ctx } = packInvalidCtx({ packAlive: true })
+    const origError = console.error
+    console.error = () => {}
+    try {
+      await handler(ctx, async () => { throw new Error('next() must not be called') })
+    } finally {
+      console.error = origError
+    }
+
+    assert.strictEqual(ctx.updates.length, 0)
+    assert.ok(ctx.session.userInfo.stickerSet)
+    assert.deepStrictEqual(ctx.replies.map((r) => r.text), ['error.unknown'])
+  })
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) process.exit(1)
   console.log('sticker-update test OK')

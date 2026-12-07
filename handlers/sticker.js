@@ -105,10 +105,11 @@ const setReaction = (ctx, messageId, emoji) => ctx.telegram.callApi('setMessageR
 }).catch(() => {})
 
 // Non-boosted packs carry " :: @bot" in the title. Returns the pack as
-// Telegram sees it (reused by addSticker as the "before" snapshot), or null.
+// Telegram sees it (reused by addSticker as the "before" snapshot), or
+// { error } when Telegram refused to show it.
 const syncPackTitle = async (ctx, stickerSet) => {
-  const stickerSetInfo = await ctx.telegram.getStickerSet(stickerSet.name).catch(() => null)
-  if (!stickerSetInfo) return null
+  const stickerSetInfo = await ctx.telegram.getStickerSet(stickerSet.name).catch((error) => ({ error }))
+  if (!stickerSetInfo || stickerSetInfo.error) return stickerSetInfo || null
 
   if (!stickerSet.boost && !stickerSetInfo.title.includes(ctx.options.username)) {
     const titleSuffix = ` :: @${ctx.options.username}`
@@ -431,7 +432,18 @@ const addItems = async (ctx, stickerSet, items, { created } = {}) => {
   ctx.telegram.sendChatAction(ctx.chat.id, 'choose_sticker').catch(() => {})
 
   const isGroup = ctx.chat.type !== 'private'
-  const stickerSetInfo = !isGroup && !stickerSet.inline ? await syncPackTitle(ctx, stickerSet) : null
+  const fetched = !isGroup && !stickerSet.inline ? await syncPackTitle(ctx, stickerSet) : null
+
+  // The pack is gone from Telegram (deleted in @Stickers) while our rows still
+  // say it's there. The duplicate check reads only those rows, so a file the
+  // pack once had came back "already in the pack", and the emoji change that
+  // reply offers failed with STICKERSET_INVALID. Hand the files to the rescue
+  // before any per-file check. Not for a pack made a moment ago for these
+  // files: Telegram may not show it yet, and the add itself still checks.
+  if (fetched?.error && !created) {
+    if (await rescue(ctx, stickerSet, { error: { telegram: fetched.error } }, prepared.map((item) => item.source), prepared[0].replyTo)) return
+  }
+  const stickerSetInfo = fetched?.error ? null : fetched
 
   const added = prepared.length === 1
     ? await addSingle(ctx, stickerSet, prepared[0], stickerSetInfo, created)
