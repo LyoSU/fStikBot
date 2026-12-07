@@ -44,8 +44,9 @@ cmd:
     switch_pm: '📁 Select pack'
   lang:
     choose: "🌐 Choose your language"
-  restore: "Send a link to the pack you want back."
-  copy: "Send a link to the pack you want to copy."
+  restore: "No hidden packs. To bring one back, send its link or a sticker from it."
+  restore_pick: "Which pack do you want back? Tap it, or send its link or a sticker from it."
+  copy: "Send a sticker from the pack you want to copy, or its link."
   report: "See a pack that breaks the rules? Send its link to @StickersReportBot."
   packs:
     info: |
@@ -251,6 +252,8 @@ callback:
   group_settings:
     title: "Who can add and delete stickers in the group's pack:"
     admin_only: "Only admins can change these rights."
+    pack: "Group pack: <a href=\"${link}\">${title}</a>"
+    no_pack: "The group has no pack yet."
 sticker:
   add:
     no_pack:
@@ -417,6 +420,7 @@ scenes:
     error:
       not_enough_credits: |
         Not enough credits. Top up in /donate
+      no_credits: "Not enough credits for a boost."
   catalog:
     publish:
       publish_new: "<b>Send a sticker from the pack for the catalog.</b>"
