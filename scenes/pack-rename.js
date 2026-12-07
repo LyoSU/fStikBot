@@ -7,7 +7,8 @@ const {
 } = require('../utils')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { buildPackMenu } = require('../handlers/pack-menu')
-const { cancelButton, settleQuestion, ask } = require('../utils/wizard-question')
+const { cancelButton, settleQuestion } = require('../utils/wizard-question')
+const { askOnCard } = require('../utils/scene-exit')
 
 const packRename = new Scene('packRename')
 
@@ -24,6 +25,18 @@ const loadOwnedPack = async (ctx, id) => {
   if (!stickerSet || String(stickerSet.owner) !== String(ctx.session.userInfo._id)) return null
   return stickerSet
 }
+
+const question = (ctx, stickerSet) => ({
+  text: ctx.i18n.t('scenes.rename.enter_name', {
+    title: escapeHTML(stripBotSuffix(stickerSet.title)),
+    link: linkFor(ctx, stickerSet)
+  }),
+  extra: {
+    // The pack's big link preview used to dwarf this one-line question.
+    disable_web_page_preview: true,
+    reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
+  }
+})
 
 packRename.enter(async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(ctx.match[2]).catch(() => null)
@@ -45,13 +58,16 @@ packRename.enter(async (ctx) => {
   ctx.session.scene = { ...(ctx.session.scene || {}), rename: { id: String(stickerSet._id) } }
   await ctx.answerCbQuery().catch(() => {})
 
-  await ask(ctx, ctx.i18n.t('scenes.rename.enter_name', {
-    title: escapeHTML(stripBotSuffix(stickerSet.title)),
-    link: linkFor(ctx, stickerSet)
-  }), {
-    reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
-  })
+  // The card becomes the question; Cancel turns it back (scenes/index.js).
+  const { text, extra } = question(ctx, stickerSet)
+  await askOnCard(ctx, text, extra)
 })
+
+// Asked again when something other than a title arrives (scenes/index.js guard).
+packRename.prompt = async (ctx) => {
+  const stickerSet = await loadOwnedPack(ctx, ctx.session.scene?.rename?.id)
+  return stickerSet ? question(ctx, stickerSet) : null
+}
 
 packRename.on('text', async (ctx) => {
   const stickerSet = await loadOwnedPack(ctx, ctx.session.scene?.rename?.id)
@@ -93,6 +109,10 @@ packRename.on('text', async (ctx) => {
   stickerSet.contentUpdatedAt = new Date()
   await stickerSet.save()
 
+  // The question (the card it was asked in, as a rule) turns back into the
+  // card instead of a second card below it.
+  const asked = ctx.session.scene?.askId
+  if (ctx.session.scene) ctx.session.scene.askId = null
   await settleQuestion(ctx)
   await ctx.scene.leave()
 
@@ -102,6 +122,9 @@ packRename.on('text', async (ctx) => {
   let notice = ctx.i18n.t('scenes.rename.success')
   if (cut) notice += '\n' + ctx.i18n.t('scenes.rename.cut', { max: charTitleMax })
   const { text, extra } = await buildPackMenu(ctx, stickerSet, { notice, rawTitle: true })
+  const edited = asked && await ctx.telegram.editMessageText(ctx.chat.id, asked, null, text, extra).catch(() => null)
+  if (edited) return edited
+  if (asked) await ctx.telegram.editMessageReplyMarkup(ctx.chat.id, asked, null, { inline_keyboard: [] }).catch(() => {})
   return ctx.replyWithHTML(text, extra)
 })
 

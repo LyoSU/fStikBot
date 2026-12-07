@@ -105,14 +105,16 @@ const cardToReturnTo = (ctx) => {
 // The answer to "Cancel"/"Done": the pack card the mode came from, or a line
 // saying where the next file goes. Either way the mode's keyboard goes. There
 // used to be a bare "Cancelled".
-const backFromScene = async (ctx, packId, { keyboard = true, ...extra } = {}) => {
+// inPlace: Cancel was tapped under the question, which was asked in the card
+// itself (utils/scene-exit.js askOnCard): it turns back into the card.
+const backFromScene = async (ctx, packId, { keyboard = true, inPlace = false, ...extra } = {}) => {
   if (packId) {
     const pack = await ctx.db.StickerSet.findById(packId).catch(() => null)
     if (pack && !pack.deleted) {
       if (keyboard) await clearKeyboard(ctx)
       // Required here: handlers/pack-menu.js pulls in half the bot.
-      const { sendPackMenu } = require('../handlers/pack-menu')
-      return sendPackMenu(ctx, pack)
+      const { sendPackMenu, editPackMenu } = require('../handlers/pack-menu')
+      return inPlace ? editPackMenu(ctx, pack) : sendPackMenu(ctx, pack)
     }
   }
   return replyAfterExit(ctx, extra)
@@ -135,6 +137,39 @@ const replyToMessage = (ctx) => ({
   reply_to_message_id: ctx.message.message_id,
   allow_sending_without_reply: true
 })
+
+// One tap back into a mode that switched off or was reset, under the notice
+// that says so: it used to ask to type the command again. The labels are the
+// modes' own names from the main menu. A pack wizard (rename, shape, delete,
+// catalog) goes back to the list of packs; the admin ones have no button.
+const RESTART_LABEL = {
+  deleteSticker: 'cmd.start.commands.delete',
+  packAbout: 'cmd.start.commands.original',
+  photoClear: 'cmd.start.commands.clear',
+  videoRound: 'cmd.start.commands.round',
+  mosaic: 'callback.pack.btn.mosaic',
+  newPack: 'cmd.start.commands.new',
+  donate: 'cmd.start.commands.donate'
+}
+const restartButton = (ctx, sceneId) => {
+  if (/^(broadcast|admin)/.test(sceneId)) return null
+  const target = /^newPack/.test(sceneId) ? 'newPack' : sceneId
+  if (RESTART_LABEL[target]) return Markup.callbackButton(ctx.i18n.t(RESTART_LABEL[target]), `scene:enter:${target}`)
+  return Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')
+}
+
+// The notice that a mode is off, with the button back into it. A message
+// carries one keyboard: the mode's reply "Done", if it had one, goes first
+// without a word. A wizard never showed one, so there is nothing to clear.
+const replyModeOff = async (ctx, sceneId, text) => {
+  const button = restartButton(ctx, sceneId)
+  if (!button) return ctx.replyWithHTML(text, { ...replyToMessage(ctx), reply_markup: { remove_keyboard: true } })
+  if (hasReplyKeyboard(sceneId)) await clearKeyboard(ctx)
+  return ctx.replyWithHTML(text, {
+    ...replyToMessage(ctx),
+    ...Markup.inlineKeyboard([[button]]).extra()
+  })
+}
 
 // A restart (deploy, crash) wipes the in-memory sessions, while the mode's
 // keyboard stays on screen: a photo sent under /clear's "Done" went into the
@@ -212,10 +247,7 @@ stage.use(async (ctx, next) => {
   delete ctx.session.sceneReset
   if (isCommandMessage(ctx)) return next()
   holdAlbum(ctx)
-  return ctx.replyWithHTML(resetText(ctx, reset), {
-    ...replyToMessage(ctx),
-    reply_markup: { remove_keyboard: true }
-  })
+  return replyModeOff(ctx, reset, resetText(ctx, reset))
 })
 
 // What a message that came after a tool mode had switched off was meant for,
@@ -291,10 +323,7 @@ stage.use(async (ctx, next) => {
       })
     }
 
-    return ctx.replyWithHTML(ctx.i18n.t('scenes.expired', { command: SCENE_COMMAND[sceneId] }), {
-      ...replyToMessage(ctx),
-      reply_markup: { remove_keyboard: true }
-    })
+    return replyModeOff(ctx, sceneId, ctx.i18n.t('scenes.expired', { command: SCENE_COMMAND[sceneId] }))
   }
 
   raw.expires = nowSeconds() + ttl
@@ -360,10 +389,14 @@ stage.action('scene:cancel', async (ctx) => {
   const packId = cardToReturnTo(ctx)
   const keyboard = hasReplyKeyboard(ctx.scene.current.id)
   const asked = ctx.session.scene?.askId
+  const inPlace = !!packId && !!asked && ctx.callbackQuery.message?.message_id === asked
+  // The question turns back into the card: its buttons are replaced, not
+  // stripped first.
+  if (inPlace) ctx.session.scene.askId = null
   await ctx.answerCbQuery().catch(() => {})
   await leaveScene(ctx)
   if (ctx.callbackQuery.message?.message_id !== asked) await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
-  return backFromScene(ctx, packId, { keyboard })
+  return backFromScene(ctx, packId, { keyboard, inPlace })
 })
 
 // Any command abandons the running scene and is then handled as usual. This
@@ -377,10 +410,53 @@ stage.use(async (ctx, next) => {
   return next()
 })
 
+// The button under "mode switched off" / "step was reset" (replyModeOff).
+// Like a command, it ends whatever mode is on now, then enters its own.
+stage.action(/^scene:enter:(\w+)$/, async (ctx) => {
+  const id = ctx.match[1]
+  if (ctx.chat?.type !== 'private' || !RESTART_LABEL[id]) return ctx.answerCbQuery().catch(() => {})
+  if (ctx.scene.current) await leaveSilently(ctx)
+  // One tap, one mode: the notice keeps its words, not the button.
+  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  await ctx.scene.enter(id)
+  // Some modes answer the tap themselves; a second answer just fails.
+  return ctx.answerCbQuery().catch(() => {})
+})
+
 // Buttons that work the same inside a scene, so pressing one doesn't abandon it
 // — including the ones scenes put on their own results (/about's download and
 // "all packs", /clear's and /round's "Add to pack").
 const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|delete_offer|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs|about_file|about_packs|pack_boosted)(:|$)/
+
+// "Buy a boost" under a copy's paid type change goes to /donate, another mode,
+// and the copy wizard's state went with the old one: after paying, the pack
+// link had to be sent again. What it needs to come back is kept (the source
+// by name, not the whole set) for copy:resume below.
+const PENDING_COPY_TTL_MS = 60 * 60 * 1000
+const keepCopyForTopUp = (ctx) => {
+  const { newPack, copyPack } = ctx.session.scene || {}
+  if (ctx.scene.current?.id !== 'newPackCopyPay' || !/^donate:topup/.test(ctx.callbackQuery.data || '')) return
+  if (!newPack || !copyPack?.name) return
+  ctx.session.pendingCopy = { name: copyPack.name, newPack: { ...newPack }, at: Date.now() }
+}
+
+// Back to the paid type change, with the source read again. To be offered
+// once the top-up is paid (handlers/donate.js).
+stage.action('copy:resume', async (ctx) => {
+  const pending = ctx.session.pendingCopy
+  delete ctx.session.pendingCopy
+  if (ctx.chat?.type !== 'private' || !pending || Date.now() - pending.at > PENDING_COPY_TTL_MS) return staleButton(ctx)
+  const copyPack = await ctx.telegram.getStickerSet(pending.name).catch(() => null)
+  if (!copyPack?.stickers?.length) {
+    await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found')).catch(() => {})
+  }
+  await ctx.answerCbQuery().catch(() => {})
+  if (ctx.scene.current) await leaveSilently(ctx)
+  ctx.session.scene = { newPack: pending.newPack, copyPack }
+  // Another type than the source's: back to the pay question.
+  return ctx.scene.enter(copyPack.sticker_type === pending.newPack.packType ? 'newPackTitle' : 'newPackCopyPay')
+})
 
 // Runs after the stage (see bot/commands.js): whatever the current scene didn't
 // handle arrives here. Telegraf would pass it on to the global handlers while
@@ -399,7 +475,10 @@ stage.guard = async (ctx, next) => {
 
   if (ctx.callbackQuery) {
     // A button from another message: the user moved on.
-    if (!SCENE_SAFE_CALLBACK.test(ctx.callbackQuery.data || '')) await leaveSilently(ctx)
+    if (!SCENE_SAFE_CALLBACK.test(ctx.callbackQuery.data || '')) {
+      keepCopyForTopUp(ctx)
+      await leaveSilently(ctx)
+    }
     return next()
   }
 

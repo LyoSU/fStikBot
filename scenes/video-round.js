@@ -44,6 +44,15 @@ const queuePosition = async (jobId) => {
   return { position: ids.indexOf(String(jobId)) + 1, total: ids.length || 1 }
 }
 
+// Under a failed try, which replies to the video: one tap makes it again
+// (round_make reads the video from there), e.g. once voice messages are
+// allowed in the privacy settings. It used to take sending the video again.
+const retryKeyboard = (ctx) => ({
+  reply_markup: {
+    inline_keyboard: [[{ text: ctx.i18n.t('scenes.offer_round_btn'), callback_data: 'round_make' }]]
+  }
+})
+
 async function processVideo (ctx, fileUrl, replyToMessageId = ctx.message.message_id) {
   // No ads here: a tool's result is what the person came for.
   ctx.replyWithChatAction('record_video_note').catch(() => {})
@@ -76,7 +85,7 @@ async function processVideo (ctx, fileUrl, replyToMessageId = ctx.message.messag
 
   if (outcome.error) {
     const key = outcome.error === 'disabled' ? 'scenes.photoClear.error_queue_disabled' : 'scenes.videoRound.error'
-    return ctx.replyWithHTML(ctx.i18n.t(key), replyTo)
+    return ctx.replyWithHTML(ctx.i18n.t(key), { ...replyTo, ...retryKeyboard(ctx) })
   }
 
   await ctx.replyWithVideoNote({ source: Buffer.from(outcome.result.content, 'base64') }, {
@@ -87,7 +96,7 @@ async function processVideo (ctx, fileUrl, replyToMessageId = ctx.message.messag
     }
   }).catch((err) => {
     const key = err.message?.includes('VOICE_MESSAGES_FORBIDDEN') ? 'scenes.videoRound.forbidden' : 'scenes.videoRound.error'
-    return ctx.replyWithHTML(ctx.i18n.t(key), replyTo)
+    return ctx.replyWithHTML(ctx.i18n.t(key), { ...replyTo, ...retryKeyboard(ctx) })
   })
 }
 
@@ -153,3 +162,4 @@ videoRound.action('round_make', fromReply)
 module.exports = [videoRound]
 module.exports.videoOf = videoOf
 module.exports.fromReply = fromReply
+module.exports.retryKeyboard = retryKeyboard

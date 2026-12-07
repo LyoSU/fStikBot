@@ -320,16 +320,58 @@ const sendFile = async (ctx) => {
   return sendStickerAsDocument(ctx, sticker.file_id, sticker.file_unique_id, replyExtra)
 }
 
-// "All packs": every pack of the owner after the first `skip`, in messages
-// of PACKS_CHUNK.
+// The middle button of the pages' row, the page number: show_all_packs only
+// answers the tap (bot/commands.js). It also marks the message as the page
+// list, which the arrows turn in place.
+const PAGE_MARK = 'show_all_packs'
+
+const pageKeyboard = (ctx, ownerId, skip, total) => {
+  if (total <= PACKS_CHUNK) return []
+  const page = Math.floor(skip / PACKS_CHUNK) + 1
+  const pages = Math.ceil(total / PACKS_CHUNK)
+  const row = []
+  if (page > 1) row.push(Markup.callbackButton('‹', `about_packs:${ownerId}:${skip - PACKS_CHUNK}`))
+  row.push(Markup.callbackButton(`${page}/${pages}`, PAGE_MARK))
+  if (page < pages) row.push(Markup.callbackButton('›', `about_packs:${ownerId}:${skip + PACKS_CHUNK}`))
+  return [row]
+}
+
+const isPageList = (message) => (message?.reply_markup?.inline_keyboard || [])
+  .some((row) => row.some((button) => button.callback_data === PAGE_MARK))
+
+// "All packs": the owner's packs from `skip`, PACKS_CHUNK to a page, in one
+// message. The button under a card or a lookup opens it once (and goes from
+// there); the arrows on it turn its pages. It used to send every pack left
+// as up to ten messages in a row, from the first again.
 const sendAllPacks = async (ctx) => {
-  await ctx.answerCbQuery()
   const ownerId = parseInt(ctx.match[1], 10)
-  const skip = parseInt(ctx.match[2], 10) || 0
-  const links = visiblePackLinks(ctx, await ownerPacks(ctx, ownerId), ownerId).slice(skip)
-  for (let i = 0; i < links.length; i += PACKS_CHUNK) {
-    await ctx.replyWithHTML(packList(links.slice(i, i + PACKS_CHUNK)), { disable_web_page_preview: true })
+  const links = visiblePackLinks(ctx, await ownerPacks(ctx, ownerId), ownerId)
+  const skip = Math.min(parseInt(ctx.match[2], 10) || 0, Math.max(0, links.length - 1))
+  const page = Math.floor(skip / PACKS_CHUNK) * PACKS_CHUNK
+  await ctx.answerCbQuery().catch(() => {})
+  if (!links.length) return
+
+  const text = packList(links.slice(page, page + PACKS_CHUNK))
+  const extra = {
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: pageKeyboard(ctx, ownerId, page, links.length) }
   }
+  const tapped = ctx.callbackQuery.message
+  if (isPageList(tapped)) return ctx.editMessageText(text, extra).catch(() => {})
+
+  // The card keeps its other buttons ("File").
+  if (tapped?.reply_markup) {
+    const rest = tapped.reply_markup.inline_keyboard
+      .map((row) => row.filter((button) => !/^about_packs:/.test(button.callback_data || '')))
+      .filter((row) => row.length)
+    await ctx.editMessageReplyMarkup({ inline_keyboard: rest }).catch(() => {})
+  }
+  return ctx.replyWithHTML(text, {
+    ...extra,
+    reply_to_message_id: tapped?.message_id,
+    allow_sending_without_reply: true
+  })
 }
 
 module.exports = packAbout
