@@ -82,6 +82,28 @@ const makeCtx = (deleteError) => {
     assert.notStrictEqual(stickerDoc.deleted, true)
   })
 
+  await test('STICKERSET_INVALID with the pack gone: marked deleted, unselected, "not found"', async () => {
+    const { ctx, stickerDoc } = makeCtx(telegramError('STICKERSET_INVALID'))
+    const updates = []
+    ctx.db.StickerSet.updateOne = async (query, update) => { updates.push([query, update]) }
+    ctx.tg.getStickerSet = async () => { throw telegramError('STICKERSET_INVALID') }
+    const result = await deleteSticker(ctx, 'uid')
+    assert.strictEqual(result.error, t('callback.pack.answerCbQuer.not_found'))
+    assert.strictEqual(updates.length, 1)
+    assert.strictEqual(updates[0][1].deleted, true)
+    assert.strictEqual(ctx.session.userInfo.stickerSet, null)
+    assert.notStrictEqual(stickerDoc.deleted, true)
+  })
+
+  await test('STICKERSET_INVALID while the pack still opens: an error, nothing marked', async () => {
+    const { ctx } = makeCtx(telegramError('STICKERSET_INVALID'))
+    const updates = []
+    ctx.db.StickerSet.updateOne = async (...args) => { updates.push(args) }
+    const result = await deleteSticker(ctx, 'uid')
+    assert.ok(result.error)
+    assert.strictEqual(updates.length, 0)
+  })
+
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed ? 1 : 0)
 })()

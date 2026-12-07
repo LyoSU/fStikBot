@@ -1,6 +1,6 @@
 const Markup = require('telegraf/markup')
 const escapeHTML = require('../utils/html-escape')
-const { humanizeTelegramError } = require('../utils/telegram-error')
+const { humanizeTelegramError, matchTelegramErrorReason } = require('../utils/telegram-error')
 const { safeEditMessage } = require('../utils/safe-edit')
 const { removePlaceholderIfPending } = require('../utils/placeholder')
 const coedit = require('../utils/coedit')
@@ -87,8 +87,22 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker, options) {
     try {
       await ctx.deleteStickerFromSet(fileId)
     } catch (error) {
+      const description = error?.description || error?.message || ''
+      // The whole pack is gone from Telegram (deleted in @Stickers) while our
+      // rows still list it: checked once more by name, then marked deleted so
+      // it leaves /packs, and the person is told the pack is not there.
+      if (/STICKERSET_INVALID/i.test(description)) {
+        const gone = await ctx.tg.getStickerSet(stickerSet.name)
+          .then(() => false)
+          .catch((lookup) => matchTelegramErrorReason(lookup) === 'pack_invalid')
+        if (gone) {
+          await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { deleted: true, deletedAt: new Date() }).catch(() => {})
+          if (coedit.idOf(ctx.session.userInfo?.stickerSet) === coedit.idOf(stickerSet)) ctx.session.userInfo.stickerSet = null
+          return { error: ctx.i18n.t('callback.pack.answerCbQuer.not_found') }
+        }
+      }
       // Already gone from the set: sync the database and report success.
-      if (!STICKER_GONE.test(error?.description || error?.message || '')) {
+      if (!STICKER_GONE.test(description)) {
         // The user only sees a generic text; the cause has to be in the log.
         logError(error, { where: 'sticker-delete', context: contextOf(ctx) })
         return { error: humanizeTelegramError(ctx, error) }
