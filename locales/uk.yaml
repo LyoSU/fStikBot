@@ -94,6 +94,7 @@ cmd:
       Введи розмір сітки (напр. 3x4):
     custom_invalid: "Напиши так: 3x4. До 10 рядків і стовпців, разом до 50."
     no_space: "У паку місця на ${freeSlots}, а треба ${total}. Вибери меншу сітку."
+    pack_full: "У паку лишилось місця лише на ${freeSlots}, на мозаїку не вистачить. Створи новий пак або вибери інший."
     blurry_warning: "⚠️ Фото замале, тож сітка вийде розмитою."
     uploading: "⏳ Завантажую ${current}/${total}..."
     done: "✅ Мозаїку ${rows}×${cols} додано."
@@ -421,6 +422,9 @@ scenes:
     publish:
       publish_new: "<b>Надішли стікер із паку для каталогу.</b>"
       owner_proof: "Цей пак створено не тут. Перешли мені відповідь @Stickers на <code>/packstats</code> для нього."
+      btn_stickers_bot: "💬 Відкрити @Stickers"
+      owner_proof_not_forward: "Це не свіжа відповідь від @Stickers. Надішли там <code>/packstats</code>, вибери пак і протягом 15 хвилин перешли мені відповідь."
+      owner_proof_other_pack: "Ця відповідь про інший пак. У @Stickers надішли <code>/packstats</code>, вибери <b>${name}</b> і перешли мені відповідь."
       banned: "Тобі публікувати в каталог не можна. Питання пиши @Ly_oBot"
       keep_description: "Залишити як є"
       select_language: "<b>Для яких мов цей пак?</b> Можна кілька."

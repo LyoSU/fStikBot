@@ -94,6 +94,7 @@ cmd:
       Enter grid size (e.g. 3x4):
     custom_invalid: "Type it like 3x4. Up to 10 rows and columns, 50 in total."
     no_space: "The pack has room for ${freeSlots}, and this needs ${total}. Pick a smaller grid."
+    pack_full: "The pack only has room for ${freeSlots} more, not enough for a mosaic. Make a new pack or pick another one."
     blurry_warning: "⚠️ The photo is small, so the grid will look blurry."
     uploading: "⏳ Uploading ${current}/${total}..."
     done: "✅ Added ${rows}×${cols} mosaic."
@@ -421,6 +422,9 @@ scenes:
     publish:
       publish_new: "<b>Send a sticker from the pack for the catalog.</b>"
       owner_proof: "This pack wasn't made here. Forward me @Stickers' reply to <code>/packstats</code> for it."
+      btn_stickers_bot: "💬 Open @Stickers"
+      owner_proof_not_forward: "That's not a fresh reply from @Stickers. Send it <code>/packstats</code>, pick the pack and forward me the answer within 15 minutes."
+      owner_proof_other_pack: "That reply is about another pack. Send @Stickers <code>/packstats</code>, pick <b>${name}</b> and forward me the answer."
       banned: "You can't publish to the catalog. Questions? Message @Ly_oBot"
       keep_description: "Keep as is"
       select_language: "<b>Which languages is this pack for?</b> You can pick several."

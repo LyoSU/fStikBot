@@ -94,6 +94,7 @@ cmd:
       Введи размер сетки (напр. 3x4):
     custom_invalid: "Напиши так: 3x4. До 10 строк и столбцов, всего до 50."
     no_space: "В наборе места на ${freeSlots}, а нужно ${total}. Выбери сетку поменьше."
+    pack_full: "В наборе осталось места только на ${freeSlots}, на мозаику не хватит. Создай новый набор или выбери другой."
     blurry_warning: "⚠️ Фото маловато, так что сетка выйдет размытой."
     uploading: "⏳ Загружаю ${current}/${total}..."
     done: "✅ Мозаика ${rows}×${cols} добавлена."
@@ -421,6 +422,9 @@ scenes:
     publish:
       publish_new: "<b>Отправь стикер из набора для каталога.</b>"
       owner_proof: "Этот набор создан не здесь. Перешли мне ответ @Stickers на <code>/packstats</code> для него."
+      btn_stickers_bot: "💬 Открыть @Stickers"
+      owner_proof_not_forward: "Это не свежий ответ от @Stickers. Отправь там <code>/packstats</code>, выбери набор и в течение 15 минут перешли мне ответ."
+      owner_proof_other_pack: "Этот ответ про другой набор. В @Stickers отправь <code>/packstats</code>, выбери <b>${name}</b> и перешли мне ответ."
       banned: "Тебе публиковать в каталог нельзя. Вопросы пиши @Ly_oBot"
       keep_description: "Оставить как есть"
       select_language: "<b>Для каких языков этот набор?</b> Можно несколько."

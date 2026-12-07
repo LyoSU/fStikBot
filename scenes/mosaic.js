@@ -49,8 +49,36 @@ const buildGridKeyboard = (ctx, suggestions) => {
   return Markup.inlineKeyboard(buttons)
 }
 
-// Not a dead end: the user's emoji packs to pick from (opening one selects it,
-// and its menu has the Mosaic button), or a new one.
+// The custom-size question in place of the grid buttons: "Back" returns to
+// them, typing a size answers it.
+const buildCustomKeyboard = (ctx) => Markup.inlineKeyboard([
+  [Markup.callbackButton(ctx.i18n.t('cmd.guide.btn.back'), 'mosaic:back')]
+])
+
+// A result message's keyboard without Undo: just the pack link (or nothing).
+const linkOnly = (ctx, link) => ({
+  inline_keyboard: link ? [[Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), link)]] : []
+})
+// The same for a result whose undo data is gone: its own buttons minus Undo.
+const withoutUndo = (message) => ({
+  inline_keyboard: (message?.reply_markup?.inline_keyboard || [])
+    .map((row) => row.filter((button) => button.callback_data !== 'mosaic:undo'))
+    .filter((row) => row.length > 0)
+})
+
+const gridCaption = (ctx, width, height, recommended) => {
+  const isBlurry = !checkMinCellSize(width, height, recommended.rows, recommended.cols)
+  return ctx.i18n.t('cmd.mosaic.choose_grid') + (isBlurry ? '\n' + ctx.i18n.t('cmd.mosaic.blurry_warning') : '')
+}
+
+// Where to go when this pack can't take a mosaic: another pack or a new one.
+const packsKeyboard = (ctx) => Markup.inlineKeyboard([[
+  Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:custom_emoji'),
+  Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:type:custom_emoji:0')
+]])
+
+// Not a dead end: the user's emoji packs to pick from (one tap starts the
+// mosaic in it, mosaic:pack:<id>), or a new one.
 const replyNoEmojiPack = async (ctx) => {
   const packs = await ctx.db.StickerSet.find({
     owner: ctx.session.userInfo.id,
@@ -62,7 +90,7 @@ const replyNoEmojiPack = async (ctx) => {
 
   return ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.no_pack'), {
     reply_markup: Markup.inlineKeyboard([
-      ...packs.map((pack) => [Markup.callbackButton(stripBotSuffix(pack.title), `set_pack:${pack._id}`)]),
+      ...packs.map((pack) => [Markup.callbackButton(stripBotSuffix(pack.title), `mosaic:pack:${pack._id}`)]),
       [Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:custom_emoji')]
     ])
   })
@@ -94,7 +122,7 @@ mosaic.enter(async (ctx) => {
   }
   if (!await canAddMosaic(ctx, stickerSet)) {
     await ctx.scene.leave()
-    return ctx.replyWithHTML(ctx.i18n.t('coedit.no_access'))
+    return ctx.replyWithHTML(ctx.i18n.t('coedit.no_access'), { reply_markup: packsKeyboard(ctx) })
   }
 
   state.packId = stickerSet.id
@@ -201,8 +229,9 @@ mosaic.on(['photo', 'document', 'sticker'], async (ctx) => {
 
     suggestions = getGridSuggestions(width, height, freeSlots)
 
+    // No grid fits at all: a smaller one isn't an option, another pack is.
     if (suggestions.type === 'no_space') {
-      await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.no_space', { freeSlots, total: 4 }))
+      await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.pack_full', { freeSlots }), { reply_markup: packsKeyboard(ctx) })
       return
     }
 
@@ -219,28 +248,27 @@ mosaic.on(['photo', 'document', 'sticker'], async (ctx) => {
     return ctx.replyWithHTML(ctx.i18n.t(key))
   }
 
-  // Store in scene state
-  state.photoFileId = source.fileId
-  state.photoWidth = width
-  state.photoHeight = height
-  state.freeSlots = freeSlots
-
-  const { recommended } = suggestions
-
-  // Check for blurry warning
-  const isBlurry = !checkMinCellSize(width, height, recommended.rows, recommended.cols)
-  const blurryText = isBlurry ? '\n' + ctx.i18n.t('cmd.mosaic.blurry_warning') : ''
-
   const msg = await ctx.replyWithPhoto(
     { source: previewBuffer },
     {
-      caption: ctx.i18n.t('cmd.mosaic.choose_grid') + blurryText,
+      caption: gridCaption(ctx, width, height, suggestions.recommended),
       parse_mode: 'HTML',
       reply_markup: buildGridKeyboard(ctx, suggestions)
     }
   )
 
+  // The new photo replaces the old one: the old preview's buttons go, so a
+  // tap there can't cut this photo with a grid picked for the other one.
+  const oldPreview = state.previewMessageId
+  state.photoFileId = source.fileId
+  state.photoWidth = width
+  state.photoHeight = height
+  state.freeSlots = freeSlots
   state.previewMessageId = msg.message_id
+  state.waitingCustom = false
+  if (oldPreview) {
+    await ctx.telegram.editMessageReplyMarkup(ctx.chat.id, oldPreview, null, { inline_keyboard: [] }).catch(() => {})
+  }
 })
 
 // --- Reject animated/video inputs ---
@@ -279,7 +307,7 @@ const processMosaic = async (ctx, rows, cols) => {
     // Access may have changed since the scene was entered.
     const stickerSet = await ctx.db.StickerSet.findById(state.packId)
     if (!await canAddMosaic(ctx, stickerSet)) {
-      await ctx.replyWithHTML(ctx.i18n.t('coedit.no_access'))
+      await ctx.replyWithHTML(ctx.i18n.t('coedit.no_access'), { reply_markup: packsKeyboard(ctx) })
       return
     }
 
@@ -460,13 +488,20 @@ const processMosaic = async (ctx, rows, cols) => {
     const packLink = `${ctx.config.emojiLinkPrefix}${stickerSet.name}`
     const buttons = [[Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), packLink)]]
     if (certain) buttons.push([Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.undo'), 'mosaic:undo')])
-    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.done', { rows, cols }), {
+    const result = await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.done', { rows, cols }), {
       reply_markup: Markup.inlineKeyboard(buttons)
     })
 
-    // Store uploaded file IDs for undo
-    state.lastMosaicIds = certain ? uploadedFileIds : []
-    state.lastMosaicCount = total
+    // Undo outlives the mode ("Done", the idle timeout): it is kept outside
+    // the scene's data and works from this message only. The previous
+    // mosaic's Undo goes: it can no longer be undone.
+    const previous = ctx.session.mosaicUndo
+    ctx.session.mosaicUndo = certain && result
+      ? { messageId: result.message_id, packId: state.packId, fileIds: uploadedFileIds, link: packLink }
+      : null
+    if (previous?.messageId) {
+      await ctx.telegram.editMessageReplyMarkup(ctx.chat.id, previous.messageId, null, linkOnly(ctx, previous.link)).catch(() => {})
+    }
     state.waitingCustom = false
   } finally {
     state.uploading = false
@@ -476,6 +511,17 @@ const processMosaic = async (ctx, rows, cols) => {
 
 // --- Action handlers ---
 
+// The preview's buttons act on the photo they were sent for: one under an
+// older preview (a newer photo came since) is stale and loses its buttons.
+// true: the tap was stale and is answered.
+const stalePreview = async (ctx, state) => {
+  const tapped = ctx.callbackQuery?.message?.message_id
+  if (tapped && tapped === state.previewMessageId) return false
+  await ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
+  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  return true
+}
+
 // Grid selection callback
 mosaic.action(/^mosaic:grid:(\d+):(\d+)$/, async (ctx) => {
   if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
@@ -484,6 +530,7 @@ mosaic.action(/^mosaic:grid:(\d+):(\d+)$/, async (ctx) => {
   const cols = parseInt(ctx.match[2])
   const total = rows * cols
   const state = ctx.session.scene.mosaic
+  if (await stalePreview(ctx, state)) return
 
   if (!state.photoFileId || rows < 1 || rows > 10 || cols < 1 || cols > 10 || total < 2 || total > 50) {
     return ctx.answerCbQuery(ctx.i18n.t('cmd.mosaic.custom_invalid'))
@@ -499,13 +546,33 @@ mosaic.action(/^mosaic:grid:(\d+):(\d+)$/, async (ctx) => {
   return processMosaic(ctx, rows, cols)
 })
 
-// Custom size: prompt
+// Custom size: the preview asks for it in place, with "Back" to the grids.
 mosaic.action('mosaic:custom', async (ctx) => {
   if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
   const state = ctx.session.scene.mosaic
+  if (await stalePreview(ctx, state)) return
   await ctx.answerCbQuery()
   state.waitingCustom = true
-  await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.custom_prompt'))
+  const edited = await ctx.editMessageCaption(ctx.i18n.t('cmd.mosaic.custom_prompt'), {
+    parse_mode: 'HTML',
+    reply_markup: buildCustomKeyboard(ctx)
+  }).catch(() => null)
+  if (!edited) await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.custom_prompt'))
+})
+
+// Back from the custom size to the grid buttons of the same photo.
+mosaic.action('mosaic:back', async (ctx) => {
+  if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
+  const state = ctx.session.scene.mosaic
+  if (await stalePreview(ctx, state)) return
+  await ctx.answerCbQuery()
+  state.waitingCustom = false
+  const suggestions = getGridSuggestions(state.photoWidth, state.photoHeight, state.freeSlots)
+  if (suggestions.type === 'no_space') return
+  await ctx.editMessageCaption(gridCaption(ctx, state.photoWidth, state.photoHeight, suggestions.recommended), {
+    parse_mode: 'HTML',
+    reply_markup: buildGridKeyboard(ctx, suggestions)
+  }).catch(() => {})
 })
 
 // "Cancel" under previews sent before it was removed: forget the photo.
@@ -514,27 +581,32 @@ mosaic.action('mosaic:cancel', async (ctx) => {
   const state = ctx.session.scene.mosaic
   await ctx.answerCbQuery()
   await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  if (ctx.callbackQuery?.message?.message_id !== state.previewMessageId) return
   state.photoFileId = null
   state.waitingCustom = false
 })
 
-// Undo: remove last mosaic from pack
-mosaic.action('mosaic:undo', async (ctx) => {
-  if (!ctx.session.scene?.mosaic) return ctx.scene.leave()
-
-  const state = ctx.session.scene.mosaic
-  if (!state.lastMosaicIds || state.lastMosaicIds.length === 0) {
-    return ctx.answerCbQuery()
+// Undo: removes the last mosaic from its pack. In the mode and after it
+// (exported for bot/commands.js): the undo data lives in the session, not
+// the scene, and works only from the result message it belongs to.
+const undoMosaic = async (ctx) => {
+  const undo = ctx.session?.mosaicUndo
+  const tapped = ctx.callbackQuery?.message?.message_id
+  if (!undo || !tapped || undo.messageId !== tapped) {
+    await ctx.answerCbQuery(ctx.i18n.t('scenes.stale')).catch(() => {})
+    return ctx.editMessageReplyMarkup(withoutUndo(ctx.callbackQuery?.message)).catch(() => {})
   }
 
-  await ctx.answerCbQuery()
+  // Taken before any await: a double tap must not delete twice.
+  ctx.session.mosaicUndo = null
+  await ctx.answerCbQuery().catch(() => {})
 
   let deleted = 0
-  for (const fileId of state.lastMosaicIds) {
+  for (const fileId of undo.fileIds) {
     try {
       await ctx.telegram.callApi('deleteStickerFromSet', { sticker: fileId })
       await ctx.db.Sticker.updateOne(
-        { fileId, stickerSet: state.packId },
+        { fileId, stickerSet: undo.packId },
         { $set: { deleted: true, deletedAt: new Date() } }
       )
       deleted++
@@ -543,15 +615,15 @@ mosaic.action('mosaic:undo', async (ctx) => {
     }
   }
 
-  state.lastMosaicIds = []
-  if (deleted > 0) await ctx.db.StickerSet.contentChanged(state.packId)
+  if (deleted > 0) await ctx.db.StickerSet.contentChanged(undo.packId)
 
-  if (deleted > 0) {
-    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_done'))
-  } else {
-    await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_failed'))
-  }
-})
+  // The result message says it, in place, and keeps only the pack link.
+  const text = ctx.i18n.t(deleted > 0 ? 'cmd.mosaic.undo_done' : 'cmd.mosaic.undo_failed')
+  const extra = { parse_mode: 'HTML', reply_markup: linkOnly(ctx, undo.link) }
+  await ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
+}
+
+mosaic.action('mosaic:undo', undoMosaic)
 
 // "Exit" under previews sent before it was removed. The reply keyboard's
 // "Done" is handled by scenes/index.js like every mode's.
@@ -561,6 +633,24 @@ mosaic.action('mosaic:exit', async (ctx) => {
   await ctx.scene.leave()
   return replyAfterExit(ctx)
 })
+
+// mosaic:pack:<id> — a pack picked under "Mosaic only works with an emoji
+// pack": selects it and starts the mosaic in one tap (exported for
+// bot/commands.js; the mode isn't on when the list is shown).
+const pickPack = async (ctx) => {
+  const stickerSet = await ctx.db.StickerSet.findById(ctx.match[1]).catch(() => null)
+  if (!stickerSet || stickerSet.deleted || stickerSet.packType !== 'custom_emoji') {
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found')).catch(() => {})
+  }
+  if (!await canAddMosaic(ctx, stickerSet)) {
+    return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner')).catch(() => {})
+  }
+  await ctx.answerCbQuery().catch(() => {})
+  // The list is answered: the mode's own message comes next.
+  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  ctx.session.userInfo.stickerSet = stickerSet
+  return ctx.scene.enter('mosaic')
+}
 
 // --- Text handler for custom size ---
 
@@ -595,5 +685,8 @@ mosaic.on('text', async (ctx, next) => {
 
   return processMosaic(ctx, rows, cols)
 })
+
+mosaic.undo = undoMosaic
+mosaic.pickPack = pickPack
 
 module.exports = mosaic
