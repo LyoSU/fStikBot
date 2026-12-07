@@ -104,6 +104,20 @@ const show = async (ctx, link) => {
     })
   }
 
+  // Telegram refuses custom emoji in a bot's message ("can't send emoji
+  // stickers in messages"): an emoji pack's link opens on the pack itself.
+  if (set.sticker_type === 'custom_emoji') {
+    return ctx.replyWithHTML(ctx.i18n.t('scenes.packAbout.pack', {
+      title: escapeHTML(stripBotSuffix(set.title)),
+      link: packLink(set)
+    }), {
+      disable_web_page_preview: true,
+      reply_markup: Markup.inlineKeyboard([
+        [Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), `https://${packLink(set)}`)]
+      ])
+    })
+  }
+
   return ctx.replyWithSticker(sticker.file_id, {
     reply_markup: Markup.inlineKeyboard([
       [{ ...Markup.callbackButton(ctx.i18n.t('callback.sticker.btn.add_to_pack'), 'add_sticker'), style: 'primary' }],

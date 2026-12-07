@@ -158,10 +158,14 @@ async function main () {
     assert.match(rows[1][0].url, /^https:\/\/t\.me\/addstickers\/cats_by_fStikBot$/)
   })
 
-  await test('an emoji pack links to addemoji', async () => {
+  // Telegram refuses custom emoji in a bot's message ("can't send emoji
+  // stickers in messages"): the link opens on the pack instead.
+  await test('an emoji pack opens on the pack, linked to addemoji, without sending the emoji', async () => {
     const ctx = makeCtx({ getStickerSet: async () => ({ ...SET, sticker_type: 'custom_emoji' }) })
     await show(ctx, { name: SET.name, index: 0, check: null })
-    assert.match(ctx.sent[0].extra.reply_markup.inline_keyboard[1][0].url, /\/addemoji\//)
+    assert.strictEqual(ctx.sent.length, 1)
+    assert.strictEqual(ctx.sent[0].kind, 'html')
+    assert.match(ctx.sent[0].extra.reply_markup.inline_keyboard[0][0].url, /\/addemoji\//)
   })
 
   await test('a pack Telegram does not know gets the not-found text', async () => {

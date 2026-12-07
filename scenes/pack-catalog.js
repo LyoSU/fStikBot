@@ -44,6 +44,8 @@ const initPublish = (ctx, stickerSet) => {
     const own = ctx.i18n.locale()
     if (catalogLanguages().includes(own)) languages.push(own)
   }
+  // Another update from the same user may have cleared it during the awaits before.
+  if (!ctx.session.scene) ctx.session.scene = {}
   ctx.session.scene.publish = {
     stickerSet,
     editing: !!stickerSet.public,

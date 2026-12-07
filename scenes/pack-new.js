@@ -620,11 +620,13 @@ const newPackConfirm = new Scene('newPackConfirm')
 
 newPackConfirm.enter(async (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
+  // Taken before any await: another update from the same user can clear
+  // session.scene while this one waits.
+  const { copyPack, newPack } = ctx.session.scene
   // The last question (title or address) is answered: its buttons go.
   await settleQuestion(ctx)
   if (!ctx.session.userInfo) ctx.session.userInfo = await ctx.db.User.getData(ctx.from)
 
-  const { copyPack, newPack } = ctx.session.scene
   const inline = !!newPack.inline
   const packType = newPack.packType || 'regular'
   const { fillColor } = newPack

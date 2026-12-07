@@ -355,10 +355,12 @@ const staleCancel = (ctx) => {
 // flow). Under a question of a mode that has already ended it does nothing.
 stage.action('scene:cancel', async (ctx) => {
   if (staleCancel(ctx)) return staleButton(ctx)
-  await ctx.answerCbQuery().catch(() => {})
+  // Read the scene before any await: a second update from the same user
+  // (a double tap, a message) can end it meanwhile.
   const packId = cardToReturnTo(ctx)
   const keyboard = hasReplyKeyboard(ctx.scene.current.id)
   const asked = ctx.session.scene?.askId
+  await ctx.answerCbQuery().catch(() => {})
   await leaveScene(ctx)
   if (ctx.callbackQuery.message?.message_id !== asked) await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
   return backFromScene(ctx, packId, { keyboard })

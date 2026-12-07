@@ -80,7 +80,16 @@ db.StickerSet.newSet = async (stickerSetInfo) => {
   if (stickerSetInfo.about) stickerSet.about = stickerSetInfo.about
   // A new pack is a new page.
   stickerSet.contentUpdatedAt = new Date()
-  await stickerSet.save()
+  try {
+    await stickerSet.save()
+  } catch (error) {
+    // Two creates of one name at once (a double tap on the last step): the
+    // first one's row is this pack, as long as it is the same owner's.
+    if (error?.code !== 11000) throw error
+    const existing = await db.StickerSet.findOne({ name: stickerSetInfo.name })
+    if (!existing || String(existing.owner) !== String(stickerSetInfo.owner)) throw error
+    return existing
+  }
 
   // Increment user's pack count
   if (stickerSetInfo.owner && stickerSetInfo.create) {
