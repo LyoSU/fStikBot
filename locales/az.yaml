@@ -2,18 +2,18 @@
 language_name: '🇦🇿 Azərbaycanca'
 name: fStik — Stikerlər və emoji
 description:
-  long: "Foto, video və ya GIF göndər — ondan stiker və ya emoji düzəldim."
+  long: "Foto, video və ya GIF göndər, ondan stiker və ya emoji düzəldim."
   short: "Foto, video və GIF-lərdən stiker və emoji. 🇺🇦"
 ratelimit: "Demo paket dəqiqədə bir fayl qəbul edir."
 cmd:
   start:
     enter: |
       Salam, ${name}!
-      Foto, video və ya GIF göndər — stiker düzəldim.
+      Foto, video və ya GIF göndər, stiker düzəldim.
     group: |
       Salam, ${groupTitle}! Mən stiker və emoji yaradıram.
 
-      Qrup paketinə stiker əlavə etmək üçün foto, video, GIF və ya stikerə cavab olaraq /ss yaz.
+      Qrup paketinə stiker əlavə etmək üçün foto, video, GIF və ya stikerə cavab olaraq /ss göndər.
     catalog: "<b>🗂 Stiker kataloqu</b>"
     commands:
       ss: '➕ Qrup paketinə əlavə et'
@@ -32,11 +32,11 @@ cmd:
     btn:
       new: '➕ Yeni paket'
       catalog: "🗂 Kataloqu aç"
-    hint: 'Foto, video, GIF və ya stiker göndər — onu <a href="${link}">${title}</a> paketinə əlavə edim.'
+    hint: 'Foto, video, GIF və ya stiker göndər, <a href="${link}">${title}</a> paketinə əlavə edim.'
     hello: "Salam, ${name}!"
-    add_to_group: "Məni qrupa əlavə et — orada fotoya /ss ilə cavab verəndə stiker hazır olur."
+    add_to_group: "Məni qrupa əlavə et. Orada fotoya /ss ilə cavab verəndə stiker hazır olur."
   guide:
-    web: "Foto, video və ya GIF göndər — stiker düzəldərəm. Paketlərin — /packs."
+    web: "Foto, video və ya GIF göndər, stiker düzəldim. Paketlərin /packs bölməsindədir."
     btn:
       open: '📖 Bələdçini aç'
       back: "‹ Geri"
@@ -55,7 +55,7 @@ cmd:
       custom_emoji: Emoji
       inline: Inline
       shared: "Ortaq"
-    empty: "Hələ paket yoxdur. Foto göndər — birincisini düzəldərəm."
+    empty: "Hələ paket yoxdur. Foto göndər, birincisini düzəldək."
     inline_title: Inline paket
     select_group_pack_info: |
       <b>📁 Paket seçimi</b>
@@ -68,67 +68,68 @@ cmd:
 
       Geri qaytarmaq və ya silmək üçün paketə toxun.
     hidden_empty: 'Burada gizli paket yoxdur.'
-    group_admin_only: 'Qrup paketini yalnız qrup adminləri seçə bilər.'
+    group_admin_only: 'Qrup paketini yalnız adminlər seçə bilər.'
   emoji:
-    info: "<code>/emoji 🌟</code> göndər — yeni stikerlər 🌟 alacaq."
+    info: "<code>/emoji 🌟</code> göndər, yeni stikerlər 🌟 ilə əlavə olunsun."
     no_pack_selected: "Əvvəlcə /packs-da paket seç."
     done: Emoji dəyişdirildi.
-    pack_done: "Yeni stikerlər üçün emoji — ${emoji}"
-  paysupport: "Ödəniş sualları — @Ly_oBot ünvanına yaz."
+    pack_done: "Artıq yeni stikerlər ${emoji} ilə olacaq"
+  paysupport: "Ödənişlə bağlı sualın var? @Ly_oBot-a yaz."
   mosaic:
     enter: |
       🧩 <b>${packTitle}</b> üçün mozaika
 
-      Foto göndər — onu emoji şəbəkəsinə kəsim.
+      Foto göndər, onu emoji şəbəkəsinə kəsim.
     no_pack: |
-      Mozaika fərdi emoji paketi ilə işləyir.
-      Aşağıdan paketlərindən birini seç və ya yenisini yarat.
+      Mozaika yalnız emoji paketi ilə işləyir.
+      Aşağıdan öz paketini seç və ya yenisini yarat.
     choose_grid: |
       📐 Şəbəkə ölçüsünü seç:
     btn:
       recommended: "✅ ${rows}×${cols}"
-      option: "${rows}×${cols} · ${total} əd."
+      option: "${rows}×${cols}, ${total} əd."
       custom: "✏️ Öz ölçün"
       undo: "🗑 Mozaikanı sil"
     custom_prompt: |
       Şəbəkə ölçüsünü daxil et (məs. 3x4):
     custom_invalid: "Belə yaz: 3x4. 10-a qədər sətir və sütun, cəmi 50-yə qədər."
     no_space: "Paketdə ${freeSlots} yer var, ${total} lazımdır. Daha kiçik şəbəkə seç."
-    blurry_warning: "⚠️ Foto çox kiçikdir — şəbəkə bulanıq olacaq."
+    blurry_warning: "⚠️ Foto çox kiçikdir, şəbəkə bulanıq çıxa bilər."
     uploading: "⏳ Yüklənir ${current}/${total}..."
     done: "✅ ${rows}×${cols} mozaika əlavə edildi."
     undo_done: "🗑 Mozaika götürüldü."
     undo_failed: |
       ❌ Bəzi emojiləri silmək alınmadı. Əllə silməyə çalış.
     reject_media: "Mozaika yalnız foto və ya statik stikerlə işləyir."
-    prompt: "Foto göndər — onu emoji şəbəkəsinə bölüm."
+    prompt: "Foto göndər, onu emoji şəbəkəsinə kəsim."
   privacy: |
-    🔒 Bot yalnız işləməsi üçün lazım olan məlumatları saxlayır.
+    🔒 Bot yalnız işləməsi üçün lazım olanları saxlayır.
     Telegram-da paketlər açıqdır.
     Bot 18 yaşdan kiçiklər üçün deyil.
 
-    Tam siyasət: https://telegra.ph/fStikBot-privacy-08-15 · suallar — @Ly_oBot
+    Tam siyasət: https://telegra.ph/fStikBot-privacy-08-15
+    Sualların üçün @Ly_oBot-a yaz
 donate:
   menu: |
-    ⚡ 1 kredit = bir paket üçün Boost: ad “${titleSuffix}” olmadan və ${titleMaxBoost} simvola qədər, 35 saniyəyə qədər video, prioritet.
+    ⚡ 1 kredit = bir paketə Boost. Ad ${titleSuffix} olmadan və ${titleMaxBoost} simvola qədər, videolar 35 san-yə qədər, faylların ilk növbədə emal olunur.
     <b>Balans:</b> ${balance}
   invoice_title: "⚡ Boost krediti: ${amount}"
-  description: "1 kredit = bir paket üçün Boost: “ :: @fStikBot” olmadan daha uzun ad, 35 saniyəyə qədər video, prioritet."
-  update: "✅ Kredit: +${amount}, balans: ${balance}"
+  description: "1 kredit = bir paketə Boost. Ad :: @fStikBot olmadan daha uzun olur, videolar 35 san-yə qədər, faylların ilk növbədə emal olunur."
+  update: "✅ ${amount} kredit əlavə etdim, balans indi ${balance}"
   error:
-    already_donated: "Bu ödəniş artıq hesablanıb."
+    already_donated: "Bu ödəniş artıq hesablanıb, hər şey qaydasındadır."
     not_charged: |
       Ödəniş keçmədi, ulduz silinmədi. Yenidən cəhd et.
     charged: |
-      Ulduzlar silindi, amma xəta səbəbindən kreditlər əlavə olunmadı. @Ly_oBot-a yaz — əl ilə əlavə edəcəyik.
+      Ulduzlar silindi, amma xəta səbəbindən kreditlər çatmadı. @Ly_oBot-a yaz, əl ilə əlavə edəcəyik.
   btn_back: "‹ Geri"
-  btn_boost_pack: "⚡ «${title}» üçün Boost · 1 kredit"
+  btn_boost_pack: "⚡ ${title} üçün Boost (1 kredit)"
 coedit:
   link_dead: Bu paket linki artıq işləmir.
   info: |
     <b>👥 Birgə redaktə</b> <a href="${link}">${title}</a>
 
-    Aşağıdakı düymə ilə linki göndər: onu açan paketə qoşulur.
+    Aşağıdakı düymə ilə linki göndər. Onu açan hər kəs paketə qoşulur.
   btn:
     send: '📤 Linki göndər'
     reset: "🔁 Yeni link"
@@ -144,7 +145,7 @@ coedit:
     editor: 'əlavə edir və silir'
     contributor: 'yalnız əlavə edir'
   share: |
-    «${title}» paketini birgə redaktə etmək üçün linki aç və «Başlat» düyməsinə toxun
+    Linki aç və Başlat düyməsinə toxun, ${title} paketinə giriş əldə et
   reset: "🔁 Köhnə link artıq işləmir."
   member: |
     <b>👤 ${name}</b>
@@ -153,9 +154,9 @@ coedit:
     <b>Qoşulub:</b> ${date}
     <b>30 gündə əməliyyatlar:</b> ${actions}
   clear_confirm: |
-    Bütün üzvlər (${count}) <b>${title}</b> paketindən çıxarılsın? Link də dəyişdiriləcək.
-  cleared: 'Hamı çıxarıldı və link dəyişdirildi.'
-  joined: "👥 <a href=\"${link}\">${title}</a> paketindəsən — ${role}. Foto və ya stiker göndər, bura əlavə edim."
+    Bütün üzvlər (${count}) <b>${title}</b> paketindən çıxarılsın? Link də artıq işləməyəcək.
+  cleared: 'Hazırdır, hamı çıxarıldı və köhnə link artıq işləmir.'
+  joined: "👥 <a href=\"${link}\">${title}</a> paketindəsən, rolun: ${role}. Foto və ya stiker göndər, bura əlavə edim."
   joined_notice: "👥 ${name} artıq <a href=\"${link}\">${title}</a> paketindədir."
   left: "🚪 Artıq <b>${title}</b> paketində deyilsən."
   left_notice: "🚪 ${name} artıq <b>${title}</b> paketində deyil."
@@ -165,7 +166,7 @@ coedit:
   no_rights: "Bu paketdəki rolun buna icazə vermir."
   your_role: '👥 Rolun: ${role}'
   activity: |
-    <b>🧾 Fəaliyyət</b> — <a href="${link}">${title}</a>
+    <b>🧾 Fəaliyyət:</b> <a href="${link}">${title}</a>
 
     ${entries}
   activity_empty: '<i>Hələ heç nə yoxdur.</i>'
@@ -176,7 +177,7 @@ coedit:
     emoji: '😀 emojini dəyişdi'
     join: "👋 indi paketdədir"
     leave: "🚪 artıq paketdə deyil"
-    removed: '🚫 ${target} çıxarıldı'
+    removed: '🚫 çıxarıldı: ${target}'
     role: '🔧 ${target}: ${role}'
     reset: '🔁 linki dəyişdi'
     clear: '🧹 hamını çıxardı (${count})'
@@ -188,7 +189,7 @@ callback:
       hidden: Paket gizlədildi
       restored: "Paket geri qaytarıldı."
       boosted: "Boost artıq aktivdir"
-      catalog_min: "Kataloq — ${min} stikerdən, indi ${count}"
+      catalog_min: "Kataloq üçün ən azı ${min} stiker lazımdır, indi ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -197,7 +198,7 @@ callback:
       <b>${title}</b>
 
       İstənilən çatda istifadə et: <code>@${botUsername} </code>
-    hidden: <a href="${link}">${title}</a> paketi siyahından gizlədildi.
+    hidden: <a href="${link}">${title}</a> paketini siyahından gizlətdim.
     btn:
       hide: '👁 Paketi gizlət'
       delete: '🗑 Paketi sil'
@@ -211,7 +212,7 @@ callback:
       catalog_add: '🗂 Kataloqa əlavə et'
       catalog_edit: "📝 Təsviri və dilləri dəyiş"
       catalog_delete: "Kataloqdan çıxar"
-      catalog_share: '🔗️️ Paylaş'
+      catalog_share: '🔗 Paylaş'
       catalog_open: "🗂 Kataloqda aç"
       mosaic: '🧩 Mozaika'
       send_to_chat: "↪ Söhbətə göndər"
@@ -222,7 +223,7 @@ callback:
       catalog_return: "↩️ Kataloqa qaytar"
     error:
       restore: |
-        Paketi bərpa etmək mümkün deyil.
+        Paketi bərpa etmək alınmadı.
     select_group:
       success: |
         <a href="${link}">${title}</a> paketi qrup üçün seçildi.
@@ -232,19 +233,19 @@ callback:
         rights:
           all: "hamı"
           admins: "yalnız adminlər"
-    catalog_header: "<a href=\"${link}\">${title}</a> · kataloqda"
-    catalog_removed: "<a href=\"${link}\">${title}</a> · kataloqdan çıxarıldı"
+    catalog_header: "<a href=\"${link}\">${title}</a> artıq kataloqdadır"
+    catalog_removed: "<a href=\"${link}\">${title}</a> kataloqdan çıxarıldı"
   sticker:
     answerCbQuery:
       in_progress: |
         ⏳ Əlavə edirəm…
-      delete: Stiker paketdən silindi.
+      delete: Hazırdır, stiker paketdən silindi.
       restored: "Stiker geri qaytarıldı."
     btn:
       delete: '🗑 Sil'
       copy: "➕ Yenə əlavə et"
       restore: "↩️ Bərpa et"
-      add_to_pack: "➕ Paketə əlavə et"
+      add_to_pack: "➕ Əlavə et"
     error:
       not_found: "Stiker tapılmadı."
   group_settings:
@@ -264,25 +265,25 @@ sticker:
       btn_more: "Digər paketlər"
     full:
       text: "<a href=\"${link}\">${title}</a> paketi doludur."
-      btn_next: "“${title}” yarat"
+      btn_next: "${title} yarat"
     copy_offer:
       text: "<b>${title}</b> paketini tam kopyalayaq?"
       btn: "Kopyala"
-    public_one: "Demo paket dəqiqədə bir fayl qəbul edir: birincini əlavə edirəm. Qalan ${count} faylı sonra göndər."
-    rate_limit_wait: "⏳ ${seconds} saniyə gözlə — özüm əlavə edəcəm."
+    public_one: "Demo paket dəqiqədə bir fayl qəbul edir. Birincini əlavə edirəm, qalan ${count} faylı bir az sonra göndər."
+    rate_limit_wait: "⏳ ${seconds} san gözlə, özüm əlavə edəcəm."
     ok: "✅ <a href=\"${link}\">${title}</a> paketinə əlavə edildi"
     ok_inline: "✅ <b>${title}</b> paketinə əlavə edildi"
     ok_repainting_notice: "Bu paketdə ağ görünəcək."
     converting_process: "⏳ Növbədə: №${progress}"
     catalog_offer: |
       <a href="${link}">${title}</a> paketini paylaşmaq istəyirsən?
-      Kataloqa əlavə et — başqaları onu tapa bilsin.
+      Kataloqa əlavə et, başqaları da onu tapa bilsin.
     quote: "Mətndən stiker düzəltmirəm. Sitatlar üçün @QuotlyBot var."
     error:
       rate_limit_long: "⏳ Telegram stiker əlavə etməyi müvəqqəti məhdudlaşdırıb. ${minutes} dəqiqədən sonra yenidən cəhd et."
-      in_progress: "⏳ Artıq əlavə edirəm — nəticə burada olacaq."
+      in_progress: "⏳ Artıq əlavə edirəm, nəticə burada olacaq."
       unconfirmed: |
-        ⚠️ Telegram əlavə olunmanı təsdiqləmədi — stiker artıq paketdə ola bilər. Faylı yenidən göndərməzdən əvvəl paketi yoxla.
+        ⚠️ Telegram stikeri əlavə edib-etmədiyini bildirmədi. Artıq paketə düşmüş ola bilər, yenidən göndərməzdən əvvəl paketi yoxla.
       reply: |
         /ss əmrini foto, video, GIF və ya stikerə cavab olaraq göndər.
       no_selected_group_pack: "Qrupun hələ paketi yoxdur."
@@ -290,17 +291,17 @@ sticker:
         Bu paketə stiker əlavə etməyə icazən yoxdur.
       have_already: "Artıq paketdədir."
       file_type:
-        heic: "HEIC dəstəklənmir. Onu fayl kimi yox, foto kimi göndər."
+        heic: "HEIC aça bilmirəm. Onu fayl kimi yox, foto kimi göndər."
         unknown: "Bu fayl uyğun deyil. Foto, video, GIF və ya stiker göndər."
-      timeout: "Hazırda yüklənmə yüksəkdir. Bir neçə dəqiqədən sonra yenidən cəhd et."
+      timeout: "İndi növbədə çox fayl var. Bir neçə dəqiqədən sonra yenidən cəhd et."
       convert: "Faylı emal etmək alınmadı. Yenidən cəhd et."
       too_big: "Video çox böyükdür: 15 MB və 65 saniyəyə qədər."
-      queue_full: "⏳ Növbə doludur. Bunların bitməsini gözlə, sonra qalanını göndər."
+      queue_full: "⏳ Növbədə artıq çox fayl var. Bunların bitməsini gözlə, sonra qalanını göndər."
       invalid_file: "Bu faylı emal etmək alınmadı. Başqasını yoxla."
-      have_already_emoji: "Artıq paketdədir. Emoji göndər — dəyişərəm."
+      have_already_emoji: "Artıq paketdədir. Emoji göndər, dəyişərəm."
     album_progress: "⏳ Əlavə edirəm: ${current}/${total}"
     album_done: '✅ ${total} fayldan ${added} ədədi <a href="${link}">${title}</a> paketinə əlavə olundu'
-    album_converting: "⏳ Daha ${count} video emal olunur — hazır olanda cavab verəcəm."
+    album_converting: "⏳ Daha ${count} video emal olunur, hazır olanda yazacağam."
     album_duplicates: '♻️ Artıq paketdə var: ${count}.'
     album_failed: '⚠️ Əlavə etmək alınmadı: ${count}.'
   link:
@@ -308,17 +309,17 @@ sticker:
       Bu stiker artıq <a href="${link}">${title}</a> paketində yoxdur.
 news:
   join: |
-    📢 <a href="${link}">Kanala abunə ol</a> — xəbərlər, yeniləmələr, yeni funksiyalar.
+    📢 <a href="${link}">Kanala abunə ol</a>, xəbərlər və yeni funksiyalar oradadır.
   join_btn: '📢 Abunə ol'
   continue: "Davam et"
 userAbout:
   result: |
-    <b>🎨 Paketlər — ${user}</b>
+    <b>🎨 Paketlər: ${user}</b>
     ${packs}
   no_packs: "<i>Bu şəxsin paketlərini bilmirəm.</i>"
   select_user: '🧑‍🎨 İstifadəçi seç'
   unnamed: "adsız"
-  forward_hidden: "Bu şəxs yönləndirilmiş mesajlarda profilini gizlədir. «${button}» düyməsinə toxun və onu seç."
+  forward_hidden: "Bu şəxs yönləndirilmiş mesajlarda profilini gizlədir. ${button} düyməsinə toxun və onu seç."
 scenes:
   new_pack:
     auto_title:
@@ -334,18 +335,18 @@ scenes:
       <b>Paketin linki</b>
 
       Yalnız latın hərfləri, rəqəmlər və <code>_</code>. Məsələn: t.me/addstickers/<u>MenimStikerlerim</u>
-    pack_name_first: 'Link paket yaradıldıqdan sonra dəyişdirilə bilməz, ona görə əvvəlcə o. Adı sonra soruşacağam.'
-    ok_held: "✅ «${title}» paketi hazırdır"
+    pack_name_first: 'Linki sonradan dəyişmək olmur, ona görə əvvəlcə ondan başlayaq. Adı sonra soruşacağam.'
+    ok_held: "✅ ${title} paketi hazırdır"
     ok: |
-      ✅ «${title}» paketi hazırdır
-      Əlavə etmək üçün foto, video və ya stiker göndər.
+      ✅ ${title} paketi hazırdır
+      Foto, video və ya stiker göndər, əlavə edim.
     error:
-      inline_exists: "Artıq <b>${title}</b> inline paketin var və o seçilib."
+      inline_exists: "Artıq <b>${title}</b> inline paketin var, o seçilib."
       telegram:
         name_invalid: Bu linkdən istifadə etmək olmaz.
         name_occupied: Bu link artıq tutulub. Başqasını yoxla.
         upload_failed: |
-          Bot stikerləri Telegram-a yükləyə bilmir.
+          Telegram indi botdan stiker qəbul etmir.
 
           Bir az sonra yenidən cəhd et.
     btn:
@@ -355,29 +356,29 @@ scenes:
       ⏳ Kopyalanır: ${current}/${total}
     done: |
       ✅ <a href="${link}">${title}</a> paketinə kopyalandı
-    done_partial: "⚠️ <a href=\"${link}\">${title}</a> paketinə kopyalandı: ${success}, alınmadı — ${failed}."
-    done_pending: "✅ <a href=\"${link}\">${title}</a> paketinə kopyalandı: ${success}, video hələ emal olunur — ${pending}."
-    done_partial_pending: "⚠️ <a href=\"${link}\">${title}</a> paketinə kopyalandı: ${success}, alınmadı — ${failed}, video hələ emal olunur — ${pending}."
+    done_partial: "⚠️ <a href=\"${link}\">${title}</a> paketinə kopyalandı: ${success}. Alınmadı: ${failed}."
+    done_pending: "✅ <a href=\"${link}\">${title}</a> paketinə kopyalandı: ${success}. Hələ emal olunan video: ${pending}."
+    done_partial_pending: "⚠️ <a href=\"${link}\">${title}</a> paketinə kopyalandı: ${success}. Alınmadı: ${failed}. Hələ emal olunan video: ${pending}."
     pay: |
-      <b>Paket növünün dəyişdirilməsi</b> — 1 kredit.
+      <b>Paket növünü dəyişmək</b> 1 kreditdir.
       Balans: ${balance}
     pay_btn: "Təsdiqlə"
     error:
       all_failed: |
         ❌ <a href="${originalLink}">${originalTitle}</a> paketindən heç bir stikeri kopyalamaq alınmadı.
 
-        Paket yaradılmadı.
+        Ona görə yeni paket yaratmadım.
     title: |
       <b>📋 <a href="${originalLink}">${originalTitle}</a> kopyalanır</b> (${count})
 
-      Kopyanın adı — öz adını yaz və ya aşağıdan seç.
+      Kopyanı necə adlandıraq? Öz adını yaz və ya aşağıdan seç.
     btn:
       change_type: '🔄 Növü dəyiş'
     created: |
-      ✅ «${title}» paketi hazırdır
-      Stikerləri kopyalayıram — bitəndə xəbər verəcəyəm.
+      ✅ ${title} paketi hazırdır
+      Stikerləri kopyalayıram, bitəndə xəbər verəcəyəm.
   delete:
-    prompt: "🗑 Stiker göndər — onu paketdən götürərəm."
+    prompt: "🗑 Stiker göndər, onu paketdən çıxarım."
   rename:
     enter_name: |
       <a href="${link}">${title}</a> üçün yeni ad:
@@ -387,15 +388,15 @@ scenes:
     enter: |
       <b>🔎 Stiker haqqında</b>
 
-      Stiker göndər — paketini, müəllifini göstərim və faylını verim.
-      Və ya kiminsə mesajını yönləndir — onun paketlərini göstərim.
+      Stiker göndər, paketini və müəllifini göstərim, faylını da verim.
+      Və ya kiminsə mesajını yönləndir, onun paketlərini göstərim.
     btn:
       download: "📎 Fayl"
       show_all_packs: "📦 Müəllifin bütün paketləri (${count})"
     hidden: '<i>[gizlədilib]</i>'
     prompt: "Stiker göndər və ya kiminsə mesajını yönləndir."
     no_pack: "Bu stiker paketdən deyil."
-    file_gone: "Stikeri görmürəm — yenidən göndər."
+    file_gone: "Stikeri görmürəm, yenidən göndər."
     pack: "📦 <a href=\"${link}\">${title}</a>"
     pack_count: "📦 <a href=\"${link}\">${title}</a> (stiker: ${count})"
     source: "🔁 <a href=\"${link}\">${title}</a> paketindən kopyalanıb"
@@ -403,8 +404,8 @@ scenes:
     other_packs: "🎨 <a href=\"${authorLink}\">Müəllifin</a> digər paketləri: ${packs}"
   boost:
     sure: |
-      <a href="${link}">${title}</a> paketinə Boost tətbiq edilsin?
-      Ad “${titleSuffix}” olmadan və ${titleMaxBoost} simvola qədər, 35 saniyəyə qədər video, prioritet.
+      <a href="${link}">${title}</a> paketinə Boost tətbiq edək?
+      Ad ${titleSuffix} olmadan və ${titleMaxBoost} simvola qədər, videolar 35 san-yə qədər, faylların ilk növbədə emal olunur.
 
       <b>Qiymət:</b> 1 kredit
       <b>Balans:</b> ${balance}
@@ -415,17 +416,17 @@ scenes:
     success: "⚡ <a href=\"${link}\">${title}</a> üçün Boost aktivdir"
     error:
       not_enough_credits: |
-        Kifayət qədər kredit yoxdur. /donate
+        Kredit çatışmır. Artırmaq üçün: /donate
   catalog:
     publish:
       publish_new: "<b>Kataloq üçün paketdən stiker göndər.</b>"
       owner_proof: "Bu paket burada yaradılmayıb. @Stickers-in bu paket üçün <code>/packstats</code> əmrinə verdiyi cavabı mənə yönləndir."
-      banned: "Dərc etmək sənin üçün söndürülüb. Suallar — @Ly_oBot"
+      banned: "Kataloqda dərc etmək sənin üçün bağlıdır. Sualların üçün @Ly_oBot-a yaz"
       keep_description: "Olduğu kimi saxla"
       select_language: "<b>Bu paket hansı dillər üçündür?</b> Bir neçəsini seçə bilərsən."
       button_all_languages: İstənilən dil
       intro: |
-        <b><a href="${link}">${title}</a> paketini bir sətirlə təsvir et və teqlər əlavə et</b> — belə tapılacaq.
+        <b><a href="${link}">${title}</a> paketini bir sətirlə təsvir et və teqlər əlavə et</b>, belə daha asan tapılacaq.
         Məs.: Hər gün üçün pişiklər #cat #meme
         Şəxsi fotolar və qayda pozuntusu olmadan.
       edit_description: |
@@ -437,7 +438,7 @@ scenes:
       btn_languages: "🌐 Dillər"
       btn_description: "✏️ Təsvir"
       btn_done: "Hazırdır"
-      done: "✅ «${title}» kataloqdadır"
+      done: "✅ ${title} artıq kataloqdadır"
       saved: "✅ Saxlanıldı"
     unpublish:
       returned: "Paket yenidən kataloqdadır"
@@ -455,27 +456,27 @@ scenes:
       square: "Kvadrat"
       circle: "Dairə"
     selected: |
-      <b>Seçilmiş çərçivə növü:</b> ${type}
+      <b>Seçilmiş stiker forması:</b> ${type}
   photoClear:
-    enter: "✂️ Foto göndər — fonu silərəm."
+    enter: "✂️ Foto göndər, fonu silim."
     error_timeout: "Vaxtında emal etmək alınmadı. Yenidən cəhd et."
     error_queue_disabled: |
-      Bu funksiya müvəqqəti olaraq əlçatan deyil. Bir az sonra yenidən cəhd et.
+      İndi bu işləmir. Bir az sonra yenidən cəhd et.
     not_image: 'Foto və ya fayl kimi şəkil göndər (PNG, JPEG, WebP).'
     retry: "↻ Başqa variant"
   videoRound:
-    enter: "⭕ Video göndər — dairəvi video mesaj düzəldərəm."
+    enter: "⭕ Video göndər, dairəvi video düzəldim."
     not_video: |
       Video, GIF, video stiker və ya animasiyalı şəkil göndər.
     error: |
-      Çevirmək alınmadı. Başqa video yoxla.
-    forbidden: "Dairəvi video mesaj göndərə bilmirəm: Telegram-ın məxfilik ayarlarında səsli mesajlara icazə ver."
+      Bu videodan dairəvi video alınmadı. Başqa video yoxla.
+    forbidden: "Dairəvi video göndərə bilmirəm: Telegram-ın məxfilik ayarlarında səsli mesajlara icazə ver."
     processing: "⏳ Növbədə: №${position}"
-  leave: "Foto, video və ya GIF göndər — stiker düzəldim."
+  leave: "Foto, video və ya GIF göndər, stiker düzəldim."
   btn:
     cancel: '← Ləğv et'
     done: "Hazırdır"
-  unexpected: 'Hazırda başqa addım gözləyirəm — yuxarıdakı addımı yerinə yetir və ya «← Ləğv et» düyməsinə toxun.'
+  unexpected: 'İndi başqa addım gözləyirəm. Yuxarıdakı addımı yerinə yetir və ya Ləğv et düyməsinə toxun.'
   expired: "⌛ ${command} rejimi söndü. ${command} göndər və yenidən cəhd et."
   reset: "🔄 Bot yeniləndi və bu addım sıfırlandı. Yenidən başla: ${command}"
   offer_delete: "Bu stikeri silək?"
@@ -488,21 +489,22 @@ scenes:
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram-da hazırda nasazlıq var, fayl əlavə olunmadı. Bir dəqiqədən sonra yenidən cəhd et."
+    file_unavailable: "Telegram bu faylı vermədi. Yenidən göndər və ya başqa fayl yoxla."
     pack_full: "Paket doludur. Bir neçə stikeri sil və ya yeni paket yarat."
     not_pack_owner: |
-      Bu paket başqa istifadəçiyə məxsusdur — onu dəyişə bilməzsən.
+      Bu başqasının paketidir, onu dəyişmək olmaz.
     pack_name_invalid: |
-      Paket linkinin formatı yanlışdır. Yalnız latın hərfləri, rəqəmlər və alt xətt (_) istifadə edilə bilər.
+      Bu link uyğun gəlmir. Yalnız latın hərfləri, rəqəmlər və _ olar.
     invalid_emoji: |
-      Emoji yanlışdır. Standart Unicode emoji göndər.
+      Telegram bu emojini qəbul etmir. Adi emoji göndər.
     cannot_reach_user: |
-      İstifadəçiyə mesaj göndərmək olmur: bot bloklanıb və ya söhbət əlçatan deyil.
+      Bu şəxsə yaza bilmirəm: botu bloklayıb və ya söhbət əlçatan deyil.
   file_too_big: "Fayl çox böyükdür: 20 MB-a qədər."
   download: |
     Faylı yükləmək alınmadı. Yenidən cəhd et.
-  banned: "🚫 Giriş bağlıdır. Suallar — @Ly_oBot"
+  banned: "🚫 Giriş bağlıdır. Sualların üçün @Ly_oBot-a yaz"
   unknown: |
     Nəsə səhv getdi. Yenidən cəhd et.
-    Alınmasa — @Ly_oBot ünvanına yaz.
+    Alınmasa, @Ly_oBot-a yaz.
   rate_limit: "⏳ Bir neçə saniyədən sonra yenidən cəhd et."
   rate_limit_seconds: "⏳ ${seconds} saniyədən sonra yenidən cəhd et."

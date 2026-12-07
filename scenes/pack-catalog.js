@@ -394,7 +394,7 @@ catalogSelectLanguage.enter(async (ctx) => {
     Markup.callbackButton(mark(publish.languages.length === 0, ctx.i18n.t('scenes.catalog.publish.button_all_languages')), 'catalog:set_language:all'),
     { ...Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.btn_done'), 'catalog:set_language:confirm'), style: 'primary' }
   ]]
-  for (let i = 0; i < languageButtons.length; i += 3) keyboard.push(languageButtons.slice(i, i + 3))
+  for (let i = 0; i < languageButtons.length; i += 2) keyboard.push(languageButtons.slice(i, i + 2))
 
   const text = ctx.i18n.t('scenes.catalog.publish.select_language')
   const extra = { parse_mode: 'HTML', reply_markup: Markup.inlineKeyboard(keyboard) }

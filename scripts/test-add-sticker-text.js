@@ -33,7 +33,7 @@ const okResult = (extra = {}) => ({
 
 test('an unconfirmed add says to check the pack, not to resend, with a pack button', () => {
   const { messageText, replyMarkup } = addStickerText({ error: { type: 'unconfirmed', link: 'https://t.me/addstickers/a_by_bot' } }, 'en')
-  assert.ok(/check the pack/i.test(messageText), messageText)
+  assert.ok(/check (the pack|there)/i.test(messageText), messageText)
   assert.ok(JSON.stringify(replyMarkup).includes('https://t.me/addstickers/a_by_bot'))
 })
 

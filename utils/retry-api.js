@@ -17,6 +17,7 @@
 //
 // Design principle: no hardcoded method names or error-description
 // strings. Uniform rules driven by payload shape and HTTP semantics.
+const { reportOverflow } = require('./button-width')
 const { AsyncLocalStorage } = require('async_hooks')
 const Telegram = require('telegraf/telegram')
 const log = require('./logger').scope('retry-api')
@@ -490,6 +491,10 @@ function patchTelegramPrototype () {
   const originalCallApi = Telegram.prototype.callApi
 
   Telegram.prototype.callApi = function patchedCallApi (method, data = {}, ...rest) {
+    // A button label a phone would cut off, in a keyboard built at run time.
+    if (data && data.reply_markup) {
+      try { reportOverflow(method, data.reply_markup) } catch (_) { /* a check, never a failure */ }
+    }
     const scopeId = targetScopeId(data)
     const copyStore = copyScope.getStore()
     const inCopyScope = !!copyStore
