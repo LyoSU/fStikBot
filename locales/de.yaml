@@ -4,16 +4,13 @@ name: fStik — Sticker & Emoji
 description:
   long: "Schick ein Foto, Video oder GIF, und ich mache einen Sticker oder ein Emoji daraus."
   short: "Sticker und Emoji aus Fotos, Videos und GIFs. 🇺🇦"
-ratelimit: "Das Demo-Paket nimmt eine Datei pro Minute."
+ratelimit: "Dieses Paket teilen sich alle, daher nimmt es eine Datei pro Minute."
 cmd:
   start:
     enter: |
       Hallo ${name}!
       Schick ein Foto, Video oder GIF, ich mache Sticker daraus.
-    group: |
-      Hallo ${groupTitle}! Ich mache Sticker und Emoji.
-
-      Um einen Sticker ins Gruppen-Paket zu packen, antworte mit /ss auf ein Foto, Video, GIF oder einen Sticker.
+    group: "Hallo ${groupTitle}! Ich mache Sticker und Emoji.\n\nUm einen Sticker ins Gruppen-Paket zu packen, antworte mit /ss auf ein Foto, Video, GIF oder einen Sticker. Ein Admin wählt das Gruppen-Paket in /group_settings.\n"
     catalog: "<b>🗂 Sticker-Katalog</b>"
     commands:
       ss: '➕ Ins Gruppen-Paket'
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 Katalog öffnen"
     hint: 'Schick ein Foto, Video, GIF oder einen Sticker, ich füge es zu <a href="${link}">${title}</a> hinzu.'
     hello: "Hallo ${name}!"
-    add_to_group: "Füg mich zu einer Gruppe hinzu. Dort machst du Sticker mit /ss als Antwort auf ein Foto."
+    add_to_group: "Füg mich zu einer Gruppe hinzu. Dort machst du Sticker mit /ss als Antwort auf ein Foto, und ein Admin wählt das Gruppen-Paket in /group_settings."
   guide:
-    web: "Schick ein Foto, Video oder GIF, und ich mache einen Sticker daraus. Deine Pakete findest du in /packs."
+    web: "Schick ein Foto, Video oder GIF, und ich mache einen Sticker daraus. Deine Pakete findest du in /packs. Von wem ist der Sticker? Frag /about."
     btn:
       open: '📖 Anleitung öffnen'
       back: "‹ Zurück"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ Weiter kopieren"
 coedit:
   link_dead: Dieser Paket-Link funktioniert nicht mehr.
-  info: |
-    <b>👥 Gemeinsamer Zugriff</b> <a href="${link}">${title}</a>
-
-    Teil den Link mit dem Button unten. Wer ihn öffnet, tritt dem Paket bei.
+  info: "<b>👥 Gemeinsamer Zugriff</b> <a href=\"${link}\">${title}</a>\n\nTeil den Link mit dem Button unten. Wer ihn öffnet, tritt dem Paket bei. Was sie dürfen, legst du über den Button ⚙️ fest.\n"
   btn:
     send: '📤 Link senden'
     reset: "🔁 Neuer Link"
@@ -207,14 +201,14 @@ callback:
       <b>${title}</b>
 
       Nutze <code>@${botUsername} </code>in jedem Chat.
-    hidden: "<a href=\"${link}\">${title}</a> aus deiner Liste ausgeblendet."
+    hidden: "<a href=\"${link}\">${title}</a> ist in deiner Liste ausgeblendet. Hol es zurück oder lösch es."
     btn:
       hide: '👁 Paket ausblenden'
       delete: '🗑 Paket löschen'
       restore: "↩️ Zurückholen"
       use_pack: "📦 Paket öffnen"
       boost: '⚡ Boost'
-      frame: "🖼 Sticker-Form"
+      frame: "🔲 Ecken"
       rename: '✏️ Umbenennen'
       coedit: '👥 Freigabe'
       open_studio: "🎨 Studio"
@@ -247,6 +241,7 @@ callback:
     catalog_removed: "<a href=\"${link}\">${title}</a> aus dem Katalog entfernt"
     emoji: "Emoji für neue Sticker in <a href=\"${link}\">${title}</a>: ${emoji}\n\nWähl unten ein anderes aus.\n"
     emoji_any: "Oder schick <code>/emoji 😎</code> mit einem beliebigen Emoji."
+    emoji_existing: "Um das Emoji eines Stickers zu ändern, der schon im Paket ist, schick mir erst diesen Sticker und dann das Emoji."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -283,7 +278,7 @@ sticker:
     copy_offer:
       text: "Das ganze Paket <b>${title}</b> kopieren?"
       btn: "Kopieren"
-    public_one: "Das Demo-Paket nimmt eine Datei pro Minute. Die erste füge ich schon hinzu, schick die anderen ${count} etwas später."
+    public_one: "Dieses Paket teilen sich alle, daher nimmt es eine Datei pro Minute. Die erste füge ich schon hinzu, schick die anderen ${count} etwas später."
     rate_limit_wait: "⏳ Warte ${seconds} s, ich füge ihn selbst hinzu."
     ok: "✅ Zu <a href=\"${link}\">${title}</a> hinzugefügt"
     ok_inline: "✅ Zu <b>${title}</b> hinzugefügt"
@@ -364,7 +359,7 @@ scenes:
 
           Versuch es etwas später nochmal.
     btn:
-      custom_link: '🔗 Eigenen Link festlegen'
+      custom_link: "🔗 Eigener Link"
   copy:
     progress: |
       ⏳ Wird kopiert: ${current}/${total}
@@ -398,6 +393,8 @@ scenes:
       Neuer Name für <a href="${link}">${title}</a>:
     success: "✅ Umbenannt"
     cut: "Der Name wurde auf ${max} Zeichen gekürzt."
+    max: "Bis zu ${max} Zeichen."
+    suffix: "Das :: @${botUsername} am Ende verschwindet mit ⚡ Boost."
   packAbout:
     enter: |
       <b>🔎 Über einen Sticker</b>

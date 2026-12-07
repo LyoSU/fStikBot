@@ -26,17 +26,26 @@ const loadOwnedPack = async (ctx, id) => {
   return stickerSet
 }
 
-const question = (ctx, stickerSet) => ({
-  text: ctx.i18n.t('scenes.rename.enter_name', {
+// Says the limit up front, and for a pack without a boost where the
+// " :: @bot" tail comes from: people renamed it again and again to drop it.
+const question = (ctx, stickerSet) => {
+  const boosted = !!stickerSet.boost || !!stickerSet.inline
+  const max = boosted ? ctx.config.premiumCharTitleMax : ctx.config.charTitleMax
+  let text = ctx.i18n.t('scenes.rename.enter_name', {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: linkFor(ctx, stickerSet)
-  }),
-  extra: {
-    // The pack's big link preview used to dwarf this one-line question.
-    disable_web_page_preview: true,
-    reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
+  }) + ctx.i18n.t('scenes.rename.max', { max })
+  if (!boosted) text += '\n' + ctx.i18n.t('scenes.rename.suffix', { botUsername: ctx.options.username })
+  const row = boosted ? [cancelButton(ctx)] : [Markup.callbackButton(ctx.i18n.t('callback.pack.btn.boost'), `boost:${stickerSet._id}`), cancelButton(ctx)]
+  return {
+    text,
+    extra: {
+      // The pack's big link preview used to dwarf this one-line question.
+      disable_web_page_preview: true,
+      reply_markup: Markup.inlineKeyboard([row])
+    }
   }
-})
+}
 
 packRename.enter(async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(ctx.match[2]).catch(() => null)

@@ -1539,6 +1539,10 @@
             "\n",
             {
               "t": "callback.pack.emoji_any"
+            },
+            "\n\n",
+            {
+              "t": "callback.pack.emoji_existing"
             }
           ],
           "keyboard": [

@@ -255,6 +255,9 @@ function emojiScreen (ctx, stickerSet, { back = true } = {}) {
     emoji: current
   })
   if (selected) text += '\n' + t('callback.pack.emoji_any')
+  // This screen only sets the emoji for new stickers; the one of a sticker
+  // already there is changed by sending it, then the emoji.
+  text += '\n\n' + t('callback.pack.emoji_existing')
 
   const buttons = QUICK_EMOJI.map((emoji, index) => Markup.callbackButton(
     (emoji === current ? '✓ ' : '') + emoji,

@@ -4,16 +4,13 @@ name: fStik — Çıkartmalar ve İfadeler
 description:
   long: "Fotoğraf, video veya GIF gönder, ondan çıkartma ya da ifade yapayım."
   short: "Fotoğraf, video ve GIF'lerden çıkartma ve ifadeler. 🇺🇦"
-ratelimit: "Demo paket dakikada bir dosya alıyor."
+ratelimit: "Bu paket herkesle ortak, bu yüzden dakikada bir dosya alıyor."
 cmd:
   start:
     enter: |
       Selam ${name}!
       Fotoğraf, video veya GIF gönder, çıkartma yapayım.
-    group: |
-      Selam ${groupTitle}! Çıkartma ve ifade oluşturuyorum.
-
-      Grup paketine çıkartma eklemek için bir fotoğraf, video, GIF veya çıkartmaya yanıt olarak /ss gönder.
+    group: "Selam ${groupTitle}! Çıkartma ve ifade oluşturuyorum.\n\nGrup paketine çıkartma eklemek için bir fotoğraf, video, GIF veya çıkartmaya yanıt olarak /ss gönder. Grup paketini yönetici /group_settings üzerinden seçer.\n"
     catalog: "<b>🗂 Çıkartma kataloğu</b>"
     commands:
       ss: '➕ Grup paketine ekle'
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 Kataloğu aç"
     hint: 'Fotoğraf, video, GIF veya çıkartma gönder, <a href="${link}">${title}</a> paketine ekleyeyim.'
     hello: "Selam ${name}!"
-    add_to_group: "Beni bir gruba ekle. Orada bir fotoğrafa /ss ile yanıt vererek çıkartma yapabilirsin."
+    add_to_group: "Beni bir gruba ekle. Orada bir fotoğrafa /ss ile yanıt vererek çıkartma yapabilirsin, grup paketini de yönetici /group_settings üzerinden seçer."
   guide:
-    web: "Fotoğraf, video veya GIF gönder, çıkartma yapayım. Paketlerin /packs altında."
+    web: "Fotoğraf, video veya GIF gönder, çıkartma yapayım. Paketlerin /packs altında. Bu çıkartma kimin? /about söyler."
     btn:
       open: '📖 Rehberi aç'
       back: "‹ Geri"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ Kopyalamaya devam"
 coedit:
   link_dead: Bu paket bağlantısı artık çalışmıyor.
-  info: |
-    <b>👥 Ortak erişim</b> <a href="${link}">${title}</a>
-
-    Aşağıdaki düğmeyle bağlantıyı paylaş. Açan herkes pakete katılır.
+  info: "<b>👥 Ortak erişim</b> <a href=\"${link}\">${title}</a>\n\nAşağıdaki düğmeyle bağlantıyı paylaş. Açan herkes pakete katılır. Neler yapabileceklerini ⚙️ düğmesi belirler.\n"
   btn:
     send: '📤 Bağlantıyı paylaş'
     reset: "🔁 Yeni bağlantı"
@@ -207,14 +201,14 @@ callback:
       <b>${title}</b>
 
       Herhangi bir sohbette <code>@${botUsername} </code>yazarak kullan.
-    hidden: <a href="${link}">${title}</a> paketini listenden gizledim.
+    hidden: "<a href=\"${link}\">${title}</a> listende gizli. Geri getir veya sil."
     btn:
       hide: '👁 Paketi gizle'
       delete: '🗑 Paketi sil'
       restore: "↩️ Geri getir"
       use_pack: "📦 Paketi aç"
       boost: '⚡ Boost'
-      frame: "🖼 Çıkartma şekli"
+      frame: "🔲 Köşeler"
       rename: "✏️ Adı değiştir"
       coedit: '👥 Ortak düzenleme'
       open_studio: "🎨 Studio'da aç"
@@ -247,6 +241,7 @@ callback:
     catalog_removed: "<a href=\"${link}\">${title}</a> katalogdan kaldırıldı"
     emoji: "<a href=\"${link}\">${title}</a> paketindeki yeni çıkartmalar için emoji: ${emoji}\n\nAşağıdan başka bir tane seç.\n"
     emoji_any: "Ya da istediğin herhangi bir emojiyle <code>/emoji 😎</code> gönder."
+    emoji_existing: "Pakette zaten olan bir çıkartmanın emojisini değiştirmek için önce o çıkartmayı, sonra emojiyi gönder."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -283,7 +278,7 @@ sticker:
     copy_offer:
       text: "<b>${title}</b> paketinin tamamını kopyalayalım mı?"
       btn: "Kopyala"
-    public_one: "Demo paket dakikada bir dosya alıyor. İlkini ekliyorum, kalan ${count} dosyayı biraz sonra gönder."
+    public_one: "Bu paket herkesle ortak, bu yüzden dakikada bir dosya alıyor. İlkini ekliyorum, kalan ${count} dosyayı biraz sonra gönder."
     rate_limit_wait: "⏳ ${seconds} sn bekle, ben kendim eklerim."
     ok: "✅ <a href=\"${link}\">${title}</a> paketine eklendi"
     ok_inline: "✅ <b>${title}</b> paketine eklendi"
@@ -364,7 +359,7 @@ scenes:
 
           Biraz sonra tekrar dene.
     btn:
-      custom_link: '🔗 Kendi bağlantımı belirle'
+      custom_link: "🔗 Kendi bağlantım"
   copy:
     progress: |
       ⏳ Kopyalanıyor: ${current}/${total}
@@ -398,6 +393,8 @@ scenes:
       <a href="${link}">${title}</a> için yeni ad:
     success: "✅ Yeniden adlandırıldı"
     cut: "Ad ${max} karaktere kısaltıldı."
+    max: "En fazla ${max} karakter."
+    suffix: "Sondaki :: @${botUsername} eki ⚡ Boost ile kalkar."
   packAbout:
     enter: |
       <b>🔎 Çıkartma hakkında</b>

@@ -335,7 +335,10 @@ async function main () {
     const edit = ctx.api.find((c) => c.method === 'editMessageText')
     assert.ok(edit.text.startsWith('scenes.rename.enter_name'))
     assert.strictEqual(edit.extra.disable_web_page_preview, true)
-    assert.deepStrictEqual(buttonsOf(edit).map((b) => b.callback_data), ['scene:cancel'])
+    // An unboosted pack: the limit, where the " :: @bot" tail comes from, and Boost next to Cancel.
+    assert.ok(edit.text.includes('scenes.rename.max'))
+    assert.ok(edit.text.includes('scenes.rename.suffix'))
+    assert.deepStrictEqual(buttonsOf(edit).map((b) => b.callback_data), ['boost:pr', 'scene:cancel'])
     assert.strictEqual(s.scene.askId, 60)
   })
 

@@ -17,16 +17,36 @@
       },
       {
         "bot": {
-          "text": {
-            "t": "scenes.rename.enter_name",
-            "vars": {
-              "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_by_fStikBot"
+          "text": [
+            {
+              "t": "scenes.rename.enter_name",
+              "vars": {
+                "title": "Котики Ліни",
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
+              }
+            },
+            {
+              "t": "scenes.rename.max",
+              "vars": {
+                "max": 35
+              }
+            },
+            "\n",
+            {
+              "t": "scenes.rename.suffix",
+              "vars": {
+                "botUsername": "fStikBot"
+              }
             }
-          },
+          ],
           "source": "scenes/pack-rename.js:63",
           "keyboard": [
             [
+              {
+                "t": "callback.pack.btn.boost",
+                "cb": "boost:<id>",
+                "go": "pack-boost"
+              },
               {
                 "t": "scenes.btn.cancel",
                 "cb": "scene:cancel"
@@ -338,15 +358,35 @@
         "bot": {
           "condition": "надіслано не текст (фото, стікер) — питання ще раз",
           "reply_to": true,
-          "text": {
-            "t": "scenes.rename.enter_name",
-            "vars": {
-              "title": "Котики Ліни",
-              "link": "t.me/addstickers/kotyky_by_fStikBot"
+          "text": [
+            {
+              "t": "scenes.rename.enter_name",
+              "vars": {
+                "title": "Котики Ліни",
+                "link": "t.me/addstickers/kotyky_by_fStikBot"
+              }
+            },
+            {
+              "t": "scenes.rename.max",
+              "vars": {
+                "max": 35
+              }
+            },
+            "\n",
+            {
+              "t": "scenes.rename.suffix",
+              "vars": {
+                "botUsername": "fStikBot"
+              }
             }
-          },
+          ],
           "keyboard": [
             [
+              {
+                "t": "callback.pack.btn.boost",
+                "cb": "boost:<id>",
+                "go": "pack-boost"
+              },
               {
                 "t": "scenes.btn.cancel",
                 "cb": "scene:cancel"

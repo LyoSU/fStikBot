@@ -4,16 +4,13 @@ name: fStik — Stickers & Emoji
 description:
   long: "Send a photo, video, or GIF, and I'll turn it into a sticker or emoji."
   short: "Stickers and emoji from photos, videos, and GIFs. 🇺🇦"
-ratelimit: "The demo pack takes one file a minute."
+ratelimit: "This pack is shared by everyone, so it takes one file a minute."
 cmd:
   start:
     enter: |
       Hi, ${name}!
       Send a photo, video, or GIF, and I'll make a sticker.
-    group: |
-      Hey, ${groupTitle}! I make stickers and emoji.
-
-      To add a sticker to the group pack, reply /ss to a photo, video, GIF, or sticker.
+    group: "Hey, ${groupTitle}! I make stickers and emoji.\n\nTo add a sticker to the group's pack, reply /ss to a photo, video, GIF, or sticker. An admin picks the group's pack in /group_settings.\n"
     catalog: "<b>🗂 Sticker catalog</b>"
     commands:
       ss: '➕ Add to group pack'
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 Open catalog"
     hint: 'Send a photo, video, GIF, or sticker and I''ll add it to <a href="${link}">${title}</a>.'
     hello: "Hi, ${name}!"
-    add_to_group: "Add me to a group. There, reply /ss to a photo to make a sticker."
+    add_to_group: "Add me to a group. There, reply /ss to a photo to make a sticker, and an admin picks the group's pack in /group_settings."
   guide:
-    web: "Send a photo, video, or GIF, and I'll make a sticker. Your packs are in /packs."
+    web: "Send a photo, video, or GIF, and I'll make a sticker. Your packs are in /packs. Whose sticker is it? Ask /about."
     btn:
       open: '📖 Open guide'
       back: "‹ Back"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ Continue copying"
 coedit:
   link_dead: This pack link no longer works.
-  info: |
-    <b>👥 Collaborators</b> <a href="${link}">${title}</a>
-
-    Share the link with the button below. Anyone who opens it joins the pack.
+  info: "<b>👥 Collaborators</b> <a href=\"${link}\">${title}</a>\n\nShare the link with the button below. Anyone who opens it joins the pack. What they can do is set by the ⚙️ button.\n"
   btn:
     send: '📤 Send link'
     reset: "🔁 New link"
@@ -211,7 +205,7 @@ callback:
       <b>${title}</b>
 
       Use <code>@${botUsername} </code>in any chat.
-    hidden: Hid <a href="${link}">${title}</a> from your list.
+    hidden: "<a href=\"${link}\">${title}</a> is hidden from your list. Bring it back or delete it."
     emoji: |
       Emoji for new stickers in <a href="${link}">${title}</a>: ${emoji}
 
@@ -223,7 +217,7 @@ callback:
       restore: "↩️ Bring back"
       use_pack: "📦 Open pack"
       boost: '⚡ Boost'
-      frame: "🖼 Sticker shape"
+      frame: "🔲 Corners"
       rename: '✏️ Rename'
       coedit: '👥 Collaborate'
       open_studio: '🎨 Open in Studio'
@@ -254,6 +248,7 @@ callback:
           admins: "admins only"
     catalog_header: "<a href=\"${link}\">${title}</a> is in the catalog"
     catalog_removed: "<a href=\"${link}\">${title}</a> was removed from the catalog"
+    emoji_existing: "To change the emoji of a sticker already in the pack, send me that sticker, then the emoji."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -290,7 +285,7 @@ sticker:
     copy_offer:
       text: "Copy the whole pack <b>${title}</b>?"
       btn: "Copy"
-    public_one: "The demo pack takes one file a minute. Adding the first one now, send the other ${count} a bit later."
+    public_one: "This pack is shared by everyone, so it takes one file a minute. Adding the first one now, send the other ${count} a bit later."
     rate_limit_wait: "⏳ Wait ${seconds} s, I'll add it myself."
     ok: "✅ Added to <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Added to <b>${title}</b>"
@@ -371,7 +366,7 @@ scenes:
 
           Try again in a bit.
     btn:
-      custom_link: '🔗 Set my own link'
+      custom_link: "🔗 My own link"
   copy:
     progress: |
       ⏳ Copying: ${current}/${total}
@@ -405,6 +400,8 @@ scenes:
       New title for <a href="${link}">${title}</a>:
     success: "✅ Renamed"
     cut: "The title was shortened to ${max} characters."
+    max: "Up to ${max} characters."
+    suffix: "The :: @${botUsername} at the end goes away with ⚡ Boost."
   packAbout:
     enter: |
       <b>🔎 About a sticker</b>

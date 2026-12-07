@@ -4,16 +4,13 @@ name: fStik — ステッカーと絵文字
 description:
   long: "写真や動画、GIFを送ってください。ステッカーや絵文字にします。"
   short: "写真や動画、GIFからステッカーと絵文字を。🇺🇦"
-ratelimit: "デモパックは1分に1ファイルまでです。"
+ratelimit: "このパックは全員で共有しているため、1分に1ファイルまでです。"
 cmd:
   start:
     enter: |
       こんにちは、${name}さん！
       写真や動画、GIFを送ってください。ステッカーにします。
-    group: |
-      こんにちは、${groupTitle}！ステッカーや絵文字を作るボットです。
-
-      グループパックにステッカーを追加するには、写真や動画、GIF、ステッカーに返信して /ss を送ってください。
+    group: "こんにちは、${groupTitle}！ステッカーや絵文字を作るボットです。\n\nグループパックにステッカーを追加するには、写真や動画、GIF、ステッカーに返信して /ss を送ってください。グループパックは管理者が /group_settings で選べます。\n"
     catalog: "<b>🗂 ステッカーカタログ</b>"
     commands:
       ss: '➕ グループパックに追加'
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 カタログを開く"
     hint: '写真や動画、GIF、ステッカーを送ると、<a href="${link}">${title}</a> に追加します。'
     hello: "こんにちは、${name}さん！"
-    add_to_group: "グループに追加してください。そこでは写真に /ss で返信するとステッカーが作れます。"
+    add_to_group: "グループに追加してください。そこでは写真に /ss で返信するとステッカーが作れ、グループパックは管理者が /group_settings で選べます。"
   guide:
-    web: "写真や動画、GIFを送るとステッカーにします。パック一覧は /packs にあります。"
+    web: "写真や動画、GIFを送るとステッカーにします。パック一覧は /packs にあります。誰のステッカーかは /about でわかります。"
     btn:
       open: '📖 ガイドを開く'
       back: "‹ 戻る"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ コピーを続ける"
 coedit:
   link_dead: このパックのリンクはもう使えません。
-  info: |
-    <b>👥 共有アクセス</b> <a href="${link}">${title}</a>
-
-    下のボタンでリンクを送ってください。開いた人がそのままパックに参加できます。
+  info: "<b>👥 共有アクセス</b> <a href=\"${link}\">${title}</a>\n\n下のボタンでリンクを送ってください。開いた人がそのままパックに参加できます。できることは ⚙️ ボタンで決められます。\n"
   btn:
     send: '📤 リンクを送信'
     reset: "🔁 新しいリンク"
@@ -207,14 +201,14 @@ callback:
       <b>${title}</b>
 
       使い方：どのチャットでも <code>@${botUsername} </code>と入力します。
-    hidden: <a href="${link}">${title}</a> を一覧から隠しました。
+    hidden: "<a href=\"${link}\">${title}</a> は一覧から隠れています。元に戻すか、削除してください。"
     btn:
       hide: '👁 パックを非表示'
       delete: '🗑 パックを削除'
       restore: "↩️ 元に戻す"
       use_pack: "📦 パックを開く"
       boost: '⚡ Boost'
-      frame: "🖼 ステッカーの形"
+      frame: "🔲 角の形"
       rename: '✏️ 名前を変更'
       coedit: '👥 共同編集'
       open_studio: '🎨 スタジオで開く'
@@ -247,6 +241,7 @@ callback:
     catalog_removed: "<a href=\"${link}\">${title}</a> をカタログから外しました"
     emoji: "<a href=\"${link}\">${title}</a> の新しいステッカーに付く絵文字：${emoji}\n\n下から別の絵文字を選んでください。\n"
     emoji_any: "または好きな絵文字で <code>/emoji 😎</code> と送ってください。"
+    emoji_existing: "すでにパックにあるステッカーの絵文字を変えるには、そのステッカーを送ってから絵文字を送ってください。"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -283,7 +278,7 @@ sticker:
     copy_offer:
       text: "パック <b>${title}</b> をまるごとコピーしますか？"
       btn: "コピー"
-    public_one: "デモパックは1分に1ファイルまでです。最初の1つは追加するので、残りの${count}件は少しあとで送ってください。"
+    public_one: "このパックは全員で共有しているため、1分に1ファイルまでです。最初の1つは追加するので、残りの${count}件は少しあとで送ってください。"
     rate_limit_wait: "⏳ ${seconds}秒お待ちください。自動で追加します。"
     ok: "✅ <a href=\"${link}\">${title}</a> に追加しました"
     ok_inline: "✅ <b>${title}</b> に追加しました"
@@ -364,7 +359,7 @@ scenes:
 
           少しあとでもう一度お試しください。
     btn:
-      custom_link: '🔗 リンクを自分で決める'
+      custom_link: "🔗 自分のリンク"
   copy:
     progress: |
       ⏳ コピー中：${current}/${total}
@@ -398,6 +393,8 @@ scenes:
       <a href="${link}">${title}</a> の新しい名前：
     success: "✅ 名前を変更しました"
     cut: "名前を${max}文字に短くしました。"
+    max: "最大${max}文字までです。"
+    suffix: "末尾の :: @${botUsername} は ⚡ Boost で消せます。"
   packAbout:
     enter: |
       <b>🔎 ステッカーについて</b>

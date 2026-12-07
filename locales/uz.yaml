@@ -4,16 +4,13 @@ name: fStik — Stikerlar va emoji
 description:
   long: "Rasm, video yoki GIF yuboring, undan stiker yoki emoji yasab beraman."
   short: "Rasm, video va GIF-lardan stiker va emoji. 🇺🇦"
-ratelimit: "Demo toʻplam daqiqasiga bitta fayl qabul qiladi."
+ratelimit: "Bu toʻplam hamma uchun umumiy, shuning uchun daqiqasiga bitta fayl qabul qiladi."
 cmd:
   start:
     enter: |
       Salom, ${name}!
       Rasm, video yoki GIF yuboring, stiker yasab beraman.
-    group: |
-      Salom, ${groupTitle}! Men stikerlar va emoji yarataman.
-
-      Guruh toʻplamiga stiker qoʻshish uchun rasm, video, GIF yoki stikerga javoban /ss yuboring.
+    group: "Salom, ${groupTitle}! Men stikerlar va emoji yarataman.\n\nGuruh toʻplamiga stiker qoʻshish uchun rasm, video, GIF yoki stikerga javoban /ss yuboring. Guruh toʻplamini admin /group_settings da tanlaydi.\n"
     catalog: "<b>🗂 Stikerlar katalogi</b>"
     commands:
       ss: "➕ Guruh toʻplamiga qoʻshish"
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 Katalogni ochish"
     hint: "Rasm, video, GIF yoki stiker yuboring, <a href=\"${link}\">${title}</a> toʻplamiga qoʻshaman."
     hello: "Salom, ${name}!"
-    add_to_group: "Meni guruhga qoʻshing. U yerda rasmga /ss deb javob bersangiz, stiker tayyor boʻladi."
+    add_to_group: "Meni guruhga qoʻshing. U yerda rasmga /ss deb javob bersangiz, stiker tayyor boʻladi, guruh toʻplamini esa admin /group_settings da tanlaydi."
   guide:
-    web: "Rasm, video yoki GIF yuboring, stiker yasab beraman. Toʻplamlaringiz /packs da."
+    web: "Rasm, video yoki GIF yuboring, stiker yasab beraman. Toʻplamlaringiz /packs da. Stiker kimniki ekanini /about aytadi."
     btn:
       open: "📖 Qoʻllanmani ochish"
       back: "‹ Orqaga"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ Nusxalashni davom ettirish"
 coedit:
   link_dead: Bu toʻplam havolasi endi ishlamaydi.
-  info: |
-    <b>👥 Birgalikda tahrirlash</b> <a href="${link}">${title}</a>
-
-    Quyidagi tugma orqali havolani yuboring. Uni ochgan kishi toʻplamga qoʻshiladi.
+  info: "<b>👥 Birgalikda tahrirlash</b> <a href=\"${link}\">${title}</a>\n\nQuyidagi tugma orqali havolani yuboring. Uni ochgan kishi toʻplamga qoʻshiladi. Ular nima qila olishini ⚙️ tugmasi belgilaydi.\n"
   btn:
     send: "📤 Havolani yuborish"
     reset: "🔁 Yangi havola"
@@ -207,14 +201,14 @@ callback:
       <b>${title}</b>
 
       Istalgan chatda foydalaning: <code>@${botUsername} </code>
-    hidden: "<a href=\"${link}\">${title}</a> toʻplamini roʻyxatingizdan yashirdim."
+    hidden: "<a href=\"${link}\">${title}</a> roʻyxatingizdan yashirilgan. Uni qaytaring yoki oʻchiring."
     btn:
       hide: "👁 Yashirish"
       delete: "🗑 Oʻchirish"
       restore: "↩️ Qaytarish"
       use_pack: "📦 Ochish"
       boost: "⚡ Boost"
-      frame: "🖼 Stiker shakli"
+      frame: "🔲 Burchaklar"
       rename: "✏️ Qayta nomlash"
       coedit: "👥 Birgalikda tahrirlash"
       open_studio: "🎨 Studiya"
@@ -247,6 +241,7 @@ callback:
     catalog_removed: "<a href=\"${link}\">${title}</a> katalogdan olib tashlandi"
     emoji: "<a href=\"${link}\">${title}</a> toʻplamidagi yangi stikerlar uchun emoji: ${emoji}\n\nQuyidan boshqasini tanlang.\n"
     emoji_any: "Yoki istalgan emoji bilan <code>/emoji 😎</code> yuboring."
+    emoji_existing: "Toʻplamda allaqachon bor stikerning emojisini oʻzgartirish uchun menga oʻsha stikerni, keyin esa emojini yuboring."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -283,7 +278,7 @@ sticker:
     copy_offer:
       text: "<b>${title}</b> toʻplamini butunlay nusxalaymizmi?"
       btn: "Nusxalash"
-    public_one: "Demo toʻplam daqiqasiga bitta fayl oladi. Birinchisini qoʻshyapman, qolgan ${count} tasini birozdan keyin yuboring."
+    public_one: "Bu toʻplam hamma uchun umumiy, shuning uchun daqiqasiga bitta fayl qabul qiladi. Birinchisini qoʻshyapman, qolgan ${count} tasini birozdan keyin yuboring."
     rate_limit_wait: "⏳ ${seconds} s kuting, oʻzim qoʻshaman."
     ok: "✅ <a href=\"${link}\">${title}</a> toʻplamiga qoʻshildi"
     ok_inline: "✅ <b>${title}</b> toʻplamiga qoʻshildi"
@@ -364,7 +359,7 @@ scenes:
 
           Birozdan keyin qayta urinib koʻring.
     btn:
-      custom_link: "🔗 Oʻz havolamni belgilash"
+      custom_link: "🔗 Oʻz havolam"
   copy:
     progress: |
       ⏳ Nusxalanmoqda: ${current}/${total}
@@ -398,6 +393,8 @@ scenes:
       <a href="${link}">${title}</a> uchun yangi nom:
     success: "✅ Qayta nomlandi"
     cut: "Nom ${max} belgigacha qisqartirildi."
+    max: "${max} belgigacha."
+    suffix: "Oxiridagi :: @${botUsername} qoʻshimchasini ⚡ Boost olib tashlaydi."
   packAbout:
     enter: |
       <b>🔎 Stiker haqida</b>

@@ -4,16 +4,13 @@ name: fStik — 贴纸和表情
 description:
   long: "发来照片、视频或 GIF，我帮你做成贴纸或表情。"
   short: "用照片、视频和 GIF 做贴纸与表情。🇺🇦"
-ratelimit: "演示贴纸包每分钟只收一个文件。"
+ratelimit: "这个贴纸包是大家共用的，所以每分钟只收一个文件。"
 cmd:
   start:
     enter: |
       你好，${name}！
       发照片、视频或 GIF，我来做贴纸。
-    group: |
-      你好，${groupTitle}！我可以做贴纸和表情。
-
-      想把贴纸加到群组贴纸包，回复照片、视频、GIF 或贴纸发 /ss 就行。
+    group: "你好，${groupTitle}！我可以做贴纸和表情。\n\n想把贴纸加到群组贴纸包，回复照片、视频、GIF 或贴纸发 /ss 就行。群组贴纸包由管理员在 /group_settings 里选。\n"
     catalog: "<b>🗂 贴纸目录</b>"
     commands:
       ss: '➕ 添加到群组贴纸包'
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 打开目录"
     hint: '发照片、视频、GIF 或贴纸，我会加到 <a href="${link}">${title}</a>。'
     hello: "你好，${name}！"
-    add_to_group: "把我拉进群里。在群里用 /ss 回复照片就能做贴纸。"
+    add_to_group: "把我拉进群里。在群里用 /ss 回复照片就能做贴纸，群组贴纸包由管理员在 /group_settings 里选。"
   guide:
-    web: "发照片、视频或 GIF，我来做成贴纸。你的贴纸包都在 /packs。"
+    web: "发照片、视频或 GIF，我来做成贴纸。你的贴纸包都在 /packs。想知道贴纸是谁的？发 /about 问问。"
     btn:
       open: '📖 打开使用指南'
       back: "‹ 返回"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ 继续复制"
 coedit:
   link_dead: 这个贴纸包链接已经失效了。
-  info: |
-    <b>👥 共享权限</b> <a href="${link}">${title}</a>
-
-    点下面按钮发链接，谁打开就能加入贴纸包。
+  info: "<b>👥 共享权限</b> <a href=\"${link}\">${title}</a>\n\n点下面按钮发链接，谁打开就能加入贴纸包。他们能做什么由 ⚙️ 按钮决定。\n"
   btn:
     send: '📤 发送链接'
     reset: "🔁 新链接"
@@ -207,14 +201,14 @@ callback:
       <b>${title}</b>
 
       用法：在任意聊天里输入 <code>@${botUsername} </code>就行。
-    hidden: 已将 <a href="${link}">${title}</a> 从你的列表里隐藏。
+    hidden: "<a href=\"${link}\">${title}</a> 已从你的列表里隐藏。可以找回或删除。"
     btn:
       hide: '👁 隐藏贴纸包'
       delete: '🗑 删除贴纸包'
       restore: "↩️ 找回"
       use_pack: "📦 打开贴纸包"
       boost: '⚡ Boost'
-      frame: "🖼 贴纸形状"
+      frame: "🔲 贴纸边角"
       rename: '✏️ 重命名'
       coedit: '👥 协作'
       open_studio: '🎨 在工作室中打开'
@@ -247,6 +241,7 @@ callback:
     catalog_removed: "已将 <a href=\"${link}\">${title}</a> 从目录中移除"
     emoji: "<a href=\"${link}\">${title}</a> 新贴纸默认表情：${emoji}\n\n在下面换一个吧。\n"
     emoji_any: "或者发送 <code>/emoji 😎</code>，换成你喜欢的任意表情。"
+    emoji_existing: "想改包里已有贴纸的表情，先把那张贴纸发给我，再发表情。"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -283,7 +278,7 @@ sticker:
     copy_offer:
       text: "要复制整个贴纸包 <b>${title}</b> 吗？"
       btn: "复制"
-    public_one: "演示贴纸包每分钟只收一个文件。第一个已经在加了，剩下的 ${count} 个过会儿再发吧。"
+    public_one: "这个贴纸包是大家共用的，所以每分钟只收一个文件。第一个已经在加了，剩下的 ${count} 个过会儿再发吧。"
     rate_limit_wait: "⏳ 等 ${seconds} 秒，我会自动加上。"
     ok: "✅ 已添加到 <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ 已添加到 <b>${title}</b>"
@@ -364,7 +359,7 @@ scenes:
 
           稍后再试试吧。
     btn:
-      custom_link: '🔗 自己设置链接'
+      custom_link: "🔗 自定义链接"
   copy:
     progress: |
       ⏳ 正在复制：${current}/${total}
@@ -398,6 +393,8 @@ scenes:
       <a href="${link}">${title}</a> 的新名字：
     success: "✅ 已重命名"
     cut: "名字已缩短到 ${max} 个字符。"
+    max: "最多 ${max} 个字符。"
+    suffix: "末尾的 :: @${botUsername} 开启 ⚡ Boost 后会去掉。"
   packAbout:
     enter: |
       <b>🔎 贴纸详情</b>
