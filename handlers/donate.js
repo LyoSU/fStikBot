@@ -31,7 +31,7 @@ async function boostOffer (ctx, payment) {
       if (payment.packId) throw error
     }
   }
-  const boostable = !!stickerSet && !stickerSet.deleted && !stickerSet.boost && !stickerSet.hide &&
+  const boostable = !!stickerSet && !stickerSet.deleted && !stickerSet.boost && !stickerSet.hide && !stickerSet.inline &&
     String(stickerSet.owner) === String(userInfo._id)
 
   if (payment.packId && !boostable) return null

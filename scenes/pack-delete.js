@@ -4,7 +4,7 @@ const { escapeHTML } = require('../utils')
 const { humanizeTelegramError } = require('../utils/telegram-error')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
-const { cancelButton, ask, answerInPlace, takeQuestion, staleToast } = require('../utils/wizard-question')
+const { cancelButton, answerInPlace, takeQuestion, staleToast } = require('../utils/wizard-question')
 const { askOnCard } = require('../utils/scene-exit')
 
 // If the pack we just deleted was the selected one, drop it — otherwise the
@@ -129,9 +129,9 @@ packDelete.action('wiz:delete', async (ctx) => {
       return ctx.scene.leave()
     }
 
-    // The confirm button goes with the question; Cancel goes back to the card.
-    await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
-    return ask(ctx, humanizeTelegramError(ctx, error), {
+    // The question (usually the card) turns into the error, with Cancel to go
+    // back to the card. A new message here left the card as a dead question.
+    return askOnCard(ctx, humanizeTelegramError(ctx, error), {
       reply_markup: Markup.inlineKeyboard([[cancelButton(ctx)]])
     })
   }

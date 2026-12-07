@@ -30,6 +30,17 @@
           "keyboard": [
             [
               {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/druzi_kava_by_fStikBot"
+              },
+              {
+                "t": "cmd.packs.select_group_pack",
+                "switch_inline_current": "select_group_pack",
+                "go": "inline-select-group-pack"
+              }
+            ],
+            [
+              {
                 "t": "callback.pack.select_group.access_rights.add",
                 "vars": {
                   "who": {
@@ -57,7 +68,7 @@
         }
       },
       {
-        "note": "Під повідомленням — два перемикачі прав (поточні значення в підписі; тут — права групи за замовчуванням або збережені раніше). Як вони перемикаються — group-settings."
+        "note": "Під повідомленням — «📦 Відкрити пак», «Вибрати пак» (інлайн-вибір іншого) і два перемикачі прав (поточні значення в підписі). Як вони перемикаються — group-settings."
       },
       {
         "bot": {
@@ -74,7 +85,16 @@
           "text": {
             "t": "callback.pack.answerCbQuer.not_found"
           },
-          "source": "handlers/pack-select-group.js:38"
+          "source": "handlers/pack-select-group.js:46",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.packs.select_group_pack",
+                "switch_inline_current": "select_group_pack",
+                "go": "inline-select-group-pack"
+              }
+            ]
+          ]
         }
       },
       {

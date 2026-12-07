@@ -34,12 +34,20 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
           "chat_action": "надсилає файл, потім вибирає стікер",
           "source": "handlers/sticker.js:307"
         }
+      },
+      {
+        "note": "«🗑 Видалити» під «Додано» — щоб прибрати стікер, що пішов не туди чи вийшов поганим (sticker-delete-button). Є лише в особистому чаті, коли людина може видаляти в цьому паку (не для «лише додає»), і не під першим «Додано» щойно створеного паку — там кнопки картки паку."
       },
       {
         "note": "GramAds: якщо мова бота — ru, пак без бусту і людина в боті понад 14 днів, бот просить GramAds надіслати в чат рекламний пост — лише після того, як відповідь «Додано» вже в чаті і файл справді додано (utils/gramads.js, лише з GRAMADS_TOKEN). Новачкам і в інструментах (/clear, /round, /about) реклами немає."
@@ -109,6 +117,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -144,6 +157,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -216,6 +234,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -490,6 +513,11 @@
                 "t": "callback.pack.btn.send_to_chat",
                 "switch_inline": "",
                 "go": "inline-query"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -1013,7 +1041,7 @@
         }
       },
       {
-        "note": "У групі помилки «пак переповнений / недоступний» приходять без кнопок «Новий пак / Мої паки» — ті працюють лише в особистому чаті."
+        "note": "У групі помилки «пак переповнений / недоступний» приходять без кнопок «Новий пак / Мої паки» — ті працюють лише в особистому чаті. Кнопки «🗑 Видалити» під «Додано» в групі теж немає."
       }
     ]
   },
@@ -1077,6 +1105,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/uliubleni_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -1294,7 +1327,7 @@
     "id": "sticker-delete-button",
     "group": "Видалення і відновлення",
     "title": "Кнопка «Видалити» під стікером",
-    "summary": "Кнопка під повідомленням «вже є в паку» чи «відновлено»",
+    "summary": "Кнопка під «Додано», «вже є в паку» чи «відновлено»",
     "source": [
       "handlers/sticker-delete.js"
     ],
@@ -1481,9 +1514,10 @@
     "id": "emoji-set",
     "group": "Емодзі",
     "title": "/emoji — емодзі за замовчуванням для паку",
-    "summary": "Емодзі, яке ставиться новим стікерам поточного паку",
+    "summary": "Емодзі, яке ставиться новим стікерам вибраного паку: /emoji 😎 одразу, /emoji без емодзі — екран вибору",
     "source": [
-      "handlers/emoji.js"
+      "handlers/emoji.js",
+      "handlers/pack-menu.js"
     ],
     "chat": "private",
     "steps": [
@@ -1493,11 +1527,81 @@
       {
         "bot": {
           "reply_to": true,
-          "text": {
-            "t": "cmd.emoji.info"
-          },
-          "source": "handlers/emoji.js:36"
+          "text": [
+            {
+              "t": "callback.pack.emoji",
+              "vars": {
+                "title": "Котики Ліни",
+                "link": "t.me/addstickers/kotyky_by_fStikBot",
+                "emoji": "🌟"
+              }
+            },
+            "\n",
+            {
+              "t": "callback.pack.emoji_any"
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "raw": "✓ 🌟",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:0"
+              },
+              {
+                "raw": "😀",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:1"
+              },
+              {
+                "raw": "😂",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:2"
+              },
+              {
+                "raw": "😍",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:3"
+              }
+            ],
+            [
+              {
+                "raw": "🥰",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:4"
+              },
+              {
+                "raw": "😎",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:5"
+              },
+              {
+                "raw": "😢",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:6"
+              },
+              {
+                "raw": "😡",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:7"
+              }
+            ],
+            [
+              {
+                "raw": "👍",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:8"
+              },
+              {
+                "raw": "❤️",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:9"
+              },
+              {
+                "raw": "🔥",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:10"
+              },
+              {
+                "raw": "🎉",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:11"
+              }
+            ]
+          ],
+          "source": "handlers/emoji.js:42"
         }
+      },
+      {
+        "note": "Той самий екран, що й «😀 Емодзі» в меню паку (pack-emoji), лише окремим повідомленням і без «‹ Назад». Тап на емодзі — тост «Тепер нові стікери будуть з …» і це повідомлення стає меню паку."
       },
       {
         "user": "/emoji 🌟"
@@ -1511,7 +1615,7 @@
               "emoji": "🌟"
             }
           },
-          "source": "handlers/emoji.js:25"
+          "source": "handlers/emoji.js:48"
         }
       },
       {
@@ -1521,7 +1625,21 @@
           "text": {
             "t": "cmd.emoji.no_pack_selected"
           },
-          "source": "handlers/emoji.js:30"
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              },
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "new_pack:null",
+                "go": "pack-new-stickers"
+              }
+            ]
+          ],
+          "source": "handlers/emoji.js:27"
         }
       },
       {
@@ -1531,7 +1649,7 @@
           "text": {
             "t": "coedit.no_rights"
           },
-          "source": "handlers/emoji.js:15"
+          "source": "handlers/emoji.js:34"
         }
       }
     ]
@@ -1860,6 +1978,15 @@
           "condition": "STICKER_PNG_NOPNG, STICKER_VIDEO_BIG, STICKER_FILE_INVALID та інші коди формату — файл не підходить",
           "text": {
             "t": "sticker.add.error.invalid_file"
+          },
+          "source": "utils/telegram-error.js:108"
+        }
+      },
+      {
+        "bot": {
+          "condition": "«wrong file_id» / «file is temporarily unavailable» — Telegram не віддав файл (навіть після повтору)",
+          "text": {
+            "t": "error.telegram_reasons.file_unavailable"
           },
           "source": "utils/telegram-error.js:108"
         }

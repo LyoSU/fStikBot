@@ -30,15 +30,14 @@ const buildGridKeyboard = (ctx, suggestions) => {
     )
   ])
 
-  // Row 2: alternatives
-  if (alternatives.length > 0) {
-    buttons.push(alternatives.map(alt =>
-      Markup.callbackButton(
-        ctx.i18n.t('cmd.mosaic.btn.option', { rows: alt.rows, cols: alt.cols, total: alt.total }),
-        `mosaic:grid:${alt.rows}:${alt.cols}`
-      )
-    ))
-  }
+  // Then the alternatives, two in a row: three "4×5, 20 emoji" don't fit.
+  const options = alternatives.map(alt =>
+    Markup.callbackButton(
+      ctx.i18n.t('cmd.mosaic.btn.option', { rows: alt.rows, cols: alt.cols, total: alt.total }),
+      `mosaic:grid:${alt.rows}:${alt.cols}`
+    )
+  )
+  for (let i = 0; i < options.length; i += 2) buttons.push(options.slice(i, i + 2))
 
   // Row 3: custom size. The way out is the one "Done" under the input field;
   // another photo simply replaces this one.

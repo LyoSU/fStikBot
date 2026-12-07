@@ -217,7 +217,7 @@ callback:
       frame: "🖼 Форма стыкераў"
       rename: '✏️ Змяніць назву'
       coedit: '👥 Супольны доступ'
-      open_studio: '🎨 Адкрыць у Студыі'
+      open_studio: "🎨 Студыя"
       catalog_add: '🗂 Дадаць у каталог'
       catalog_edit: "📝 Змяніць апісанне і мовы"
       catalog_delete: "Прыбраць з каталога"

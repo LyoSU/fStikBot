@@ -273,7 +273,7 @@ for (const lang of langs) {
 <script>document.getElementById('kt').onchange=e=>document.body.classList.toggle('show-keys',e.target.checked)
 document.getElementById('kc').onchange=e=>document.body.classList.toggle('show-cut',e.target.checked)
 // A label Telegram would cut off ends in "…" here too; mark it for the toggle.
-for(const l of document.querySelectorAll('.btn .lbl'))if(l.scrollWidth>l.clientWidth+1)l.parentElement.classList.add('cut')</script></body></html>`
+for(const l of document.querySelectorAll('.btn .lbl'))if(l.scrollWidth>l.clientWidth)l.parentElement.classList.add('cut')</script></body></html>`
   fs.writeFileSync(path.join(OUT, `${lang}.html`), page)
   fs.writeFileSync(path.join(OUT, `${lang}.md`), md)
 }

@@ -143,7 +143,11 @@ const LOOP_ROWS = [
   // /lang: every language's own name, two in a row.
   { file: 'handlers/language.js', line: 28, size: 2, keys: ['language_name'] },
   // Catalog languages: two in a row, a picked one gets "✓ " in front.
-  { file: 'scenes/pack-catalog.js', line: 397, size: 2, keys: ['language_name'], prefix: '✓ ' }
+  { file: 'scenes/pack-catalog.js', line: 438, size: 2, keys: ['language_name'], prefix: '✓ ' },
+  // Mosaic grid alternatives, two in a row ("4×5, 20 emoji").
+  { file: 'scenes/mosaic.js', line: 33, size: 2, keys: ['cmd.mosaic.btn.option'] },
+  // Pack menu: the Studio button is built in a helper, next to Open pack.
+  { file: 'handlers/pack-menu.js', line: 85, size: 2, keys: ['callback.pack.btn.open_studio'] }
 ]
 
 const rows = [...jsFiles(ROOT).flatMap(rowsOf), ...LOOP_ROWS]

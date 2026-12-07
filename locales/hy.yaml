@@ -217,7 +217,7 @@ callback:
       frame: "🖼 Ստիկերների ձևը"
       rename: '✏️ Վերանվանել'
       coedit: '👥 Համատեղ մուտք'
-      open_studio: '🎨 Բացել ստուդիայում'
+      open_studio: "🎨 Ստուդիա"
       catalog_add: '🗂 Ավելացնել կատալոգ'
       catalog_edit: "📝 Փոխել նկարագրությունն ու լեզուները"
       catalog_delete: "Հեռացնել կատալոգից"

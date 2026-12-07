@@ -226,7 +226,7 @@ callback:
       frame: "🖼 Форма стікерів"
       rename: '✏️ Перейменувати'
       coedit: '👥 Спільний доступ'
-      open_studio: '🎨 Відкрити в Студії'
+      open_studio: "🎨 Студія"
       catalog_add: '🗂 Додати до каталогу'
       catalog_edit: "📝 Змінити опис і мови"
       catalog_delete: "Прибрати з каталогу"

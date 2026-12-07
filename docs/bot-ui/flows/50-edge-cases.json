@@ -168,9 +168,16 @@
                 "cb": "add_sticker",
                 "style": "primary",
                 "go": "sticker-add-photo"
-              },
+              }
+            ],
+            [
               {
-                "t": "scenes.photoClear.retry",
+                "label": [
+                  {
+                    "t": "scenes.photoClear.retry"
+                  },
+                  " 2/3"
+                ],
                 "cb": "clear_retry:1"
               }
             ]
@@ -232,11 +239,20 @@
             }
           },
           "remove_keyboard": true,
-          "source": "scenes/index.js:170"
+          "source": "scenes/index.js:250",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.new",
+                "cb": "scene:enter:newPack",
+                "go": "pack-new-stickers"
+              }
+            ]
+          ]
         }
       },
       {
-        "note": "Назва не стає пошуком стікерів, фото не йде в пак: бот один раз каже, що крок скинувся, і з чого почати знову — /new для створення паку, /mosaic, /donate; для перейменування, форми, видалення й каталогу — /packs (картка паку); для розсилки й адмін-майстрів — /admin. Решта фото з того ж альбому мовчки не йде в пак. Команда замість повідомлення виконується як звичайно, без цього рядка. Відповідь прибирає й клавіатуру, якщо щось лишилось."
+        "note": "Назва не стає пошуком стікерів, фото не йде в пак: бот один раз каже, що крок скинувся, — з кнопкою, що починає знову: «➕ Новий пак» для /new, «Мозаїка», «⚡ Буст» для /donate; для перейменування, форми, видалення й каталогу — «📁 Мої паки» (картка паку); адмін-майстри — без кнопки. Решта фото з того ж альбому мовчки не йде в пак. Команда замість повідомлення виконується як звичайно, без цього рядка."
       },
       {
         "tap": {
@@ -319,7 +335,12 @@
           "keyboard": [
             [
               {
-                "raw": "✓ Стікери",
+                "label": [
+                  "• ",
+                  {
+                    "t": "cmd.packs.types.regular"
+                  }
+                ],
                 "cb": "packs:type:regular"
               },
               {
@@ -333,8 +354,8 @@
             ],
             [
               {
-                "raw": "Котики Ліни ✓",
-                "cb": "set_pack:65f1c0ffee0000000000a1b2",
+                "raw": "✓ Котики Ліни",
+                "cb": "set_pack:65f1c0ffee0000000000a1b2:list:regular:0",
                 "go": "pack-menu-owner"
               }
             ],
@@ -772,6 +793,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_liny_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -983,6 +1009,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_liny_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -1145,6 +1176,13 @@
                 "cb": "packs:null",
                 "go": "packs-list"
               }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.delete",
+                "cb": "delete_sticker",
+                "go": "sticker-delete"
+              }
             ]
           ],
           "source": "handlers/sticker.js:offerNextPack"
@@ -1190,6 +1228,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "https://t.me/addstickers/kotyky_liny_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -1197,7 +1240,7 @@
         }
       },
       {
-        "note": "Висновок: OK — нічого не ламається. Скасувати додавання видаленням не можна, але це й не очікувано; стікер легко прибрати кнопкою з пакового меню."
+        "note": "Висновок: OK — нічого не ламається. Скасувати додавання видаленням повідомлення не можна, але стікер прибирає «🗑 Видалити» під «Додано»."
       }
     ]
   },
@@ -1260,7 +1303,7 @@
         }
       },
       {
-        "note": "Нова кнопка несе власника в callback_data (about_packs:<ownerId>:<skip>) — працює й після рестарту. Під картками, надісланими до зміни (show_all_packs), кнопка лише гасить годинник."
+        "note": "Кнопка несе власника в callback_data (about_packs:<ownerId>:<skip>) — працює й після рестарту; відкриває один список сторінками (pack-about). Середня кнопка сторінок (show_all_packs, «1/2») лише гасить годинник — так само під картками, надісланими до зміни."
       },
       {
         "tap": {
@@ -1382,6 +1425,11 @@
             ],
             [
               {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              },
+              {
                 "t": "cmd.start.btn.new",
                 "cb": "quick_pack:regular"
               }
@@ -1502,10 +1550,77 @@
       {
         "bot": {
           "reply_to": true,
-          "text": {
-            "t": "cmd.emoji.info"
-          },
-          "source": "handlers/emoji.js:36"
+          "text": [
+            {
+              "t": "callback.pack.emoji",
+              "vars": {
+                "title": "Котики Ліни",
+                "link": "t.me/addstickers/kotyky_by_fStikBot",
+                "emoji": "🌟"
+              }
+            },
+            "\n",
+            {
+              "t": "callback.pack.emoji_any"
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "raw": "✓ 🌟",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:0"
+              },
+              {
+                "raw": "😀",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:1"
+              },
+              {
+                "raw": "😂",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:2"
+              },
+              {
+                "raw": "😍",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:3"
+              }
+            ],
+            [
+              {
+                "raw": "🥰",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:4"
+              },
+              {
+                "raw": "😎",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:5"
+              },
+              {
+                "raw": "😢",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:6"
+              },
+              {
+                "raw": "😡",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:7"
+              }
+            ],
+            [
+              {
+                "raw": "👍",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:8"
+              },
+              {
+                "raw": "❤️",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:9"
+              },
+              {
+                "raw": "🔥",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:10"
+              },
+              {
+                "raw": "🎉",
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2:11"
+              }
+            ]
+          ],
+          "source": "handlers/emoji.js:42"
         }
       },
       {

@@ -32,6 +32,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -99,7 +104,7 @@
         }
       },
       {
-        "note": "Найсвіжіші паки першими (три). Для кастомного емодзі першими йдуть паки емодзі (✨). «Інші паки» є, коли паків більше трьох. Файл бот тримає до 10 хв, як і до створення паку."
+        "note": "Найсвіжіші паки першими (три). Для кастомного емодзі першими йдуть паки емодзі (✨). «Інші паки» є, коли паків більше трьох; інакше на тому ж місці «📁 Мої паки». Файл бот тримає до 10 хв, як і до створення паку."
       },
       {
         "tap": {
@@ -124,6 +129,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -184,6 +194,11 @@
             ],
             [
               {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              },
+              {
                 "t": "cmd.start.btn.new",
                 "cb": "quick_pack:regular"
               }
@@ -193,7 +208,7 @@
         }
       },
       {
-        "note": "Те саме питання на місці, міняються лише кнопки: до 10 останніх своїх паків (без прихованих та інлайн). Однакові назви розрізняє адреса паку."
+        "note": "Те саме питання на місці, міняються лише кнопки: до 10 останніх своїх паків (без прихованих та інлайн). Однакові назви розрізняє адреса паку. Замість «Інші паки» тепер «📁 Мої паки» — повний список (спільні, інлайн, старі); вибір паку там теж додає файли, що чекають."
       },
       {
         "note": "Або «➕ Новий пак» — пак створюється одним тапом, без майстра:"
@@ -300,6 +315,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/memy_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -336,6 +356,11 @@
               }
             ],
             [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              },
               {
                 "t": "cmd.start.btn.new",
                 "cb": "quick_pack:regular"
@@ -428,13 +453,20 @@
                 "cb": "packs:null",
                 "go": "packs-list"
               }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.delete",
+                "cb": "delete_sticker",
+                "go": "sticker-delete"
+              }
             ]
           ],
           "source": "handlers/sticker.js:offerNextPack"
         }
       },
       {
-        "note": "Фото бот тримає. «Котики Ліни 2» → «Котики Ліни 3» і далі; тип паку той самий."
+        "note": "Фото бот тримає. «Котики Ліни 2» → «Котики Ліни 3» і далі; тип паку той самий. Або звільнити місце: «🗑 Видалити стікер» відкриває режим /delete (окремий ряд — довга назва)."
       },
       {
         "tap": {
@@ -481,7 +513,8 @@
     "title": "Доступ до спільного паку забрали",
     "summary": "Файл не губиться: йде у свій пак або питання «Куди додати?»",
     "source": [
-      "handlers/sticker.js"
+      "handlers/sticker.js",
+      "utils/convert-results.js"
     ],
     "chat": "private",
     "steps": [
@@ -541,6 +574,35 @@
       },
       {
         "note": "«Інші паки» — коли своїх паків більше трьох; «➕ Новий пак» створює пак одним тапом і додає файл. Один свій пак — файл іде туди з рядком «Додаю в …»; жодного — пропозиція створити пак одним тапом."
+      },
+      {
+        "note": "Доступ забрали, поки файл чекав у черзі (вже після вибору паку):"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "coedit.no_access"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              },
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "new_pack:null",
+                "go": "pack-new-stickers"
+              }
+            ]
+          ],
+          "source": "handlers/sticker.js:496"
+        }
+      },
+      {
+        "note": "Те саме з кнопками пише конвертер, якщо доступ забрали, поки відео конвертувалось (utils/convert-results.js:198)."
       }
     ]
   },
@@ -575,6 +637,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -601,6 +668,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -627,6 +699,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],
@@ -736,6 +813,11 @@
               {
                 "t": "callback.pack.btn.use_pack",
                 "url": "t.me/addstickers/public_by_fStikBot"
+              },
+              {
+                "t": "callback.sticker.btn.delete",
+                "cb": "delete_sticker:AgADxk8AAkQ2yEs",
+                "go": "sticker-delete-button"
               }
             ]
           ],

@@ -217,7 +217,7 @@ callback:
       frame: "🖼 شكل الملصقات"
       rename: '✏️ إعادة تسمية'
       coedit: '👥 تحرير مشترك'
-      open_studio: '🎨 فتح في الاستوديو'
+      open_studio: "🎨 الاستوديو"
       catalog_add: '🗂 إضافة للكتالوج'
       catalog_edit: "📝 تعديل الوصف واللغات"
       catalog_delete: "إزالة من الكتالوج"

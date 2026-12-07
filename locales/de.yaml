@@ -217,7 +217,7 @@ callback:
       frame: "🖼 Sticker-Form"
       rename: '✏️ Umbenennen'
       coedit: '👥 Freigabe'
-      open_studio: '🎨 Im Studio öffnen'
+      open_studio: "🎨 Studio"
       catalog_add: '🗂 In den Katalog'
       catalog_edit: "📝 Beschreibung und Sprachen ändern"
       catalog_delete: "Aus dem Katalog entfernen"

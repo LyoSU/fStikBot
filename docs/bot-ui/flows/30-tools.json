@@ -76,7 +76,9 @@
                   "total": 20
                 },
                 "cb": "mosaic:grid:4:5"
-              },
+              }
+            ],
+            [
               {
                 "t": "cmd.mosaic.btn.option",
                 "vars": {
@@ -183,26 +185,26 @@
               {
                 "t": "cmd.mosaic.btn.undo",
                 "cb": "mosaic:undo",
-                "go": "mosaic-custom"
+                "go": "mosaic-undo"
               }
             ]
           ],
-          "source": "scenes/mosaic.js:462"
+          "source": "scenes/mosaic.js:491"
         }
       },
       {
         "note": "Кнопки «Видалити мозаїку» немає, якщо за час завантаження в пак додав хтось інший (співредактор) і бот не певен, які емодзі його. Посилання «📦 Відкрити пак» — без https:// (emojiLinkPrefix = t.me/addemoji/)."
       },
       {
-        "note": "Після результату бот більше не дописує «надішли ще фото»: режим і так чекає наступне фото. Під превʼю немає «Скасувати» й «Вийти»: інше фото просто замінює попереднє, а вихід — одна кнопка «Готово» під полем вводу."
+        "note": "Після результату бот більше не дописує «надішли ще фото»: режим і так чекає наступне фото. Під превʼю немає «Скасувати» й «Вийти»: інше фото просто замінює попереднє — у старого превʼю кнопки зникають, щоб сітка не різала нове фото; вихід — одна кнопка «Готово» під полем вводу."
       }
     ]
   },
   {
     "id": "mosaic-custom",
     "group": "Інструменти",
-    "title": "Мозаїка — свій розмір, видалення, вихід",
-    "summary": "«Свій розмір», «Видалити мозаїку», «Готово»",
+    "title": "Мозаїка — свій розмір і вихід",
+    "summary": "«Свій розмір» питає в самому превʼю, з «‹ Назад» до сіток; «Готово»",
     "source": [
       "scenes/mosaic.js"
     ],
@@ -215,10 +217,118 @@
       },
       {
         "bot": {
+          "edit": true,
+          "media": {
+            "photo": "превʼю: фото з накладеною сіткою 3×4"
+          },
           "text": {
             "t": "cmd.mosaic.custom_prompt"
           },
-          "source": "scenes/mosaic.js:510"
+          "keyboard": [
+            [
+              {
+                "t": "cmd.guide.btn.back",
+                "cb": "mosaic:back"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:556"
+        }
+      },
+      {
+        "note": "Питання про розмір — у підписі того ж превʼю (раніше окреме повідомлення). Передумав — «‹ Назад»:"
+      },
+      {
+        "tap": {
+          "t": "cmd.guide.btn.back",
+          "cb": "mosaic:back"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "media": {
+            "photo": "превʼю: фото з накладеною сіткою 3×4"
+          },
+          "text": {
+            "t": "cmd.mosaic.choose_grid"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.mosaic.btn.recommended",
+                "vars": {
+                  "rows": 3,
+                  "cols": 4
+                },
+                "cb": "mosaic:grid:3:4"
+              }
+            ],
+            [
+              {
+                "t": "cmd.mosaic.btn.option",
+                "vars": {
+                  "rows": 2,
+                  "cols": 3,
+                  "total": 6
+                },
+                "cb": "mosaic:grid:2:3"
+              },
+              {
+                "t": "cmd.mosaic.btn.option",
+                "vars": {
+                  "rows": 4,
+                  "cols": 5,
+                  "total": 20
+                },
+                "cb": "mosaic:grid:4:5"
+              }
+            ],
+            [
+              {
+                "t": "cmd.mosaic.btn.option",
+                "vars": {
+                  "rows": 5,
+                  "cols": 7,
+                  "total": 35
+                },
+                "cb": "mosaic:grid:5:7"
+              }
+            ],
+            [
+              {
+                "t": "cmd.mosaic.btn.custom",
+                "cb": "mosaic:custom",
+                "go": "mosaic-custom"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:572"
+        }
+      },
+      {
+        "tap": {
+          "t": "cmd.mosaic.btn.custom"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "media": {
+            "photo": "превʼю: фото з накладеною сіткою 3×4"
+          },
+          "text": {
+            "t": "cmd.mosaic.custom_prompt"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.guide.btn.back",
+                "cb": "mosaic:back"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:556"
         }
       },
       {
@@ -277,14 +387,24 @@
         }
       },
       {
-        "note": "Кнопка розміру під старим превʼю (фото вже замінене чи забуте) або з поганим розміром:"
+        "note": "Кнопка під старим превʼю (уже надіслано інше фото) лише каже про це й гасне:"
       },
       {
         "bot": {
+          "condition": "превʼю не останнє",
+          "toast": {
+            "t": "scenes.stale"
+          },
+          "source": "scenes/mosaic.js:520"
+        }
+      },
+      {
+        "bot": {
+          "condition": "фото вже забуте або розмір поганий",
           "toast": {
             "t": "cmd.mosaic.custom_invalid"
           },
-          "source": "scenes/mosaic.js:488"
+          "source": "scenes/mosaic.js:536"
         }
       },
       {
@@ -299,31 +419,6 @@
           },
           "source": "scenes/mosaic.js:492"
         }
-      },
-      {
-        "tap": {
-          "t": "cmd.mosaic.btn.undo"
-        }
-      },
-      {
-        "bot": {
-          "text": {
-            "t": "cmd.mosaic.undo_done"
-          },
-          "source": "scenes/mosaic.js:550"
-        }
-      },
-      {
-        "bot": {
-          "condition": "не вдалося видалити жодного емодзі",
-          "text": {
-            "t": "cmd.mosaic.undo_failed"
-          },
-          "source": "scenes/mosaic.js:552"
-        }
-      },
-      {
-        "note": "Повторне натискання «Видалити мозаїку» нічого не робить (кнопка просто гасне)."
       },
       {
         "user": "Готово"
@@ -353,7 +448,78 @@
         }
       },
       {
-        "note": "«Скасувати» й «Вийти з мозаїки» під превʼю, надісланими до цієї зміни, ще працюють: перша гасить кнопки й забуває фото, друга виходить так само, як «Готово»."
+        "note": "«Скасувати» й «Вийти з мозаїки» під превʼю, надісланими до цієї зміни, ще працюють: перша гасить кнопки й забуває фото, друга виходить так само, як «Готово». «Видалити мозаїку» — див. mosaic-undo."
+      }
+    ]
+  },
+  {
+    "id": "mosaic-undo",
+    "group": "Інструменти",
+    "title": "Мозаїка — «Видалити мозаїку»",
+    "summary": "Прибирає останню мозаїку з паку; працює й після «Готово», лише з її повідомлення",
+    "source": [
+      "scenes/mosaic.js",
+      "bot/commands.js"
+    ],
+    "chat": "private",
+    "steps": [
+      {
+        "note": "Під повідомленням «✅ Мозаїку 3×4 додано» (mosaic)."
+      },
+      {
+        "tap": {
+          "t": "cmd.mosaic.btn.undo"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "t": "cmd.mosaic.undo_done"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "t.me/addemoji/emodzi_liny_by_fStikBot"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:623"
+        }
+      },
+      {
+        "bot": {
+          "condition": "не вдалося видалити жодного емодзі",
+          "edit": true,
+          "text": {
+            "t": "cmd.mosaic.undo_failed"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "t.me/addemoji/emodzi_liny_by_fStikBot"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:623"
+        }
+      },
+      {
+        "note": "Відповідь — на місці результату, лишається лише «📦 Відкрити пак». Кнопка живе й після «Готово» чи тайм-ауту режиму (дані — у сесії, не в режимі)."
+      },
+      {
+        "bot": {
+          "condition": "кнопка під старішою мозаїкою, повторний тап чи бот перезапустився",
+          "toast": {
+            "t": "scenes.stale"
+          },
+          "source": "scenes/mosaic.js:596"
+        }
+      },
+      {
+        "note": "Прибрати можна лише останню мозаїку: нова забирає «Видалити мозаїку» з попередньої."
       }
     ]
   },
@@ -363,7 +529,8 @@
     "title": "Мозаїка — вибрано не пак емодзі",
     "summary": "Пропонує свої паки емодзі або створити новий",
     "source": [
-      "scenes/mosaic.js"
+      "scenes/mosaic.js",
+      "bot/commands.js"
     ],
     "chat": "private",
     "steps": [
@@ -380,15 +547,15 @@
             [
               {
                 "raw": "Емодзі Ліни",
-                "cb": "set_pack:64f1c0a2e4b0a1d2c3f4e5a6",
-                "go": "pack-menu-owner"
+                "cb": "mosaic:pack:64f1c0a2e4b0a1d2c3f4e5a6",
+                "go": "mosaic"
               }
             ],
             [
               {
                 "raw": "Реакції для чату",
-                "cb": "set_pack:64f1c0a2e4b0a1d2c3f4e5a7",
-                "go": "pack-menu-owner"
+                "cb": "mosaic:pack:64f1c0a2e4b0a1d2c3f4e5a7",
+                "go": "mosaic"
               }
             ],
             [
@@ -399,11 +566,52 @@
               }
             ]
           ],
-          "source": "scenes/mosaic.js:69"
+          "source": "scenes/mosaic.js:91"
         }
       },
       {
-        "note": "До 5 останніх власних паків емодзі; якщо їх немає — лише «Новий пак»."
+        "note": "До 5 останніх власних паків емодзі; якщо їх немає — лише «Новий пак». Тап на пак вибирає його й одразу вмикає мозаїку (раніше відкривав меню паку, і треба було ще раз натиснути «Мозаїка»); кнопки списку гаснуть."
+      },
+      {
+        "tap": {
+          "raw": "Емодзі Ліни"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "cmd.mosaic.enter",
+            "vars": {
+              "packTitle": "Емодзі Ліни"
+            }
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.btn.done"
+              }
+            ]
+          ],
+          "source": "scenes/mosaic.js:131"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пак тим часом видалено",
+          "toast": {
+            "t": "callback.pack.answerCbQuer.not_found"
+          },
+          "source": "scenes/mosaic.js:643"
+        }
+      },
+      {
+        "bot": {
+          "condition": "немає права додавати",
+          "toast": {
+            "t": "callback.pack.answerCbQuer.not_owner"
+          },
+          "source": "scenes/mosaic.js:646"
+        }
       },
       {
         "bot": {
@@ -411,7 +619,21 @@
           "text": {
             "t": "coedit.no_access"
           },
-          "source": "scenes/mosaic.js:103"
+          "source": "scenes/mosaic.js:125",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "new_pack:custom_emoji",
+                "go": "pack-new-emoji"
+              },
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:type:custom_emoji:0",
+                "go": "packs-list"
+              }
+            ]
+          ]
         }
       }
     ]
@@ -452,17 +674,30 @@
         "bot": {
           "condition": "у паку менше ніж 2–3 вільних слоти (жодна сітка не вміщається)",
           "text": {
-            "t": "cmd.mosaic.no_space",
+            "t": "cmd.mosaic.pack_full",
             "vars": {
-              "freeSlots": 1,
-              "total": 4
+              "freeSlots": 1
             }
           },
-          "source": "scenes/mosaic.js:207"
+          "source": "scenes/mosaic.js:234",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "new_pack:custom_emoji",
+                "go": "pack-new-emoji"
+              },
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:type:custom_emoji:0",
+                "go": "packs-list"
+              }
+            ]
+          ]
         }
       },
       {
-        "note": "Тут «потрібно: 4» — число зашите в коді, а не розраховане."
+        "note": "Менша сітка тут не допоможе — тож пропозиція іншого паку: «➕ Новий пак» (емодзі) або «📁 Мої паки» на вкладці «Емодзі»."
       },
       {
         "bot": {
@@ -529,7 +764,21 @@
           "text": {
             "t": "coedit.no_access"
           },
-          "source": "scenes/mosaic.js:282"
+          "source": "scenes/mosaic.js:310",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "new_pack:custom_emoji",
+                "go": "pack-new-emoji"
+              },
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:type:custom_emoji:0",
+                "go": "packs-list"
+              }
+            ]
+          ]
         }
       },
       {
@@ -632,23 +881,35 @@
                 "cb": "add_sticker",
                 "style": "primary",
                 "go": "sticker-add-photo"
-              },
+              }
+            ],
+            [
               {
-                "t": "scenes.photoClear.retry",
+                "label": [
+                  {
+                    "t": "scenes.photoClear.retry"
+                  },
+                  " 2/3"
+                ],
                 "cb": "clear_retry:1"
               }
             ]
           ],
           "chat_action": "надсилає файл",
-          "source": "scenes/photo-clear.js:87"
+          "source": "scenes/photo-clear.js:112"
         }
       },
       {
-        "note": "«➕ Додати до паку» синя — головна дія; «↻ Інший варіант» перезапускає те саме фото наступною моделлю по колу (isnet-general-use → silueta → isnet-anime → знову перша) і надсилає новий PNG у відповідь на те саме фото. Реклами GramAds в інструментах немає. Можна одразу надіслати наступне фото — режим лишається."
+        "note": "«➕ Додати до паку» синя — головна дія; «↻ Інший варіант 2/3» робить те саме фото наступною моделлю (isnet-general-use → silueta → isnet-anime) і надсилає новий PNG у відповідь на те саме фото; число — який це буде варіант. Реклами GramAds в інструментах немає. Можна одразу надіслати наступне фото — режим лишається."
       },
       {
         "tap": {
-          "t": "scenes.photoClear.retry"
+          "label": [
+            {
+              "t": "scenes.photoClear.retry"
+            },
+            " 2/3"
+          ]
         }
       },
       {
@@ -664,16 +925,55 @@
                 "cb": "add_sticker",
                 "style": "primary",
                 "go": "sticker-add-photo"
-              },
+              }
+            ],
+            [
               {
-                "t": "scenes.photoClear.retry",
+                "label": [
+                  {
+                    "t": "scenes.photoClear.retry"
+                  },
+                  " 3/3"
+                ],
                 "cb": "clear_retry:2"
               }
             ]
           ],
           "chat_action": "надсилає файл",
-          "source": "scenes/photo-clear.js:87"
+          "source": "scenes/photo-clear.js:112"
         }
+      },
+      {
+        "tap": {
+          "label": [
+            {
+              "t": "scenes.photoClear.retry"
+            },
+            " 3/3"
+          ]
+        }
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "media": {
+            "document": "isnet-anime_AQADc2kxG.png"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "callback.sticker.btn.add_to_pack",
+                "cb": "add_sticker",
+                "style": "primary",
+                "go": "sticker-add-photo"
+              }
+            ]
+          ],
+          "source": "scenes/photo-clear.js:112"
+        }
+      },
+      {
+        "note": "Після третього варіанта «Інший варіант» немає: раніше кнопка йшла по колу й робила перший ще раз."
       },
       {
         "user": "Готово"
@@ -980,7 +1280,16 @@
           "text": {
             "t": "scenes.photoClear.error_queue_disabled"
           },
-          "source": "scenes/video-round.js:83"
+          "source": "scenes/video-round.js:83",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.offer_round_btn",
+                "cb": "round_make",
+                "go": "video-round"
+              }
+            ]
+          ]
         }
       },
       {
@@ -990,7 +1299,16 @@
           "text": {
             "t": "scenes.videoRound.error"
           },
-          "source": "scenes/video-round.js:83"
+          "source": "scenes/video-round.js:83",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.offer_round_btn",
+                "cb": "round_make",
+                "go": "video-round"
+              }
+            ]
+          ]
         }
       },
       {
@@ -1000,8 +1318,20 @@
           "text": {
             "t": "scenes.videoRound.forbidden"
           },
-          "source": "scenes/video-round.js:94"
+          "source": "scenes/video-round.js:94",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.offer_round_btn",
+                "cb": "round_make",
+                "go": "video-round"
+              }
+            ]
+          ]
         }
+      },
+      {
+        "note": "Під невдалою спробою — кнопка «Зробити кружок»: вона бере відео з повідомлення, на яке відповідає (наприклад, після того як голосові дозволено в налаштуваннях приватності). Раніше треба було надсилати відео ще раз."
       },
       {
         "note": "Тайм-аут (2 хв) показується тим самим «Не вдалося конвертувати. Спробуй інше відео.», хоча відео може бути нормальним."
@@ -1202,10 +1532,74 @@
       },
       {
         "bot": {
+          "reply_to": true,
           "text": {
-            "raw": "<blockquote expandable><a href=\"https://t.me/addstickers/memesua_1\">MemesUA 1</a>\n<a href=\"https://t.me/addstickers/memesua_2\">MemesUA 2</a>\n… (усі 46, по 70 в повідомленні)</blockquote>"
+            "raw": "<blockquote expandable><a href=\"https://t.me/addstickers/memesua_1\">MemesUA 1</a>\n<a href=\"https://t.me/addstickers/memesua_2\">MemesUA 2</a>\n… (до 50 на сторінці)</blockquote>"
           },
-          "source": "scenes/pack-about.js:302"
+          "keyboard": [
+            [
+              {
+                "raw": "1/2",
+                "cb": "show_all_packs"
+              },
+              {
+                "raw": "›",
+                "cb": "about_packs:502938471:50"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:370"
+        }
+      },
+      {
+        "note": "Усі паки — одним повідомленням у відповідь на картку, по 50 на сторінку; «‹» / «›» гортають його на місці, середня кнопка — номер сторінки (нічого не робить). З картки кнопка «Усі паки» зникає, «📎 Файл» лишається. Раніше бот слав до десяти повідомлень поспіль."
+      },
+      {
+        "tap": {
+          "raw": "›"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "raw": "<blockquote expandable><a href=\"https://t.me/addstickers/memesua_51\">MemesUA 51</a>\n…</blockquote>"
+          },
+          "keyboard": [
+            [
+              {
+                "raw": "‹",
+                "cb": "about_packs:502938471:0"
+              },
+              {
+                "raw": "2/2",
+                "cb": "show_all_packs"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:361"
+        }
+      },
+      {
+        "bot": {
+          "condition": "Telegram не віддав пак (getStickerSet не вдався) — без кількості",
+          "reply_to": true,
+          "text": {
+            "t": "scenes.packAbout.pack",
+            "vars": {
+              "link": "https://t.me/addstickers/memesua_1",
+              "title": "MemesUA 1"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.packAbout.btn.download",
+                "cb": "about_file"
+              }
+            ]
+          ],
+          "source": "scenes/pack-about.js:185"
         }
       },
       {
@@ -1289,7 +1683,7 @@
       },
       {
         "bot": {
-          "condition": "у людини понад 70 паків — у повідомленні перші 70",
+          "condition": "у людини понад 50 паків — у повідомленні перші 50",
           "reply_to": true,
           "text": {
             "t": "userAbout.result",
@@ -1305,7 +1699,7 @@
                 "vars": {
                   "count": 95
                 },
-                "cb": "about_packs:611204987:70"
+                "cb": "about_packs:611204987:50"
               }
             ]
           ],
@@ -1360,7 +1754,26 @@
         }
       },
       {
-        "note": "Людина без імені в профілі показується як userAbout.unnamed."
+        "note": "Людина без імені в профілі показується так:"
+      },
+      {
+        "bot": {
+          "reply_to": true,
+          "text": {
+            "t": "userAbout.result",
+            "vars": {
+              "user": [
+                "<a href=\"tg://user?id=611204987\">",
+                {
+                  "t": "userAbout.unnamed"
+                },
+                "</a>"
+              ],
+              "packs": "<blockquote expandable><a href=\"https://t.me/addstickers/abc_by_fStikBot\">abc</a></blockquote>"
+            }
+          },
+          "source": "scenes/pack-about.js:48"
+        }
       }
     ]
   },
@@ -1440,7 +1853,7 @@
       },
       {
         "bot": {
-          "condition": "режим відкрито з картки паку (перейменування, видалення паку, форма з меню)",
+          "condition": "режим відкрито з картки паку (перейменування, видалення паку, форма з меню) — /cancel надсилає картку новим повідомленням; «Скасувати» під питанням повертає картку на місці",
           "text": {
             "t": "callback.pack.set_pack",
             "vars": {
@@ -1488,6 +1901,14 @@
                 "t": "callback.pack.btn.frame",
                 "cb": "set_frame:65f1c0ffee0000000000a1b2",
                 "go": "pack-frame"
+              },
+              {
+                "t": "callback.pack.btn.emoji",
+                "vars": {
+                  "emoji": "🌟"
+                },
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2",
+                "go": "pack-emoji"
               }
             ],
             [
@@ -1495,6 +1916,13 @@
                 "t": "callback.pack.btn.hide",
                 "cb": "hide_pack:65f1c0ffee0000000000a1b2",
                 "go": "pack-hide"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:list:regular:0",
+                "go": "packs-list"
               }
             ]
           ],
@@ -1564,7 +1992,7 @@
       },
       {
         "bot": {
-          "condition": "майстри без власного питання (перейменування, адреса в /new…); крок типу в /new повторює своє питання з кнопками",
+          "condition": "режим без власного питання (рідкісні кроки майстрів); кроки назви й адреси в /new, оплати копії, перейменування, форми й видалення паку повторюють саме своє питання з кнопками",
           "reply_to": true,
           "text": {
             "t": "scenes.unexpected"
@@ -1799,7 +2227,7 @@
     "id": "scene-idle-expired",
     "group": "Інструменти",
     "title": "Режим вимкнувся через неактивність",
-    "summary": "Повідомлення після тайм-ауту не губиться: бот пропонує дію режиму однією кнопкою або каже, що режим вимкнувся",
+    "summary": "Повідомлення після тайм-ауту не губиться: бот пропонує дію режиму однією кнопкою або каже, що режим вимкнувся, — з кнопкою, що вмикає його знову",
     "source": [
       "scenes/index.js",
       "scenes/video-round.js",
@@ -1962,9 +2390,43 @@
               "command": "/delete"
             }
           },
-          "remove_keyboard": true,
-          "source": "scenes/index.js:240"
+          "source": "scenes/index.js:326",
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.delete",
+                "cb": "scene:enter:deleteSticker",
+                "go": "sticker-delete"
+              }
+            ]
+          ]
         }
+      },
+      {
+        "note": "Клавіатура «Готово» зникає без слова (повідомлення несе лише одну клавіатуру). Кнопка — назва режиму з меню: «🗑 Видалити стікер», «🔎 Про стікер», «✂️ Видалити фон», «⭕ Кругле відео», «Мозаїка»; раніше треба було набрати команду ще раз."
+      },
+      {
+        "tap": {
+          "t": "cmd.start.commands.delete"
+        }
+      },
+      {
+        "bot": {
+          "text": {
+            "t": "scenes.delete.prompt"
+          },
+          "reply_keyboard": [
+            [
+              {
+                "t": "scenes.btn.done"
+              }
+            ]
+          ],
+          "source": "scenes/sticker-delete.js:7"
+        }
+      },
+      {
+        "note": "Один тап — один режим: кнопка зникає з повідомлення. Як команда, вона закриває будь-який інший режим, що був увімкнений."
       }
     ]
   }

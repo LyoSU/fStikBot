@@ -77,11 +77,12 @@
                 "cb": "scene:cancel"
               }
             ]
-          ]
+          ],
+          "edit": true
         }
       },
       {
-        "note": "Кнопки під питанням зникають, щойно на нього відповіли (utils/wizard-question.js): старий крок уже не натиснути."
+        "note": "Питання змінюється на місці: тап на тип перетворює це ж повідомлення на питання про назву (utils/wizard-question.js askInPlace), тож майстер — одне повідомлення. Після написаної відповіді (її не відредагуєш) наступне питання приходить новим, а кнопки старого зникають."
       },
       {
         "note": "Один варіант — назва з імені людини її мовою («Ліна — стікери»). Можна натиснути його або написати свою."
@@ -233,6 +234,14 @@
                 "t": "callback.pack.btn.frame",
                 "cb": "set_frame:65f1c0ffee0000000000a1b2",
                 "go": "pack-frame"
+              },
+              {
+                "t": "callback.pack.btn.emoji",
+                "vars": {
+                  "emoji": "🌟"
+                },
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2",
+                "go": "pack-emoji"
               }
             ],
             [
@@ -240,6 +249,13 @@
                 "t": "callback.pack.btn.hide",
                 "cb": "hide_pack:65f1c0ffee0000000000a1b2",
                 "go": "pack-hide"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:list:regular:0",
+                "go": "packs-list"
               }
             ]
           ],
@@ -283,13 +299,28 @@
       },
       {
         "bot": {
-          "condition": "під час кроку з назвою надіслано щось, що не текст і не файл (голосове, контакт)",
+          "condition": "під час кроку з назвою надіслано щось, що не текст і не файл (голосове, контакт) — питання про назву ще раз",
           "reply_to": true,
           "text": {
-            "t": "scenes.unexpected"
+            "t": "scenes.new_pack.pack_title"
           },
-          "source": "scenes/index.js:342",
+          "source": "scenes/index.js:497",
           "keyboard": [
+            [
+              {
+                "t": "scenes.new_pack.auto_title.regular",
+                "vars": {
+                  "name": "Ліна"
+                },
+                "cb": "wiz:title:0"
+              }
+            ],
+            [
+              {
+                "t": "scenes.new_pack.btn.custom_link",
+                "cb": "wiz:link"
+              }
+            ],
             [
               {
                 "t": "scenes.btn.cancel",
@@ -399,7 +430,8 @@
                 "cb": "scene:cancel"
               }
             ]
-          ]
+          ],
+          "edit": true
         }
       },
       {
@@ -510,22 +542,75 @@
       {
         "bot": {
           "reply_to": true,
-          "text": {
-            "t": "scenes.new_pack.pack_name"
-          },
-          "source": "scenes/pack-new.js:335",
+          "text": [
+            {
+              "t": "scenes.new_pack.pack_name"
+            },
+            "\n\n",
+            {
+              "t": "scenes.new_pack.pack_name_first"
+            }
+          ],
+          "source": "scenes/pack-new.js:369",
           "keyboard": [
+            [
+              {
+                "t": "scenes.btn.back",
+                "cb": "wiz:back"
+              }
+            ],
             [
               {
                 "t": "scenes.btn.cancel",
                 "cb": "scene:cancel"
               }
             ]
-          ]
+          ],
+          "edit": true
         }
       },
       {
-        "note": "Адресу бот питає одразу; проміжного «надішли назву, потім спитаю адресу» більше немає. Кнопки питання про назву зникають."
+        "note": "Адресу бот питає одразу, у тому ж повідомленні, з поясненням, чому адреса раніше за назву. «‹ Назад» повертає питання про назву на місці — якщо передумав про свою адресу."
+      },
+      {
+        "tap": {
+          "t": "scenes.btn.back"
+        }
+      },
+      {
+        "bot": {
+          "edit": true,
+          "text": {
+            "t": "scenes.new_pack.pack_title"
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.new_pack.auto_title.regular",
+                "vars": {
+                  "name": "Ліна"
+                },
+                "cb": "wiz:title:0"
+              }
+            ],
+            [
+              {
+                "t": "scenes.new_pack.btn.custom_link",
+                "cb": "wiz:link"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-new.js:389"
+        }
+      },
+      {
+        "note": "Або пишеш адресу:"
       },
       {
         "user": "kotyky"
@@ -784,11 +869,25 @@
               "title": "Інлайн-пак"
             }
           },
-          "source": "scenes/pack-new.js:642"
+          "source": "scenes/pack-new.js:687",
+          "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.send_to_chat",
+                "switch_inline": "",
+                "go": "inline-query"
+              },
+              {
+                "t": "callback.pack.btn.manage",
+                "cb": "pack_menu:65f1c0ffee0000000000e5f6",
+                "go": "pack-menu-owner"
+              }
+            ]
+          ]
         }
       },
       {
-        "note": "Без кнопки: текст каже, як користуватися інлайн-паком. Наявний інлайн-пак стає вибраним. Якщо інлайн-паку ще немає — він створюється з цією назвою без «⏳», і приходить картка з кнопками:"
+        "note": "Під текстом — кнопки наявного інлайн-паку: «Надіслати в чат» і «⚙️ Керувати». Наявний інлайн-пак стає вибраним. Якщо інлайн-паку ще немає — він створюється з цією назвою без «⏳», і приходить картка з кнопками:"
       },
       {
         "bot": {

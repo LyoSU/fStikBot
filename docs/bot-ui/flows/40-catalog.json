@@ -240,7 +240,7 @@
         }
       },
       {
-        "note": "Після «banned» чи error.unknown режим закривається; під полем вводу нічого не лишається — у публікації інлайн-кнопки. Фото чи інше, що не стікер і не текст, отримує scenes.unexpected з клавіатурою «← Скасувати» під полем вводу (загальна відповідь, у сцен публікації немає власного питання)."
+        "note": "Після «banned» чи error.unknown режим закривається; під полем вводу нічого не лишається — у публікації інлайн-кнопки. Фото чи інше, що не стікер і не текст, отримує питання publish_new ще раз (зі «Скасувати»); попереднє питання гасне."
       },
       {
         "note": "Кнопка «🗂 У каталог» неопублікованого паку чи «🗂 Додати до каталогу» з пропозиції після 50/90 стікерів (обидві — catalog:publish:<id>):"
@@ -277,7 +277,7 @@
     "id": "catalog-publish-proof",
     "group": "Каталог",
     "title": "/publish — підтвердження власності",
-    "summary": "Пак не належить акаунту за даними Telegram: потрібно переслати /packstats від @Stickers",
+    "summary": "Пак не належить акаунту за даними Telegram: переслати /packstats від @Stickers — кнопка відкриває @Stickers, відмова каже причину",
     "source": [
       "scenes/pack-catalog.js"
     ],
@@ -311,8 +311,14 @@
           "text": {
             "t": "scenes.catalog.publish.owner_proof"
           },
-          "source": "scenes/pack-catalog.js:159",
+          "source": "scenes/pack-catalog.js:220",
           "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_stickers_bot",
+                "url": "https://t.me/Stickers"
+              }
+            ],
             [
               {
                 "t": "scenes.btn.cancel",
@@ -327,7 +333,7 @@
         "user": "(пересилає повідомлення від @Stickers з /packstats для LinaCats)"
       },
       {
-        "note": "Приймається лише свіжа (до 15 хв) пересилка від @Stickers, де посилання закінчується саме на цей пак. Будь-що інше — те саме повідомлення owner_proof знову, без пояснення, що не так."
+        "note": "Приймається лише свіжа (до 15 хв) пересилка від @Stickers, де посилання закінчується саме на цей пак. Відмова тепер каже, що не так, з тими ж кнопками; попереднє питання гасне."
       },
       {
         "bot": {
@@ -353,11 +359,64 @@
       },
       {
         "bot": {
-          "condition": "пересилка не підходить (не від @Stickers, стара, інший пак)",
+          "condition": "не від @Stickers або пересилці понад 15 хв",
           "text": {
-            "t": "scenes.catalog.publish.owner_proof"
+            "t": "scenes.catalog.publish.owner_proof_not_forward"
           },
-          "source": "scenes/pack-catalog.js:159",
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_stickers_bot",
+                "url": "https://t.me/Stickers"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:260"
+        }
+      },
+      {
+        "bot": {
+          "condition": "відповідь @Stickers про інший пак",
+          "text": {
+            "t": "scenes.catalog.publish.owner_proof_other_pack",
+            "vars": {
+              "name": "LinaCats"
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "scenes.catalog.publish.btn_stickers_bot",
+                "url": "https://t.me/Stickers"
+              }
+            ],
+            [
+              {
+                "t": "scenes.btn.cancel",
+                "cb": "scene:cancel",
+                "go": "catalog-publish-cancel"
+              }
+            ]
+          ],
+          "source": "scenes/pack-catalog.js:233"
+        }
+      },
+      {
+        "note": "Фото, стікер чи інше не-текстове повідомлення в цьому кроці отримує саме питання owner_proof ще раз, з тими ж кнопками."
+      },
+      {
+        "bot": {
+          "condition": "пак зник між перевіркою й записом",
+          "text": {
+            "t": "callback.pack.answerCbQuer.not_found"
+          },
           "keyboard": [
             [
               {
@@ -366,11 +425,9 @@
                 "go": "catalog-publish-cancel"
               }
             ]
-          ]
+          ],
+          "source": "scenes/pack-catalog.js:252"
         }
-      },
-      {
-        "note": "Фото, стікер чи інше не-текстове повідомлення в цьому кроці отримує загальне scenes.unexpected з клавіатурою «← Скасувати» під полем вводу."
       }
     ]
   },
@@ -489,17 +546,19 @@
               {
                 "raw": "🇦🇿 Azərbaycanca",
                 "cb": "catalog:set_language:az"
-              },
-              {
-                "raw": "🇧🇾 Беларуская",
-                "cb": "catalog:set_language:be"
               }
             ],
             [
               {
+                "raw": "🇧🇾 Беларуская",
+                "cb": "catalog:set_language:be"
+              },
+              {
                 "raw": "🇩🇪 Deutsch",
                 "cb": "catalog:set_language:de"
-              },
+              }
+            ],
+            [
               {
                 "raw": "🇺🇸 English",
                 "cb": "catalog:set_language:en"
@@ -517,17 +576,19 @@
               {
                 "raw": "🇦🇲 Հայերեն",
                 "cb": "catalog:set_language:hy"
-              },
-              {
-                "raw": "🇮🇩 Bahasa Indonesia",
-                "cb": "catalog:set_language:id"
               }
             ],
             [
               {
+                "raw": "🇮🇩 Bahasa Indonesia",
+                "cb": "catalog:set_language:id"
+              },
+              {
                 "raw": "🇯🇵 日本語",
                 "cb": "catalog:set_language:ja"
-              },
+              }
+            ],
+            [
               {
                 "raw": "🇰🇿 Қазақша",
                 "cb": "catalog:set_language:kk"
@@ -545,17 +606,19 @@
               {
                 "raw": "🇹🇷 Türkçe",
                 "cb": "catalog:set_language:tr"
-              },
-              {
-                "raw": "✓ 🇺🇦 Українська",
-                "cb": "catalog:set_language:uk"
               }
             ],
             [
               {
+                "raw": "✓ 🇺🇦 Українська",
+                "cb": "catalog:set_language:uk"
+              },
+              {
                 "raw": "🇺🇿 Oʻzbekcha",
                 "cb": "catalog:set_language:uz"
-              },
+              }
+            ],
+            [
               {
                 "raw": "🇨🇳 简体中文",
                 "cb": "catalog:set_language:zh"
@@ -596,17 +659,19 @@
               {
                 "raw": "🇦🇿 Azərbaycanca",
                 "cb": "catalog:set_language:az"
-              },
-              {
-                "raw": "🇧🇾 Беларуская",
-                "cb": "catalog:set_language:be"
               }
             ],
             [
               {
+                "raw": "🇧🇾 Беларуская",
+                "cb": "catalog:set_language:be"
+              },
+              {
                 "raw": "🇩🇪 Deutsch",
                 "cb": "catalog:set_language:de"
-              },
+              }
+            ],
+            [
               {
                 "raw": "✓ 🇺🇸 English",
                 "cb": "catalog:set_language:en"
@@ -624,17 +689,19 @@
               {
                 "raw": "🇦🇲 Հայերեն",
                 "cb": "catalog:set_language:hy"
-              },
-              {
-                "raw": "🇮🇩 Bahasa Indonesia",
-                "cb": "catalog:set_language:id"
               }
             ],
             [
               {
+                "raw": "🇮🇩 Bahasa Indonesia",
+                "cb": "catalog:set_language:id"
+              },
+              {
                 "raw": "🇯🇵 日本語",
                 "cb": "catalog:set_language:ja"
-              },
+              }
+            ],
+            [
               {
                 "raw": "🇰🇿 Қазақша",
                 "cb": "catalog:set_language:kk"
@@ -652,17 +719,19 @@
               {
                 "raw": "🇹🇷 Türkçe",
                 "cb": "catalog:set_language:tr"
-              },
-              {
-                "raw": "✓ 🇺🇦 Українська",
-                "cb": "catalog:set_language:uk"
               }
             ],
             [
               {
+                "raw": "✓ 🇺🇦 Українська",
+                "cb": "catalog:set_language:uk"
+              },
+              {
                 "raw": "🇺🇿 Oʻzbekcha",
                 "cb": "catalog:set_language:uz"
-              },
+              }
+            ],
+            [
               {
                 "raw": "🇨🇳 简体中文",
                 "cb": "catalog:set_language:zh"
@@ -673,7 +742,7 @@
         }
       },
       {
-        "note": "Мови сіткою по 3, вибрані з ✓; повторний натиск знімає ✓. «Будь-яка мова» очищає вибір і одразу повертає екран перевірки."
+        "note": "Мови сіткою по 3, вибрані з ✓; повторний натиск знімає ✓. «Будь-яка мова» теж перемикач: знімає всі ✓ і лишає вибір на екрані (раніше одразу повертала екран перевірки); назад — «Готово»."
       },
       {
         "tap": {
@@ -742,10 +811,36 @@
               {
                 "t": "callback.pack.btn.catalog_open",
                 "url": "https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.pack.btn.catalog_share",
+                "url": "https://t.me/share/url?url=https%3A%2F%2Ft.me%2FfStikBot%2Fcatalog%3Fstartapp%3Dset%3Dkotyky_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "cmd.guide.btn.back",
+                "cb": "pack_menu:65f1c0ffee0000000000a1b2",
+                "go": "pack-menu-owner"
               }
             ]
           ],
-          "source": "scenes/pack-catalog.js:529"
+          "source": "scenes/pack-catalog.js:592"
+        }
+      },
+      {
+        "note": "Не глухий кут: відкрити сторінку в каталозі, поділитися нею чи «‹ Назад» до меню паку. «Назад» немає, якщо пак зроблено не в цьому боті (публікація через /publish) або модератор публікує чужий пак."
+      },
+      {
+        "note": "Кнопки старих кроків (попереднє питання про опис, екран перевірки, що вже не поточний) лише кажуть про це й гаснуть:"
+      },
+      {
+        "bot": {
+          "condition": "тап під повідомленням публікації, яке вже не поточне",
+          "toast": {
+            "t": "scenes.stale"
+          },
+          "source": "scenes/pack-catalog.js:47"
         }
       }
     ]
@@ -842,8 +937,11 @@
               }
             ]
           ],
-          "source": "scenes/pack-catalog.js:322"
+          "source": "scenes/pack-catalog.js:369"
         }
+      },
+      {
+        "note": "Питання про опис приходить новим повідомленням; кнопки екрана перевірки гаснуть."
       },
       {
         "tap": {
@@ -909,10 +1007,21 @@
               {
                 "t": "callback.pack.btn.catalog_open",
                 "url": "https://t.me/fStikBot/catalog?startapp=set=kotyky_by_fStikBot"
+              },
+              {
+                "t": "callback.pack.btn.catalog_share",
+                "url": "https://t.me/share/url?url=https%3A%2F%2Ft.me%2FfStikBot%2Fcatalog%3Fstartapp%3Dset%3Dkotyky_by_fStikBot"
+              }
+            ],
+            [
+              {
+                "t": "cmd.guide.btn.back",
+                "cb": "pack_menu:65f1c0ffee0000000000a1b2",
+                "go": "pack-menu-owner"
               }
             ]
           ],
-          "source": "scenes/pack-catalog.js:529"
+          "source": "scenes/pack-catalog.js:592"
         }
       }
     ]

@@ -217,7 +217,7 @@ callback:
       frame: "🖼 Forma"
       rename: '✏️ Renombrar'
       coedit: '👥 Colaborar'
-      open_studio: '🎨 Abrir en Studio'
+      open_studio: "🎨 Studio"
       catalog_add: '🗂 Añadir al catálogo'
       catalog_edit: "📝 Editar descripción e idiomas"
       catalog_delete: "Quitar del catálogo"

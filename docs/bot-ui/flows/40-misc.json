@@ -253,7 +253,7 @@
     "id": "help",
     "group": "Команди й налаштування",
     "title": "/help — допомога",
-    "summary": "Три кроки й посилання на гайд на сайті",
+    "summary": "Три кроки, кнопки до паків і посилання на гайд на сайті",
     "source": [
       "handlers/help.js",
       "bot/commands.js"
@@ -271,17 +271,29 @@
           "keyboard": [
             [
               {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:null",
+                "go": "packs-list"
+              },
+              {
+                "t": "cmd.start.btn.new",
+                "cb": "new_pack:null",
+                "go": "pack-new-stickers"
+              }
+            ],
+            [
+              {
                 "t": "cmd.guide.btn.open",
                 "url": "https://fstik.app/guides"
               }
             ]
           ],
-          "source": "handlers/help.js:9",
+          "source": "handlers/help.js:14",
           "banner": "help"
         }
       },
       {
-        "note": "/help тепер є в меню «/» (❓ Допомога). У локалях лишились тексти розділів довідки (cmd.guide.menu/create/manage/catalog/boost/problems) та їхні кнопки — код їх більше не показує."
+        "note": "/help тепер є в меню «/» (❓ Допомога). У локалях лишились тексти розділів довідки (cmd.guide.menu/create/manage/catalog/boost/problems) та їхні кнопки — код їх більше не показує. Текст веде до паків — тож під ним «📁 Мої паки» і «➕ Новий пак» (перший пак одним тапом)."
       }
     ]
   },
@@ -352,6 +364,66 @@
       },
       {
         "note": "Ціни залежать від регіону: тут — uk (×0.6). Для en/de/fr/ja ×1.3: 33, 78, 130, 228, 488 ⭐; для інших ×1.0. Регіон фіксується при першому показі цін (мова Telegram, інакше мова бота) і зберігається в користувача — /lang його вже не змінює. Знижка рахується з ціни за кредит, тож 3 і 5 кредитів обидва «-20%». Те саме відповідають /boost, /start donate і /start boost. З /donate кнопки «Назад» немає; з екрана бусту паку — є (boost-buy)."
+      },
+      {
+        "note": "Далі — рахунок і оплата, як у boost-buy. Квитанція після покупки з /donate (без паку):"
+      },
+      {
+        "bot": {
+          "condition": "вибраний пак — свій, видимий, без бусту",
+          "text": {
+            "t": "donate.update",
+            "vars": {
+              "amount": 5,
+              "balance": 5
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "donate.btn_boost_pack",
+                "vars": {
+                  "title": "Котики Ліни"
+                },
+                "cb": "boost:yes:65f1c0ffee0000000000a1b2",
+                "style": "primary"
+              }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:0",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/donate.js:226"
+        }
+      },
+      {
+        "bot": {
+          "condition": "пак не вибрано, він чужий, прихований або вже з бустом",
+          "text": {
+            "t": "donate.update",
+            "vars": {
+              "amount": 5,
+              "balance": 5
+            }
+          },
+          "keyboard": [
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:0",
+                "go": "packs-list"
+              }
+            ]
+          ],
+          "source": "handlers/donate.js:226"
+        }
+      },
+      {
+        "note": "Щойно куплений кредит — за один тап: буст вибраного паку або «📁 Мої паки», щоб вибрати інший (його меню → «⚡ Буст»). Кредит списується лише натиском. Якщо оплату почали зі зміни типу копії — над усім ще «▶️ Далі копіювати» (pack-copy-resume)."
       }
     ]
   },
@@ -570,6 +642,14 @@
                 "t": "callback.pack.btn.frame",
                 "cb": "set_frame:65f1c0ffee0000000000a1b2",
                 "go": "pack-frame"
+              },
+              {
+                "t": "callback.pack.btn.emoji",
+                "vars": {
+                  "emoji": "🌟"
+                },
+                "cb": "pack_emoji:65f1c0ffee0000000000a1b2",
+                "go": "pack-emoji"
               }
             ],
             [
@@ -578,13 +658,20 @@
                 "cb": "hide_pack:65f1c0ffee0000000000a1b2",
                 "go": "pack-hide"
               }
+            ],
+            [
+              {
+                "t": "cmd.start.commands.packs",
+                "cb": "packs:list:regular:0",
+                "go": "packs-list"
+              }
             ]
           ],
           "source": "handlers/pack-boost.js:96"
         }
       },
       {
-        "note": "Кредит списується лише цим натиском, не самою оплатою. Квитанція перетворюється на меню паку з «⚡ Буст ✓». Кнопки бусту немає, якщо пак тим часом видалено, уже бустнуто або оплату відкрито не з екрана бусту."
+        "note": "Кредит списується лише цим натиском, не самою оплатою. Квитанція перетворюється на меню паку з «⚡ Буст ✓». Кнопки бусту немає, якщо пак тим часом видалено, приховано чи вже бустнуто; покупка з /donate (без паку) пропонує буст вибраного паку і «📁 Мої паки» (donate)."
       }
     ]
   },
@@ -702,7 +789,7 @@
     "id": "group-settings",
     "group": "Команди й налаштування",
     "title": "Права в груповому паку",
-    "summary": "Два перемикачі: хто додає і хто видаляє — усі чи лише адміни",
+    "summary": "Пак групи з кнопками «Відкрити пак» і «Вибрати пак», під ними два перемикачі: хто додає і хто видаляє",
     "source": [
       "handlers/group-settings.js",
       "handlers/pack-select-group.js"
@@ -710,7 +797,7 @@
     "chat": "group",
     "steps": [
       {
-        "note": "Після вибору паку для групи (pack-select-group) під повідомленням два перемикачі прав. Те саме показує /group_settings."
+        "note": "Після вибору паку для групи (pack-select-group) під повідомленням «Відкрити пак», «Вибрати пак» і два перемикачі прав. Те саме показує /group_settings — тепер із назвою паку групи."
       },
       {
         "user": "/group_settings"
@@ -718,10 +805,31 @@
       {
         "bot": {
           "condition": "надіслав адміністратор групи з паком",
-          "text": {
-            "t": "callback.group_settings.title"
-          },
+          "text": [
+            {
+              "t": "callback.group_settings.pack",
+              "vars": {
+                "link": "t.me/addstickers/druzi_kava_by_fStikBot",
+                "title": "Друзі й кава"
+              }
+            },
+            "\n\n",
+            {
+              "t": "callback.group_settings.title"
+            }
+          ],
           "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/druzi_kava_by_fStikBot"
+              },
+              {
+                "t": "cmd.packs.select_group_pack",
+                "switch_inline_current": "select_group_pack",
+                "go": "inline-select-group-pack"
+              }
+            ],
             [
               {
                 "t": "callback.pack.select_group.access_rights.add",
@@ -761,10 +869,31 @@
       {
         "bot": {
           "edit": true,
-          "text": {
-            "t": "callback.group_settings.title"
-          },
+          "text": [
+            {
+              "t": "callback.group_settings.pack",
+              "vars": {
+                "link": "t.me/addstickers/druzi_kava_by_fStikBot",
+                "title": "Друзі й кава"
+              }
+            },
+            "\n\n",
+            {
+              "t": "callback.group_settings.title"
+            }
+          ],
           "keyboard": [
+            [
+              {
+                "t": "callback.pack.btn.use_pack",
+                "url": "https://t.me/addstickers/druzi_kava_by_fStikBot"
+              },
+              {
+                "t": "cmd.packs.select_group_pack",
+                "switch_inline_current": "select_group_pack",
+                "go": "inline-select-group-pack"
+              }
+            ],
             [
               {
                 "t": "callback.pack.select_group.access_rights.add",
@@ -792,7 +921,7 @@
         }
       },
       {
-        "note": "Натиск перемикає «усі» ↔ «лише адміни» і переписує лише кнопки; окремої відповіді немає. Старе «/group_settings add all» досі працює і теж відповідає цими кнопками."
+        "note": "Натиск перемикає «усі» ↔ «лише адміни» і переписує лише кнопки (ряд паку лишається); окремої відповіді немає. Старе «/group_settings add all» досі працює і теж відповідає цими кнопками."
       },
       {
         "bot": {
@@ -804,7 +933,53 @@
         }
       },
       {
-        "note": "/group_settings від не-адміна чи в групі без паку — бот мовчить."
+        "bot": {
+          "condition": "у групи ще немає паку (або його видалено)",
+          "text": [
+            {
+              "t": "callback.group_settings.no_pack"
+            },
+            "\n\n",
+            {
+              "t": "callback.group_settings.title"
+            }
+          ],
+          "keyboard": [
+            [
+              {
+                "t": "cmd.packs.select_group_pack",
+                "switch_inline_current": "select_group_pack",
+                "go": "inline-select-group-pack"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.select_group.access_rights.add",
+                "vars": {
+                  "who": {
+                    "t": "callback.pack.select_group.access_rights.rights.all"
+                  }
+                },
+                "cb": "group_rights:add"
+              }
+            ],
+            [
+              {
+                "t": "callback.pack.select_group.access_rights.delete",
+                "vars": {
+                  "who": {
+                    "t": "callback.pack.select_group.access_rights.rights.all"
+                  }
+                },
+                "cb": "group_rights:delete"
+              }
+            ]
+          ],
+          "source": "handlers/group-settings.js:94"
+        }
+      },
+      {
+        "note": "/group_settings від не-адміна — бот мовчить."
       }
     ]
   },
@@ -812,39 +987,14 @@
     "id": "info-commands",
     "group": "Команди й налаштування",
     "title": "Довідкові команди",
-    "summary": "/copy, /restore, /report, /paysupport, /privacy — одна відповідь без кнопок",
+    "summary": "/report, /paysupport, /privacy — одна відповідь без кнопок",
     "source": [
       "bot/commands.js"
     ],
     "chat": "private",
     "steps": [
       {
-        "user": "/copy"
-      },
-      {
-        "bot": {
-          "text": {
-            "t": "cmd.copy"
-          },
-          "source": "bot/commands.js:224"
-        }
-      },
-      {
-        "note": "Далі посилання на пак — див. pack-copy."
-      },
-      {
-        "user": "/restore"
-      },
-      {
-        "bot": {
-          "text": {
-            "t": "cmd.restore"
-          },
-          "source": "bot/commands.js:225"
-        }
-      },
-      {
-        "note": "Далі посилання на свій пак — див. pack-restore."
+        "note": "/copy і /restore тепер чекають на пак (посилання чи стікер) з кнопкою «Скасувати» — див. pack-copy і pack-restore."
       },
       {
         "user": "/report"
