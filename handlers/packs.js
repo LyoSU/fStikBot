@@ -1,11 +1,15 @@
 const Markup = require('telegraf/markup')
 const { sendBanner, editBanner } = require('../banners')
-const { sendPackMenu, isOwner } = require('./pack-menu')
+const { editPackMenu, isOwner, parseOrigin } = require('./pack-menu')
 const { flushPendingStickers } = require('./sticker')
 const coedit = require('../utils/coedit')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 
 const PAGE_SIZE = 10
+
+// The title without the bot's suffix, also when it came with stray spaces
+// around it ("Cats ::@fStikBot ", from copies and old renames).
+const listTitle = (title) => stripBotSuffix(String(title || '').replace(/\s*::\s*@\w+\s*$/, ''))
 const PACK_TYPES = ['regular', 'custom_emoji', 'inline']
 // Tabs also include packs other people shared with the user.
 const VIEW_TYPES = [...PACK_TYPES, 'shared']
@@ -89,15 +93,28 @@ async function renderList (ctx, view) {
     // Deleted packs keep their row (deleted: true) and used to stay listed.
     : { owner: userInfo.id, create: true, deleted: { $ne: true }, hide: view.hidden ? true : { $ne: true }, ...typeFilter(view.packType) }
 
+  // The selected pack (where new stickers go) is pinned first in its tab. It
+  // is looked up with the list's own query, so it is pinned only where it
+  // would be listed anyway, and left out of the pages, so it isn't counted
+  // twice: page 1 holds it and PAGE_SIZE - 1 others.
+  const selectedId = String(userInfo.stickerSet?._id || userInfo.stickerSet || '')
+  const pinned = !view.hidden && /^[0-9a-f]{24}$/.test(selectedId)
+    ? await ctx.db.StickerSet.findOne({ ...query, _id: selectedId }).lean()
+    : null
+  const listQuery = pinned ? { ...query, _id: { $ne: pinned._id } } : query
+  const skip = pinned ? Math.max(0, view.page * PAGE_SIZE - 1) : view.page * PAGE_SIZE
+  const size = pinned && view.page === 0 ? PAGE_SIZE - 1 : PAGE_SIZE
+
   // limit+1 tells whether there is a next page without a count query.
-  const stickerSets = await ctx.db.StickerSet.find(query)
+  const stickerSets = await ctx.db.StickerSet.find(listQuery)
     .sort({ updatedAt: -1 })
-    .skip(view.page * PAGE_SIZE)
-    .limit(PAGE_SIZE + 1)
+    .skip(skip)
+    .limit(size + 1)
     .lean()
 
-  const hasNextPage = stickerSets.length > PAGE_SIZE
+  const hasNextPage = stickerSets.length > size
   if (hasNextPage) stickerSets.pop()
+  if (pinned && view.page === 0) stickerSets.unshift(pinned)
 
   if (view.packType === 'inline' && !view.hidden && view.page === 0 && stickerSets.length === 0) {
     const inlineSet = await ensureInlinePack(ctx)
@@ -112,7 +129,10 @@ async function renderList (ctx, view) {
   } else if (stickerSets.length > 0) {
     const total = shared ? await ctx.db.StickerSet.countDocuments(query) : await packCount(ctx, view, query, stickerSets.length)
     text = t('cmd.packs.info')
-    if (total > PAGE_SIZE) text += `\n<i>${view.page + 1}/${Math.ceil(total / PAGE_SIZE)} (${total})</i>\n`
+    // In words: "1/3 (27)" read like a code.
+    if (total > PAGE_SIZE) {
+      text += '<i>' + ctx.i18n.t('cmd.packs.page', { total, page: view.page + 1, pages: Math.ceil(total / PAGE_SIZE) }) + '</i>\n'
+    }
   } else {
     text = t('cmd.packs.empty')
   }
@@ -120,24 +140,33 @@ async function renderList (ctx, view) {
   // Tabs above the list, pages under it.
   if (!view.hidden) {
     const hasShared = shared || await ctx.db.StickerSet.exists({ 'editors.user': userInfo._id, deleted: { $ne: true } })
-    keyboard.push([...PACK_TYPES, hasShared && 'shared'].filter(Boolean).map((type) => Markup.callbackButton(
-      (view.packType === type ? '✓ ' : '') + t(`cmd.packs.types.${type}`),
+    const tabs = [...PACK_TYPES, hasShared && 'shared'].filter(Boolean).map((type) => Markup.callbackButton(
+      // A dot, not "✓": the check marks the selected pack in the list.
+      (view.packType === type ? '• ' : '') + t(`cmd.packs.types.${type}`),
       `packs:type:${type}`
-    )))
-  }
-
-  const selectedId = String(userInfo.stickerSet?._id || '')
-  for (const pack of stickerSets) {
-    const mark = String(pack._id) === selectedId ? ' ✓' : ''
-    keyboard.push([Markup.callbackButton(stripBotSuffix(pack.title) + mark, `set_pack:${pack._id}`)])
-  }
-
-  if (view.packType === 'inline' && !view.hidden) {
-    const gifTitle = userInfo.inlineType === 'gif' ? 'GIF ✓' : 'GIF'
-    keyboard.push([Markup.callbackButton(gifTitle, 'set_pack:gif')])
+    ))
+    // Four tabs in one row were cut off on a phone: two rows of two.
+    if (tabs.length > 3) keyboard.push(tabs.slice(0, 2), tabs.slice(2))
+    else keyboard.push(tabs)
   }
 
   const listKind = view.hidden ? 'hidden' : 'list'
+  for (const pack of stickerSets) {
+    const mark = String(pack._id) === selectedId ? '✓ ' : ''
+    // The list the pack is opened from rides along, so the menu's "back"
+    // returns to the same tab and page (at most 57 bytes of the 64 allowed).
+    keyboard.push([Markup.callbackButton(mark + listTitle(pack.title), `set_pack:${pack._id}:${listKind}:${view.packType}:${view.page}`)])
+  }
+
+  if (view.packType === 'inline' && !view.hidden) {
+    const gif = userInfo.inlineType === 'gif'
+    keyboard.push([
+      Markup.callbackButton(gif ? 'GIF ✓' : 'GIF', 'set_pack:gif'),
+      // GIF search is used from the inline query: one tap to a chat with it.
+      gif && Markup.switchToChatButton(t('callback.pack.btn.send_to_chat'), '')
+    ].filter(Boolean))
+  }
+
   const pagination = []
   if (view.page > 0) pagination.push(Markup.callbackButton(`‹ ${view.page}`, `packs:${listKind}:${view.packType}:${view.page - 1}`))
   if (hasNextPage) pagination.push(Markup.callbackButton(`${view.page + 2} ›`, `packs:${listKind}:${view.packType}:${view.page + 1}`))
@@ -165,11 +194,14 @@ async function renderList (ctx, view) {
   })
 }
 
-// set_pack:<id> — open a pack from the list. A visible pack is selected (new
-// stickers go there); a hidden one just shows its restore/delete menu.
+// set_pack:<id>[:origin] — open a pack from the list. A visible pack is
+// selected (new stickers go there); a hidden one just shows its
+// restore/delete menu. The menu replaces the list in the same message: a new
+// message per pack left a trail of menus, and the list above was redrawn on
+// page 1.
 async function openPack (ctx) {
   const { userInfo } = ctx.session
-  const id = ctx.match[2]
+  const [id, ...origin] = String(ctx.match[2] || '').split(':')
 
   if (id === 'gif') {
     userInfo.inlineType = 'gif'
@@ -203,14 +235,9 @@ async function openPack (ctx) {
     userInfo.stickerSet = stickerSet
   }
 
-  await sendPackMenu(ctx, stickerSet)
+  await editPackMenu(ctx, stickerSet, { back: parseOrigin(origin) })
 
-  if (stickerSet.hide !== true || !owner) {
-    flushPendingStickers(ctx, stickerSet)
-    // Refresh the ✓ mark in the list the pack was opened from.
-    const packType = !owner ? 'shared' : (stickerSet.inline ? 'inline' : (stickerSet.packType || 'regular'))
-    await renderList(ctx, { packType, page: 0, hidden: false })
-  }
+  if (stickerSet.hide !== true || !owner) flushPendingStickers(ctx, stickerSet)
 }
 
 module.exports = async (ctx) => {

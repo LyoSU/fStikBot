@@ -7,7 +7,11 @@ const coedit = require('../utils/coedit')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { timeAgo } = require('../utils/time-ago')
 
-const MEMBERS_SHOWN = 20
+// Up to this many members are listed in the menu itself; more go behind
+// "👥 Members (N)", a list with pages. 20 in the menu made it 25 rows long,
+// and the 21st member could not be reached at all.
+const MEMBERS_INLINE = 3
+const MEMBERS_PAGE = 10
 const ACTIVITY_PAGE = 15
 const ROLE_ICON = { editor: '✏️', contributor: '➕' }
 
@@ -21,6 +25,11 @@ const show = (ctx, text, keyboard) => {
 }
 
 const coeditLink = (ctx, pack) => `t.me/${ctx.botInfo.username}?start=s_${pack.passcode}`
+
+const memberButton = (t, pack, member) => Markup.callbackButton(`${member.name} · ${coedit.roleLabel(t, member.role)}`, `ce:u:${pack._id}:${member.user}`)
+
+// Where a member's screen goes back to: the list it was picked from.
+const membersBack = (pack) => (pack.editors || []).length > MEMBERS_INLINE ? `ce:m:${pack._id}:0` : `coedit:${pack._id}`
 
 // The pack, if the caller owns it.
 const loadOwned = async (ctx, id) => {
@@ -90,10 +99,12 @@ const renderMenu = async (ctx, pack, notice) => {
   const shareText = encodeURIComponent(t('coedit.share', { title: stripBotSuffix(pack.title) }))
   const keyboard = [
     [{ ...Markup.urlButton(t('coedit.btn.send'), `https://t.me/share/url?url=${coeditLink(ctx, pack)}&text=${shareText}`), style: 'primary' }],
+    // The share sheet can't paste the link into another app or a pinned post.
+    [{ text: t('coedit.btn.copy'), copy_text: { text: `https://${coeditLink(ctx, pack)}` } }],
     // "Taras · adds only": a bare "➕ Taras" read as "add Taras".
-    ...members.slice(0, MEMBERS_SHOWN).map((member) => [
-      Markup.callbackButton(`${member.name} · ${coedit.roleLabel(t, member.role)}`, `ce:u:${pack._id}:${member.user}`)
-    ]),
+    ...(members.length > MEMBERS_INLINE
+      ? [[Markup.callbackButton(t('coedit.btn.members', { count: members.length }), `ce:m:${pack._id}:0`)]]
+      : members.map((member) => [memberButton(t, pack, member)])),
     [
       ...(hasActivity ? [Markup.callbackButton(t('coedit.btn.activity'), `ce:log:${pack._id}:0`)] : []),
       Markup.callbackButton(t('coedit.btn.default_role', { role: coedit.roleLabel(t, defaultRole) }), `ce:def:${pack._id}`)
@@ -136,6 +147,31 @@ const renderMember = async (ctx, pack, member) => {
       Markup.callbackButton(mark('contributor') + roleButtonText(t, 'contributor'), `ce:r:${pack._id}:${member.user}:c`)
     ],
     [{ ...Markup.callbackButton(t('coedit.btn.remove'), `ce:rm:${pack._id}:${member.user}`), style: 'danger' }],
+    [Markup.callbackButton(t('coedit.btn.back'), membersBack(pack))]
+  ])
+}
+
+// All members, a page at a time, when there are too many for the menu.
+const renderMembers = async (ctx, pack, page) => {
+  const t = (key, params) => ctx.i18n.t(key, params)
+  const members = pack.editors || []
+  if (members.length <= MEMBERS_INLINE) return renderMenu(ctx, pack)
+
+  const pages = Math.ceil(members.length / MEMBERS_PAGE)
+  page = Math.min(Math.max(0, page), pages - 1)
+
+  const nav = []
+  // Same page buttons as /packs: the number of the page they lead to.
+  if (page > 0) nav.push(Markup.callbackButton(`‹ ${page}`, `ce:m:${pack._id}:${page - 1}`))
+  if (page < pages - 1) nav.push(Markup.callbackButton(`${page + 2} ›`, `ce:m:${pack._id}:${page + 1}`))
+
+  return show(ctx, t('coedit.members', {
+    title: escapeHTML(stripBotSuffix(pack.title)),
+    link: packLink(pack),
+    count: members.length
+  }), [
+    ...members.slice(page * MEMBERS_PAGE, (page + 1) * MEMBERS_PAGE).map((member) => [memberButton(t, pack, member)]),
+    ...(nav.length ? [nav] : []),
     [Markup.callbackButton(t('coedit.btn.back'), `coedit:${pack._id}`)]
   ])
 }
@@ -161,6 +197,13 @@ composer.action(/^coedit:(.+)$/, async (ctx) => {
   if (!pack) return
   await ctx.answerCbQuery()
   return renderMenu(ctx, pack)
+})
+
+composer.action(/^ce:m:(\w+):(\d+)$/, async (ctx) => {
+  const pack = await loadOwned(ctx, ctx.match[1])
+  if (!pack) return
+  await ctx.answerCbQuery()
+  return renderMembers(ctx, pack, parseInt(ctx.match[2], 10) || 0)
 })
 
 composer.action(/^ce:u:(\w+):(\w+)$/, async (ctx) => {
@@ -206,7 +249,9 @@ composer.action(/^ce:rm:(\w+):(\w+)$/, async (ctx) => {
     coedit.track(ctx.db, pack, ownerActor(ctx), 'removed', { force: true, target: { telegramId: member.telegramId, name: member.name } })
     coedit.notify(ctx.db, ctx.telegram, member.user, 'coedit.removed_notice', { title: escapeHTML(stripBotSuffix(pack.title)) })
   }
-  return renderMenu(ctx, await ctx.db.StickerSet.findById(pack._id))
+  const fresh = await ctx.db.StickerSet.findById(pack._id)
+  // Back to the list the member was picked from.
+  return (fresh.editors || []).length > MEMBERS_INLINE ? renderMembers(ctx, fresh, 0) : renderMenu(ctx, fresh)
 })
 
 composer.action(/^ce:def:(\w+)$/, async (ctx) => {
@@ -282,11 +327,21 @@ composer.action(/^ce:log:(\w+):(\d+)$/, async (ctx) => {
   ])
 })
 
-// A member leaves on their own.
-composer.action(/^ce:leave:(\w+)$/, async (ctx) => {
+// A member leaves on their own, after a second tap: one slip used to take the
+// access away and tell the owner. ce:leave:<id> asks, ce:leave:<id>:y leaves.
+composer.action(/^ce:leave:(\w+)(:y)?$/, async (ctx) => {
   const pack = await ctx.db.StickerSet.findById(ctx.match[1]).catch(() => null)
   const userId = coedit.idOf(ctx.session.userInfo)
   if (!pack || !findMember(pack, userId)) return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
+
+  if (!ctx.match[2]) {
+    await ctx.answerCbQuery()
+    return show(ctx, ctx.i18n.t('coedit.leave_confirm', { title: escapeHTML(stripBotSuffix(pack.title)) }), [
+      [{ ...Markup.callbackButton(ctx.i18n.t('coedit.btn.leave_confirm'), `ce:leave:${pack._id}:y`), style: 'danger' }],
+      // pack_view, not pack_menu: that one is the owner's only.
+      [Markup.callbackButton(ctx.i18n.t('coedit.btn.back'), `pack_view:${pack._id}`)]
+    ])
+  }
 
   await coedit.removeMember(ctx.db, pack, ctx.session.userInfo._id)
   if (coedit.idOf(ctx.session.userInfo.stickerSet) === String(pack._id)) ctx.session.userInfo.stickerSet = null

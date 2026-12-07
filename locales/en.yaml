@@ -58,6 +58,7 @@ cmd:
       shared: "Shared"
     empty: "No packs yet. Send a photo and I'll make the first one."
     inline_title: Inline pack
+    page: 'Packs: ${total}, page ${page} of ${pages}'
     select_group_pack_info: |
       <b>📁 Select pack</b>
 
@@ -143,6 +144,9 @@ coedit:
     leave: '🚪 Leave pack'
     back: '‹ Back'
     manage: "👥 Manage access"
+    copy: '📋 Copy link'
+    members: '👥 Members (${count})'
+    leave_confirm: '🚪 Yes, leave'
   roles:
     editor: editor
     contributor: can only add
@@ -158,6 +162,12 @@ coedit:
   clear_confirm: |
     Remove all collaborators (${count}) from <b>${title}</b>? The invite link will stop working too.
   cleared: 'Done, everyone was removed and the old link no longer works.'
+  members: |
+    <b>👥 Members (${count})</b> of <a href="${link}">${title}</a>
+
+    Tap someone to change their role or remove them.
+  leave_confirm: |
+    Leave <b>${title}</b>? To come back you'll need the link again, and the owner will get a notice.
   joined: "👥 You're in <a href=\"${link}\">${title}</a>, your role: ${role}. Send photos or stickers and I'll add them here."
   joined_notice: "👥 ${name} joined <a href=\"${link}\">${title}</a>."
   left: "🚪 You're no longer in <b>${title}</b>."
@@ -201,6 +211,11 @@ callback:
 
       Use <code>@${botUsername} </code>in any chat.
     hidden: Hid <a href="${link}">${title}</a> from your list.
+    emoji: |
+      Emoji for new stickers in <a href="${link}">${title}</a>: ${emoji}
+
+      Pick another one below.
+    emoji_any: 'Or send <code>/emoji 😎</code> with any emoji you like.'
     btn:
       hide: '👁 Hide pack'
       delete: '🗑 Delete pack'
@@ -223,6 +238,7 @@ callback:
       manage: "⚙️ Manage"
       catalog_on: "🗂 In catalog ✓"
       catalog_return: "↩️ Back to catalog"
+      emoji: '😀 Emoji: ${emoji}'
     error:
       restore: |
         Couldn't restore the pack.
