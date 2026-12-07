@@ -3,7 +3,7 @@
 // (longer / unambiguous identifier) → most-generic.
 
 const ERROR_PATTERNS = [
-  { match: /STICKER_INVALID|STICKER_NOT_FOUND/i, reason: 'sticker_not_in_set' },
+  { match: /STICKER_INVALID|STICKER_NOT_FOUND|STICKER_ALREADY_DELETED/i, reason: 'sticker_not_in_set' },
   { match: /STICKERSET_INVALID|STICKERSET_NOT_FOUND/i, reason: 'pack_invalid' },
   { match: /STICKERS_TOO_MUCH/i, reason: 'pack_full' },
   { match: /STICKERSET_OWNER_ANOTHER/i, reason: 'not_pack_owner' },

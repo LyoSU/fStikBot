@@ -6,6 +6,13 @@ const { removePlaceholderIfPending } = require('../utils/placeholder')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { logError, contextOf } = require('../utils/error-line')
+
+// The sticker is no longer in the set: removed in a Telegram app
+// (STICKER_ALREADY_DELETED; the app keeps showing a cached copy for hours,
+// so people retry through the bot), or by an earlier delete of ours
+// (STICKERSET_NOT_MODIFIED). Either way the delete the user asked for is done.
+const STICKER_GONE = /STICKER_INVALID|STICKER_ALREADY_DELETED|STICKERSET_NOT_MODIFIED/i
 
 const isOwnerOf = (ctx, stickerSet) => String(stickerSet.owner) === String(ctx.session.userInfo.id)
 
@@ -80,9 +87,10 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker, options) {
     try {
       await ctx.deleteStickerFromSet(fileId)
     } catch (error) {
-      // STICKER_INVALID: already gone from the set (removed in a Telegram
-      // client). Sync the database and report success.
-      if (!(error?.description || error?.message || '').includes('STICKER_INVALID')) {
+      // Already gone from the set: sync the database and report success.
+      if (!STICKER_GONE.test(error?.description || error?.message || '')) {
+        // The user only sees a generic text; the cause has to be in the log.
+        logError(error, { where: 'sticker-delete', context: contextOf(ctx) })
         return { error: humanizeTelegramError(ctx, error) }
       }
     }
