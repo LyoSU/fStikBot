@@ -5,6 +5,7 @@ const { humanizeTelegramError } = require('../utils/telegram-error')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { cancelButton, ask, answerInPlace, takeQuestion, staleToast } = require('../utils/wizard-question')
+const { askOnCard } = require('../utils/scene-exit')
 
 // If the pack we just deleted was the selected one, drop it — otherwise the
 // next sticker is uploaded into a set that no longer exists and the user only
@@ -47,38 +48,57 @@ const replyDeleted = (ctx, text) => answerInPlace(ctx, text, {
 
 const packDelete = new Scene('packDelete')
 
+const question = (ctx, data) => ({
+  text: ctx.i18n.t('scenes.delete_pack.enter', {
+    link: packLink(data),
+    title: escapeHTML(stripBotSuffix(data.title))
+  }),
+  extra: {
+    disable_web_page_preview: true,
+    reply_markup: Markup.inlineKeyboard([
+      [{ ...Markup.callbackButton(ctx.i18n.t('scenes.delete_pack.confirm'), 'wiz:delete'), style: 'danger' }],
+      [cancelButton(ctx)]
+    ])
+  }
+})
+
 packDelete.enter(async (ctx) => {
-  const stickerSet = await ctx.db.StickerSet.findById(ctx.match[1])
+  const stickerSet = await ctx.db.StickerSet.findById(ctx.match[1]).catch(() => null)
 
-  if (!stickerSet) return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
-
-  if (stickerSet.owner.toString() !== ctx.session.userInfo.id.toString()) {
-    await ctx.answerCbQuery(ctx.i18n.t('coedit.no_rights'))
+  // The scene is already on when this runs: without leaving, a stale card's
+  // "Delete" kept the person in a mode with no question, and every message
+  // after got "unexpected".
+  if (!stickerSet || stickerSet.deleted) {
+    await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found')).catch(() => {})
     return ctx.scene.leave()
   }
 
-  await ctx.deleteMessage().catch(() => {})
+  if (stickerSet.owner.toString() !== ctx.session.userInfo.id.toString()) {
+    await ctx.answerCbQuery(ctx.i18n.t('coedit.no_rights')).catch(() => {})
+    return ctx.scene.leave()
+  }
+
+  await ctx.answerCbQuery().catch(() => {})
 
   ctx.session.scene = {
     id: 'packDelete',
     data: {
       id: stickerSet._id,
       name: stickerSet.name,
-      title: stickerSet.title
+      title: stickerSet.title,
+      packType: stickerSet.packType
     }
   }
 
-  await ask(ctx, ctx.i18n.t('scenes.delete_pack.enter', {
-    link: packLink(stickerSet),
-    title: escapeHTML(stripBotSuffix(stickerSet.title))
-  }), {
-    disable_web_page_preview: true,
-    reply_markup: Markup.inlineKeyboard([
-      [{ ...Markup.callbackButton(ctx.i18n.t('scenes.delete_pack.confirm'), 'wiz:delete'), style: 'danger' }],
-      [cancelButton(ctx)]
-    ])
-  })
+  // The card becomes the question (it used to be deleted and asked again
+  // below); Cancel turns it back (scenes/index.js).
+  const { text, extra } = question(ctx, ctx.session.scene.data)
+  await askOnCard(ctx, text, extra)
 })
+
+// Asked again when something other than a tap arrives (scenes/index.js
+// guard): a typed "yes" gets the confirm button back.
+packDelete.prompt = (ctx) => ctx.session.scene?.data ? question(ctx, ctx.session.scene.data) : null
 
 packDelete.action('wiz:delete', async (ctx) => {
   const scene = ctx.session.scene

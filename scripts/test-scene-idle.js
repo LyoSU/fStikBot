@@ -96,7 +96,8 @@ async function main () {
     assert.strictEqual(await run(ctx), false)
     assert.ok(ctx.replies[0].text.startsWith('scenes.expired'))
     assert.ok(ctx.replies[0].text.includes('/delete'))
-    assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true })
+    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['scene:enter:deleteSticker'], 'one tap back into the mode')
+    assert.ok(keyboardCleared(ctx), 'its "Done" goes silently')
   })
 
   await test('expired /clear + a photo: offers background removal from the replied photo', async () => {
@@ -142,7 +143,8 @@ async function main () {
     const ctx = makeCtx(session, { message: { message_id: 15, photo: [{ file_id: 'p' }] } })
     assert.strictEqual(await run(ctx), false)
     assert.ok(ctx.replies[0].text.includes('/mosaic'))
-    assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true })
+    assert.deepStrictEqual(buttonData(ctx.replies[0]), ['scene:enter:mosaic'])
+    assert.ok(keyboardCleared(ctx))
   })
 
   await test('expired mode + a command: no notice, the command runs', async () => {
@@ -262,7 +264,8 @@ async function main () {
       assert.strictEqual(ctx.replies.length, 1)
       assert.ok(ctx.replies[0].text.startsWith('scenes.reset'))
       assert.ok(ctx.replies[0].text.includes('/new'))
-      assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true })
+      assert.deepStrictEqual(buttonData(ctx.replies[0]), ['scene:enter:newPack'])
+      assert.ok(!keyboardCleared(ctx), 'a wizard had no reply keyboard to clear')
     })
   })
 
@@ -317,7 +320,74 @@ async function main () {
       assert.strictEqual(await runWithGuard(ctx), false, 'the photo must not become a sticker')
       assert.ok(ctx.replies[0].text.startsWith('scenes.reset'))
       assert.ok(ctx.replies[0].text.includes('/admin'))
+      assert.deepStrictEqual(ctx.replies[0].extra.reply_markup, { remove_keyboard: true }, 'no button into an admin mode')
     })
+  })
+
+  await test('restart in a pack wizard + a text: the button goes to the packs', async () => {
+    await withMarker({ current: 'packRename', expires: now() + 3000 }, async () => {
+      const ctx = makeCtx({}, { message: { message_id: 53, text: 'Dogs' } })
+      assert.strictEqual(await runWithGuard(ctx), false)
+      assert.ok(ctx.replies[0].text.startsWith('scenes.reset'))
+      assert.deepStrictEqual(buttonData(ctx.replies[0]), ['packs:null'])
+    })
+  })
+
+  const tapOn = (data, messageId = 70) => ({ callbackQuery: { data, message: { message_id: messageId } }, updateType: 'callback_query' })
+
+  await test('the restart button enters its mode in one tap', async () => {
+    const session = {}
+    const ctx = makeCtx(session, tapOn('scene:enter:photoClear'))
+    ctx.deleteMessage = async () => {}
+    ctx.match = null
+    assert.strictEqual(await runWithGuard(ctx), false)
+    assert.strictEqual(session.__scenes.current, 'photoClear')
+    assert.strictEqual(ctx.replies[0].text, 'scenes.photoClear.enter')
+  })
+
+  await test('the restart button during another mode: that one ends first', async () => {
+    const session = { __scenes: { current: 'deleteSticker', expires: now() + 60 } }
+    const ctx = makeCtx(session, tapOn('scene:enter:videoRound'))
+    ctx.deleteMessage = async () => {}
+    await runWithGuard(ctx)
+    assert.strictEqual(session.__scenes.current, 'videoRound')
+    assert.ok(keyboardCleared(ctx), 'the old mode\'s "Done" goes')
+  })
+
+  await test('a restart button for a mode it does not cover: answered, nothing entered', async () => {
+    const session = {}
+    const ctx = makeCtx(session, tapOn('scene:enter:broadcastNewMessage'))
+    await runWithGuard(ctx)
+    assert.ok(!session.__scenes?.current)
+    assert.strictEqual(ctx.toasts.length, 1)
+  })
+
+  await test('"Buy a boost" in a copy\'s pay step keeps the copy, and copy:resume brings it back', async () => {
+    const session = {
+      userInfo: { balance: 0 },
+      __scenes: { current: 'newPackCopyPay' },
+      scene: { newPack: { packType: 'custom_emoji' }, copyPack: { name: 'src', sticker_type: 'regular', stickers: [{}] } }
+    }
+    const topUp = makeCtx(session, tapOn('donate:topup'))
+    assert.strictEqual(await runWithGuard(topUp), true, 'goes on to /donate')
+    assert.ok(!session.__scenes?.current)
+    assert.deepStrictEqual(session.pendingCopy.newPack, { packType: 'custom_emoji' })
+    assert.strictEqual(session.pendingCopy.name, 'src')
+    assert.ok(!session.pendingCopy.stickers, 'the set itself is not kept')
+
+    const resume = makeCtx(session, tapOn('copy:resume'))
+    resume.telegram.getStickerSet = async (name) => ({ name, sticker_type: 'regular', stickers: [{}, {}] })
+    await runWithGuard(resume)
+    assert.strictEqual(session.__scenes.current, 'newPackCopyPay')
+    assert.strictEqual(session.scene.copyPack.stickers.length, 2)
+    assert.strictEqual(session.pendingCopy, undefined)
+    assert.ok(resume.replies[0].text.startsWith('scenes.copy.pay'))
+  })
+
+  await test('copy:resume with nothing kept: a stale toast', async () => {
+    const ctx = makeCtx({}, tapOn('copy:resume'))
+    await runWithGuard(ctx)
+    assert.deepStrictEqual(ctx.toasts, ['scenes.stale'])
   })
 
   await test('the marker is read once per session', async () => {

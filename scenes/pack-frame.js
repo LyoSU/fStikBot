@@ -3,6 +3,7 @@ const Markup = require('telegraf/markup')
 const coedit = require('../utils/coedit')
 const { buildPackMenu } = require('../handlers/pack-menu')
 const { cancelButton, ask, answerInPlace, takeQuestion, staleToast } = require('../utils/wizard-question')
+const { askOnCard } = require('../utils/scene-exit')
 
 // The selected pack can belong to somebody else (a co-edit link, /public).
 // Pack-wide settings need the "settings" right: the owner and editors.
@@ -18,14 +19,29 @@ const CURRENT_MARK = '✓ '
 const frameLabel = (ctx, type) => ctx.i18n.t(`scenes.frame.types.${type}`)
 
 // The shapes under the question, the current one marked "✓ ", and Cancel.
+// One to a row: three in a row were cut on phones, and "✓ Barely rounded"
+// doesn't fit two in a row in several languages either.
 const frameKeyboard = (ctx, current) => {
   const button = (type) => Markup.callbackButton((type === current ? CURRENT_MARK : '') + frameLabel(ctx, type), `wiz:frame:${type}`)
-  return Markup.inlineKeyboard([
-    FRAME_TYPES.slice(0, 3).map(button),
-    FRAME_TYPES.slice(3).map(button),
-    [cancelButton(ctx)]
-  ])
+  return Markup.inlineKeyboard([...FRAME_TYPES.map((type) => [button(type)]), [cancelButton(ctx)]])
 }
+
+// No pack to set the shape for: the way to pick one.
+const noPack = (ctx) => ({
+  text: ctx.i18n.t('cmd.emoji.no_pack_selected'),
+  extra: {
+    reply_markup: Markup.inlineKeyboard([
+      [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')]
+    ])
+  }
+})
+
+const question = (ctx, stickerSet) => ({
+  text: ctx.i18n.t('scenes.frame.select_type', {
+    example: 'https://telegra.ph/file/5267f02e571399ba02b84.png'
+  }),
+  extra: { reply_markup: frameKeyboard(ctx, stickerSet.frameType || DEFAULT_FRAME) }
+})
 
 // The pack whose menu opened the scene (set_frame:<id>), else the selected one:
 // the menu of a pack that isn't selected must not change the selected pack.
@@ -37,18 +53,26 @@ const targetPack = async (ctx) => {
 }
 
 packFrame.enter(async (ctx) => {
+  if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {})
   const stickerSet = await targetPack(ctx)
   if (!stickerSet) {
     await ctx.scene.leave()
-    return ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.no_pack_selected'))
+    const { text, extra } = noPack(ctx)
+    return ctx.replyWithHTML(text, extra)
   }
 
-  await ask(ctx, ctx.i18n.t('scenes.frame.select_type', {
-    example: 'https://telegra.ph/file/5267f02e571399ba02b84.png'
-  }), {
-    reply_markup: frameKeyboard(ctx, stickerSet.frameType || DEFAULT_FRAME)
-  })
+  // From a pack card the card becomes the question; Cancel turns it back
+  // (scenes/index.js).
+  const { text, extra } = question(ctx, stickerSet)
+  if (ctx.scene.state?.packId) return askOnCard(ctx, text, extra)
+  return ask(ctx, text, extra)
 })
+
+// Asked again when something other than a tap arrives (scenes/index.js guard).
+packFrame.prompt = async (ctx) => {
+  const stickerSet = await targetPack(ctx)
+  return stickerSet ? question(ctx, stickerSet) : null
+}
 
 // The answer takes the question's place: the pack card the scene was opened
 // from, or a line with the shape chosen.
@@ -59,7 +83,8 @@ packFrame.action(new RegExp(`^wiz:frame:(${FRAME_TYPES.join('|')})$`), async (ct
   const stickerSet = await targetPack(ctx)
   if (!stickerSet) {
     await ctx.scene.leave()
-    return answerInPlace(ctx, ctx.i18n.t('cmd.emoji.no_pack_selected'))
+    const { text, extra } = noPack(ctx)
+    return answerInPlace(ctx, text, extra)
   }
 
   if (!await canEditPackSettings(ctx, stickerSet)) {

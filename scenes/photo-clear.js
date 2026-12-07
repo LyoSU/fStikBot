@@ -53,6 +53,21 @@ const resolveSource = (message) => {
   return null
 }
 
+// Under a result: "Add to pack", and "Another variant" with the number of
+// the variant it makes ("2/3"). After the last one there is no other: the
+// button used to go round and make the first result again.
+const resultKeyboard = (ctx, index) => {
+  const rows = [[{ text: ctx.i18n.t('callback.sticker.btn.add_to_pack'), callback_data: 'add_sticker', style: 'primary' }]]
+  const next = index + 1
+  if (next < MODELS.length) {
+    rows.push([{
+      text: `${ctx.i18n.t('scenes.photoClear.retry')} ${next + 1}/${MODELS.length}`,
+      callback_data: `clear_retry:${next}`
+    }])
+  }
+  return rows
+}
+
 // No ads here: a tool's result is what the person came for.
 const removeBackground = async (ctx, source, replyToMessageId, modelIndex = 0) => {
   const replyTo = { reply_to_message_id: replyToMessageId, allow_sending_without_reply: true }
@@ -95,12 +110,7 @@ const removeBackground = async (ctx, source, replyToMessageId, modelIndex = 0) =
 
   await ctx.replyWithDocument({ source: png, filename: `${model}_${source.fileUniqueId}.png` }, {
     ...replyTo,
-    reply_markup: {
-      inline_keyboard: [[
-        { text: ctx.i18n.t('callback.sticker.btn.add_to_pack'), callback_data: 'add_sticker', style: 'primary' },
-        { text: ctx.i18n.t('scenes.photoClear.retry'), callback_data: `clear_retry:${(index + 1) % MODELS.length}` }
-      ]]
-    }
+    reply_markup: { inline_keyboard: resultKeyboard(ctx, index) }
   })
 }
 
@@ -152,3 +162,4 @@ module.exports = [photoClear]
 module.exports.retry = retry
 module.exports.fromOffer = fromOffer
 module.exports.resolveSource = resolveSource
+module.exports.resultKeyboard = resultKeyboard

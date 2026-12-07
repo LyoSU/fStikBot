@@ -58,7 +58,7 @@ const makeCtx = (session, update) => {
     replyWithHTML: async (text, extra) => { replies.push({ text, extra }); return { message_id: nextMessageId++ } },
     answerCbQuery: async (text) => toasts.push(text),
     editMessageReplyMarkup: async (markup) => api.push({ method: 'editTapped', markup }),
-    editMessageText: async (text) => api.push({ method: 'editMessageText', text }),
+    editMessageText: async (text, extra) => api.push({ method: 'editMessageText', text, extra }),
     updateType: update.callbackQuery ? 'callback_query' : 'message',
     updateSubTypes: update.message ? Object.keys(update.message).filter((k) => !['message_id', 'entities'].includes(k)) : [],
     ...update
@@ -246,10 +246,14 @@ async function main () {
       ctx.match = ['delete_pack:p1', 'p1']
       return ctx.scene.enter('packDelete')
     })
-    const buttons = buttonsOf(ctx.replies[0])
+    assert.strictEqual(ctx.replies.length, 0, 'the card itself becomes the question')
+    const edit = ctx.api.find((c) => c.method === 'editMessageText')
+    assert.ok(edit.text.startsWith('scenes.delete_pack.enter'))
+    const buttons = buttonsOf(edit)
     assert.deepStrictEqual(buttons.map((b) => b.callback_data), ['wiz:delete', 'scene:cancel'])
     assert.strictEqual(buttons[0].style, 'danger')
     assert.ok(!buttons[1].style, 'Cancel is never red')
+    assert.strictEqual(s.scene.askId, 1, 'the card is the question now')
   })
 
   // A pack-delete wizard open for pack B, asked in message `askId`.
@@ -305,6 +309,103 @@ async function main () {
     const fresh = makeCtx(s, tap('scene:cancel', 301))
     await run(fresh)
     assert.ok(!s.__scenes?.current, 'Cancel under "unexpected" after the question still leaves')
+  })
+
+  // A mode opened from a pack card asks in the card and turns back into it.
+  const card = { _id: 'pr', id: 'pr', owner: 'u1', name: 'cats_by_TestBot', title: 'Cats :: @TestBot', packType: 'regular', save: async () => {} }
+  const renameFromCard = async (s, cardMessage) => {
+    const ctx = makeCtx(s, tap('rename_pack:pr', cardMessage))
+    ctx.db.StickerSet.findById = async () => card
+    await stage.middleware()(ctx, () => {
+      ctx.match = ['rename_pack:pr', 'rename_pack', 'pr']
+      return ctx.scene.enter('packRename')
+    })
+    return ctx
+  }
+
+  await test('rename from a card: the card becomes the question, with no link preview', async () => {
+    const s = { userInfo: { _id: 'u1', id: 'u1' } }
+    const ctx = await renameFromCard(s, 60)
+    assert.strictEqual(ctx.replies.length, 0, 'no second card-like message')
+    const edit = ctx.api.find((c) => c.method === 'editMessageText')
+    assert.ok(edit.text.startsWith('scenes.rename.enter_name'))
+    assert.strictEqual(edit.extra.disable_web_page_preview, true)
+    assert.deepStrictEqual(buttonsOf(edit).map((b) => b.callback_data), ['scene:cancel'])
+    assert.strictEqual(s.scene.askId, 60)
+  })
+
+  await test('rename saved: the question turns back into the card, nothing new below', async () => {
+    const s = { userInfo: { _id: 'u1', id: 'u1' } }
+    await renameFromCard(s, 62)
+    const ctx = makeCtx(s, { message: { message_id: 63, text: 'Dogs' } })
+    ctx.db.StickerSet.findById = async () => card
+    ctx.telegram.callApi = async () => true
+    ctx.telegram.editMessageText = async (chatId, messageId, inlineId, text) => { ctx.api.push({ method: 'editCard', messageId, text }); return true }
+    await run(ctx)
+    const edit = ctx.api.find((c) => c.method === 'editCard')
+    assert.strictEqual(edit.messageId, 62)
+    assert.ok(edit.text.startsWith('scenes.rename.success'))
+    assert.strictEqual(ctx.replies.length, 0)
+    assert.ok(!s.__scenes?.current, 'the mode ended')
+  })
+
+  await test('Cancel under the card-question: the card comes back in place', async () => {
+    const s = { userInfo: { _id: 'u1', id: 'u1' } }
+    await renameFromCard(s, 64)
+    const ctx = makeCtx(s, tap('scene:cancel', 64))
+    ctx.db.StickerSet.findById = async () => card
+    await run(ctx)
+    assert.strictEqual(ctx.replies.length, 0, 'no second card')
+    const edit = ctx.api.find((c) => c.method === 'editMessageText')
+    assert.ok(edit && edit.text.startsWith('callback.pack.set_pack'))
+    assert.ok(!ctx.api.some((c) => c.method === 'editMessageReplyMarkup' && c.messageId === 64), 'its buttons are replaced, not stripped first')
+    assert.ok(!s.__scenes?.current)
+  })
+
+  await test('pack delete on a pack that is gone: a toast, and the mode is not left on', async () => {
+    const s = { userInfo: { id: 'u1' } }
+    const ctx = makeCtx(s, tap('delete_pack:px', 65))
+    await stage.middleware()(ctx, () => {
+      ctx.match = ['delete_pack:px', 'px']
+      return ctx.scene.enter('packDelete')
+    })
+    assert.deepStrictEqual(ctx.toasts, ['callback.pack.answerCbQuer.not_found'])
+    assert.ok(!s.__scenes?.current, 'the next message is not "unexpected"')
+  })
+
+  await test('a typed "yes" in pack delete gets the question with its confirm button again', async () => {
+    const s = deleteWizard(210)
+    s.scene.data.packType = 'regular'
+    const ctx = makeCtx(s, { message: { message_id: 211, text: 'yes' } })
+    await run(ctx)
+    assert.ok(ctx.replies[0].text.startsWith('scenes.delete_pack.enter'))
+    assert.deepStrictEqual(buttonsOf(ctx.replies[0]).map((b) => b.callback_data), ['wiz:delete', 'scene:cancel'])
+    assert.notStrictEqual(s.scene.askId, 210)
+  })
+
+  await test('frame from a card: asked in the card, one shape to a row', async () => {
+    const pack = { _id: 'pf', owner: 'u1', name: 'p_by_TestBot', title: 'P', frameType: 'lite' }
+    const s = { userInfo: { _id: 'u1', id: 'u1' } }
+    const ctx = makeCtx(s, tap('set_frame:pf', 66))
+    ctx.db.StickerSet.findById = async () => pack
+    await stage.middleware()(ctx, () => ctx.scene.enter('packFrame', { packId: 'pf' }))
+    assert.strictEqual(ctx.replies.length, 0)
+    const edit = ctx.api.find((c) => c.method === 'editMessageText')
+    const rows = edit.extra.reply_markup.inline_keyboard
+    assert.ok(rows.every((row) => row.length === 1))
+    assert.deepStrictEqual(rows.flat().map((b) => b.callback_data),
+      ['wiz:frame:lite', 'wiz:frame:medium', 'wiz:frame:rounded', 'wiz:frame:square', 'wiz:frame:circle', 'scene:cancel'])
+    assert.ok(rows[0][0].text.startsWith('✓ '))
+    assert.strictEqual(s.scene.askId, 66)
+  })
+
+  await test('/frame with no pack selected: the way to the packs, as a button', async () => {
+    const s = { userInfo: { _id: 'u1', id: 'u1', stickerSet: null } }
+    const ctx = makeCtx(s, { message: { message_id: 67, text: '/frame' } })
+    await stage.middleware()(ctx, () => ctx.scene.enter('packFrame'))
+    assert.strictEqual(ctx.replies[0].text, 'cmd.emoji.no_pack_selected')
+    assert.deepStrictEqual(buttonsOf(ctx.replies[0]).map((b) => b.callback_data), ['packs:null'])
+    assert.ok(!s.__scenes?.current)
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)

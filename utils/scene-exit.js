@@ -4,6 +4,7 @@
 const escapeHTML = require('./html-escape')
 const packLink = require('./pack-link')
 const stripBotSuffix = require('./strip-bot-suffix')
+const { ask, settleQuestion } = require('./wizard-question')
 
 // The way out of a tool mode (/delete, /about, /round, /mosaic): neutral,
 // because the work done in it stays done.
@@ -43,4 +44,23 @@ const clearKeyboard = async (ctx) => {
   if (sent) await ctx.telegram.deleteMessage(ctx.chat.id, sent.message_id).catch(() => {})
 }
 
-module.exports = { doneButton, doneKeyboard, replyAfterExit, clearKeyboard }
+// A mode opened from a button on a pack card asks in the card itself: the
+// card turns into the question, and back into the card when the mode ends
+// (scenes/index.js backFromScene). Asking below it left two cards of the same
+// pack in the chat. A card that can't be edited gets the question as a new
+// message, as before.
+const askOnCard = async (ctx, text, extra = {}) => {
+  const card = ctx.callbackQuery?.message?.message_id
+  if (card && ctx.session) {
+    if (ctx.session.scene?.askId !== card) await settleQuestion(ctx)
+    const edited = await ctx.editMessageText(text, { parse_mode: 'HTML', ...extra }).catch(() => null)
+    if (edited) {
+      if (!ctx.session.scene) ctx.session.scene = {}
+      ctx.session.scene.askId = card
+      return edited
+    }
+  }
+  return ask(ctx, text, extra)
+}
+
+module.exports = { doneButton, doneKeyboard, replyAfterExit, clearKeyboard, askOnCard }
