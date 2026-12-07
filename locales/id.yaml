@@ -44,8 +44,8 @@ cmd:
     switch_pm: '📁 Pilih paket'
   lang:
     choose: "🌐 Pilih bahasamu"
-  restore: "Kirim tautan paket yang ingin kamu kembalikan."
-  copy: "Kirim tautan paket yang ingin kamu salin."
+  restore: "Tidak ada paket tersembunyi. Untuk mengembalikan paket, kirim tautannya atau stiker dari paket itu."
+  copy: "Kirim stiker dari paket yang mau kamu salin, atau tautannya."
   report: "Lihat paket yang melanggar aturan? Kirim tautannya ke @StickersReportBot."
   packs:
     info: |
@@ -69,6 +69,7 @@ cmd:
       Ketuk paket untuk mengembalikan atau menghapusnya.
     hidden_empty: 'Tidak ada paket tersembunyi di sini.'
     group_admin_only: 'Hanya admin yang bisa memilih paket untuk grup.'
+    page: "Paket: ${total}, halaman ${page} dari ${pages}"
   emoji:
     info: "Kirim <code>/emoji 🌟</code>, nanti stiker baru akan pakai 🌟."
     no_pack_selected: "Pilih paket dulu di /packs."
@@ -102,6 +103,7 @@ cmd:
       ❌ Sebagian emoji gagal dihapus. Hapus secara manual ya.
     reject_media: "Mosaik hanya bisa dari foto atau stiker statis."
     prompt: "Kirim foto, aku potong jadi kisi emoji."
+    pack_full: "Paket cuma muat ${freeSlots} lagi, tidak cukup untuk mosaik. Buat paket baru atau pilih yang lain."
   privacy: |
     🔒 Bot hanya menyimpan data yang dibutuhkan biar bisa jalan.
     Paket di Telegram bersifat publik.
@@ -109,6 +111,7 @@ cmd:
 
     Kebijakan lengkap: https://telegra.ph/fStikBot-privacy-08-15
     Ada pertanyaan? Hubungi @Ly_oBot
+  restore_pick: "Paket mana yang mau dikembalikan? Ketuk paketnya, atau kirim tautan atau stiker dari paket itu."
 donate:
   menu: |
     ⚡ 1 kredit = boost satu paket. Judul tanpa ${titleSuffix} sampai ${titleMaxBoost} karakter, video sampai 35 dtk, file kamu diproses duluan.
@@ -124,6 +127,7 @@ donate:
       Bintang sudah terpotong, tapi karena gangguan kredit belum masuk. Chat @Ly_oBot, kami tambahkan manual.
   btn_back: "‹ Kembali"
   btn_boost_pack: "⚡ Boost ${title} (1 kredit)"
+  btn_resume_copy: "▶️ Lanjut menyalin"
 coedit:
   link_dead: Tautan paket ini sudah tidak berfungsi.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 Keluar paket'
     back: '‹ Kembali'
     manage: "👥 Kelola akses"
+    copy: "📋 Salin tautan"
+    leave_confirm: "🚪 Ya, keluar"
+    members: "👥 Anggota (${count})"
   roles:
     editor: 'editor'
     contributor: 'hanya menambah'
@@ -181,6 +188,8 @@ coedit:
     role: '🔧 ${target}: ${role}'
     reset: '🔁 mengganti tautan'
     clear: '🧹 mengeluarkan semua (${count})'
+  leave_confirm: "Keluar dari <b>${title}</b>? Untuk kembali kamu perlu tautannya lagi, dan pemiliknya bakal dapat notifikasi.\n"
+  members: "<b>👥 Anggota (${count})</b> di <a href=\"${link}\">${title}</a>\n\nKetuk seseorang untuk ubah perannya atau keluarkan.\n"
 callback:
   pack:
     answerCbQuer:
@@ -221,6 +230,7 @@ callback:
       manage: "⚙️ Kelola"
       catalog_on: "🗂 Di katalog ✓"
       catalog_return: "↩️ Kembalikan ke katalog"
+      emoji: "😀 Emoji: ${emoji}"
     error:
       restore: |
         Paket tidak bisa dipulihkan.
@@ -235,6 +245,8 @@ callback:
           admins: "hanya admin"
     catalog_header: "<a href=\"${link}\">${title}</a> sudah di katalog"
     catalog_removed: "<a href=\"${link}\">${title}</a> dihapus dari katalog"
+    emoji: "Emoji untuk stiker baru di <a href=\"${link}\">${title}</a>: ${emoji}\n\nPilih yang lain di bawah.\n"
+    emoji_any: "Atau kirim <code>/emoji 😎</code> dengan emoji apa saja yang kamu suka."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -251,6 +263,8 @@ callback:
   group_settings:
     title: "Siapa yang bisa menambah dan menghapus stiker di paket grup:"
     admin_only: "Hanya admin yang bisa mengubah hak akses."
+    no_pack: "Grup ini belum punya paket."
+    pack: "Paket grup: <a href=\"${link}\">${title}</a>"
 sticker:
   add:
     no_pack:
@@ -417,6 +431,7 @@ scenes:
     error:
       not_enough_credits: |
         Kredit tidak cukup. Isi dulu di /donate
+      no_credits: "Kredit tidak cukup untuk boost."
   catalog:
     publish:
       publish_new: "<b>Kirim stiker dari paket untuk katalog.</b>"
@@ -440,6 +455,9 @@ scenes:
       btn_done: "Selesai"
       done: "✅ ${title} sudah masuk katalog"
       saved: "✅ Tersimpan"
+      btn_stickers_bot: "💬 Buka @Stickers"
+      owner_proof_not_forward: "Itu bukan balasan terbaru dari @Stickers. Kirim <code>/packstats</code> ke sana, pilih paketnya, lalu teruskan balasannya ke aku dalam 15 menit."
+      owner_proof_other_pack: "Balasan itu untuk paket lain. Kirim <code>/packstats</code> ke @Stickers, pilih <b>${name}</b>, lalu teruskan balasannya ke aku."
     unpublish:
       returned: "Paket kembali ada di katalog"
   delete_pack:
@@ -476,6 +494,7 @@ scenes:
   btn:
     cancel: '← Batal'
     done: "Selesai"
+    back: "‹ Kembali"
   unexpected: 'Aku lagi menunggu hal lain. Ikuti langkah di atas atau ketuk Batal.'
   expired: "⌛ Mode ${command} mati. Kirim ${command} dan coba lagi."
   reset: "🔄 Bot diperbarui dan langkah ini diulang. Mulai lagi: ${command}"

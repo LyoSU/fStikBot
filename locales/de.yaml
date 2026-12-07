@@ -44,8 +44,8 @@ cmd:
     switch_pm: '📁 Paket auswählen'
   lang:
     choose: "🌐 Wähle deine Sprache"
-  restore: "Schick den Link zum Paket, das du zurückholen willst."
-  copy: "Schick den Link zum Paket, das du kopieren willst."
+  restore: "Keine ausgeblendeten Pakete. Um eins zurückzuholen, schick den Link oder einen Sticker daraus."
+  copy: "Schick einen Sticker aus dem Paket, das du kopieren willst, oder den Link dazu."
   report: "Ein Paket verstößt gegen die Regeln? Schick den Link an @StickersReportBot."
   packs:
     info: |
@@ -69,6 +69,7 @@ cmd:
       Tippe auf ein Paket, um es zurückzuholen oder zu löschen.
     hidden_empty: 'Hier gibt es keine ausgeblendeten Pakete.'
     group_admin_only: 'Nur Gruppen-Admins können das Paket für die Gruppe wählen.'
+    page: "Pakete: ${total}, Seite ${page} von ${pages}"
   emoji:
     info: "Schick <code>/emoji 🌟</code>, dann bekommen neue Sticker 🌟."
     no_pack_selected: "Wähl zuerst ein Paket in /packs."
@@ -102,6 +103,7 @@ cmd:
       ❌ Ein paar Emoji ließen sich nicht entfernen. Lösch sie bitte von Hand.
     reject_media: "Mosaik funktioniert nur mit einem Foto oder einem statischen Sticker."
     prompt: "Schick ein Foto, ich schneide es in ein Emoji-Raster."
+    pack_full: "Im Paket ist nur noch Platz für ${freeSlots}, zu wenig für ein Mosaik. Erstell ein neues Paket oder wähl ein anderes."
   privacy: |
     🔒 Der Bot speichert nur das, ohne das er nicht funktioniert.
     Pakete in Telegram sind öffentlich.
@@ -109,6 +111,7 @@ cmd:
 
     Volle Datenschutzerklärung: https://telegra.ph/fStikBot-privacy-08-15
     Fragen? Schreib an @Ly_oBot
+  restore_pick: "Welches Paket willst du zurückholen? Tippe darauf oder schick den Link oder einen Sticker daraus."
 donate:
   menu: |
     ⚡ 1 Credit = Boost für ein Paket. Name ohne ${titleSuffix} und bis ${titleMaxBoost} Zeichen, Videos bis 35 s, deine Dateien werden zuerst bearbeitet.
@@ -124,6 +127,7 @@ donate:
       Die Sterne wurden abgebucht, aber wegen einer Störung kamen keine Credits an. Schreib @Ly_oBot, wir buchen sie von Hand gut.
   btn_back: "‹ Zurück"
   btn_boost_pack: "⚡ Boost für ${title} (1 Credit)"
+  btn_resume_copy: "▶️ Weiter kopieren"
 coedit:
   link_dead: Dieser Paket-Link funktioniert nicht mehr.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 Paket verlassen'
     back: '‹ Zurück'
     manage: "👥 Zugriff verwalten"
+    copy: "📋 Link kopieren"
+    leave_confirm: "🚪 Ja, verlassen"
+    members: "👥 Mitglieder (${count})"
   roles:
     editor: 'hinzufügen und löschen'
     contributor: 'nur hinzufügen'
@@ -181,6 +188,8 @@ coedit:
     role: '🔧 ${target}: ${role}'
     reset: '🔁 Link zurückgesetzt'
     clear: '🧹 alle entfernt (${count})'
+  leave_confirm: "<b>${title}</b> verlassen? Um zurückzukommen, brauchst du den Link erneut, und der Besitzer bekommt eine Nachricht.\n"
+  members: "<b>👥 Mitglieder (${count})</b> von <a href=\"${link}\">${title}</a>\n\nTippe auf jemanden, um die Rolle zu ändern oder den Zugriff zu entfernen.\n"
 callback:
   pack:
     answerCbQuer:
@@ -221,6 +230,7 @@ callback:
       manage: "⚙️ Verwalten"
       catalog_on: "🗂 Im Katalog ✓"
       catalog_return: "↩️ Zurück in den Katalog"
+      emoji: "😀 Emoji: ${emoji}"
     error:
       restore: |
         Paket konnte nicht wiederhergestellt werden.
@@ -235,6 +245,8 @@ callback:
           admins: "nur Admins"
     catalog_header: "<a href=\"${link}\">${title}</a> ist schon im Katalog"
     catalog_removed: "<a href=\"${link}\">${title}</a> aus dem Katalog entfernt"
+    emoji: "Emoji für neue Sticker in <a href=\"${link}\">${title}</a>: ${emoji}\n\nWähl unten ein anderes aus.\n"
+    emoji_any: "Oder schick <code>/emoji 😎</code> mit einem beliebigen Emoji."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -251,6 +263,8 @@ callback:
   group_settings:
     title: "Wer darf Sticker im Gruppen-Paket hinzufügen und löschen:"
     admin_only: "Nur Admins können die Rechte ändern."
+    no_pack: "Die Gruppe hat noch kein Paket."
+    pack: "Gruppen-Paket: <a href=\"${link}\">${title}</a>"
 sticker:
   add:
     no_pack:
@@ -417,6 +431,7 @@ scenes:
     error:
       not_enough_credits: |
         Nicht genug Credits. Aufladen: /donate
+      no_credits: "Nicht genug Credits für einen Boost."
   catalog:
     publish:
       publish_new: "<b>Schick einen Sticker aus dem Paket für den Katalog.</b>"
@@ -440,6 +455,9 @@ scenes:
       btn_done: "Fertig"
       done: "✅ ${title} ist jetzt im Katalog"
       saved: "✅ Gespeichert"
+      btn_stickers_bot: "💬 @Stickers öffnen"
+      owner_proof_not_forward: "Das ist keine frische Antwort von @Stickers. Schick dort <code>/packstats</code>, wähl das Paket und leite mir die Antwort innerhalb von 15 Minuten weiter."
+      owner_proof_other_pack: "Diese Antwort ist für ein anderes Paket. Schick @Stickers <code>/packstats</code>, wähl <b>${name}</b> und leite mir die Antwort weiter."
     unpublish:
       returned: "Das Paket ist wieder im Katalog"
   delete_pack:
@@ -476,6 +494,7 @@ scenes:
   btn:
     cancel: '← Abbrechen'
     done: "Fertig"
+    back: "‹ Zurück"
   unexpected: 'Ich warte gerade auf etwas anderes. Mach den Schritt oben oder tippe auf Abbrechen.'
   expired: "⌛ Der Modus ${command} wurde beendet. Schick ${command} und versuch es nochmal."
   reset: "🔄 Der Bot wurde aktualisiert, deshalb wurde dieser Schritt zurückgesetzt. Starte neu: ${command}"

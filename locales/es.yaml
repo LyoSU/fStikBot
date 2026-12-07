@@ -44,8 +44,8 @@ cmd:
     switch_pm: '📁 Elegir pack'
   lang:
     choose: "🌐 Elige tu idioma"
-  restore: "Envía el enlace del pack que quieres recuperar."
-  copy: "Envía el enlace del pack que quieres copiar."
+  restore: "No hay packs ocultos. Para recuperar uno, envía su enlace o un sticker de ese pack."
+  copy: "Envía un sticker del pack que quieres copiar, o su enlace."
   report: "¿Ves un pack que incumple las reglas? Envía su enlace a @StickersReportBot."
   packs:
     info: |
@@ -69,6 +69,7 @@ cmd:
       Toca un pack para recuperarlo o eliminarlo.
     hidden_empty: 'No hay packs ocultos.'
     group_admin_only: 'Solo los administradores pueden elegir el pack del grupo.'
+    page: "Packs: ${total}, página ${page} de ${pages}"
   emoji:
     info: "Envía <code>/emoji 🌟</code> y los nuevos stickers tendrán 🌟."
     no_pack_selected: "Primero elige un pack en /packs."
@@ -102,6 +103,7 @@ cmd:
       ❌ No se pudieron quitar algunos emojis. Elimínalos manualmente.
     reject_media: "El mosaico solo funciona con una foto o un sticker estático."
     prompt: "Envía una foto y la cortaré en una cuadrícula de emojis."
+    pack_full: "En el pack solo queda espacio para ${freeSlots} más, no alcanza para un mosaico. Crea un pack nuevo o elige otro."
   privacy: |
     🔒 El bot guarda solo lo necesario para funcionar.
     Los packs en Telegram son públicos.
@@ -109,6 +111,7 @@ cmd:
 
     Política completa: https://telegra.ph/fStikBot-privacy-08-15
     Si tienes preguntas, escribe a @Ly_oBot
+  restore_pick: "¿Qué pack quieres recuperar? Tócalo, o envía su enlace o un sticker de ese pack."
 donate:
   menu: |
     ⚡ 1 crédito = boost para un pack. Nombre sin ${titleSuffix} y de hasta ${titleMaxBoost} caracteres, videos de hasta 35 s y tus archivos se procesan primero.
@@ -124,6 +127,7 @@ donate:
       Las estrellas se cobraron, pero por un fallo no llegaron los créditos. Escribe a @Ly_oBot y los añadiremos a mano.
   btn_back: "‹ Atrás"
   btn_boost_pack: "⚡ Boost para ${title} (1 crédito)"
+  btn_resume_copy: "▶️ Seguir copiando"
 coedit:
   link_dead: Este enlace al pack ya no funciona.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 Salir del pack'
     back: '‹ Atrás'
     manage: "👥 Gestionar acceso"
+    copy: "📋 Copiar enlace"
+    leave_confirm: "🚪 Sí, salir"
+    members: "👥 Miembros (${count})"
   roles:
     editor: 'editor'
     contributor: 'solo añade'
@@ -181,6 +188,8 @@ coedit:
     role: '🔧 ${target}: ${role}'
     reset: '🔁 cambió el enlace'
     clear: '🧹 quitó el acceso a todos (${count})'
+  leave_confirm: "¿Salir de <b>${title}</b>? Para volver necesitarás el enlace otra vez, y el dueño recibirá un aviso.\n"
+  members: "<b>👥 Miembros (${count})</b> de <a href=\"${link}\">${title}</a>\n\nToca a alguien para cambiar su rol o quitarle el acceso.\n"
 callback:
   pack:
     answerCbQuer:
@@ -221,6 +230,7 @@ callback:
       manage: "⚙️ Gestionar"
       catalog_on: "🗂 En el catálogo ✓"
       catalog_return: "↩️ Volver al catálogo"
+      emoji: "😀 Emoji: ${emoji}"
     error:
       restore: |
         No se pudo recuperar el pack.
@@ -235,6 +245,8 @@ callback:
           admins: "solo admins"
     catalog_header: "<a href=\"${link}\">${title}</a> ya está en el catálogo"
     catalog_removed: "<a href=\"${link}\">${title}</a> se quitó del catálogo"
+    emoji: "Emoji para los nuevos stickers en <a href=\"${link}\">${title}</a>: ${emoji}\n\nElige otro abajo.\n"
+    emoji_any: "O envía <code>/emoji 😎</code> con el emoji que quieras."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -251,6 +263,8 @@ callback:
   group_settings:
     title: "Quién puede añadir y eliminar stickers en el pack del grupo:"
     admin_only: "Solo los administradores pueden cambiar estos permisos."
+    no_pack: "Este grupo todavía no tiene pack."
+    pack: "Pack del grupo: <a href=\"${link}\">${title}</a>"
 sticker:
   add:
     no_pack:
@@ -417,6 +431,7 @@ scenes:
     error:
       not_enough_credits: |
         No tienes suficientes créditos. Recarga en /donate
+      no_credits: "No tienes suficientes créditos para un boost."
   catalog:
     publish:
       publish_new: "<b>Envía un sticker del pack para el catálogo.</b>"
@@ -440,6 +455,9 @@ scenes:
       btn_done: "Listo"
       done: "✅ ${title} ya está en el catálogo"
       saved: "✅ Guardado"
+      btn_stickers_bot: "💬 Abrir @Stickers"
+      owner_proof_not_forward: "Esa no es una respuesta reciente de @Stickers. Envíale <code>/packstats</code>, elige el pack y reenvíame la respuesta antes de 15 minutos."
+      owner_proof_other_pack: "Esa respuesta es de otro pack. Envía <code>/packstats</code> a @Stickers, elige <b>${name}</b> y reenvíame la respuesta."
     unpublish:
       returned: "El pack vuelve a estar en el catálogo"
   delete_pack:
@@ -476,6 +494,7 @@ scenes:
   btn:
     cancel: '← Cancelar'
     done: "Listo"
+    back: "‹ Atrás"
   unexpected: 'Ahora estoy esperando otra cosa. Sigue el paso de arriba o toca Cancelar.'
   expired: "⌛ El modo ${command} se desactivó. Envía ${command} y vuelve a intentarlo."
   reset: "🔄 El bot se actualizó y este paso se reinició. Empieza de nuevo: ${command}"

@@ -44,8 +44,8 @@ cmd:
     switch_pm: '📁 تحديد حزمة'
   lang:
     choose: "🌐 اختر لغتك"
-  restore: "أرسل رابط الحزمة التي تريد استرجاعها."
-  copy: "أرسل رابط الحزمة التي تريد نسخها."
+  restore: "لا توجد حزم مخفية. لاسترجاع حزمة، أرسل رابطها أو ملصقًا منها."
+  copy: "أرسل ملصقًا من الحزمة التي تريد نسخها، أو أرسل رابطها."
   report: "رأيت حزمة تخالف القواعد؟ أرسل رابطها إلى @StickersReportBot."
   packs:
     info: |
@@ -69,6 +69,7 @@ cmd:
       اضغط على حزمة لاسترجاعها أو حذفها.
     hidden_empty: 'لا توجد حزم مخفية هنا.'
     group_admin_only: 'فقط مشرفو المجموعة يمكنهم اختيار حزمة للمجموعة.'
+    page: "الحزم: ${total}، صفحة ${page} من ${pages}"
   emoji:
     info: "أرسل <code>/emoji 🌟</code>، وستكون الملصقات الجديدة مع 🌟."
     no_pack_selected: "اختر حزمة أولًا في /packs."
@@ -102,6 +103,7 @@ cmd:
       ❌ لم أتمكن من حذف بعض الرموز التعبيرية. احذفها يدويًا.
     reject_media: "الفسيفساء تعمل فقط مع صورة أو ملصق ثابت."
     prompt: "أرسل صورة، وسأقسّمها إلى شبكة رموز تعبيرية."
+    pack_full: "لم يبقَ في الحزمة مكان إلا لـ ${freeSlots}، وهذا لا يكفي للفسيفساء. أنشئ حزمة جديدة أو اختر أخرى."
   privacy: |
     🔒 لا يحتفظ البوت إلا بما لا يمكنه العمل بدونه.
     الحزم في Telegram عامة.
@@ -109,6 +111,7 @@ cmd:
 
     السياسة الكاملة: https://telegra.ph/fStikBot-privacy-08-15
     للأسئلة راسل @Ly_oBot
+  restore_pick: "أي حزمة تريد استرجاعها؟ اضغط عليها، أو أرسل رابطها أو ملصقًا منها."
 donate:
   menu: |
     ⚡ 1 رصيد = Boost لحزمة واحدة. عنوان بلا ${titleSuffix} وحتى ${titleMaxBoost} حرفًا، فيديو حتى 35 ث، وملفاتك تُعالج أولًا.
@@ -124,6 +127,7 @@ donate:
       خُصمت النجوم، لكن الرصيد لم يصل بسبب خلل. راسل @Ly_oBot وسنضيفه يدويًا.
   btn_back: "‹ رجوع"
   btn_boost_pack: "⚡ Boost لحزمة ${title} (1 رصيد)"
+  btn_resume_copy: "▶️ متابعة النسخ"
 coedit:
   link_dead: هذا الرابط للحزمة لم يعد يعمل.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 مغادرة الحزمة'
     back: '‹ رجوع'
     manage: "👥 إدارة الوصول"
+    copy: "📋 نسخ الرابط"
+    leave_confirm: "🚪 نعم، غادر"
+    members: "👥 الأعضاء (${count})"
   roles:
     editor: 'محرر'
     contributor: 'يضيف فقط'
@@ -181,6 +188,8 @@ coedit:
     role: '🔧 ${target}: ${role}'
     reset: '🔁 جدّد الرابط'
     clear: '🧹 أزال الجميع (${count})'
+  leave_confirm: "هل تريد مغادرة <b>${title}</b>؟ للعودة ستحتاج الرابط مرة أخرى، وسيصل إشعار إلى المالك.\n"
+  members: "<b>👥 الأعضاء (${count})</b> في <a href=\"${link}\">${title}</a>\n\nاضغط على أي شخص لتغيير دوره أو إزالته.\n"
 callback:
   pack:
     answerCbQuer:
@@ -221,6 +230,7 @@ callback:
       manage: "⚙️ إدارة"
       catalog_on: "🗂 في الكتالوج ✓"
       catalog_return: "↩️ إعادة إلى الكتالوج"
+      emoji: "😀 الرمز: ${emoji}"
     error:
       restore: |
         لم أتمكن من استعادة الحزمة.
@@ -235,6 +245,8 @@ callback:
           admins: "المشرفون فقط"
     catalog_header: "<a href=\"${link}\">${title}</a> موجودة في الكتالوج بالفعل"
     catalog_removed: "تمت إزالة <a href=\"${link}\">${title}</a> من الكتالوج"
+    emoji: "الرمز التعبيري للملصقات الجديدة في <a href=\"${link}\">${title}</a>: ${emoji}\n\nاختر رمزًا آخر من الأسفل.\n"
+    emoji_any: "أو أرسل <code>/emoji 😎</code> مع أي رمز تعبيري يعجبك."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -251,6 +263,8 @@ callback:
   group_settings:
     title: "من يمكنه إضافة الملصقات وحذفها في حزمة المجموعة:"
     admin_only: "فقط المشرفون يمكنهم تغيير الصلاحيات."
+    no_pack: "ليس لهذه المجموعة حزمة بعد."
+    pack: "حزمة المجموعة: <a href=\"${link}\">${title}</a>"
 sticker:
   add:
     no_pack:
@@ -417,6 +431,7 @@ scenes:
     error:
       not_enough_credits: |
         الرصيد لا يكفي. للشحن: /donate
+      no_credits: "لا يوجد رصيد كافٍ لتفعيل Boost."
   catalog:
     publish:
       publish_new: "<b>أرسل ملصقًا من الحزمة التي تريد نشرها في الكتالوج.</b>"
@@ -440,6 +455,9 @@ scenes:
       btn_done: "تم"
       done: "✅ ${title} أصبحت في الكتالوج"
       saved: "✅ تم الحفظ"
+      btn_stickers_bot: "💬 فتح @Stickers"
+      owner_proof_not_forward: "هذا ليس ردًا حديثًا من @Stickers. أرسل له <code>/packstats</code>، اختر الحزمة، وحوّل إليّ الرد خلال 15 دقيقة."
+      owner_proof_other_pack: "هذا الرد يخص حزمة أخرى. أرسل إلى @Stickers الأمر <code>/packstats</code>، اختر <b>${name}</b>، وحوّل إليّ الرد."
     unpublish:
       returned: "الحزمة عادت إلى الكتالوج"
   delete_pack:
@@ -476,6 +494,7 @@ scenes:
   btn:
     cancel: '← إلغاء'
     done: "تم"
+    back: "‹ رجوع"
   unexpected: 'أنتظر شيئًا آخر الآن. نفّذ الخطوة أعلاه أو اضغط إلغاء.'
   expired: "⌛ انتهى وضع ${command}. أرسل ${command} وحاول مجددًا."
   reset: "🔄 تم تحديث البوت وأُعيد ضبط هذه الخطوة. ابدأ من جديد: ${command}"

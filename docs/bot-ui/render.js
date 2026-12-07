@@ -133,8 +133,8 @@ const renderButtons = (lang, rows, where, cls) => {
     if (b.go && !ids.has(b.go)) problems.push(`go → unknown flow "${b.go}" (${where})`)
     const style = b.style ? ` st-${b.style}` : ''
     return b.go
-      ? `<a class="btn ${kind}${style}" href="#${esc(b.go)}" title="${esc(meta)}">${inner}</a>`
-      : `<span class="btn ${kind}${style}" title="${esc(meta)}">${inner}</span>`
+      ? `<a class="btn @@B@@ ${kind}${style}" href="#${esc(b.go)}" title="${esc(meta)}">${inner}</a>`
+      : `<span class="btn @@B@@ ${kind}${style}" title="${esc(meta)}">${inner}</span>`
   }).join('') + '</div>').join('') + '</div>'
 }
 
@@ -146,9 +146,10 @@ const mediaBox = m => {
 
 const renderFlow = (lang, fl) => {
   const where = `${fl.file}#${fl.id}`
-  let html = `<section class="flow" id="${esc(fl.id)}"><header class="flow-h"><div class="flow-group">${esc(fl.group || '')}</div><h2>${esc(fl.title)}</h2>${fl.summary ? `<p>${esc(fl.summary)}</p>` : ''}<div class="src">${(fl.source || []).map(esc).join(' · ')}</div></header><div class="chat chat-${fl.chat || 'private'}">`
+  let html = `<section class="flow" id="${esc(fl.id)}"><header class="flow-h"><div class="flow-group">${esc(fl.group || '')}</div><h2>${esc(fl.title)}</h2>${fl.summary ? `<p>${esc(fl.summary)}</p>` : ''}<div class="src">${(fl.source || []).map(esc).join(' · ')}</div></header><div class="tg-head"><div class="av">f</div><div><div class="nm">${fl.chat === 'group' ? (lang === 'uk' ? 'Група друзів' : 'Friends group') : 'fStik'}</div><div class="st">${fl.chat === 'group' ? (lang === 'uk' ? '5 учасників' : '5 members') : (lang === 'uk' ? 'бот' : 'bot')}</div></div></div><div class="chat chat-${fl.chat || 'private'}">`
   let md = `\n## ${fl.title}  \`#${fl.id}\`\n${fl.summary ? `_${fl.summary}_\n` : ''}Джерело: ${(fl.source || []).join(', ')}\n\n`
 
+  let lastBot = null
   fl.steps.forEach((st, i) => {
     const w = `${where} step ${i + 1}`
     if (st.profile) {
@@ -171,6 +172,10 @@ const renderFlow = (lang, fl) => {
       md += `**👤 Користувач:** ${u.text != null ? u.text : `[${mk}: ${u[mk]}]`}${u.caption ? ` + «${u.caption}»` : ''}${st.reaction ? ` — бот ставить реакцію ${st.reaction}${st.reaction_until ? ` (знімає: ${st.reaction_until})` : ''}` : ''}\n\n`
     } else if (st.tap) {
       const label = tgText(resolve(lang, st.tap, w))
+      // The button pressed, in the latest keyboard that has it.
+      const at = html.lastIndexOf(`<span class="lbl">${esc(label)}</span>`)
+      const mark = at < 0 ? -1 : html.lastIndexOf(' @@B@@', at)
+      if (mark >= 0) html = html.slice(0, mark) + ' pressed' + html.slice(mark + 6)
       html += `<div class="tap">натискає <b>${esc(label)}</b></div>`
       md += `**👆 Натискає:** [${label}]\n\n`
     } else if (st.bot) {
@@ -186,7 +191,10 @@ const renderFlow = (lang, fl) => {
       }
       if (text || b.banner || b.media || b.keyboard) {
         const hasMedia = b.banner || b.media
-        html += `<div class="bot-wrap">${flags.length ? `<div class="flags">${flags.map(esc).join(' · ')}</div>` : ''}<div class="msg in ${hasMedia ? 'with-media' : ''} ${b.edit ? 'edited' : ''} ${b.temp ? 'temp' : ''}" title="${esc(keys.join('\n') + (b.source ? `\n${b.source}` : ''))}">` +
+        // An edit changes the message in place: the earlier state is dimmed.
+        if (b.edit && lastBot != null) html = html.replace(` @@W${lastBot}@@`, ' was')
+        lastBot = i
+        html += `<div class="bot-wrap @@W${i}@@${b.keyboard?.length ? ' has-kb' : ''}">${flags.length ? `<div class="flags">${flags.map(esc).join(' · ')}</div>` : ''}<div class="msg in ${hasMedia ? 'with-media' : ''} ${b.edit ? 'edited' : ''} ${b.temp ? 'temp' : ''}" title="${esc(keys.join('\n') + (b.source ? `\n${b.source}` : ''))}">` +
           (b.banner && bannerSrc(b.banner, w) ? `<div class="banner bn-${esc(b.banner)}" role="img" aria-label="${esc(b.banner)}"></div>` : '') +
           mediaBox(b.media) +
           (text ? `<div class="txt">${tgHtml(text)}</div>` : '') +
@@ -216,7 +224,9 @@ const renderFlow = (lang, fl) => {
       problems.push(`unknown step at ${w}: ${JSON.stringify(st)}`)
     }
   })
-  html += '</div></section>'
+  html += `</div><div class="tg-input"><span>📎</span><span class="field">${lang === 'uk' ? 'Повідомлення' : 'Message'}</span><span>🎤</span></div></section>`
+  // Markers left over: buttons nobody pressed, messages never edited.
+  html = html.replace(/ @@B@@/g, '').replace(/ @@W\d+@@/g, '')
   return { html, md }
 }
 
@@ -258,9 +268,12 @@ for (const lang of langs) {
   const nav = groups.map(g => `<div class="nav-g">${esc(g.name)}</div>` + g.flows.map(f => `<a href="#${esc(f.id)}">${esc(f.title)}</a>`).join('')).join('')
   const otherLangs = langs.filter(l => l !== lang).map(l => `<a href="${l}.html">${l}</a>`).join(' ')
   const page = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>fStikBot UI — ${lang}</title><style>${CSS}${Object.entries(bannerCache).map(([n, src]) => `.msg .banner.bn-${n}{background-image:url(${src})}`).join('')}</style></head><body>
-<nav><div class="brand">fStikBot · ${lang} ${otherLangs ? `<span class="langs">${otherLangs}</span>` : ''}</div><label class="toggle"><input type="checkbox" id="kt"> ключі i18n</label>${nav}</nav>
+<nav><div class="brand">fStikBot · ${lang} ${otherLangs ? `<span class="langs">${otherLangs}</span>` : ''}</div><label class="toggle"><input type="checkbox" id="kt"> ключі i18n</label><label class="toggle"><input type="checkbox" id="kc"> обрізані кнопки</label>${nav}</nav>
 <main>${body}</main>
-<script>document.getElementById('kt').onchange=e=>document.body.classList.toggle('show-keys',e.target.checked)</script></body></html>`
+<script>document.getElementById('kt').onchange=e=>document.body.classList.toggle('show-keys',e.target.checked)
+document.getElementById('kc').onchange=e=>document.body.classList.toggle('show-cut',e.target.checked)
+// A label Telegram would cut off ends in "…" here too; mark it for the toggle.
+for(const l of document.querySelectorAll('.btn .lbl'))if(l.scrollWidth>l.clientWidth+1)l.parentElement.classList.add('cut')</script></body></html>`
   fs.writeFileSync(path.join(OUT, `${lang}.html`), page)
   fs.writeFileSync(path.join(OUT, `${lang}.md`), md)
 }

@@ -1,6 +1,6 @@
 :root{--bg:#99ba92;--in:#fff;--out:#effdde;--link:#168acd;--txt:#000;--muted:#8a9aa9;--btn:rgba(0,0,0,.18);--nav:#fff}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--txt);background:#e7ebf0;display:flex}
+body{margin:0;font:16px/1.32 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--txt);background:#e7ebf0;display:flex}
 nav{position:sticky;top:0;height:100vh;overflow:auto;width:290px;flex:none;background:var(--nav);border-right:1px solid #dfe3e8;padding:12px 0 40px}
 nav .brand{font-weight:700;padding:4px 16px 8px}
 nav .langs a{font-weight:400;margin-left:6px;color:var(--link)}
@@ -10,18 +10,18 @@ nav a{display:block;padding:5px 16px;color:#222;text-decoration:none;font-size:1
 nav a:hover{background:#f1f4f7}
 main{flex:1;padding:24px 32px 120px;display:flex;flex-wrap:wrap;gap:28px;align-content:flex-start}
 h1.group{flex-basis:100%;margin:28px 0 -8px;font-size:22px}
-.flow{width:420px;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12);background:#fff;scroll-margin-top:20px}
+.flow{width:390px;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12);background:#fff;scroll-margin-top:20px}
 .flow:target{outline:3px solid var(--link)}
 .flow-h{padding:12px 16px;background:#fff;border-bottom:1px solid #e6e9ec}
 .flow-h h2{margin:2px 0;font-size:16px}
 .flow-h p{margin:4px 0;color:#555;font-size:13px}
 .flow-group{font-size:11px;color:var(--muted);text-transform:uppercase}
 .src{font:11px ui-monospace,Menlo,monospace;color:#9aa}
-.chat{padding:14px 10px 18px;min-height:120px;background-color:var(--bg);background-image:radial-gradient(rgba(255,255,255,.18) 1.5px,transparent 1.5px),radial-gradient(rgba(0,0,0,.05) 1.5px,transparent 1.5px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px;display:flex;flex-direction:column;gap:6px}
+.chat{padding:10px 8px 14px;min-height:120px;background-color:var(--bg);background-image:radial-gradient(rgba(255,255,255,.18) 1.5px,transparent 1.5px),radial-gradient(rgba(0,0,0,.05) 1.5px,transparent 1.5px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px;display:flex;flex-direction:column;gap:6px}
 .chat-group{--bg:#8fb3c9}
-.msg{position:relative;max-width:86%;padding:6px 10px 18px;border-radius:12px;box-shadow:0 1px 1px rgba(0,0,0,.13);word-wrap:break-word;overflow-wrap:anywhere}
-.msg.in{background:var(--in);align-self:flex-start;border-bottom-left-radius:4px}
-.msg.out{background:var(--out);align-self:flex-end;border-bottom-right-radius:4px;min-width:70px}
+.msg{position:relative;max-width:88%;padding:6px 10px 17px;border-radius:16px;box-shadow:0 1px 1px rgba(0,0,0,.13);word-wrap:break-word;overflow-wrap:anywhere}
+.msg.in{background:var(--in);align-self:flex-start;border-bottom-left-radius:5px}
+.msg.out{background:var(--out);align-self:flex-end;border-bottom-right-radius:5px;min-width:70px}
 .msg .time{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--muted)}
 .msg.out .time{color:#5fae57}
 .msg.with-media{padding-top:0}
@@ -36,13 +36,17 @@ h1.group{flex-basis:100%;margin:28px 0 -8px;font-size:22px}
 .txt blockquote{margin:4px 0;padding:2px 8px;border-left:3px solid var(--link);background:rgba(22,138,205,.08);border-radius:4px}
 .txt blockquote.expandable{max-height:5.6em;overflow:hidden;position:relative}
 .txt .spoiler{background:#bbb;color:transparent;border-radius:3px}
-.bot-wrap{align-self:flex-start;max-width:86%;display:flex;flex-direction:column}
+.bot-wrap{align-self:flex-start;max-width:88%;display:flex;flex-direction:column}
+.bot-wrap.has-kb{width:calc(100% - 36px)}
+.bot-wrap.has-kb .msg{align-self:stretch}
 .bot-wrap .msg{max-width:100%}
 .flags{font-size:11px;color:#fff;background:rgba(0,0,0,.25);padding:1px 8px;border-radius:9px;align-self:flex-start;margin-bottom:3px}
-.msg.edited{outline:2px dashed rgba(255,255,255,.7);outline-offset:1px}
+.bot-wrap.was{opacity:.45;filter:saturate(.6)}
+.bot-wrap.was .flags{display:none}
 .ikb{margin-top:4px;display:flex;flex-direction:column;gap:4px}
 .kb-row{display:flex;gap:4px}
-.btn{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;padding:6px 14px;border-radius:8px;background:var(--btn);color:#fff;font-size:14px;font-weight:500;text-align:center;text-decoration:none;backdrop-filter:blur(4px);line-height:1.2}
+.kb-row .btn{flex:1 1 0;min-width:0}
+.btn{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;padding:6px 8px;border-radius:10px;background:var(--btn);color:#fff;font-size:15px;font-weight:500;text-align:center;text-decoration:none;backdrop-filter:blur(4px);line-height:1.2}
 a.btn:hover{background:rgba(0,0,0,.3)}
 a.btn{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .btn .mark{position:absolute;top:2px;right:5px;font-size:10px;opacity:.85}
@@ -71,3 +75,13 @@ body.show-keys .keys{display:block}
 .pf-card{background:rgba(0,0,0,.28);color:#fff;border-radius:14px;padding:12px 14px;max-width:92%;font-size:14px}
 .pf-card .txt a{color:#cfe8ff}
 .pf-start{background:#fff;color:var(--link);font-weight:600;border-radius:10px;padding:8px 40px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.btn .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.show-cut .btn.cut{box-shadow:inset 0 0 0 2px #ffcf33}
+.btn.pressed{background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)}
+.tg-head{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid #e6e9ec}
+.tg-head .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6ec6ff,#1e88e5);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tg-head .nm{font-weight:600;font-size:15px;line-height:1.2}
+.tg-head .st{font-size:13px;color:var(--muted)}
+.tg-input{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fff;border-top:1px solid #e6e9ec;color:var(--muted);font-size:15px}
+.tg-input .field{flex:1;background:#f1f3f5;border-radius:18px;padding:7px 12px}
+.msg .time .ed{margin-right:3px}

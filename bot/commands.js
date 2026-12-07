@@ -262,6 +262,9 @@ module.exports = (bot, privateMessage, {
     ctx.answerCbQuery().catch(() => {})
     return ctx.scene.enter('mosaic')
   })
+  // Undo and the 1-tap pack picks work after the mosaic mode has ended too.
+  privateMessage.action('mosaic:undo', require('../scenes/mosaic').undo)
+  privateMessage.action(/^mosaic:pack:([0-9a-f]{24})$/, require('../scenes/mosaic').pickPack)
 
   // Donate (Stars) + boost + coedit
   bot.use(handleDonate)

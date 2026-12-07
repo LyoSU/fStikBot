@@ -54,6 +54,9 @@ const findPendingPayment = (ctx, id) => ctx.db.Payment.findOne({ _id: id, status
 // invoice (and no second pending Payment). Per process, which is enough for a
 // double tap.
 const REPEAT_TAP_MS = 5000
+
+// Same as scenes/index.js: how long a copy waits for its top-up.
+const PENDING_COPY_TTL_MS = 60 * 60 * 1000
 const lastTaps = new Map()
 
 const isRepeatTap = (key, now = Date.now()) => {
@@ -208,10 +211,19 @@ async function onSuccessfulPayment (ctx) {
     return null
   })
 
+  // A top-up started from a copy's paid type change: back to that copy first
+  // (scenes/index.js keeps it as pendingCopy, copy:resume picks it up).
+  const copyWait = ctx.session.pendingCopy
+  let markup = offer
+  if (copyWait && Date.now() - copyWait.at < PENDING_COPY_TTL_MS) {
+    // The copy is what the credit was bought for: no boost offer next to it.
+    markup = Markup.inlineKeyboard([Markup.callbackButton(ctx.i18n.t('donate.btn_resume_copy'), 'copy:resume')])
+  }
+
   return ctx.replyWithHTML(ctx.i18n.t('donate.update', {
     amount: updated.amount,
     balance: updatedUser.balance
-  }), offer ? { reply_markup: offer } : {})
+  }), markup ? { reply_markup: markup } : {})
 }
 
 // "/start donate" and "/start boost" are routed in bot/commands.js.

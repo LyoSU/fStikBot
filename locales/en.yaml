@@ -127,6 +127,7 @@ donate:
       Your Stars were taken, but a glitch kept the credits from arriving. Message @Ly_oBot and we'll add them manually.
   btn_back: "‹ Back"
   btn_boost_pack: "⚡ Boost ${title} (1 credit)"
+  btn_resume_copy: "▶️ Continue copying"
 coedit:
   link_dead: This pack link no longer works.
   info: |

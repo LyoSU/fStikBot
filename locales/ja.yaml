@@ -44,8 +44,8 @@ cmd:
     switch_pm: '📁 パックを選択'
   lang:
     choose: "🌐 言語を選んでください"
-  restore: "元に戻したいパックのリンクを送ってください。"
-  copy: "コピーしたいパックのリンクを送ってください。"
+  restore: "非表示のパックはありません。戻したいパックがあれば、リンクか中のステッカーを送ってください。"
+  copy: "コピーしたいパックのステッカーか、リンクを送ってください。"
   report: "ルール違反のパックを見つけたら、リンクを @StickersReportBot に送ってください。"
   packs:
     info: |
@@ -69,6 +69,7 @@ cmd:
       パックをタップすると、元に戻すか削除できます。
     hidden_empty: '非表示のパックはありません。'
     group_admin_only: 'グループ用のパックを選べるのは管理者だけです。'
+    page: "パック：${total}件、${page}/${pages}ページ"
   emoji:
     info: "<code>/emoji 🌟</code> を送ると、新しいステッカーに 🌟 が付きます。"
     no_pack_selected: "先に /packs でパックを選んでください。"
@@ -102,6 +103,7 @@ cmd:
       ❌ 一部の絵文字を消せませんでした。手動で削除してください。
     reject_media: "モザイクは写真か静止画ステッカーだけで使えます。"
     prompt: "写真を送ってください。絵文字のグリッドに分けます。"
+    pack_full: "このパックの空きはあと${freeSlots}枠だけで、モザイクには足りません。新しいパックを作るか、別のパックを選んでください。"
   privacy: |
     🔒 ボットが保存するのは、動作に必要なデータだけです。
     Telegramのパックは公開されています。
@@ -109,6 +111,7 @@ cmd:
 
     ポリシー全文：https://telegra.ph/fStikBot-privacy-08-15
     質問は @Ly_oBot まで
+  restore_pick: "どのパックを元に戻しますか？タップするか、リンクか中のステッカーを送ってください。"
 donate:
   menu: |
     ⚡ 1クレジット = パック1つのBoost。名前は ${titleSuffix} なしで最大${titleMaxBoost}文字、動画は最大35秒、あなたのファイルを優先して処理します。
@@ -124,6 +127,7 @@ donate:
       スターは引き落とされましたが、不具合でクレジットが届いていません。@Ly_oBot までご連絡ください。手動で追加します。
   btn_back: "‹ 戻る"
   btn_boost_pack: "⚡ ${title} をBoost（1クレジット）"
+  btn_resume_copy: "▶️ コピーを続ける"
 coedit:
   link_dead: このパックのリンクはもう使えません。
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 パックから退出'
     back: '‹ 戻る'
     manage: "👥 アクセスを管理"
+    copy: "📋 リンクをコピー"
+    leave_confirm: "🚪 はい、退出"
+    members: "👥 メンバー (${count})"
   roles:
     editor: '編集者'
     contributor: '追加のみ'
@@ -181,6 +188,8 @@ coedit:
     role: '🔧 ${target}：${role}'
     reset: '🔁 リンクをリセット'
     clear: '🧹 全員を削除（${count}）'
+  leave_confirm: "<b>${title}</b> から退出しますか？もう一度入るにはリンクが必要になり、オーナーにも通知されます。\n"
+  members: "<b>👥 メンバー (${count})</b>（<a href=\"${link}\">${title}</a>）\n\nタップすると権限を変えたり、アクセスを外したりできます。\n"
 callback:
   pack:
     answerCbQuer:
@@ -221,6 +230,7 @@ callback:
       manage: "⚙️ 管理"
       catalog_on: "🗂 カタログ掲載中 ✓"
       catalog_return: "↩️ カタログに戻す"
+      emoji: "😀 絵文字: ${emoji}"
     error:
       restore: |
         パックを元に戻せませんでした。
@@ -235,6 +245,8 @@ callback:
           admins: "管理者のみ"
     catalog_header: "<a href=\"${link}\">${title}</a> はカタログに掲載中です"
     catalog_removed: "<a href=\"${link}\">${title}</a> をカタログから外しました"
+    emoji: "<a href=\"${link}\">${title}</a> の新しいステッカーに付く絵文字：${emoji}\n\n下から別の絵文字を選んでください。\n"
+    emoji_any: "または好きな絵文字で <code>/emoji 😎</code> と送ってください。"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -251,6 +263,8 @@ callback:
   group_settings:
     title: "グループのパックでステッカーを追加や削除できる人："
     admin_only: "権限を変えられるのは管理者だけです。"
+    no_pack: "このグループにはまだパックがありません。"
+    pack: "グループパック：<a href=\"${link}\">${title}</a>"
 sticker:
   add:
     no_pack:
@@ -417,6 +431,7 @@ scenes:
     error:
       not_enough_credits: |
         クレジットが足りません。チャージ：/donate
+      no_credits: "Boostするクレジットが足りません。"
   catalog:
     publish:
       publish_new: "<b>カタログに載せるパックのステッカーを送ってください。</b>"
@@ -440,6 +455,9 @@ scenes:
       btn_done: "完了"
       done: "✅ ${title} をカタログに公開しました"
       saved: "✅ 保存しました"
+      btn_stickers_bot: "💬 @Stickers を開く"
+      owner_proof_not_forward: "@Stickers からの新しい返信ではありません。@Stickers に <code>/packstats</code> を送り、パックを選んで15分以内にその返信を転送してください。"
+      owner_proof_other_pack: "別のパックについての返信です。@Stickers に <code>/packstats</code> を送り、<b>${name}</b> を選んで返信を転送してください。"
     unpublish:
       returned: "パックをカタログに戻しました"
   delete_pack:
@@ -476,6 +494,7 @@ scenes:
   btn:
     cancel: '← キャンセル'
     done: "完了"
+    back: "‹ 戻る"
   unexpected: '今は別の入力を待っています。上の手順を進めるか、キャンセルを押してください。'
   expired: "⌛ ${command} モードが終了しました。${command} を送ってもう一度どうぞ。"
   reset: "🔄 ボットが更新されてこの手順がリセットされました。もう一度：${command}"

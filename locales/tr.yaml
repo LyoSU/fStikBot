@@ -44,8 +44,8 @@ cmd:
     switch_pm: '📁 Paket seç'
   lang:
     choose: "🌐 Dilini seç"
-  restore: "Geri getirmek istediğin paketin bağlantısını gönder."
-  copy: "Kopyalamak istediğin paketin bağlantısını gönder."
+  restore: "Gizli paket yok. Bir paketi geri getirmek için bağlantısını veya içinden bir çıkartma gönder."
+  copy: "Kopyalamak istediğin paketten bir çıkartma ya da paketin bağlantısını gönder."
   report: "Kuralları ihlal eden bir paket mi gördün? Bağlantısını @StickersReportBot'a gönder."
   packs:
     info: |
@@ -69,6 +69,7 @@ cmd:
       Geri getirmek veya silmek için bir pakete dokun.
     hidden_empty: 'Burada gizli paket yok.'
     group_admin_only: 'Grup paketini yalnızca yöneticiler seçebilir.'
+    page: "Paketler: ${total}, sayfa ${page}/${pages}"
   emoji:
     info: "<code>/emoji 🌟</code> gönder, yeni çıkartmalar 🌟 ile eklensin."
     no_pack_selected: "Önce /packs içinden bir paket seç."
@@ -102,6 +103,7 @@ cmd:
       ❌ Bazı ifadeler silinemedi. Elle silmeyi dene.
     reject_media: "Mozaik yalnızca fotoğraf veya statik çıkartmayla çalışır."
     prompt: "Bir fotoğraf gönder, ifade ızgarasına böleyim."
+    pack_full: "Pakette yalnızca ${freeSlots} yer kaldı, mozaik için yetmiyor. Yeni bir paket oluştur veya başka bir paket seç."
   privacy: |
     🔒 Bot yalnızca çalışması için gerekenleri saklar.
     Telegram'daki paketler herkese açıktır.
@@ -109,6 +111,7 @@ cmd:
 
     Politikanın tamamı: https://telegra.ph/fStikBot-privacy-08-15
     Soruların için @Ly_oBot'a yaz
+  restore_pick: "Hangi paketi geri getirmek istiyorsun? Üzerine dokun ya da bağlantısını veya içinden bir çıkartma gönder."
 donate:
   menu: |
     ⚡ 1 kredi = bir pakete Boost. Ad ${titleSuffix} eki olmadan ve en fazla ${titleMaxBoost} karakter olur, videolar 35 sn'ye çıkar, dosyaların öncelikli işlenir.
@@ -124,6 +127,7 @@ donate:
       Yıldızlar çekildi ama bir hata yüzünden krediler eklenmedi. @Ly_oBot'a yaz, elle ekleyelim.
   btn_back: "‹ Geri"
   btn_boost_pack: "⚡ ${title} için Boost (1 kredi)"
+  btn_resume_copy: "▶️ Kopyalamaya devam"
 coedit:
   link_dead: Bu paket bağlantısı artık çalışmıyor.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 Paketten ayrıl'
     back: '‹ Geri'
     manage: "👥 Erişimi yönet"
+    copy: "📋 Bağlantıyı kopyala"
+    leave_confirm: "🚪 Evet, ayrıl"
+    members: "👥 Üyeler (${count})"
   roles:
     editor: 'ekler ve siler'
     contributor: 'sadece ekler'
@@ -181,6 +188,8 @@ coedit:
     role: '🔧 ${target}: ${role}'
     reset: '🔁 bağlantıyı yeniledi'
     clear: '🧹 herkesin erişimini kaldırdı (${count})'
+  leave_confirm: "<b>${title}</b> paketinden ayrılıyor musun? Geri dönmek için yeniden bağlantı gerekecek ve sahibine bildirim gidecek.\n"
+  members: "<b>👥 Üyeler (${count})</b>: <a href=\"${link}\">${title}</a>\n\nRolünü değiştirmek veya çıkarmak için birine dokun.\n"
 callback:
   pack:
     answerCbQuer:
@@ -221,6 +230,7 @@ callback:
       manage: "⚙️ Yönet"
       catalog_on: "🗂 Katalogda ✓"
       catalog_return: "↩️ Kataloğa geri getir"
+      emoji: "😀 Emoji: ${emoji}"
     error:
       restore: |
         Paket geri yüklenemedi.
@@ -235,6 +245,8 @@ callback:
           admins: "yalnızca yöneticiler"
     catalog_header: "<a href=\"${link}\">${title}</a> zaten katalogda"
     catalog_removed: "<a href=\"${link}\">${title}</a> katalogdan kaldırıldı"
+    emoji: "<a href=\"${link}\">${title}</a> paketindeki yeni çıkartmalar için emoji: ${emoji}\n\nAşağıdan başka bir tane seç.\n"
+    emoji_any: "Ya da istediğin herhangi bir emojiyle <code>/emoji 😎</code> gönder."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -251,6 +263,8 @@ callback:
   group_settings:
     title: "Grubun paketine kimler çıkartma ekleyip silebilir:"
     admin_only: "Yetkileri yalnızca yöneticiler değiştirebilir."
+    no_pack: "Bu grubun henüz paketi yok."
+    pack: "Grup paketi: <a href=\"${link}\">${title}</a>"
 sticker:
   add:
     no_pack:
@@ -417,6 +431,7 @@ scenes:
     error:
       not_enough_credits: |
         Kredi yetmiyor. Yüklemek için: /donate
+      no_credits: "Boost için yeterli kredin yok."
   catalog:
     publish:
       publish_new: "<b>Katalog için paketten bir çıkartma gönder.</b>"
@@ -440,6 +455,9 @@ scenes:
       btn_done: "Tamam"
       done: "✅ ${title} artık katalogda"
       saved: "✅ Kaydedildi"
+      btn_stickers_bot: "💬 @Stickers aç"
+      owner_proof_not_forward: "Bu, @Stickers botundan gelen yeni bir yanıt değil. Oraya <code>/packstats</code> gönder, paketi seç ve yanıtı 15 dakika içinde bana ilet."
+      owner_proof_other_pack: "Bu yanıt başka bir paketle ilgili. @Stickers botuna <code>/packstats</code> gönder, <b>${name}</b> paketini seç ve yanıtı bana ilet."
     unpublish:
       returned: "Paket yeniden katalogda"
   delete_pack:
@@ -476,6 +494,7 @@ scenes:
   btn:
     cancel: '← İptal et'
     done: "Tamam"
+    back: "‹ Geri"
   unexpected: 'Şu an başka bir şey bekliyorum. Yukarıdaki adımı tamamla veya İptal et düğmesine dokun.'
   expired: "⌛ ${command} modu kapandı. ${command} gönder ve tekrar dene."
   reset: "🔄 Bot güncellendi ve bu adım sıfırlandı. Baştan başla: ${command}"

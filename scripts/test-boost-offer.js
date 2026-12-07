@@ -81,6 +81,21 @@ function paymentContext ({ packId, pack }) {
     assert.strictEqual(rows[1][0].callback_data, 'packs:0')
   })
 
+  await test('a top-up for a waiting copy offers to go back to it', async () => {
+    const pack = { _id: 's2', owner: 'u1', title: 'Dogs', boost: false }
+    const { ctx } = paymentContext({ packId: undefined, pack })
+    ctx.session.userInfo.stickerSet = { _id: 's2' }
+    ctx.session.pendingCopy = { name: 'cats_by_bot', newPack: {}, at: Date.now() }
+    await onSuccessfulPayment(ctx)
+    const rows = ctx.replies[0].extra.reply_markup.inline_keyboard
+    assert.deepStrictEqual(rows.map((row) => row.map((b) => b.callback_data)), [['copy:resume']])
+
+    const stale = paymentContext({ packId: undefined, pack })
+    stale.ctx.session.pendingCopy = { name: 'x', newPack: {}, at: Date.now() - 2 * 60 * 60 * 1000 }
+    await onSuccessfulPayment(stale.ctx)
+    assert.ok(!stale.ctx.replies[0].extra.reply_markup.inline_keyboard.flat().some((b) => b.callback_data === 'copy:resume'))
+  })
+
   await test('a top-up with nothing boostable still gets My packs', async () => {
     for (const pack of [null, { _id: 's2', owner: 'u1', title: 'x', boost: true }, { _id: 's2', owner: 'u1', title: 'x', hide: true }]) {
       const { ctx } = paymentContext({ packId: undefined, pack })

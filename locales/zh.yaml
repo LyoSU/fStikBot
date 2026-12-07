@@ -44,8 +44,8 @@ cmd:
     switch_pm: '📁 选择贴纸包'
   lang:
     choose: "🌐 选择语言"
-  restore: "把你想找回的贴纸包链接发给我。"
-  copy: "把你想复制的贴纸包链接发给我。"
+  restore: "没有隐藏的贴纸包。如果想找回某个贴纸包，发它的链接或里面的一张贴纸就行。"
+  copy: "从想复制的贴纸包里发一张贴纸，或者发它的链接。"
   report: "看到违规的贴纸包？把链接发给 @StickersReportBot。"
   packs:
     info: |
@@ -69,6 +69,7 @@ cmd:
       点一下贴纸包就能找回或删除。
     hidden_empty: '这里没有隐藏的贴纸包。'
     group_admin_only: '只有群组管理员能为群组选贴纸包。'
+    page: "贴纸包：${total} 个，第 ${page}/${pages} 页"
   emoji:
     info: "发送 <code>/emoji 🌟</code>，新贴纸就会带上 🌟。"
     no_pack_selected: "先在 /packs 里选一个贴纸包。"
@@ -102,6 +103,7 @@ cmd:
       ❌ 有几个表情没删掉，手动删一下吧。
     reject_media: "拼图只支持照片或静态贴纸。"
     prompt: "发一张照片，我来把它切成表情网格。"
+    pack_full: "贴纸包只剩 ${freeSlots} 个空位了，不够做拼图。新建一个贴纸包，或者换一个吧。"
   privacy: |
     🔒 机器人只保存运行必需的数据。
     Telegram 里的贴纸包都是公开的。
@@ -109,6 +111,7 @@ cmd:
 
     完整政策：https://telegra.ph/fStikBot-privacy-08-15
     有问题请找 @Ly_oBot
+  restore_pick: "想找回哪个贴纸包？点一下它，或者发它的链接或里面的一张贴纸。"
 donate:
   menu: |
     ⚡ 1 积分 = 为一个贴纸包开启 Boost。标题不带 ${titleSuffix} 且最长 ${titleMaxBoost} 个字符，视频最长 35 秒，你的文件优先处理。
@@ -124,6 +127,7 @@ donate:
       星星扣了，但出了故障积分没到账。找 @Ly_oBot，我们手动补上。
   btn_back: "‹ 返回"
   btn_boost_pack: "⚡ 为 ${title} 开启 Boost（1 积分）"
+  btn_resume_copy: "▶️ 继续复制"
 coedit:
   link_dead: 这个贴纸包链接已经失效了。
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 退出贴纸包'
     back: '‹ 返回'
     manage: "👥 管理权限"
+    copy: "📋 复制链接"
+    leave_confirm: "🚪 确认退出"
+    members: "👥 成员 (${count})"
   roles:
     editor: '编辑'
     contributor: '仅添加'
@@ -181,6 +188,8 @@ coedit:
     role: '🔧 ${target}：${role}'
     reset: '🔁 重置了链接'
     clear: '🧹 移除了所有人（${count}）'
+  leave_confirm: "要退出 <b>${title}</b> 吗？想再回来得重新用链接加入，而且创建者也会收到通知。\n"
+  members: "<b>👥 成员 (${count})</b>（<a href=\"${link}\">${title}</a>）\n\n点一下某位成员可以改角色或移出。\n"
 callback:
   pack:
     answerCbQuer:
@@ -221,6 +230,7 @@ callback:
       manage: "⚙️ 管理"
       catalog_on: "🗂 已在目录中 ✓"
       catalog_return: "↩️ 重新加入目录"
+      emoji: "😀 表情: ${emoji}"
     error:
       restore: |
         没能恢复这个贴纸包。
@@ -235,6 +245,8 @@ callback:
           admins: "仅管理员"
     catalog_header: "<a href=\"${link}\">${title}</a> 已在目录中"
     catalog_removed: "已将 <a href=\"${link}\">${title}</a> 从目录中移除"
+    emoji: "<a href=\"${link}\">${title}</a> 新贴纸默认表情：${emoji}\n\n在下面换一个吧。\n"
+    emoji_any: "或者发送 <code>/emoji 😎</code>，换成你喜欢的任意表情。"
   sticker:
     answerCbQuery:
       in_progress: |
@@ -251,6 +263,8 @@ callback:
   group_settings:
     title: "谁可以在群组贴纸包里添加和删除贴纸："
     admin_only: "只有管理员可以修改权限。"
+    no_pack: "这个群组还没有贴纸包。"
+    pack: "群组贴纸包：<a href=\"${link}\">${title}</a>"
 sticker:
   add:
     no_pack:
@@ -417,6 +431,7 @@ scenes:
     error:
       not_enough_credits: |
         积分不够了。充值：/donate
+      no_credits: "积分不够开启 Boost。"
   catalog:
     publish:
       publish_new: "<b>从想发布到目录的贴纸包里发一张贴纸。</b>"
@@ -440,6 +455,9 @@ scenes:
       btn_done: "完成"
       done: "✅ ${title} 已发布到目录"
       saved: "✅ 已保存"
+      btn_stickers_bot: "💬 打开 @Stickers"
+      owner_proof_not_forward: "这不是 @Stickers 刚发来的回复。给它发 <code>/packstats</code>，选好贴纸包，在 15 分钟内把回复转发给我。"
+      owner_proof_other_pack: "这条回复是别的贴纸包的。给 @Stickers 发 <code>/packstats</code>，选择 <b>${name}</b>，然后把回复转发给我。"
     unpublish:
       returned: "贴纸包已重新加入目录"
   delete_pack:
@@ -476,6 +494,7 @@ scenes:
   btn:
     cancel: '← 取消'
     done: "完成"
+    back: "‹ 返回"
   unexpected: '我现在在等别的输入。先完成上面的步骤，或者点取消。'
   expired: "⌛ ${command} 模式已关闭。发 ${command} 再试一次吧。"
   reset: "🔄 机器人更新了，这一步已重置。重新开始：${command}"
