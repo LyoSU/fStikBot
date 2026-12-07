@@ -12,6 +12,7 @@ const telegram = require('../utils/telegram')
 const decodeStickerSetId = require('../utils/decode-sticker-set-id')
 const { normalizeTags } = require('../utils/tag-normalize')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { ask, settleQuestion, staleToast } = require('../utils/wizard-question')
 
 const i18n = new I18n({
   directory: path.resolve(__dirname, '../locales'),
@@ -33,6 +34,20 @@ const catalogLanguages = () => localesFile
 // scenes/index.js): with no reply keyboard there is nothing left to take
 // away when the flow ends on an inline screen.
 const cancelRow = (ctx) => [Markup.callbackButton(ctx.i18n.t('scenes.btn.cancel'), 'scene:cancel')]
+
+// Every prompt is asked with ask() (utils/wizard-question.js): the question
+// asked last is remembered, so an older prompt's Cancel or "Keep as is" is
+// stale (scenes/index.js staleCancel) instead of cancelling the current step.
+// A tap on a message that isn't the current question gets a toast and that
+// message loses its buttons. true: the tap was stale and is answered.
+const staleTap = async (ctx) => {
+  const asked = ctx.session.scene?.askId
+  const tapped = ctx.callbackQuery?.message?.message_id
+  if (!asked || !tapped || asked === tapped) return false
+  await staleToast(ctx)
+  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  return true
+}
 
 const catalogLink = (ctx, stickerSet) => `https://t.me/${ctx.options.username}/catalog?startapp=set=${stickerSet.name}`
 
@@ -93,10 +108,15 @@ const createStickerSet = async (packName, userInfo) => {
 
 const catalogPublishNew = new Scene('catalogPublishNew')
 
+const publishNewPrompt = (ctx) => ({
+  text: ctx.i18n.t('scenes.catalog.publish.publish_new'),
+  extra: { reply_markup: Markup.inlineKeyboard([cancelRow(ctx)]) }
+})
+catalogPublishNew.prompt = publishNewPrompt
+
 catalogPublishNew.enter(async (ctx) => {
-  await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.publish_new'), {
-    reply_markup: Markup.inlineKeyboard([cancelRow(ctx)])
-  })
+  const { text, extra } = publishNewPrompt(ctx)
+  await ask(ctx, text, extra)
 })
 
 catalogPublishNew.on(['sticker', 'text'], async (ctx) => {
@@ -184,11 +204,21 @@ catalogPublishNew.on(['sticker', 'text'], async (ctx) => {
 
 const catalogPublishOwnerProof = new Scene('catalogPublishOwnerProof')
 
-catalogPublishOwnerProof.enter(async (ctx) => {
-  await ctx.replyWithHTML(ctx.i18n.t('scenes.catalog.publish.owner_proof'), {
-    reply_markup: Markup.inlineKeyboard([cancelRow(ctx)])
-  })
+// The proof comes from @Stickers: a button opens it, so the person doesn't
+// have to find the bot. A refused proof says why, with the same buttons.
+const ownerProofKeyboard = (ctx) => Markup.inlineKeyboard([
+  [Markup.urlButton(ctx.i18n.t('scenes.catalog.publish.btn_stickers_bot'), 'https://t.me/Stickers')],
+  cancelRow(ctx)
+])
+const askOwnerProof = (ctx, key = 'owner_proof', vars) =>
+  ask(ctx, ctx.i18n.t(`scenes.catalog.publish.${key}`, vars), { reply_markup: ownerProofKeyboard(ctx) })
+
+catalogPublishOwnerProof.prompt = (ctx) => ({
+  text: ctx.i18n.t('scenes.catalog.publish.owner_proof'),
+  extra: { reply_markup: ownerProofKeyboard(ctx) }
 })
+
+catalogPublishOwnerProof.enter((ctx) => askOwnerProof(ctx))
 
 // The owner gets the proof from @Stickers' /packstats right now. A forward of
 // a forward keeps the original date, so an old proof someone once forwarded
@@ -198,10 +228,10 @@ const OWNER_PROOF_MAX_AGE_S = 15 * 60
 catalogPublishOwnerProof.on('text', async (ctx) => {
   if (!ctx.session.scene?.publish) return ctx.scene.leave()
   const proofAge = Date.now() / 1000 - (ctx.message.forward_date || 0)
+  const { packName } = ctx.session.scene.publish
   if (ctx.message.forward_from?.id === 429000 && proofAge < OWNER_PROOF_MAX_AGE_S) {
-    if (!ctx.message.entities) {
-      return ctx.scene.reenter()
-    }
+    const otherPack = () => askOwnerProof(ctx, 'owner_proof_other_pack', { name: escapeHTML(packName) })
+    if (!ctx.message.entities) return otherPack()
 
     // Anchored on the end of the URL: an unanchored substring match let a
     // forward for "MyCats" prove ownership of "Cats".
@@ -209,21 +239,25 @@ catalogPublishOwnerProof.on('text', async (ctx) => {
 
     if (
       !proofUrl ||
-      !new RegExp('(addstickers|addemoji)/' + escapeRegex(ctx.session.scene.publish.packName) + '$').test(proofUrl)
+      !new RegExp('(addstickers|addemoji)/' + escapeRegex(packName) + '$').test(proofUrl)
     ) {
-      return ctx.scene.reenter()
+      return otherPack()
     }
 
-    ctx.session.scene.publish.stickerSet = await createStickerSet(ctx.session.scene.publish.packName, ctx.session.userInfo)
+    const stickerSet = await createStickerSet(packName, ctx.session.userInfo)
+    if (!ctx.session.scene?.publish) return
+    ctx.session.scene.publish.stickerSet = stickerSet
 
-    if (!ctx.session.scene.publish.stickerSet) {
-      return ctx.scene.reenter()
+    if (!stickerSet) {
+      return ask(ctx, ctx.i18n.t('callback.pack.answerCbQuer.not_found'), { reply_markup: Markup.inlineKeyboard([cancelRow(ctx)]) })
     }
 
+    // The proof was the last question: its buttons go.
+    await settleQuestion(ctx)
     return ctx.scene.enter('catalogPublish')
-  } else {
-    return ctx.scene.reenter()
   }
+  // Not from @Stickers, or forwarded too long ago (see above).
+  return askOwnerProof(ctx, 'owner_proof_not_forward')
 })
 
 const catalogPublish = new Scene('catalogPublish')
@@ -301,19 +335,9 @@ const catalogEnterDescription = new Scene('catalogEnterDescription')
 // A new pack gets three lines on what to write; a pack that already has a
 // description ("Description" on the review) gets it back with "Keep as is",
 // which returns to the review. Editing a published pack starts on the review.
-catalogEnterDescription.enter(async (ctx) => {
+const descriptionPrompt = (ctx) => {
   const publish = ctx.session.scene?.publish
-  if (!publish?.stickerSet) return ctx.scene.leave()
-
-  // Coming from the review's "Description": its buttons would act on a
-  // screen that is being replaced.
-  if (ctx.callbackQuery) {
-    await ctx.answerCbQuery().catch(() => {})
-    if (ctx.callbackQuery.data === 'catalog:description') {
-      await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
-    }
-  }
-
+  if (!publish?.stickerSet) return null
   const params = {
     link: packLink(publish.stickerSet),
     title: escapeHTML(stripBotSuffix(publish.stickerSet.title))
@@ -322,16 +346,32 @@ catalogEnterDescription.enter(async (ctx) => {
     ? ctx.i18n.t('scenes.catalog.publish.edit_description', { ...params, description: escapeHTML(publish.description) })
     : ctx.i18n.t('scenes.catalog.publish.intro', params)
 
-  await ctx.replyWithHTML(text, {
-    disable_web_page_preview: true,
-    reply_markup: Markup.inlineKeyboard([
-      ...(publish.description ? [[Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.keep_description'), 'catalog:keep_description')]] : []),
-      cancelRow(ctx)
-    ])
-  })
+  return {
+    text,
+    extra: {
+      disable_web_page_preview: true,
+      reply_markup: Markup.inlineKeyboard([
+        ...(publish.description ? [[Markup.callbackButton(ctx.i18n.t('scenes.catalog.publish.keep_description'), 'catalog:keep_description')]] : []),
+        cancelRow(ctx)
+      ])
+    }
+  }
+}
+catalogEnterDescription.prompt = descriptionPrompt
+
+catalogEnterDescription.enter(async (ctx) => {
+  const prompt = descriptionPrompt(ctx)
+  if (!prompt) return ctx.scene.leave()
+
+  // Coming from the review's "Description": the review loses its buttons as
+  // the question asked before this one (ask).
+  if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {})
+
+  await ask(ctx, prompt.text, prompt.extra)
 })
 
-catalogEnterDescription.action('catalog:keep_description', (ctx) => {
+catalogEnterDescription.action('catalog:keep_description', async (ctx) => {
+  if (await staleTap(ctx)) return
   if (!ctx.session.scene?.publish?.description) return ctx.scene.reenter()
   return ctx.scene.enter('catalogPublishConfirm')
 })
@@ -379,7 +419,8 @@ catalogEnterDescription.on('text', async (ctx) => {
 const catalogSelectLanguage = new Scene('catalogSelectLanguage')
 
 // Opened from the review's "Languages"; edits that message in place and goes
-// back to it on "Done" or "Any language".
+// back to it on "Done". "Any language" is a toggle like the languages: it
+// clears the picks and stays, so the ✓ moves where the person can see it.
 catalogSelectLanguage.enter(async (ctx) => {
   const publish = ctx.session.scene?.publish
   if (!publish) return ctx.scene.leave()
@@ -407,10 +448,12 @@ catalogSelectLanguage.enter(async (ctx) => {
 })
 
 catalogSelectLanguage.action(/^catalog:set_language:(.*)$/, async (ctx) => {
+  if (await staleTap(ctx)) return
   if (!ctx.session.scene?.publish) return ctx.scene.leave()
   if (ctx.match[1] === 'all') {
+    if (ctx.session.scene.publish.languages.length === 0) return ctx.answerCbQuery().catch(() => {})
     ctx.session.scene.publish.languages = []
-    return ctx.scene.enter('catalogPublishConfirm')
+    return ctx.scene.reenter()
   }
 
   if (ctx.match[1] === 'confirm') {
@@ -474,19 +517,37 @@ catalogPublishConfirm.enter(async (ctx) => {
     ])
   }
 
+  // Tapped from a question (the description's "Keep as is", the picker's
+  // "Done", the pack menu): the review takes its place and becomes the
+  // current question.
   if (ctx.callbackQuery) {
-    await ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
-  } else {
-    await ctx.replyWithHTML(text, extra)
+    const tapped = ctx.callbackQuery.message?.message_id
+    if (tapped !== ctx.session.scene.askId) await settleQuestion(ctx)
+    const edited = await ctx.editMessageText(text, extra).catch(() => null)
+    if (edited) {
+      ctx.session.scene.askId = tapped
+      return
+    }
   }
+  await ask(ctx, text, extra)
 })
 
 // A "Keep as is" left on the description prompt: the review is already up.
-catalogPublishConfirm.action('catalog:keep_description', (ctx) => ctx.answerCbQuery().catch(() => {}))
-catalogPublishConfirm.action('catalog:languages', (ctx) => ctx.scene.enter('catalogSelectLanguage'))
-catalogPublishConfirm.action('catalog:description', (ctx) => ctx.scene.enter('catalogEnterDescription'))
+catalogPublishConfirm.action('catalog:keep_description', async (ctx) => {
+  if (await staleTap(ctx)) return
+  return ctx.answerCbQuery().catch(() => {})
+})
+catalogPublishConfirm.action('catalog:languages', async (ctx) => {
+  if (await staleTap(ctx)) return
+  return ctx.scene.enter('catalogSelectLanguage')
+})
+catalogPublishConfirm.action('catalog:description', async (ctx) => {
+  if (await staleTap(ctx)) return
+  return ctx.scene.enter('catalogEnterDescription')
+})
 
 catalogPublishConfirm.action('catalog:confirm', async (ctx) => {
+  if (await staleTap(ctx)) return
   if (!ctx.session.scene?.publish) return ctx.scene.leave()
   await ctx.answerCbQuery().catch(() => {})
   const publish = ctx.session.scene.publish
@@ -519,13 +580,20 @@ catalogPublishConfirm.action('catalog:confirm', async (ctx) => {
   const text = publish.editing
     ? ctx.i18n.t('scenes.catalog.publish.saved')
     : ctx.i18n.t('scenes.catalog.publish.done', { title: escapeHTML(stripBotSuffix(publish.stickerSet.title)) })
-  const extra = {
-    parse_mode: 'HTML',
-    reply_markup: Markup.inlineKeyboard([
-      Markup.urlButton(ctx.i18n.t('callback.pack.btn.catalog_open'), catalogLink(ctx, publish.stickerSet))
-    ])
-  }
+  // Not a dead end: open or share the catalog page, or go back to the pack's
+  // menu (only the owner's pack made here has one: not a pack made elsewhere,
+  // nor a moderator's publish of someone else's pack).
+  const stickerSet = publish.stickerSet
+  const hasMenu = !stickerSet.thirdParty && String(stickerSet.owner) === String(ctx.session.userInfo.id)
+  const keyboard = [[
+    Markup.urlButton(ctx.i18n.t('callback.pack.btn.catalog_open'), catalogLink(ctx, stickerSet)),
+    Markup.urlButton(ctx.i18n.t('callback.pack.btn.catalog_share'), `https://t.me/share/url?url=${encodeURIComponent(catalogLink(ctx, stickerSet))}`)
+  ]]
+  if (hasMenu) keyboard.push([Markup.callbackButton(ctx.i18n.t('cmd.guide.btn.back'), `pack_menu:${stickerSet._id}`)])
+  const extra = { parse_mode: 'HTML', reply_markup: Markup.inlineKeyboard(keyboard) }
 
+  // The review becomes the answer: nothing left for leaving to strip.
+  ctx.session.scene.askId = null
   ctx.session.scene.publish = null
   await ctx.scene.leave()
 
