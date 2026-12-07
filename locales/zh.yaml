@@ -2,18 +2,18 @@
 language_name: '🇨🇳 简体中文'
 name: fStik — 贴纸和表情
 description:
-  long: "发送照片、视频或 GIF，我会把它做成贴纸或表情。"
-  short: "用照片、视频和 GIF 制作贴纸与表情。🇺🇦"
-ratelimit: "演示贴纸包每分钟只接收一个文件。"
+  long: "发来照片、视频或 GIF，我帮你做成贴纸或表情。"
+  short: "用照片、视频和 GIF 做贴纸与表情。🇺🇦"
+ratelimit: "演示贴纸包每分钟只收一个文件。"
 cmd:
   start:
     enter: |
       你好，${name}！
-      发送照片、视频或 GIF，我来做成贴纸。
+      发照片、视频或 GIF，我来做贴纸。
     group: |
-      你好，${groupTitle}！我可以制作贴纸和表情。
+      你好，${groupTitle}！我可以做贴纸和表情。
 
-      若要将贴纸添加到群组贴纸包，请回复照片、视频、GIF 或贴纸并发送 /ss。
+      想把贴纸加到群组贴纸包，回复照片、视频、GIF 或贴纸发 /ss 就行。
     catalog: "<b>🗂 贴纸目录</b>"
     commands:
       ss: '➕ 添加到群组贴纸包'
@@ -32,11 +32,11 @@ cmd:
     btn:
       new: '➕ 新建贴纸包'
       catalog: "🗂 打开目录"
-    hint: '发送照片、视频、GIF 或贴纸，我会把它添加到 <a href="${link}">${title}</a>。'
+    hint: '发照片、视频、GIF 或贴纸，我会加到 <a href="${link}">${title}</a>。'
     hello: "你好，${name}！"
-    add_to_group: "把我加入群组：在群里用 /ss 回复照片即可制作贴纸。"
+    add_to_group: "把我拉进群里。在群里用 /ss 回复照片就能做贴纸。"
   guide:
-    web: "发送照片、视频或 GIF，我来做成贴纸。你的贴纸包：/packs。"
+    web: "发照片、视频或 GIF，我来做成贴纸。你的贴纸包都在 /packs。"
     btn:
       open: '📖 打开使用指南'
       back: "‹ 返回"
@@ -44,9 +44,9 @@ cmd:
     switch_pm: '📁 选择贴纸包'
   lang:
     choose: "🌐 选择语言"
-  restore: "发送你想找回的贴纸包链接。"
-  copy: "发送你想复制的贴纸包链接。"
-  report: "发现违规的贴纸包？把链接发给 @StickersReportBot。"
+  restore: "把你想找回的贴纸包链接发给我。"
+  copy: "把你想复制的贴纸包链接发给我。"
+  report: "看到违规的贴纸包？把链接发给 @StickersReportBot。"
   packs:
     info: |
       <b>📁 我的贴纸包</b>
@@ -55,80 +55,81 @@ cmd:
       custom_emoji: 表情
       inline: 内联
       shared: "共享"
-    empty: "还没有贴纸包。发一张照片，我来做第一个。"
+    empty: "还没有贴纸包。发一张照片，我们做第一个。"
     inline_title: 内联贴纸包
     select_group_pack_info: |
       <b>📁 选择贴纸包</b>
 
-      管理员可以通过下方按钮为本群组选择贴纸包。
+      管理员可以点下面按钮为群组选一个贴纸包。
     select_group_pack: 选择贴纸包
     hidden_btn: '🗄 已隐藏'
     hidden_info: |
       <b>🗄 已隐藏的贴纸包</b>
 
-      点击贴纸包即可找回或删除。
-    hidden_empty: '暂无已隐藏的贴纸包。'
-    group_admin_only: '只有群组管理员才能选择群组贴纸包。'
+      点一下贴纸包就能找回或删除。
+    hidden_empty: '这里没有隐藏的贴纸包。'
+    group_admin_only: '只有群组管理员能为群组选贴纸包。'
   emoji:
     info: "发送 <code>/emoji 🌟</code>，新贴纸就会带上 🌟。"
-    no_pack_selected: "请先在 /packs 中选择贴纸包。"
-    done: 表情已成功更改。
-    pack_done: "新贴纸的表情 — ${emoji}"
-  paysupport: "付款问题请联系 @Ly_oBot。"
+    no_pack_selected: "先在 /packs 里选一个贴纸包。"
+    done: 表情已更改。
+    pack_done: "以后新加的贴纸都会带上 ${emoji}"
+  paysupport: "付款有问题？找 @Ly_oBot。"
   mosaic:
     enter: |
-      🧩 为 <b>${packTitle}</b> 制作拼图
+      🧩 为 <b>${packTitle}</b> 做拼图
 
-      发送一张照片，我会把它切成表情网格。
+      发一张照片，我来把它切成表情网格。
     no_pack: |
-      拼图功能需要配合自定义表情包使用。
-      请在下方选择你的一个表情包，或新建一个。
+      拼图只能用在表情包里。
+      在下面选一个你的表情包，或者新建一个。
     choose_grid: |
-      📐 选择网格尺寸：
+      📐 选一下网格尺寸：
     btn:
       recommended: "✅ ${rows}×${cols}"
-      option: "${rows}×${cols} · ${total} 个"
+      option: "${rows}×${cols}，${total} 个"
       custom: "✏️ 自定义尺寸"
       undo: "🗑 删除此拼图"
     custom_prompt: |
-      请输入网格尺寸（例如 3x4）：
-    custom_invalid: "请这样输入：3x4。行和列各不超过 10，总数不超过 50。"
-    no_space: "贴纸包还剩 ${freeSlots} 个位置，这需要 ${total} 个。请选择更小的网格。"
-    blurry_warning: "⚠️ 照片太小，网格会比较模糊。"
+      输入网格尺寸（比如 3x4）：
+    custom_invalid: "按这个格式输：3x4。行和列最多各 10，总数不超过 50。"
+    no_space: "贴纸包还剩 ${freeSlots} 个空位，这需要 ${total} 个。选个小点的网格吧。"
+    blurry_warning: "⚠️ 照片太小了，拼图出来会有点糊。"
     uploading: "⏳ 正在上传 ${current}/${total}..."
-    done: "✅ 已添加 ${rows}×${cols} 拼图。"
+    done: "✅ ${rows}×${cols} 拼图已添加。"
     undo_done: "🗑 拼图已移除。"
     undo_failed: |
-      ❌ 部分表情删除失败，请尝试手动删除。
+      ❌ 有几个表情没删掉，手动删一下吧。
     reject_media: "拼图只支持照片或静态贴纸。"
-    prompt: "发送一张照片，我会把它切成表情网格。"
+    prompt: "发一张照片，我来把它切成表情网格。"
   privacy: |
-    🔒 机器人只保存运行所必需的数据。
-    Telegram 中的贴纸包是公开的。
-    本机器人不面向 18 岁以下的用户。
+    🔒 机器人只保存运行必需的数据。
+    Telegram 里的贴纸包都是公开的。
+    本机器人不面向 18 岁以下用户。
 
-    完整政策：https://telegra.ph/fStikBot-privacy-08-15 · 有问题请找 @Ly_oBot
+    完整政策：https://telegra.ph/fStikBot-privacy-08-15
+    有问题请找 @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 积分 = 为一个贴纸包开启 Boost：标题不带“${titleSuffix}”，最长 ${titleMaxBoost} 个字符，视频最长 35 秒，优先处理。
+    ⚡ 1 积分 = 为一个贴纸包开启 Boost。标题不带 ${titleSuffix} 且最长 ${titleMaxBoost} 个字符，视频最长 35 秒，你的文件优先处理。
     <b>余额：</b>${balance}
   invoice_title: "⚡ Boost 积分：${amount}"
-  description: "1 积分 = 为一个贴纸包开启 Boost：标题更长且不带“ :: @fStikBot”，视频最长 35 秒，优先处理。"
-  update: "✅ 积分：+${amount}，余额：${balance}"
+  description: "1 积分 = 为一个贴纸包开启 Boost。标题更长且不带 :: @fStikBot，视频最长 35 秒，文件优先处理。"
+  update: "✅ 已到账 ${amount} 积分，现在余额 ${balance}"
   error:
-    already_donated: "这笔付款已到账。"
+    already_donated: "这笔付款已经到账了，放心。"
     not_charged: |
-      付款未成功，未扣除星星。请重试。
+      付款没成功，星星还在你账户里。再试一次吧。
     charged: |
-      星星已扣除，但因故障积分未到账。请联系 @Ly_oBot，我们会手动补发。
+      星星扣了，但出了故障积分没到账。找 @Ly_oBot，我们手动补上。
   btn_back: "‹ 返回"
-  btn_boost_pack: "⚡ 为“${title}”开启 Boost · 1 积分"
+  btn_boost_pack: "⚡ 为 ${title} 开启 Boost（1 积分）"
 coedit:
-  link_dead: 此贴纸包链接已失效。
+  link_dead: 这个贴纸包链接已经失效了。
   info: |
     <b>👥 共享权限</b> <a href="${link}">${title}</a>
 
-    用下方按钮发送链接：打开链接的人会加入贴纸包。
+    点下面按钮发链接，谁打开就能加入贴纸包。
   btn:
     send: '📤 发送链接'
     reset: "🔁 新链接"
@@ -141,34 +142,34 @@ coedit:
     back: '‹ 返回'
     manage: "👥 管理权限"
   roles:
-    editor: 可添加和删除
-    contributor: 仅可添加
+    editor: 编辑
+    contributor: 仅添加
   share: |
-    打开链接并点击“开始”，即可参与贴纸包“${title}”的协作
-  reset: "🔁 旧链接已失效。"
+    打开链接并点开始，就能一起编辑贴纸包 ${title}
+  reset: "🔁 旧链接已经失效了。"
   member: |
     <b>👤 ${name}</b>
 
     <b>角色：</b>${role}
     <b>加入时间：</b>${date}
-    <b>近 30 天操作次数：</b>${actions}
+    <b>近 30 天操作：</b>${actions}
   clear_confirm: |
-    要将所有成员（${count}）移出 <b>${title}</b> 吗？链接也会同时重置。
-  cleared: '已移除所有成员，链接也已重置。'
-  joined: "👥 你已加入 <a href=\"${link}\">${title}</a>，身份：${role}。发送照片或贴纸，我会添加到这里。"
-  joined_notice: "👥 ${name} 已加入 <a href=\"${link}\">${title}</a>。"
-  left: "🚪 你已不再是 <b>${title}</b> 的成员。"
-  left_notice: "🚪 ${name} 已不再是 <b>${title}</b> 的成员。"
-  removed_notice: '你已被移出 <b>${title}</b> 的协作。'
+    要收回所有成员（${count} 人）对 <b>${title}</b> 的权限吗？旧链接也会失效。
+  cleared: '好了，所有人的权限都已收回，旧链接也失效了。'
+  joined: "👥 你已加入 <a href=\"${link}\">${title}</a>，角色：${role}。发照片或贴纸，我来加进去。"
+  joined_notice: "👥 ${name} 加入了 <a href=\"${link}\">${title}</a>。"
+  left: "🚪 你已退出 <b>${title}</b>。"
+  left_notice: "🚪 ${name} 退出了 <b>${title}</b>。"
+  removed_notice: '你对 <b>${title}</b> 的访问权限已被收回。'
   role_notice: '你在 <b>${title}</b> 中的角色现在是：${role}。'
-  no_access: '你已无法访问此贴纸包。请在 /packs 中选择其他贴纸包。'
-  no_rights: "你在这个贴纸包中的角色不允许此操作。"
+  no_access: '你已经没有这个贴纸包的权限了。去 /packs 换一个吧。'
+  no_rights: "你现在的角色在这个贴纸包里不能这么做。"
   your_role: '👥 你的角色：${role}'
   activity: |
-    <b>🧾 动态</b> — <a href="${link}">${title}</a>
+    <b>🧾 动态</b>（<a href="${link}">${title}</a>）
 
     ${entries}
-  activity_empty: '<i>暂无记录。</i>'
+  activity_empty: '<i>还没有动态。</i>'
   actions:
     add: '➕ 添加了贴纸：${count}'
     delete: '🗑 删除了一张贴纸'
@@ -183,21 +184,21 @@ coedit:
 callback:
   pack:
     answerCbQuer:
-      not_found: "未找到贴纸包。"
+      not_found: "没找到这个贴纸包。"
       not_owner: 这不是你的贴纸包
       hidden: 贴纸包已隐藏
       restored: "贴纸包已找回。"
-      boosted: "Boost 已开启"
-      catalog_min: "目录要求至少 ${min} 张贴纸，当前 ${count} 张"
+      boosted: "Boost 已经开了"
+      catalog_min: "进目录至少要 ${min} 张贴纸，现在有 ${count} 张"
     set_pack: |
       <a href="${link}">${title}</a>
 
-      发送照片、视频或贴纸即可添加。
+      发照片、视频或贴纸就能添加。
     set_inline_pack: |
       <b>${title}</b>
 
-      用法：在任意聊天中输入 <code>@${botUsername} </code>即可。
-    hidden: 贴纸包 <a href="${link}">${title}</a> 已从你的列表中隐藏。
+      用法：在任意聊天里输入 <code>@${botUsername} </code>就行。
+    hidden: 已将 <a href="${link}">${title}</a> 从你的列表里隐藏。
     btn:
       hide: '👁 隐藏贴纸包'
       delete: '🗑 删除贴纸包'
@@ -211,7 +212,7 @@ callback:
       catalog_add: '🗂 发布到目录'
       catalog_edit: "📝 修改描述和语言"
       catalog_delete: "从目录中移除"
-      catalog_share: '🔗️️ 分享'
+      catalog_share: '🔗 分享'
       catalog_open: "🗂 在目录中打开"
       mosaic: '🧩 拼图'
       send_to_chat: "↪ 发送到聊天"
@@ -222,23 +223,23 @@ callback:
       catalog_return: "↩️ 重新加入目录"
     error:
       restore: |
-        无法恢复该贴纸包。
+        没能恢复这个贴纸包。
     select_group:
       success: |
-        已为群组选择贴纸包 <a href="${link}">${title}</a>。
+        已为群组选好贴纸包 <a href="${link}">${title}</a>。
       access_rights:
         add: "➕ 可添加：${who}"
         delete: "🗑 可删除：${who}"
         rights:
           all: "所有人"
           admins: "仅管理员"
-    catalog_header: "<a href=\"${link}\">${title}</a> · 已在目录中"
-    catalog_removed: "<a href=\"${link}\">${title}</a> · 已从目录中移除"
+    catalog_header: "<a href=\"${link}\">${title}</a> 已在目录中"
+    catalog_removed: "已将 <a href=\"${link}\">${title}</a> 从目录中移除"
   sticker:
     answerCbQuery:
       in_progress: |
         ⏳ 正在添加…
-      delete: 贴纸已从贴纸包中删除。
+      delete: 好了，贴纸已从包里删掉。
       restored: "贴纸已恢复。"
     btn:
       delete: '🗑 删除'
@@ -246,108 +247,108 @@ callback:
       restore: "↩️ 恢复"
       add_to_pack: "➕ 添加到贴纸包"
     error:
-      not_found: "未找到贴纸。"
+      not_found: "没找到这张贴纸。"
   group_settings:
-    title: "谁可以在群组贴纸包中添加和删除贴纸："
-    admin_only: "只有管理员可以更改权限。"
+    title: "谁可以在群组贴纸包里添加和删除贴纸："
+    admin_only: "只有管理员可以修改权限。"
 sticker:
   add:
     no_pack:
-      text: "<b>把它做成贴纸？</b>"
+      text: "<b>做成贴纸吗？</b>"
       btn_sticker: "制作贴纸"
       btn_emoji: "做成表情"
     where:
-      text: "<b>添加到哪里？</b>"
-      moved: "正在添加到 <a href=\"${link}\">${title}</a>。"
-      gone: "贴纸包 <b>${title}</b> 在 Telegram 中已不存在。"
-      no_access: "你已无法访问 <b>${title}</b>。"
+      text: "<b>加到哪里？</b>"
+      moved: "正在加到 <a href=\"${link}\">${title}</a>。"
+      gone: "贴纸包 <b>${title}</b> 在 Telegram 里已经不存在了。"
+      no_access: "你已经没有 <b>${title}</b> 的权限了。"
       btn_more: "其他贴纸包"
     full:
-      text: "<a href=\"${link}\">${title}</a> 已满。"
-      btn_next: "创建「${title}」"
+      text: "<a href=\"${link}\">${title}</a> 已经满了。"
+      btn_next: "创建 ${title}"
     copy_offer:
-      text: "复制整个贴纸包 <b>${title}</b>？"
+      text: "要复制整个贴纸包 <b>${title}</b> 吗？"
       btn: "复制"
-    public_one: "演示贴纸包每分钟只接收一个文件：先添加第一个。其余 ${count} 个请稍后发送。"
-    rate_limit_wait: "⏳ 请等待 ${seconds} 秒，我会自动添加。"
+    public_one: "演示贴纸包每分钟只收一个文件。第一个已经在加了，剩下的 ${count} 个过会儿再发吧。"
+    rate_limit_wait: "⏳ 等 ${seconds} 秒，我会自动加上。"
     ok: "✅ 已添加到 <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ 已添加到 <b>${title}</b>"
-    ok_repainting_notice: "在这个贴纸包里它会显示为白色。"
+    ok_repainting_notice: "在这个包里它会显示为白色。"
     converting_process: "⏳ 排队中：第 ${progress} 位"
     catalog_offer: |
-      想分享贴纸包 <a href="${link}">${title}</a> 吗？
-      发布到目录，让其他人也能找到它。
-    quote: "我无法用文字制作贴纸。引用消息可以用 @QuotlyBot。"
+      想分享 <a href="${link}">${title}</a> 吗？
+      发到目录里，别人也能搜到它。
+    quote: "文字做不了贴纸。做语录可以试试 @QuotlyBot。"
     error:
-      rate_limit_long: "⏳ Telegram 暂时限制了贴纸添加。请 ${minutes} 分钟后再试。"
-      in_progress: "⏳ 正在添加，结果会显示在这里。"
+      rate_limit_long: "⏳ Telegram 暂时限制了贴纸添加，${minutes} 分钟后再试吧。"
+      in_progress: "⏳ 正在添加，结果会直接发在这里。"
       unconfirmed: |
-        ⚠️ Telegram 没有确认添加成功——贴纸可能已经在贴纸包里了。再次发送文件前，请先查看贴纸包。
+        ⚠️ Telegram 没返回是否添加成功。贴纸可能已经在包里了，重发前先去看看吧。
       reply: |
-        请回复一张照片、视频、GIF 或贴纸并发送 /ss。
+        回复照片、视频、GIF 或贴纸发 /ss 就行。
       no_selected_group_pack: "这个群组还没有贴纸包。"
       no_rights: |
-        你没有向此贴纸包添加贴纸的权限。
-      have_already: "已在贴纸包中。"
+        你不能往这个贴纸包里加贴纸。
+      have_already: "已经在包里了。"
       file_type:
-        heic: "不支持 HEIC。请以照片而不是文件的形式发送。"
-        unknown: "这个文件不能用。请发送照片、视频、GIF 或贴纸。"
-      timeout: "当前负载较高，请几分钟后再试。"
-      convert: "文件处理失败，请重试。"
-      too_big: "视频太大：最大 15 MB、65 秒。"
-      queue_full: "⏳ 队列已满。等这些处理完，再发送剩下的。"
-      invalid_file: "无法处理这个文件，请换一个试试。"
-      have_already_emoji: "贴纸包里已经有了。发送表情，我来修改。"
+        heic: "HEIC 格式打不开。请作为照片而不是文件发给我。"
+        unknown: "这个文件用不了。请发照片、视频、GIF 或贴纸。"
+      timeout: "现在排队的文件太多了，几分钟后再试吧。"
+      convert: "文件没处理成功，再试一次吧。"
+      too_big: "视频太大了：最多 15 MB、65 秒。"
+      queue_full: "⏳ 队列已经满了。等这批弄完再发剩下的吧。"
+      invalid_file: "这个文件处理不了，换一个试试吧。"
+      have_already_emoji: "已经在包里了。发个表情给我，我来换掉。"
     album_progress: "⏳ 正在添加：${current}/${total}"
-    album_done: '✅ 已将 ${added}/${total} 个添加到 <a href="${link}">${title}</a>'
-    album_converting: "⏳ 还有 ${count} 个视频正在处理，完成后我会回复。"
-    album_duplicates: '♻️ 已在贴纸包中：${count} 个。'
-    album_failed: '⚠️ 未能添加：${count} 个。'
+    album_done: '✅ 已添加 ${added}/${total} 个到 <a href="${link}">${title}</a>'
+    album_converting: "⏳ 还有 ${count} 个视频在处理，弄好了我会发给你。"
+    album_duplicates: '♻️ 已经在包里：${count} 个。'
+    album_failed: '⚠️ 没能添加：${count} 个。'
   link:
     sticker_not_found: |
-      这张贴纸已不在 <a href="${link}">${title}</a> 中。
+      这张贴纸已经不在 <a href="${link}">${title}</a> 里了。
 news:
   join: |
-    📢 <a href="${link}">订阅频道</a> — 获取新闻、更新和新功能。
+    📢 <a href="${link}">订阅频道</a>，新动态和新功能都会发在那里。
   join_btn: '📢 订阅'
   continue: "继续"
 userAbout:
   result: |
-    <b>🎨 贴纸包 — ${user}</b>
+    <b>🎨 贴纸包：${user}</b>
     ${packs}
-  no_packs: "<i>我不知道此人的任何贴纸包。</i>"
+  no_packs: "<i>没找到这个人的贴纸包。</i>"
   select_user: '🧑‍🎨 选择用户'
   unnamed: "无名"
-  forward_hidden: "此人在转发消息中隐藏了账号。点击“${button}”并选择此人。"
+  forward_hidden: "对方在转发消息中隐藏了账号。点 ${button} 并选择对方。"
 scenes:
   new_pack:
     auto_title:
       regular: "${name}的贴纸"
       custom_emoji: "${name}的表情"
-    pack_type: "<b>创建什么？</b>"
+    pack_type: "<b>想做什么？</b>"
     regular: '🖼 贴纸'
     custom_emoji: '✨ 表情'
     pack_title: |
       <b>贴纸包叫什么名字？</b>
-      输入名称或在下方选择。
+      直接输入或在下面选一个。
     pack_name: |
       <b>贴纸包链接</b>
 
-      仅限英文字母、数字和 <code>_</code>。例如：t.me/addstickers/<u>MyStickers</u>
-    pack_name_first: '链接在创建后无法更改，所以先设置它。接下来我会问名称。'
-    ok_held: "✅ 贴纸包“${title}”已就绪"
+      只能用英文字母、数字和 <code>_</code>。例如：t.me/addstickers/<u>MyStickers</u>
+    pack_name_first: '链接建好后改不了，所以先定它。下一步再起名字。'
+    ok_held: "✅ 贴纸包 ${title} 已准备好"
     ok: |
-      ✅ 贴纸包“${title}”已就绪
-      发送照片、视频或贴纸即可添加。
+      ✅ 贴纸包 ${title} 已准备好
+      发照片、视频或贴纸，我来加上。
     error:
-      inline_exists: "你已经有内联贴纸包 <b>${title}</b>，且已选中。"
+      inline_exists: "你已经有内联贴纸包 <b>${title}</b> 了，现在已选中。"
       telegram:
-        name_invalid: 无法使用此链接。
-        name_occupied: 该链接已被占用，请换一个。
+        name_invalid: 这个链接用不了。
+        name_occupied: 这个链接被别人占了，换一个吧。
         upload_failed: |
-          机器人无法将贴纸上传到 Telegram。
+          Telegram 现在不接收机器人上传的贴纸。
 
-          请稍后再试。
+          稍后再试试吧。
     btn:
       custom_link: '🔗 自己设置链接'
   copy:
@@ -356,46 +357,46 @@ scenes:
     done: |
       ✅ 已复制到 <a href="${link}">${title}</a>
     done_partial: "⚠️ 已复制到 <a href=\"${link}\">${title}</a>：${success} 个，失败 ${failed} 个。"
-    done_pending: "✅ 已复制到 <a href=\"${link}\">${title}</a>：${success} 个，仍在处理的视频 ${pending} 个。"
-    done_partial_pending: "⚠️ 已复制到 <a href=\"${link}\">${title}</a>：${success} 个，失败 ${failed} 个，仍在处理的视频 ${pending} 个。"
+    done_pending: "✅ 已复制到 <a href=\"${link}\">${title}</a>：${success} 个，还有 ${pending} 个视频在处理。"
+    done_partial_pending: "⚠️ 已复制到 <a href=\"${link}\">${title}</a>：${success} 个，失败 ${failed} 个，还有 ${pending} 个视频在处理。"
     pay: |
-      <b>转换贴纸包类型</b> — 1 积分。
+      <b>转换贴纸包类型</b>需要 1 积分。
       余额：${balance}
     pay_btn: "确认"
     error:
       all_failed: |
-        ❌ 未能从 <a href="${originalLink}">${originalTitle}</a> 复制任何贴纸。
+        ❌ 没能从 <a href="${originalLink}">${originalTitle}</a> 复制任何贴纸。
 
-        未创建贴纸包。
+        所以没有建新包。
     title: |
-      <b>📋 正在复制 <a href="${originalLink}">${originalTitle}</a></b>（${count}）
+      <b>📋 复制 <a href="${originalLink}">${originalTitle}</a></b>（${count}）
 
-      为副本起个名称 — 可以自己输入或从下方选择。
+      给副本起个名字吧。直接输入或在下面选一个。
     btn:
       change_type: '🔄 更改贴纸包类型'
     created: |
-      ✅ 贴纸包“${title}”已就绪
-      正在复制贴纸，完成后会通知你。
+      ✅ 贴纸包 ${title} 已准备好
+      正在复制贴纸，弄好了通知你。
   delete:
-    prompt: "🗑 发送一张贴纸，我会把它从所在的贴纸包中移除。"
+    prompt: "🗑 发一张贴纸，我来把它从包里移除。"
   rename:
     enter_name: |
-      <a href="${link}">${title}</a> 的新名称：
+      <a href="${link}">${title}</a> 的新名字：
     success: "✅ 已重命名"
-    cut: "名称已缩短为 ${max} 个字符。"
+    cut: "名字已缩短到 ${max} 个字符。"
   packAbout:
     enter: |
       <b>🔎 贴纸详情</b>
 
-      发送一张贴纸，我会显示它的贴纸包和作者，并提供文件。
-      或转发某人的消息，我会显示其贴纸包。
+      发一张贴纸，我来告诉你它的贴纸包、作者，并把文件发给你。
+      或者转发别人的消息，我来查他的贴纸包。
     btn:
       download: "📎 文件"
       show_all_packs: "📦 作者的全部贴纸包（${count}）"
     hidden: '<i>[已隐藏]</i>'
-    prompt: "发送一张贴纸，或转发某人的消息。"
+    prompt: "发一张贴纸，或者转发别人的消息。"
     no_pack: "这张贴纸不属于任何贴纸包。"
-    file_gone: "看不到这张贴纸，请重新发送。"
+    file_gone: "看不到这张贴纸，再发一次吧。"
     pack: "📦 <a href=\"${link}\">${title}</a>"
     pack_count: "📦 <a href=\"${link}\">${title}</a>（${count} 张贴纸）"
     source: "🔁 复制自 <a href=\"${link}\">${title}</a>"
@@ -404,7 +405,7 @@ scenes:
   boost:
     sure: |
       要为 <a href="${link}">${title}</a> 开启 Boost 吗？
-      标题不带“${titleSuffix}”，最长 ${titleMaxBoost} 个字符，视频最长 35 秒，优先处理。
+      标题不带 ${titleSuffix} 且最长 ${titleMaxBoost} 个字符，视频最长 35 秒，文件优先处理。
 
       <b>价格：</b>1 积分
       <b>余额：</b>${balance}
@@ -415,29 +416,29 @@ scenes:
     success: "⚡ <a href=\"${link}\">${title}</a> 已开启 Boost"
     error:
       not_enough_credits: |
-        积分不足。/donate
+        积分不够了。充值：/donate
   catalog:
     publish:
-      publish_new: "<b>从要放入目录的贴纸包中发送一张贴纸。</b>"
-      owner_proof: "这个贴纸包不是在这里创建的。请把 @Stickers 对该贴纸包 <code>/packstats</code> 的回复转发给我。"
-      banned: "你的发布功能已关闭。有问题请找 @Ly_oBot"
+      publish_new: "<b>从想发布到目录的贴纸包里发一张贴纸。</b>"
+      owner_proof: "这个包不是在这里建的。把 @Stickers 对这个包 <code>/packstats</code> 的回复转发给我。"
+      banned: "你现在不能发布到目录。有问题请找 @Ly_oBot"
       keep_description: "保持不变"
-      select_language: "<b>这个贴纸包适用于哪些语言？</b>可多选。"
+      select_language: "<b>这个贴纸包适合哪些语言？</b>可以多选。"
       button_all_languages: 不限语言
       intro: |
-        <b>用一句话描述 <a href="${link}">${title}</a> 并添加标签</b>，方便别人找到它。
+        <b>用一句话介绍 <a href="${link}">${title}</a> 并加上标签</b>，这样更好找。
         例如：每天的猫咪 #cat #meme
-        请勿使用个人照片，勿违反规则。
+        别发个人照片，也别违反规则。
       edit_description: |
-        <b>为 <a href="${link}">${title}</a> 设置新描述？</b>
+        <b>给 <a href="${link}">${title}</a> 换个新描述？</b>
         当前：<i>${description}</i>
-      review: "贴纸包在目录中会这样显示："
+      review: "在目录里看起来会是这样："
       btn_publish: "发布"
       btn_save: "保存更改"
       btn_languages: "🌐 语言"
       btn_description: "✏️ 描述"
       btn_done: "完成"
-      done: "✅ “${title}”已加入目录"
+      done: "✅ ${title} 已发布到目录"
       saved: "✅ 已保存"
     unpublish:
       returned: "贴纸包已重新加入目录"
@@ -457,52 +458,53 @@ scenes:
     selected: |
       <b>已选择贴纸形状：</b>${type}
   photoClear:
-    enter: "✂️ 发送照片，我来去除背景。"
-    error_timeout: "未能及时处理完成，请重试。"
+    enter: "✂️ 发张照片，我来把背景去掉。"
+    error_timeout: "没来得及处理完，再试一次吧。"
     error_queue_disabled: |
-      此功能暂时不可用，请稍后再试。
-    not_image: '请发送照片，或以文件形式发送图片（PNG、JPEG、WebP）。'
+      这个功能现在用不了，过一会儿再试吧。
+    not_image: '请发送照片，或者把图片作为文件发给我（PNG、JPEG、WebP）。'
     retry: "↻ 换一种效果"
   videoRound:
-    enter: "⭕ 发送视频，我来做成圆形视频消息。"
+    enter: "⭕ 发段视频，我来做个圆形视频。"
     not_video: |
-      请发送视频、GIF、视频贴纸或动态图片。
+      请发视频、GIF、视频贴纸或动图。
     error: |
-      转换失败。请换一个视频试试。
-    forbidden: "无法发送圆形视频消息：请在 Telegram 隐私设置中允许语音消息。"
+      这个视频没法做成圆形视频，换一个试试吧。
+    forbidden: "发不了圆形视频：请在 Telegram 隐私设置里允许语音消息。"
     processing: "⏳ 排队中：第 ${position} 位"
-  leave: "发送照片、视频或 GIF，我来做成贴纸。"
+  leave: "发照片、视频或 GIF，我来做成贴纸。"
   btn:
     cancel: '← 取消'
     done: "完成"
-  unexpected: '我现在正在等待其他内容 — 请按照上述步骤操作，或点击“← 取消”。'
-  expired: "⌛ ${command} 模式已关闭。发送 ${command} 再试一次。"
-  reset: "🔄 机器人已更新，此步骤已重置。重新开始：${command}"
-  offer_delete: "删除这个贴纸？"
+  unexpected: '我现在在等别的输入。先完成上面的步骤，或者点取消。'
+  expired: "⌛ ${command} 模式已关闭。发 ${command} 再试一次吧。"
+  reset: "🔄 机器人更新了，这一步已重置。重新开始：${command}"
+  offer_delete: "删除这张贴纸吗？"
   offer_delete_btn: "🗑 从贴纸包移除"
-  offer_clear: "去除这张照片的背景？"
+  offer_clear: "去掉这张照片的背景吗？"
   offer_clear_btn: "✂️ 去除背景"
-  offer_round: "用这个视频制作圆形视频消息？"
+  offer_round: "把这个视频做成圆形视频吗？"
   offer_round_btn: "⭕ 制作圆形视频"
-  stale: "此按钮已失效"
+  stale: "这个按钮已经失效了"
 error:
   telegram_reasons:
-    telegram_unavailable: "Telegram 当前出现故障，文件未添加。请一分钟后再试。"
-    pack_full: "贴纸包已满。删除一些贴纸，或新建一个贴纸包。"
+    telegram_unavailable: "Telegram 现在不太稳定，文件没加上。过一分钟再试吧。"
+    file_unavailable: "Telegram 没有给出这个文件。再发一次，或者换一个文件试试。"
+    pack_full: "贴纸包满了。删几张贴纸，或者新建一个包。"
     not_pack_owner: |
-      此贴纸包属于其他用户，你无法修改。
+      这是别人的贴纸包，不能修改。
     pack_name_invalid: |
-      贴纸包链接格式无效。只能使用英文字母、数字和下划线（_）。
+      这个链接用不了。只能包含英文字母、数字和 _
     invalid_emoji: |
-      表情无效。请发送标准的 Unicode 表情。
+      Telegram 不支持这个表情，换一个普通表情吧。
     cannot_reach_user: |
-      无法给该用户发送消息：机器人已被屏蔽或聊天不可用。
-  file_too_big: "文件太大：最大 20 MB。"
+      没法给对方发消息：可能屏蔽了机器人，或者聊天不可用。
+  file_too_big: "文件太大了：最多 20 MB。"
   download: |
-    文件下载失败，请重试。
+    文件没下载下来，再试一次吧。
   banned: "🚫 访问已关闭。有问题请找 @Ly_oBot"
   unknown: |
-    出了点问题，请重试。
-    还是不行？请联系 @Ly_oBot。
-  rate_limit: "⏳ 请几秒后再试。"
-  rate_limit_seconds: "⏳ 请 ${seconds} 秒后再试。"
+    出了点小问题，再试一次吧。
+    还是不行就找 @Ly_oBot。
+  rate_limit: "⏳ 过几秒再试吧。"
+  rate_limit_seconds: "⏳ ${seconds} 秒后再试吧。"
