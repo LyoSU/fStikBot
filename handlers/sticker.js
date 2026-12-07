@@ -256,6 +256,20 @@ const createdText = (ctx, stickerSet) => ctx.i18n.t('scenes.new_pack.ok_held', {
 
 const isOwnPack = (ctx, stickerSet) => coedit.idOf(stickerSet.owner) === coedit.idOf(ctx.session.userInfo)
 
+// Whether "Delete" under the result would go through (handlers/sticker-delete.js
+// asks the same): a contributor may add but not delete. Private chats only.
+const mayDelete = async (ctx, stickerSet) => {
+  if (ctx.chat.type !== 'private') return false
+  if (isOwnPack(ctx, stickerSet)) return true
+  return coedit.allowed(ctx, stickerSet, 'delete').catch(() => false)
+}
+
+// [My packs] [New pack]: where to go when the selected pack is out.
+const packsAndNewRow = (ctx) => [
+  Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null'),
+  Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), 'new_pack:null')
+]
+
 // `created` ({ note }) marks the first add into a pack made a moment ago for
 // these files: its reply is the only one, so it carries the pack's buttons
 // and the card's note. Returns true when the file is in the pack.
@@ -293,7 +307,8 @@ const addSingle = async (ctx, stickerSet, item, stickerSetInfo, created) => {
     where: 'sticker',
     private: ctx.chat.type === 'private',
     // Only an owner's emoji change always goes through (handlers/sticker-update.js).
-    emojiHint: ctx.chat.type === 'private' && !stickerSet.inline && isOwnPack(ctx, stickerSet)
+    emojiHint: ctx.chat.type === 'private' && !stickerSet.inline && isOwnPack(ctx, stickerSet),
+    canDelete: !!result.ok && !created && await mayDelete(ctx, stickerSet)
   })
   if (created) {
     if (result.ok) {
@@ -477,7 +492,11 @@ const schedule = (ctx, stickerSet, getItems, replyTo, { after, created } = {}) =
   const queued = userQueue.enqueue(ctx.from.id, async () => {
     if (reacted) await reacted.then(() => setReaction(ctx, replyTo, null))
     try {
-      if (!await mayStillAdd(ctx, stickerSet)) return reply(ctx, ctx.i18n.t('coedit.no_access'), replyTo)
+      if (!await mayStillAdd(ctx, stickerSet)) {
+        return reply(ctx, ctx.i18n.t('coedit.no_access'), replyTo, {
+          reply_markup: Markup.inlineKeyboard([packsAndNewRow(ctx)])
+        })
+      }
       await addItems(ctx, stickerSet, await getItems(), { created })
       if (after) await after()
     } catch (err) {
@@ -731,11 +750,18 @@ const routeHeld = async (ctx, replyTo, { lead, exclude, file } = {}) => {
   })
 }
 
-// One row per pack, then [Other packs] (when there are more) [New pack]. The
-// new pack is made in one tap, like the one offered when there is none.
+// One row per pack, then [Other packs] (when there are more) or [My packs],
+// and [New pack]. The list here is the user's own recent packs only; the full
+// list (shared, inline, older ones) is /packs, and picking a pack there adds
+// the held files too (handlers/packs.js). The new pack is made in one tap,
+// like the one offered when there is none.
 const whereKeyboard = (ctx, packs, { more, file }) => {
-  const last = [Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), `quick_pack:${quickPackType(file)}`)]
-  if (more) last.unshift(Markup.callbackButton(ctx.i18n.t('sticker.add.where.btn_more'), 'add_to:more'))
+  const last = [
+    more
+      ? Markup.callbackButton(ctx.i18n.t('sticker.add.where.btn_more'), 'add_to:more')
+      : Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null'),
+    Markup.callbackButton(ctx.i18n.t('cmd.start.btn.new'), `quick_pack:${quickPackType(file)}`)
+  ]
   return Markup.inlineKeyboard([
     ...packButtonTexts(packs).map((text, index) => [Markup.callbackButton(text, `add_to:${packs[index].id}`)]),
     last
@@ -780,7 +806,10 @@ const offerNextPack = async (ctx, stickerSet, replyTo) => {
         }), `quick_pack:${type}:${stickerSet.id}`),
         style: 'primary'
       }],
-      [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')]
+      [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')],
+      // Or make room: the delete mode removes any sticker sent to it. Its
+      // own row: the label is too long to share one.
+      [Markup.callbackButton(ctx.i18n.t('cmd.start.commands.delete'), 'delete_sticker')]
     ])
   })
 }
@@ -958,4 +987,4 @@ module.exports.holdForNewPack = holdForNewPack
 module.exports.selectPack = selectPack
 module.exports.showMorePacks = showMorePacks
 // For scripts/test-sticker-routing.js.
-module.exports._test = { routeHeld, rescue, noteForeignSticker }
+module.exports._test = { routeHeld, rescue, noteForeignSticker, mayDelete }

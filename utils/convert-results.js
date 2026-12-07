@@ -15,6 +15,7 @@ const metrics = require('./metrics')
 const { failureReason } = require('./failure-reason')
 const inflight = require('./inflight-adds')
 const { uploadSticker } = require('./sticker-upload')
+const Markup = require('telegraf/markup')
 
 // This bot's id, straight from the token (`<id>:<secret>`). The convert queue's
 // global:* events fire in every process attached to the queue, so each handler
@@ -33,6 +34,24 @@ const trackVideo = (input, result) => {
 }
 
 const i18n = require('./i18n')
+
+// [My packs] [New pack] under "no access any more": where to go instead.
+const packsAndNewKeyboard = (locale) => Markup.inlineKeyboard([[
+  Markup.callbackButton(i18n.t(locale, 'cmd.start.commands.packs'), 'packs:null'),
+  Markup.callbackButton(i18n.t(locale, 'cmd.start.btn.new'), 'new_pack:null')
+]])
+
+// Whether "Delete" under the result would go through (handlers/sticker-delete.js
+// asks the same): the owner, an editor, anyone in the public pack. Private
+// chats only: delete_sticker is a private-chat action.
+const mayDelete = (input, stickerSet, byMember) => {
+  // A job from before `actor` was stored doesn't say who sent it.
+  if (!(input.chatId > 0) || !input.actor) return false
+  if (!byMember) return true
+  if (stickerSet.passcode === 'public') return true
+  const member = (stickerSet.editors || []).find((entry) => entry.telegramId === input.actor.id)
+  return !!member && coedit.can({ role: member.role || 'editor' }, 'delete')
+}
 
 // Update queue position messages when jobs complete (event-driven, not polling)
 //
@@ -176,7 +195,10 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
   const byMember = input.chatId > 0 && input.actor && input.actor.id !== input.userId
   if (byMember && !await coedit.canStillAdd(db, stickerSet, input.actor.id)) {
     if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
-    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'coedit.no_access'), replyExtra(input)).catch(() => {})
+    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'coedit.no_access'), {
+      ...replyExtra(input),
+      reply_markup: packsAndNewKeyboard(input.locale || 'en')
+    }).catch(() => {})
     return
   }
 
@@ -207,6 +229,7 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
       userId: input.actor?.id || input.userId,
       where: 'queue:convert:add',
       private: input.chatId > 0,
+      canDelete: !!uploadResult?.ok && mayDelete(input, stickerSet, byMember),
       format: input.stickerExtra?.sticker_format
     })
 

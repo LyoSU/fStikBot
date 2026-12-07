@@ -27,6 +27,17 @@ const TELEGRAM_ERROR_MAP = [
 
 // The user only reads "something went wrong"; what Telegram actually said
 // goes to the log, so the cause can be counted instead of guessed.
+// The undo for a sticker that went to the wrong pack or came out badly. Only
+// where the delete would go through, and only when the callback fits
+// Telegram's 64 bytes (an inline pack's id is longer).
+const deleteButton = (lang, result, meta) => {
+  const fileUniqueId = result.ok.sticker?.fileUniqueId
+  if (!meta.canDelete || !fileUniqueId) return null
+  const data = `delete_sticker:${fileUniqueId}`
+  if (Buffer.byteLength(data) > 64) return null
+  return Markup.callbackButton(i18n.t(lang, 'callback.sticker.btn.delete'), data)
+}
+
 const logUnknown = (error, meta) => logError(error?.telegram || error?.message || 'unnamed add failure', {
   kind: 'add_unknown',
   where: meta.where || 'add-sticker',
@@ -38,7 +49,9 @@ const logUnknown = (error, meta) => logError(error?.telegram || error?.message |
  * @param {Object} [meta] who and where, for the log line when the user gets
  *   the generic error: `userId` (hashed), `where`, `format`; `private` when the
  *   reply goes to a private chat (enables the "new pack / my packs" buttons);
- *   `emojiHint` when the user may change the emoji of a sticker already there
+ *   `emojiHint` when the user may change the emoji of a sticker already there;
+ *   `canDelete` when the user may delete from this pack (private chats only):
+ *   a single add then gets a delete button next to the pack one
  */
 module.exports = (addStickerResult, lang, meta = {}) => {
   let messageText = ''
@@ -50,9 +63,10 @@ module.exports = (addStickerResult, lang, meta = {}) => {
         title: escapeHTML(stripBotSuffix(addStickerResult.ok.stickerSet.title))
       })
 
-      replyMarkup = Markup.inlineKeyboard([
-        Markup.switchToChatButton(i18n.t(lang, 'callback.pack.btn.send_to_chat'), '')
-      ])
+      replyMarkup = Markup.inlineKeyboard([[
+        Markup.switchToChatButton(i18n.t(lang, 'callback.pack.btn.send_to_chat'), ''),
+        deleteButton(lang, addStickerResult, meta)
+      ].filter(Boolean)])
     } else {
       messageText = i18n.t(lang, 'sticker.add.ok', {
         title: escapeHTML(stripBotSuffix(addStickerResult.ok.title)),
@@ -66,9 +80,10 @@ module.exports = (addStickerResult, lang, meta = {}) => {
         messageText += '\n' + i18n.t(lang, 'sticker.add.ok_repainting_notice')
       }
 
-      replyMarkup = Markup.inlineKeyboard([
-        Markup.urlButton(i18n.t(lang, 'callback.pack.btn.use_pack'), addStickerResult.ok.link)
-      ])
+      replyMarkup = Markup.inlineKeyboard([[
+        Markup.urlButton(i18n.t(lang, 'callback.pack.btn.use_pack'), addStickerResult.ok.link),
+        deleteButton(lang, addStickerResult, meta)
+      ].filter(Boolean)])
     }
   } else if (addStickerResult.error) {
     if (addStickerResult.error.type === 'unconfirmed') {
@@ -123,12 +138,16 @@ module.exports = (addStickerResult, lang, meta = {}) => {
         if (!hit && !reason) logUnknown(addStickerResult.error, meta)
 
         // A full or vanished pack: the fix is another pack, one tap away.
+        // A full one can also make room: the text says so, and the button
+        // opens the delete mode (any sticker sent there is removed).
         // Private chats only: those callbacks are private-chat actions.
         if (meta.private && (reason === 'pack_full' || reason === 'pack_invalid')) {
-          replyMarkup = Markup.inlineKeyboard([[
+          const rows = [[
             Markup.callbackButton(i18n.t(lang, 'cmd.start.btn.new'), 'new_pack:null'),
             Markup.callbackButton(i18n.t(lang, 'cmd.start.commands.packs'), 'packs:null')
-          ]])
+          ]]
+          if (reason === 'pack_full') rows.push([Markup.callbackButton(i18n.t(lang, 'cmd.start.commands.delete'), 'delete_sticker')])
+          replyMarkup = Markup.inlineKeyboard(rows)
         }
       }
     } else {

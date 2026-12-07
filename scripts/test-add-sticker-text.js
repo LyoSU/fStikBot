@@ -147,8 +147,34 @@ test('a full pack offers a new pack and the pack list, in a private chat only', 
   const full = { error: { telegram: tgError(400, 'Bad Request: STICKERS_TOO_MUCH') } }
   const inPrivate = addStickerText(full, 'en', { private: true }).replyMarkup
   const callbacks = inPrivate.inline_keyboard.flat().map((b) => b.callback_data)
-  assert.deepStrictEqual(callbacks, ['new_pack:null', 'packs:null'])
+  assert.deepStrictEqual(callbacks, ['new_pack:null', 'packs:null', 'delete_sticker'])
   assert.deepStrictEqual(addStickerText(full, 'en').replyMarkup, {})
+})
+
+test('a vanished pack offers another, but no delete mode', () => {
+  const gone = { error: { telegram: tgError(400, 'Bad Request: STICKERSET_INVALID') } }
+  const callbacks = addStickerText(gone, 'en', { private: true }).replyMarkup.inline_keyboard.flat().map((b) => b.callback_data)
+  assert.deepStrictEqual(callbacks, ['new_pack:null', 'packs:null'])
+})
+
+test('a single add: [Open pack] [Delete] in one row, only for whoever may delete', () => {
+  const added = okResult({ sticker: { fileUniqueId: 'AgADu1' } })
+  const rows = addStickerText(added, 'en', { canDelete: true }).replyMarkup.inline_keyboard
+  assert.strictEqual(rows.length, 1)
+  assert.strictEqual(rows[0][0].url, 't.me/addstickers/my_pack')
+  assert.strictEqual(rows[0][1].callback_data, 'delete_sticker:AgADu1')
+  assert.strictEqual(rows[0][1].text, i18n.t('en', 'callback.sticker.btn.delete'))
+  const plain = addStickerText(added, 'en').replyMarkup.inline_keyboard
+  assert.deepStrictEqual(plain[0].map((b) => b.callback_data).filter(Boolean), [])
+})
+
+test('an inline add: [Send to a chat] [Delete]; a callback over 64 bytes is left out', () => {
+  const inline = (fileUniqueId) => ({ ok: { inline: true, stickerSet: { title: 'Inline' }, sticker: { fileUniqueId } } })
+  const row = addStickerText(inline('0123456789abcdef01234567_AgADu1'), 'en', { canDelete: true }).replyMarkup.inline_keyboard[0]
+  assert.strictEqual(row.length, 2)
+  assert.strictEqual(row[1].callback_data, 'delete_sticker:0123456789abcdef01234567_AgADu1')
+  const long = addStickerText(inline('x'.repeat(60)), 'en', { canDelete: true }).replyMarkup.inline_keyboard[0]
+  assert.strictEqual(long.length, 1)
 })
 
 test('a file Telegram refuses for its format is one plain text, never a pixel size', () => {

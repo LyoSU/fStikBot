@@ -8,7 +8,7 @@ process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
 const assert = require('assert')
 const sticker = require('../handlers/sticker')
 const { makingFirstPack } = sticker
-const { routeHeld, rescue, noteForeignSticker } = sticker._test
+const { routeHeld, rescue, noteForeignSticker, mayDelete } = sticker._test
 const { showMorePacks } = sticker
 const { freeTitle } = require('../utils/auto-pack-title')
 
@@ -142,12 +142,12 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     assert.ok(ctx.replies[0].text.includes('sticker.add.where.moved'))
   })
 
-  await test('several packs: asked once, most recent first, plus a new pack', async () => {
+  await test('several packs: asked once, most recent first, plus all packs and a new pack', async () => {
     const ctx = makeCtx({ packs: [pack('a'), pack('b'), pack('c', { packType: 'custom_emoji' })] })
     held(ctx)
     await routeHeld(ctx, 10, { file: { stickerType: 'photo' } })
     assert.ok(ctx.replies[0].text.includes('sticker.add.where.text'))
-    assert.deepStrictEqual(buttons(ctx.replies[0]), ['add_to:a', 'add_to:b', 'add_to:c', 'quick_pack:regular'])
+    assert.deepStrictEqual(buttons(ctx.replies[0]), ['add_to:a', 'add_to:b', 'add_to:c', 'packs:null', 'quick_pack:regular'])
     assert.strictEqual(ctx.session.userInfo.stickerSet, null)
   })
 
@@ -160,7 +160,7 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     assert.deepStrictEqual(rows[3].map((b) => b.callback_data), ['add_to:more', 'quick_pack:regular'])
   })
 
-  await test('"Other packs" lists more packs in place', async () => {
+  await test('"Other packs" lists more packs in place, then [My packs] for shared and older ones', async () => {
     const many = 'abcdefgh'.split('').map((id) => pack(id))
     const ctx = makeCtx({ packs: many })
     held(ctx)
@@ -169,7 +169,8 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     ctx.editMessageReplyMarkup = async (markup) => { edited = markup }
     await showMorePacks(ctx)
     const data = edited.inline_keyboard.flat().map((b) => b.callback_data)
-    assert.deepStrictEqual(data, [...many.map((p) => `add_to:${p.id}`), 'quick_pack:regular'])
+    assert.deepStrictEqual(data, [...many.map((p) => `add_to:${p.id}`), 'packs:null', 'quick_pack:regular'])
+    assert.strictEqual(edited.inline_keyboard[edited.inline_keyboard.length - 1].length, 2, 'one row')
   })
 
   await test('a custom emoji puts emoji packs first', async () => {
@@ -191,6 +192,28 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     assert.ok(ctx.replies[0].text.endsWith('CUT'))
     // Its own buttons stay: they act on that sticker.
     assert.ok(buttons(ctx.replies[0]).some((data) => data.startsWith('delete_sticker:')))
+  })
+
+  await test('a queued file whose shared pack is no longer open to the user: [My packs] [New pack]', async () => {
+    const ctx = makeCtx()
+    held(ctx, 13)
+    const shared = pack('s', { owner: 'other', editors: [] })
+    // Access is read fresh when the file's turn comes: the member was removed.
+    ctx.db.StickerSet.findById = () => ({ select: () => ({ lean: async () => shared }) })
+    assert.strictEqual(sticker.flushPendingStickers(ctx, shared), true)
+    for (let i = 0; i < 20 && !ctx.replies.length; i++) await new Promise((resolve) => setTimeout(resolve, 10))
+    assert.strictEqual(ctx.replies[0].text, 'coedit.no_access')
+    assert.deepStrictEqual(buttons(ctx.replies[0]), ['packs:null', 'new_pack:null'])
+  })
+
+  await test('"Delete" under an add only for whoever may delete, in private chats', async () => {
+    const ctx = makeCtx()
+    assert.strictEqual(await mayDelete(ctx, pack('o', { owner: 'u1' })), true, 'owner')
+    const member = (role) => pack('m', { owner: 'other', editors: [{ user: 'u1', role }] })
+    assert.strictEqual(await mayDelete(ctx, member('editor')), true, 'editor')
+    assert.strictEqual(await mayDelete(ctx, member('contributor')), false, 'contributor')
+    ctx.chat.type = 'group'
+    assert.strictEqual(await mayDelete(ctx, pack('o', { owner: 'u1' })), false, 'group')
   })
 
   const telegramError = (description) => ({ error: { telegram: { description } } })
@@ -215,7 +238,7 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     const handled = await rescue(ctx, full, telegramError('Bad Request: STICKERS_TOO_MUCH'), [item], 5)
     assert.strictEqual(handled, true)
     assert.strictEqual(ctx.session.pendingStickers.items.length, 1)
-    assert.deepStrictEqual(buttons(ctx.replies[0]), ['quick_pack:regular:f', 'packs:null'])
+    assert.deepStrictEqual(buttons(ctx.replies[0]), ['quick_pack:regular:f', 'packs:null', 'delete_sticker'])
     assert.ok(ctx.replies[0].extra.reply_markup.inline_keyboard[0][0].text.includes('Cats 2'))
   })
 
