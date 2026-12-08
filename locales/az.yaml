@@ -44,8 +44,9 @@ cmd:
     switch_pm: '📁 Paket seç'
   lang:
     choose: "🌐 Dil seç"
-  restore: "Geri qaytarmaq istədiyin paketin linkini göndər."
-  copy: "Kopyalamaq istədiyin paketin linkini göndər."
+  restore: "Gizli paket yoxdur. Birini geri qaytarmaq üçün linkini və ya içindən stiker göndər."
+  restore_pick: "Hansı paketi geri qaytarmaq istəyirsən? Üstünə toxun, ya da linkini və ya içindən stiker göndər."
+  copy: "Kopyalamaq istədiyin paketdən stiker və ya onun linkini göndər."
   report: "Qaydaları pozan paket görürsən? Onun linkini @StickersReportBot-a göndər."
   packs:
     info: |
@@ -57,6 +58,7 @@ cmd:
       shared: "Ortaq"
     empty: "Hələ paket yoxdur. Foto göndər, birincisini düzəldək."
     inline_title: Inline paket
+    page: 'Paketlər: ${total}, səhifə ${page}/${pages}'
     select_group_pack_info: |
       <b>📁 Paket seçimi</b>
 
@@ -94,6 +96,7 @@ cmd:
       Şəbəkə ölçüsünü daxil et (məs. 3x4):
     custom_invalid: "Belə yaz: 3x4. 10-a qədər sətir və sütun, cəmi 50-yə qədər."
     no_space: "Paketdə ${freeSlots} yer var, ${total} lazımdır. Daha kiçik şəbəkə seç."
+    pack_full: "Paketdə cəmi ${freeSlots} yer qalıb, mozaika üçün çatmır. Yeni paket yarat və ya başqasını seç."
     blurry_warning: "⚠️ Foto çox kiçikdir, şəbəkə bulanıq çıxa bilər."
     uploading: "⏳ Yüklənir ${current}/${total}..."
     done: "✅ ${rows}×${cols} mozaika əlavə edildi."
@@ -124,6 +127,7 @@ donate:
       Ulduzlar silindi, amma xəta səbəbindən kreditlər çatmadı. @Ly_oBot-a yaz, əl ilə əlavə edəcəyik.
   btn_back: "‹ Geri"
   btn_boost_pack: "⚡ ${title} üçün Boost (1 kredit)"
+  btn_resume_copy: "▶️ Kopyalamağa davam"
 coedit:
   link_dead: Bu paket linki artıq işləmir.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 Paketdən çıx'
     back: '‹ Geri'
     manage: "👥 Girişi idarə et"
+    copy: '📋 Linki kopyala'
+    members: '👥 Üzvlər (${count})'
+    leave_confirm: '🚪 Bəli, çıx'
   roles:
     editor: əlavə edir və silir
     contributor: yalnız əlavə edir
@@ -156,6 +163,14 @@ coedit:
   clear_confirm: |
     Bütün üzvlər (${count}) <b>${title}</b> paketindən çıxarılsın? Link də artıq işləməyəcək.
   cleared: 'Hazırdır, hamı çıxarıldı və köhnə link artıq işləmir.'
+  members: |
+    <b>👥 Üzvlər (${count})</b>: <a href="${link}">${title}</a>
+
+    Rolunu dəyişmək və ya çıxarmaq üçün birinə toxun.
+
+  leave_confirm: |
+    <b>${title}</b> paketindən çıxırsan? Qayıtmaq üçün yenidən link lazım olacaq, sahibinə də bildiriş gedəcək.
+
   joined: "👥 <a href=\"${link}\">${title}</a> paketindəsən, rolun: ${role}. Foto və ya stiker göndər, bura əlavə edim."
   joined_notice: "👥 ${name} artıq <a href=\"${link}\">${title}</a> paketindədir."
   left: "🚪 Artıq <b>${title}</b> paketində deyilsən."
@@ -199,6 +214,12 @@ callback:
 
       İstənilən çatda istifadə et: <code>@${botUsername} </code>
     hidden: <a href="${link}">${title}</a> paketini siyahından gizlətdim.
+    emoji: |
+      <a href="${link}">${title}</a> paketindəki yeni stikerlər üçün emoji: ${emoji}
+
+      Aşağıdan başqasını seç.
+
+    emoji_any: 'Ya da istədiyin emoji ilə <code>/emoji 😎</code> göndər.'
     btn:
       hide: '👁 Paketi gizlət'
       delete: '🗑 Paketi sil'
@@ -221,6 +242,7 @@ callback:
       manage: "⚙️ İdarə et"
       catalog_on: "🗂 Kataloqda ✓"
       catalog_return: "↩️ Kataloqa qaytar"
+      emoji: '😀 Emoji: ${emoji}'
     error:
       restore: |
         Paketi bərpa etmək alınmadı.
@@ -251,6 +273,8 @@ callback:
   group_settings:
     title: "Qrup paketinə kim stiker əlavə edə və silə bilər:"
     admin_only: "Hüquqları yalnız adminlər dəyişə bilər."
+    pack: "Qrup paketi: <a href=\"${link}\">${title}</a>"
+    no_pack: "Qrupun hələ paketi yoxdur."
 sticker:
   add:
     no_pack:
@@ -417,10 +441,14 @@ scenes:
     error:
       not_enough_credits: |
         Kredit çatışmır. Artırmaq üçün: /donate
+      no_credits: "Boost üçün kredit çatmır."
   catalog:
     publish:
       publish_new: "<b>Kataloq üçün paketdən stiker göndər.</b>"
       owner_proof: "Bu paket burada yaradılmayıb. @Stickers-in bu paket üçün <code>/packstats</code> əmrinə verdiyi cavabı mənə yönləndir."
+      btn_stickers_bot: "💬 @Stickers aç"
+      owner_proof_not_forward: "Bu, @Stickers botundan təzə cavab deyil. Ona <code>/packstats</code> göndər, paketi seç və cavabı 15 dəqiqə ərzində mənə yönləndir."
+      owner_proof_other_pack: "Bu cavab başqa paket haqqındadır. @Stickers botuna <code>/packstats</code> göndər, <b>${name}</b> paketini seç və cavabı mənə yönləndir."
       banned: "Kataloqda dərc etmək sənin üçün bağlıdır. Sualların üçün @Ly_oBot-a yaz"
       keep_description: "Olduğu kimi saxla"
       select_language: "<b>Bu paket hansı dillər üçündür?</b> Bir neçəsini seçə bilərsən."
@@ -476,6 +504,7 @@ scenes:
   btn:
     cancel: '← Ləğv et'
     done: "Hazırdır"
+    back: "‹ Geri"
   unexpected: 'İndi başqa addım gözləyirəm. Yuxarıdakı addımı yerinə yetir və ya Ləğv et düyməsinə toxun.'
   expired: "⌛ ${command} rejimi söndü. ${command} göndər və yenidən cəhd et."
   reset: "🔄 Bot yeniləndi və bu addım sıfırlandı. Yenidən başla: ${command}"
