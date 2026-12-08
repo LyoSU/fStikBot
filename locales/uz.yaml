@@ -44,8 +44,9 @@ cmd:
     switch_pm: '📁 Toʻplamni tanlash'
   lang:
     choose: "🌐 Tilni tanlang"
-  restore: "Qaytarmoqchi boʻlgan toʻplamingiz havolasini yuboring."
-  copy: "Nusxa olmoqchi boʻlgan toʻplam havolasini yuboring."
+  restore: "Yashirin toʻplamlar yoʻq. Birortasini qaytarish uchun havolasini yoki undan bitta stiker yuboring."
+  restore_pick: "Qaysi toʻplamni qaytarmoqchisiz? Uni bosing, yoki havolasini yo undan bitta stiker yuboring."
+  copy: "Nusxa olmoqchi boʻlgan toʻplamdan stiker yoki uning havolasini yuboring."
   report: "Qoidalarni buzayotgan toʻplamni koʻrdingizmi? Uning havolasini @StickersReportBot ga yuboring."
   packs:
     info: |
@@ -57,6 +58,7 @@ cmd:
       shared: "Umumiy"
     empty: "Hali toʻplam yoʻq. Rasm yuboring, birinchisini yasaymiz."
     inline_title: Inline toʻplam
+    page: 'Toʻplamlar: ${total}, ${page}/${pages}-sahifa'
     select_group_pack_info: |
       <b>📁 Toʻplamni tanlash</b>
 
@@ -94,6 +96,7 @@ cmd:
       Toʻr oʻlchamini kiriting (masalan, 3x4):
     custom_invalid: "Shunday yozing: 3x4. 10 tagacha qator va ustun, jami 50 tagacha."
     no_space: "Toʻplamda ${freeSlots} ta joy bor, ${total} ta kerak. Kichikroq toʻr tanlang."
+    pack_full: "Toʻplamda atigi ${freeSlots} ta joy qoldi, mozaika uchun yetmaydi. Yangi toʻplam yarating yoki boshqasini tanlang."
     blurry_warning: "⚠️ Rasm juda kichik, toʻr xira chiqishi mumkin."
     uploading: "⏳ Yuklanmoqda ${current}/${total}..."
     done: "✅ ${rows}×${cols} mozaika qoʻshildi."
@@ -124,6 +127,7 @@ donate:
       Yulduzlar yechildi, lekin nosozlik tufayli kreditlar yetib kelmadi. @Ly_oBot ga yozing, qoʻlda qoʻshamiz.
   btn_back: "‹ Orqaga"
   btn_boost_pack: "⚡ ${title} uchun Boost (1 kredit)"
+  btn_resume_copy: "▶️ Nusxalashni davom ettirish"
 coedit:
   link_dead: Bu toʻplam havolasi endi ishlamaydi.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 Tark etish'
     back: '‹ Orqaga'
     manage: "👥 Ruxsatlarni boshqarish"
+    copy: '📋 Havolani nusxalash'
+    members: '👥 Aʼzolar (${count})'
+    leave_confirm: '🚪 Ha, chiqish'
   roles:
     editor: tahrirlovchi
     contributor: faqat qoʻshish
@@ -156,6 +163,14 @@ coedit:
   clear_confirm: |
     Barcha aʼzolar (${count}) <b>${title}</b> toʻplamidan chiqarilsinmi? Havola ham endi ishlamaydi.
   cleared: 'Tayyor, hamma chiqarildi va eski havola endi ishlamaydi.'
+  members: |
+    <b>👥 Aʼzolar (${count})</b>: <a href="${link}">${title}</a>
+
+    Rolini oʻzgartirish yoki chiqarish uchun kishini bosing.
+
+  leave_confirm: |
+    <b>${title}</b> toʻplamidan chiqasizmi? Qaytish uchun yana havola kerak boʻladi, egasiga esa bildirishnoma boradi.
+
   joined: "👥 Siz <a href=\"${link}\">${title}</a> toʻplamidasiz, rolingiz: ${role}. Rasm yoki stiker yuboring, shu yerga qoʻshaman."
   joined_notice: "👥 ${name} endi <a href=\"${link}\">${title}</a> toʻplamida."
   left: "🚪 Siz endi <b>${title}</b> toʻplamida emassiz."
@@ -199,6 +214,12 @@ callback:
 
       Istalgan chatda foydalaning: <code>@${botUsername} </code>
     hidden: <a href="${link}">${title}</a> toʻplamini roʻyxatingizdan yashirdim.
+    emoji: |
+      <a href="${link}">${title}</a> toʻplamidagi yangi stikerlar uchun emoji: ${emoji}
+
+      Quyidan boshqasini tanlang.
+
+    emoji_any: 'Yoki istalgan emoji bilan <code>/emoji 😎</code> yuboring.'
     btn:
       hide: '👁 Yashirish'
       delete: '🗑 Oʻchirish'
@@ -208,7 +229,7 @@ callback:
       frame: "🖼 Stiker shakli"
       rename: '✏️ Qayta nomlash'
       coedit: '👥 Birgalikda tahrirlash'
-      open_studio: '🎨 Studiyada ochish'
+      open_studio: '🎨 Studiya'
       catalog_add: '🗂 Katalogga qoʻshish'
       catalog_edit: "📝 Tavsif va tillarni oʻzgartirish"
       catalog_delete: "Katalogdan olib tashlash"
@@ -221,6 +242,7 @@ callback:
       manage: "⚙️ Boshqarish"
       catalog_on: "🗂 Katalogda ✓"
       catalog_return: "↩️ Katalogga qaytarish"
+      emoji: '😀 Emoji: ${emoji}'
     error:
       restore: |
         Toʻplamni tiklab boʻlmadi.
@@ -251,6 +273,8 @@ callback:
   group_settings:
     title: "Guruh toʻplamiga kim stiker qoʻsha va oʻchira oladi:"
     admin_only: "Huquqlarni faqat adminlar oʻzgartira oladi."
+    pack: "Guruh toʻplami: <a href=\"${link}\">${title}</a>"
+    no_pack: "Guruhda hali toʻplam yoʻq."
 sticker:
   add:
     no_pack:
@@ -417,10 +441,14 @@ scenes:
     error:
       not_enough_credits: |
         Kredit yetarli emas. Toʻldirish: /donate
+      no_credits: "Boost uchun kredit yetarli emas."
   catalog:
     publish:
       publish_new: "<b>Katalog uchun toʻplamdan stiker yuboring.</b>"
       owner_proof: "Bu toʻplam bu yerda yaratilmagan. @Stickers ning shu toʻplam uchun <code>/packstats</code> ga bergan javobini menga yoʻnaltiring."
+      btn_stickers_bot: "💬 @Stickers ochish"
+      owner_proof_not_forward: "Bu @Stickers ning yangi javobi emas. Unga <code>/packstats</code> yuboring, toʻplamni tanlang va javobni 15 daqiqa ichida menga yoʻnaltiring."
+      owner_proof_other_pack: "Bu javob boshqa toʻplam haqida. @Stickers ga <code>/packstats</code> yuboring, <b>${name}</b> toʻplamini tanlang va javobni menga yoʻnaltiring."
       banned: "Katalogga joylash siz uchun yopilgan. Savollar boʻlsa, @Ly_oBot ga yozing"
       keep_description: "Oʻzgarishsiz qoldirish"
       select_language: "<b>Bu toʻplam qaysi tillar uchun?</b> Bir nechtasini tanlash mumkin."
@@ -476,6 +504,7 @@ scenes:
   btn:
     cancel: '← Bekor qilish'
     done: "Tayyor"
+    back: "‹ Orqaga"
   unexpected: 'Hozir boshqa narsa kutyapman. Yuqoridagi qadamni bajaring yoki Bekor qilish tugmasini bosing.'
   expired: "⌛ ${command} rejimi oʻchdi. ${command} yuboring va qayta urinib koʻring."
   reset: "🔄 Bot yangilandi va bu qadam bekor boʻldi. Qaytadan boshlang: ${command}"
