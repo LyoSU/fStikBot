@@ -4,16 +4,13 @@ name: fStik — Stickers e Emojis
 description:
   long: "Envie uma foto, vídeo ou GIF e eu transformo em sticker ou emoji."
   short: "Stickers e emojis de fotos, vídeos e GIFs. 🇺🇦"
-ratelimit: "O pacote de demonstração aceita um arquivo por minuto."
+ratelimit: "Este pacote é compartilhado por todos, então aceita um arquivo por minuto."
 cmd:
   start:
     enter: |
       Olá, ${name}!
       Envie uma foto, vídeo ou GIF e eu faço stickers.
-    group: |
-      Olá, ${groupTitle}! Eu crio stickers e emojis.
-
-      Para adicionar um sticker ao pacote do grupo, responda com /ss a uma foto, vídeo, GIF ou sticker.
+    group: "Olá, ${groupTitle}! Eu crio stickers e emojis.\n\nPara adicionar um sticker ao pacote do grupo, responda com /ss a uma foto, vídeo, GIF ou sticker. Um admin escolhe o pacote do grupo em /group_settings.\n"
     catalog: "<b>🗂 Catálogo de stickers</b>"
     commands:
       ss: '➕ Adicionar ao pacote do grupo'
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 Abrir catálogo"
     hint: 'Envie uma foto, vídeo, GIF ou sticker e eu adiciono em <a href="${link}">${title}</a>.'
     hello: "Olá, ${name}!"
-    add_to_group: "Adicione-me a um grupo. Lá, dá para fazer um sticker respondendo /ss a uma foto."
+    add_to_group: "Adicione-me a um grupo. Lá, dá para fazer um sticker respondendo /ss a uma foto, e um admin escolhe o pacote do grupo em /group_settings."
   guide:
-    web: "Envie uma foto, vídeo ou GIF e eu faço um sticker. Seus pacotes ficam em /packs."
+    web: "Envie uma foto, vídeo ou GIF e eu faço um sticker. Seus pacotes ficam em /packs. De quem é o sticker? Pergunte em /about."
     btn:
       open: '📖 Abrir guia'
       back: "‹ Voltar"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ Continuar cópia"
 coedit:
   link_dead: Este link do pacote não funciona mais.
-  info: |
-    <b>👥 Acesso compartilhado</b> <a href="${link}">${title}</a>
-
-    Envie o link pelo botão abaixo. Quem abrir entra no pacote.
+  info: "<b>👥 Acesso compartilhado</b> <a href=\"${link}\">${title}</a>\n\nEnvie o link pelo botão abaixo. Quem abrir entra no pacote. O que eles podem fazer fica no botão ⚙️.\n"
   btn:
     send: '📤 Enviar link'
     reset: "🔁 Novo link"
@@ -213,7 +207,7 @@ callback:
       <b>${title}</b>
 
       Use com <code>@${botUsername} </code>em qualquer chat.
-    hidden: Ocultei <a href="${link}">${title}</a> da sua lista.
+    hidden: "<a href=\"${link}\">${title}</a> está oculto da sua lista. Traga de volta ou apague."
     emoji: |
       Emoji para novos stickers em <a href="${link}">${title}</a>: ${emoji}
 
@@ -226,7 +220,7 @@ callback:
       restore: "↩️ Trazer de volta"
       use_pack: "📦 Abrir pacote"
       boost: '⚡ Impulsionar'
-      frame: "🖼 Formato dos stickers"
+      frame: "🔲 Cantos"
       rename: '✏️ Renomear'
       coedit: '👥 Colaboração'
       open_studio: '🎨 Studio'
@@ -257,6 +251,7 @@ callback:
           admins: "só admins"
     catalog_header: "<a href=\"${link}\">${title}</a> já está no catálogo"
     catalog_removed: "<a href=\"${link}\">${title}</a> foi removido do catálogo"
+    emoji_existing: "Para mudar o emoji de um sticker que já está no pacote, envie esse sticker e depois o emoji."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -293,7 +288,7 @@ sticker:
     copy_offer:
       text: "Copiar o pacote <b>${title}</b> inteiro?"
       btn: "Copiar"
-    public_one: "O pacote demo aceita um arquivo por minuto. Já estou adicionando o primeiro, envie os outros ${count} um pouco depois."
+    public_one: "Este pacote é compartilhado por todos, então aceita um arquivo por minuto. Já estou adicionando o primeiro, envie os outros ${count} um pouco depois."
     rate_limit_wait: "⏳ Espere ${seconds} s, eu mesmo adiciono."
     ok: "✅ Adicionado a <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Adicionado a <b>${title}</b>"
@@ -374,7 +369,7 @@ scenes:
 
           Tente um pouco mais tarde.
     btn:
-      custom_link: '🔗 Definir meu próprio link'
+      custom_link: "🔗 Meu link"
   copy:
     progress: |
       ⏳ Copiando: ${current}/${total}
@@ -408,6 +403,8 @@ scenes:
       Novo título para <a href="${link}">${title}</a>:
     success: "✅ Renomeado"
     cut: "O título foi encurtado para ${max} caracteres."
+    max: "Até ${max} caracteres."
+    suffix: "O :: @${botUsername} no final some com ⚡ Boost."
   packAbout:
     enter: |
       <b>🔎 Sobre um sticker</b>
