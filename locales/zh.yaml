@@ -44,8 +44,9 @@ cmd:
     switch_pm: '📁 选择贴纸包'
   lang:
     choose: "🌐 选择语言"
-  restore: "把你想找回的贴纸包链接发给我。"
-  copy: "把你想复制的贴纸包链接发给我。"
+  restore: "没有隐藏的贴纸包。如果想找回某个贴纸包，发它的链接或里面的一张贴纸就行。"
+  restore_pick: "想找回哪个贴纸包？点一下它，或者发它的链接或里面的一张贴纸。"
+  copy: "从想复制的贴纸包里发一张贴纸，或者发它的链接。"
   report: "看到违规的贴纸包？把链接发给 @StickersReportBot。"
   packs:
     info: |
@@ -57,6 +58,7 @@ cmd:
       shared: "共享"
     empty: "还没有贴纸包。发一张照片，我们做第一个。"
     inline_title: 内联贴纸包
+    page: '贴纸包：${total} 个，第 ${page}/${pages} 页'
     select_group_pack_info: |
       <b>📁 选择贴纸包</b>
 
@@ -94,6 +96,7 @@ cmd:
       输入网格尺寸（比如 3x4）：
     custom_invalid: "按这个格式输：3x4。行和列最多各 10，总数不超过 50。"
     no_space: "贴纸包还剩 ${freeSlots} 个空位，这需要 ${total} 个。选个小点的网格吧。"
+    pack_full: "贴纸包只剩 ${freeSlots} 个空位了，不够做拼图。新建一个贴纸包，或者换一个吧。"
     blurry_warning: "⚠️ 照片太小了，拼图出来会有点糊。"
     uploading: "⏳ 正在上传 ${current}/${total}..."
     done: "✅ ${rows}×${cols} 拼图已添加。"
@@ -124,6 +127,7 @@ donate:
       星星扣了，但出了故障积分没到账。找 @Ly_oBot，我们手动补上。
   btn_back: "‹ 返回"
   btn_boost_pack: "⚡ 为 ${title} 开启 Boost（1 积分）"
+  btn_resume_copy: "▶️ 继续复制"
 coedit:
   link_dead: 这个贴纸包链接已经失效了。
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 退出贴纸包'
     back: '‹ 返回'
     manage: "👥 管理权限"
+    copy: '📋 复制链接'
+    members: '👥 成员 (${count})'
+    leave_confirm: '🚪 确认退出'
   roles:
     editor: 编辑
     contributor: 仅添加
@@ -156,6 +163,14 @@ coedit:
   clear_confirm: |
     要收回所有成员（${count} 人）对 <b>${title}</b> 的权限吗？旧链接也会失效。
   cleared: '好了，所有人的权限都已收回，旧链接也失效了。'
+  members: |
+    <b>👥 成员 (${count})</b>（<a href="${link}">${title}</a>）
+
+    点一下某位成员可以改角色或移出。
+
+  leave_confirm: |
+    要退出 <b>${title}</b> 吗？想再回来得重新用链接加入，而且创建者也会收到通知。
+
   joined: "👥 你已加入 <a href=\"${link}\">${title}</a>，角色：${role}。发照片或贴纸，我来加进去。"
   joined_notice: "👥 ${name} 加入了 <a href=\"${link}\">${title}</a>。"
   left: "🚪 你已退出 <b>${title}</b>。"
@@ -199,6 +214,12 @@ callback:
 
       用法：在任意聊天里输入 <code>@${botUsername} </code>就行。
     hidden: 已将 <a href="${link}">${title}</a> 从你的列表里隐藏。
+    emoji: |
+      <a href="${link}">${title}</a> 新贴纸默认表情：${emoji}
+
+      在下面换一个吧。
+
+    emoji_any: '或者发送 <code>/emoji 😎</code>，换成你喜欢的任意表情。'
     btn:
       hide: '👁 隐藏贴纸包'
       delete: '🗑 删除贴纸包'
@@ -221,6 +242,7 @@ callback:
       manage: "⚙️ 管理"
       catalog_on: "🗂 已在目录中 ✓"
       catalog_return: "↩️ 重新加入目录"
+      emoji: '😀 表情: ${emoji}'
     error:
       restore: |
         没能恢复这个贴纸包。
@@ -251,6 +273,8 @@ callback:
   group_settings:
     title: "谁可以在群组贴纸包里添加和删除贴纸："
     admin_only: "只有管理员可以修改权限。"
+    pack: "群组贴纸包：<a href=\"${link}\">${title}</a>"
+    no_pack: "这个群组还没有贴纸包。"
 sticker:
   add:
     no_pack:
@@ -417,10 +441,14 @@ scenes:
     error:
       not_enough_credits: |
         积分不够了。充值：/donate
+      no_credits: "积分不够开启 Boost。"
   catalog:
     publish:
       publish_new: "<b>从想发布到目录的贴纸包里发一张贴纸。</b>"
       owner_proof: "这个包不是在这里建的。把 @Stickers 对这个包 <code>/packstats</code> 的回复转发给我。"
+      btn_stickers_bot: "💬 打开 @Stickers"
+      owner_proof_not_forward: "这不是 @Stickers 刚发来的回复。给它发 <code>/packstats</code>，选好贴纸包，在 15 分钟内把回复转发给我。"
+      owner_proof_other_pack: "这条回复是别的贴纸包的。给 @Stickers 发 <code>/packstats</code>，选择 <b>${name}</b>，然后把回复转发给我。"
       banned: "你现在不能发布到目录。有问题请找 @Ly_oBot"
       keep_description: "保持不变"
       select_language: "<b>这个贴纸包适合哪些语言？</b>可以多选。"
@@ -476,6 +504,7 @@ scenes:
   btn:
     cancel: '← 取消'
     done: "完成"
+    back: "‹ 返回"
   unexpected: '我现在在等别的输入。先完成上面的步骤，或者点取消。'
   expired: "⌛ ${command} 模式已关闭。发 ${command} 再试一次吧。"
   reset: "🔄 机器人更新了，这一步已重置。重新开始：${command}"
