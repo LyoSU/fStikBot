@@ -44,8 +44,9 @@ cmd:
     switch_pm: '📁 パックを選択'
   lang:
     choose: "🌐 言語を選んでください"
-  restore: "元に戻したいパックのリンクを送ってください。"
-  copy: "コピーしたいパックのリンクを送ってください。"
+  restore: "非表示のパックはありません。戻したいパックがあれば、リンクか中のステッカーを送ってください。"
+  restore_pick: "どのパックを元に戻しますか？タップするか、リンクか中のステッカーを送ってください。"
+  copy: "コピーしたいパックのステッカーか、リンクを送ってください。"
   report: "ルール違反のパックを見つけたら、リンクを @StickersReportBot に送ってください。"
   packs:
     info: |
@@ -57,6 +58,7 @@ cmd:
       shared: "共有"
     empty: "パックはまだありません。写真を送れば、最初のパックを作ります。"
     inline_title: インラインパック
+    page: 'パック：${total}件、${page}/${pages}ページ'
     select_group_pack_info: |
       <b>📁 パックを選択</b>
 
@@ -94,6 +96,7 @@ cmd:
       グリッドサイズを入力してください（例：3x4）：
     custom_invalid: "3x4 のように入力してください。行も列も10まで、合計50までです。"
     no_space: "パックの空きは${freeSlots}枠ですが、${total}枠必要です。小さいグリッドを選んでください。"
+    pack_full: "このパックの空きはあと${freeSlots}枠だけで、モザイクには足りません。新しいパックを作るか、別のパックを選んでください。"
     blurry_warning: "⚠️ 写真が小さいので、グリッドがぼやけます。"
     uploading: "⏳ アップロード中 ${current}/${total}..."
     done: "✅ ${rows}×${cols} のモザイクを追加しました。"
@@ -124,6 +127,7 @@ donate:
       スターは引き落とされましたが、不具合でクレジットが届いていません。@Ly_oBot までご連絡ください。手動で追加します。
   btn_back: "‹ 戻る"
   btn_boost_pack: "⚡ ${title} をBoost（1クレジット）"
+  btn_resume_copy: "▶️ コピーを続ける"
 coedit:
   link_dead: このパックのリンクはもう使えません。
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 パックから退出'
     back: '‹ 戻る'
     manage: "👥 アクセスを管理"
+    copy: '📋 リンクをコピー'
+    members: '👥 メンバー (${count})'
+    leave_confirm: '🚪 はい、退出'
   roles:
     editor: 編集者
     contributor: 追加のみ
@@ -156,6 +163,14 @@ coedit:
   clear_confirm: |
     <b>${title}</b> から全員（${count}人）のアクセスを外しますか？リンクも無効になります。
   cleared: '全員のアクセスを外しました。古いリンクも使えません。'
+  members: |
+    <b>👥 メンバー (${count})</b>（<a href="${link}">${title}</a>）
+
+    タップすると権限を変えたり、アクセスを外したりできます。
+
+  leave_confirm: |
+    <b>${title}</b> から退出しますか？もう一度入るにはリンクが必要になり、オーナーにも通知されます。
+
   joined: "👥 <a href=\"${link}\">${title}</a> に参加しました。権限は${role}です。写真やステッカーを送ると、ここに追加します。"
   joined_notice: "👥 ${name} さんが <a href=\"${link}\">${title}</a> に参加しました。"
   left: "🚪 <b>${title}</b> から退出しました。"
@@ -199,6 +214,12 @@ callback:
 
       使い方：どのチャットでも <code>@${botUsername} </code>と入力します。
     hidden: <a href="${link}">${title}</a> を一覧から隠しました。
+    emoji: |
+      <a href="${link}">${title}</a> の新しいステッカーに付く絵文字：${emoji}
+
+      下から別の絵文字を選んでください。
+
+    emoji_any: 'または好きな絵文字で <code>/emoji 😎</code> と送ってください。'
     btn:
       hide: '👁 パックを非表示'
       delete: '🗑 パックを削除'
@@ -221,6 +242,7 @@ callback:
       manage: "⚙️ 管理"
       catalog_on: "🗂 カタログ掲載中 ✓"
       catalog_return: "↩️ カタログに戻す"
+      emoji: '😀 絵文字: ${emoji}'
     error:
       restore: |
         パックを元に戻せませんでした。
@@ -251,6 +273,8 @@ callback:
   group_settings:
     title: "グループのパックでステッカーを追加や削除できる人："
     admin_only: "権限を変えられるのは管理者だけです。"
+    pack: "グループパック：<a href=\"${link}\">${title}</a>"
+    no_pack: "このグループにはまだパックがありません。"
 sticker:
   add:
     no_pack:
@@ -417,10 +441,14 @@ scenes:
     error:
       not_enough_credits: |
         クレジットが足りません。チャージ：/donate
+      no_credits: "Boostするクレジットが足りません。"
   catalog:
     publish:
       publish_new: "<b>カタログに載せるパックのステッカーを送ってください。</b>"
       owner_proof: "このパックはここで作られたものではありません。このパックの <code>/packstats</code> に対する @Stickers の返信を転送してください。"
+      btn_stickers_bot: "💬 @Stickers を開く"
+      owner_proof_not_forward: "@Stickers からの新しい返信ではありません。@Stickers に <code>/packstats</code> を送り、パックを選んで15分以内にその返信を転送してください。"
+      owner_proof_other_pack: "別のパックについての返信です。@Stickers に <code>/packstats</code> を送り、<b>${name}</b> を選んで返信を転送してください。"
       banned: "カタログへの公開はできません。質問は @Ly_oBot まで"
       keep_description: "このままにする"
       select_language: "<b>このパックはどの言語向けですか？</b> 複数選べます。"
@@ -476,6 +504,7 @@ scenes:
   btn:
     cancel: '← キャンセル'
     done: "完了"
+    back: "‹ 戻る"
   unexpected: '今は別の入力を待っています。上の手順を進めるか、キャンセルを押してください。'
   expired: "⌛ ${command} モードが終了しました。${command} を送ってもう一度どうぞ。"
   reset: "🔄 ボットが更新されてこの手順がリセットされました。もう一度：${command}"
