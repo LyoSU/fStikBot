@@ -249,7 +249,7 @@ const tgError = (description) => {
 
   // The pack was deleted in @Stickers while our rows still list it: the add
   // said "already in the pack", and the emoji change it offered then failed.
-  const packInvalidCtx = ({ packAlive }) => {
+  const packInvalidCtx = ({ packAlive, liveStickers = [], callApi }) => {
     const sticker = fakeSticker('dup', 'file_dup', { stickerSet: 'p1' })
     const pack = { _id: 'p1', owner: 'owner', editors: [], name: 'gone_by_bot', title: 'Котики :: @fStikBot' }
     const ctx = makeCtx({
@@ -257,7 +257,7 @@ const tgError = (description) => {
       byId: sticker,
       setStickers: [],
       fromDb: null,
-      callApi: async () => { throw tgError('Bad Request: STICKERSET_INVALID') },
+      callApi: callApi || (async () => { throw tgError('Bad Request: STICKERSET_INVALID') }),
       pack
     })
     ctx.session.userInfo.stickerSet = { _id: 'p1', name: 'gone_by_bot', inline: false }
@@ -266,7 +266,7 @@ const tgError = (description) => {
     ctx.db.StickerSet.findById = () => Object.assign(Promise.resolve(pack), { select: () => ({ lean: async () => pack }) })
     ctx.db.StickerSet.updateOne = async (filter, update) => { ctx.updates.push({ filter, update }) }
     ctx.tg.getStickerSet = async () => {
-      if (packAlive) return { stickers: [] }
+      if (packAlive) return { stickers: liveStickers }
       throw tgError('Bad Request: STICKERSET_INVALID')
     }
     ctx.replyWithHTML = async function (text, extra) { this.replies.push({ text, extra }) }
@@ -293,18 +293,48 @@ const tgError = (description) => {
     assert.ok(ctx.replies[0].extra.reply_markup.inline_keyboard[0].length === 2)
   })
 
-  await test('STICKERSET_INVALID while the pack is still there: nothing marked, the usual error', async () => {
-    const { ctx } = packInvalidCtx({ packAlive: true })
+  const quiet = async (fn) => {
     const origError = console.error
     console.error = () => {}
-    try {
-      await handler(ctx, async () => { throw new Error('next() must not be called') })
-    } finally {
-      console.error = origError
-    }
+    try { await fn() } finally { console.error = origError }
+  }
+
+  await test('STICKERSET_INVALID while the pack has the sticker: retried with the pack\'s own file_id', async () => {
+    const calls = []
+    const { ctx, sticker } = packInvalidCtx({
+      packAlive: true,
+      liveStickers: [{ file_unique_id: 'u_dup', file_id: 'own_copy' }],
+      callApi: async (method, data) => {
+        calls.push(data.sticker)
+        if (data.sticker !== 'own_copy') throw tgError('Bad Request: STICKERSET_INVALID')
+        return true
+      }
+    })
+    await quiet(() => handler(ctx, async () => { throw new Error('next() must not be called') }))
+
+    assert.deepStrictEqual(calls, ['file_dup', 'own_copy'])
+    assert.strictEqual(sticker.fileId, 'own_copy')
+    assert.strictEqual(sticker.emojis, '😀')
+    assert.deepStrictEqual(ctx.reactions, ['👌'])
+    assert.strictEqual(ctx.updates.length, 0)
+  })
+
+  await test('STICKERSET_INVALID while the pack is there without the sticker: row marked deleted, "not found"', async () => {
+    const { ctx, sticker } = packInvalidCtx({ packAlive: true })
+    await quiet(() => handler(ctx, async () => { throw new Error('next() must not be called') }))
 
     assert.strictEqual(ctx.updates.length, 0)
     assert.ok(ctx.session.userInfo.stickerSet)
+    assert.strictEqual(sticker.deleted, true)
+    assert.deepStrictEqual(ctx.replies.map((r) => r.text), ['callback.sticker.error.not_found'])
+  })
+
+  await test('STICKERSET_INVALID and the retry fails too: nothing marked, the usual error', async () => {
+    const { ctx, sticker } = packInvalidCtx({ packAlive: true, liveStickers: [{ file_unique_id: 'u_dup', file_id: 'own_copy' }] })
+    await quiet(() => handler(ctx, async () => { throw new Error('next() must not be called') }))
+
+    assert.strictEqual(ctx.updates.length, 0)
+    assert.strictEqual(sticker.deleted, false)
     assert.deepStrictEqual(ctx.replies.map((r) => r.text), ['error.unknown'])
   })
 

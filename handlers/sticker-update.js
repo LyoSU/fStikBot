@@ -34,20 +34,24 @@ const ackEmoji = (ctx) => ctx.tg.callApi('setMessageReaction', {
   reaction: [{ type: 'emoji', emoji: '👌' }]
 }).catch(() => ctx.replyWithHTML(ctx.i18n.t('cmd.emoji.done'), replyTo(ctx)))
 
-// setStickerEmojiList said STICKERSET_INVALID: the sticker's pack is gone
-// from Telegram (deleted in @Stickers) while our rows still list it. Checked
-// once more by name before the pack is marked deleted, then the person is
-// told so, with the way to another pack, instead of "something went wrong".
-const packGone = async (ctx, sticker) => {
-  ctx.session.previousSticker = null
+// setStickerEmojiList said STICKERSET_INVALID. Telegram says that for a pack
+// that is gone (deleted in @Stickers while our rows still list it), and also
+// for a file_id of the pack the sticker was taken from, not this pack's copy
+// (measured on the test bot 2026-12-08). The pack is read once more by name:
+// `current` is its sticker list, null when Telegram has no such pack, and
+// undefined when it could not be read.
+const readPack = async (ctx, sticker) => {
   const stickerSet = await ctx.db.StickerSet.findById(sticker.stickerSet).catch(() => null)
-  if (!stickerSet) return ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), replyTo(ctx))
+  if (!stickerSet) return { stickerSet: null }
+  const current = await ctx.tg.getStickerSet(stickerSet.name)
+    .catch((error) => (matchTelegramErrorReason(error) === 'pack_invalid' ? null : undefined))
+  return { stickerSet, current }
+}
 
-  const gone = await ctx.tg.getStickerSet(stickerSet.name)
-    .then(() => false)
-    .catch((error) => matchTelegramErrorReason(error) === 'pack_invalid')
-  if (!gone) return ctx.replyWithHTML(ctx.i18n.t('error.unknown'), replyTo(ctx))
-
+// The pack is gone: marked deleted, then the person is told so, with the way
+// to another pack, instead of "something went wrong".
+const packGone = async (ctx, stickerSet) => {
+  ctx.session.previousSticker = null
   await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { deleted: true, deletedAt: new Date() }).catch(() => {})
   if (coedit.idOf(ctx.session.userInfo?.stickerSet) === coedit.idOf(stickerSet)) ctx.session.userInfo.stickerSet = null
 
@@ -60,6 +64,14 @@ const packGone = async (ctx, sticker) => {
       Markup.callbackButton(ctx.i18n.t('cmd.start.commands.packs'), 'packs:null')
     ]])
   })
+}
+
+const markStickerGone = async (ctx, sticker) => {
+  sticker.deleted = true
+  sticker.deletedAt = new Date()
+  await sticker.save().catch(() => {})
+  await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
+  ctx.session.previousSticker = null
 }
 
 const replyTo = (ctx) => ({
@@ -156,8 +168,8 @@ module.exports = async (ctx, next) => {
   if (refusal) return ctx.replyWithHTML(ctx.i18n.t(refusal), replyTo(ctx))
 
   let packInvalid = false
-  const updateResult = await ctx.tg.callApi('setStickerEmojiList', {
-    sticker: sticker.getFileId(),
+  const setEmoji = (fileId) => ctx.tg.callApi('setStickerEmojiList', {
+    sticker: fileId,
     emoji_list: emojis
   }).catch(async (error) => {
     const description = error?.description || error?.message || ''
@@ -167,14 +179,22 @@ module.exports = async (ctx, next) => {
     // Telegram says the sticker is gone (removed via a client / @Stickers)
     // while our row still says deleted:false — sync so the next attempt
     // doesn't retarget the same ghost.
-    if (/STICKER_ALREADY_DELETED|STICKER_INVALID/i.test(description)) {
-      sticker.deleted = true
-      sticker.deletedAt = new Date()
-      await sticker.save().catch(() => {})
-      await ctx.db.StickerSet.contentChanged(sticker.stickerSet)
-      ctx.session.previousSticker = null
-    }
+    if (/STICKER_ALREADY_DELETED|STICKER_INVALID/i.test(description)) await markStickerGone(ctx, sticker)
   })
+
+  let updateResult = await setEmoji(sticker.getFileId())
+  let pack = null
+
+  if (!updateResult && packInvalid) {
+    pack = await readPack(ctx, sticker)
+    const own = pack.current?.stickers?.find((s) => s.file_unique_id === sticker.fileUniqueId)
+    if (own && own.file_id !== sticker.getFileId()) {
+      packInvalid = false
+      updateResult = await setEmoji(own.file_id)
+      // The next change goes straight to the pack's own copy.
+      if (updateResult) sticker.fileId = own.file_id
+    }
+  }
 
   if (updateResult) {
     sticker.emojis = emojis.join(' ')
@@ -183,8 +203,15 @@ module.exports = async (ctx, next) => {
     coedit.track(ctx.db, { _id: sticker.stickerSet }, ctx.from, 'emoji', { fileUniqueId: sticker.fileUniqueId })
 
     await ackEmoji(ctx)
-  } else if (packInvalid) {
-    await packGone(ctx, sticker)
+  } else if (packInvalid && pack?.stickerSet && pack.current === null) {
+    await packGone(ctx, pack.stickerSet)
+  } else if (packInvalid && pack?.current?.stickers && !pack.current.stickers.some((s) => s.file_unique_id === sticker.fileUniqueId)) {
+    // The pack is there, the sticker is not: removed in a Telegram app.
+    await markStickerGone(ctx, sticker)
+    await ctx.replyWithHTML(ctx.i18n.t('callback.sticker.error.not_found'), replyTo(ctx))
+  } else if (packInvalid && !pack?.stickerSet) {
+    ctx.session.previousSticker = null
+    await ctx.replyWithHTML(ctx.i18n.t('callback.pack.answerCbQuer.not_found'), replyTo(ctx))
   } else {
     await ctx.replyWithHTML(ctx.i18n.t('error.unknown'), {
       reply_to_message_id: ctx.message.message_id,
