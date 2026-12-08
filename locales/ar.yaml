@@ -44,8 +44,9 @@ cmd:
     switch_pm: '📁 تحديد حزمة'
   lang:
     choose: "🌐 اختر لغتك"
-  restore: "أرسل رابط الحزمة التي تريد استرجاعها."
-  copy: "أرسل رابط الحزمة التي تريد نسخها."
+  restore: "لا توجد حزم مخفية. لاسترجاع حزمة، أرسل رابطها أو ملصقًا منها."
+  restore_pick: "أي حزمة تريد استرجاعها؟ اضغط عليها، أو أرسل رابطها أو ملصقًا منها."
+  copy: "أرسل ملصقًا من الحزمة التي تريد نسخها، أو أرسل رابطها."
   report: "رأيت حزمة تخالف القواعد؟ أرسل رابطها إلى @StickersReportBot."
   packs:
     info: |
@@ -57,6 +58,7 @@ cmd:
       shared: "مشتركة"
     empty: "لا توجد حزم بعد. أرسل صورة، وسنصنع الأولى."
     inline_title: حزمة مضمنة
+    page: 'الحزم: ${total}، صفحة ${page} من ${pages}'
     select_group_pack_info: |
       <b>📁 تحديد حزمة</b>
 
@@ -94,6 +96,7 @@ cmd:
       أدخل حجم الشبكة (مثال: 3x4):
     custom_invalid: "اكتبها هكذا: 3x4. حتى 10 صفوف وأعمدة، والمجموع حتى 50."
     no_space: "المتبقي في الحزمة ${freeSlots}، والمطلوب ${total}. اختر شبكة أصغر."
+    pack_full: "لم يبقَ في الحزمة مكان إلا لـ ${freeSlots}، وهذا لا يكفي للفسيفساء. أنشئ حزمة جديدة أو اختر أخرى."
     blurry_warning: "⚠️ الصورة صغيرة، لذا ستظهر الشبكة ضبابية."
     uploading: "⏳ جارٍ الرفع ${current}/${total}..."
     done: "✅ تمت إضافة فسيفساء ${rows}×${cols}."
@@ -124,6 +127,7 @@ donate:
       خُصمت النجوم، لكن الرصيد لم يصل بسبب خلل. راسل @Ly_oBot وسنضيفه يدويًا.
   btn_back: "‹ رجوع"
   btn_boost_pack: "⚡ Boost لحزمة ${title} (1 رصيد)"
+  btn_resume_copy: "▶️ متابعة النسخ"
 coedit:
   link_dead: هذا الرابط للحزمة لم يعد يعمل.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 مغادرة الحزمة'
     back: '‹ رجوع'
     manage: "👥 إدارة الوصول"
+    copy: '📋 نسخ الرابط'
+    members: '👥 الأعضاء (${count})'
+    leave_confirm: '🚪 نعم، غادر'
   roles:
     editor: محرر
     contributor: يضيف فقط
@@ -156,6 +163,14 @@ coedit:
   clear_confirm: |
     هل تريد إغلاق الوصول إلى <b>${title}</b> عن جميع الأعضاء (${count})؟ سيصبح الرابط غير صالح أيضًا.
   cleared: 'تم، أُغلق الوصول عن الجميع ولم يعد الرابط القديم يعمل.'
+  members: |
+    <b>👥 الأعضاء (${count})</b> في <a href="${link}">${title}</a>
+
+    اضغط على أي شخص لتغيير دوره أو إزالته.
+
+  leave_confirm: |
+    هل تريد مغادرة <b>${title}</b>؟ للعودة ستحتاج الرابط مرة أخرى، وسيصل إشعار إلى المالك.
+
   joined: "👥 أنت الآن في <a href=\"${link}\">${title}</a>، دورك: ${role}. أرسل صورًا أو ملصقات وسأضيفها هنا."
   joined_notice: "👥 ${name} انضم إلى <a href=\"${link}\">${title}</a>."
   left: "🚪 لم تعد في حزمة <b>${title}</b>."
@@ -199,6 +214,12 @@ callback:
 
       استخدمها: <code>@${botUsername} </code>في أي محادثة.
     hidden: أخفيت <a href="${link}">${title}</a> من قائمتك.
+    emoji: |
+      الرمز التعبيري للملصقات الجديدة في <a href="${link}">${title}</a>: ${emoji}
+
+      اختر رمزًا آخر من الأسفل.
+
+    emoji_any: 'أو أرسل <code>/emoji 😎</code> مع أي رمز تعبيري يعجبك.'
     btn:
       hide: '👁 إخفاء الحزمة'
       delete: '🗑 حذف الحزمة'
@@ -208,7 +229,7 @@ callback:
       frame: "🖼 شكل الملصقات"
       rename: '✏️ إعادة تسمية'
       coedit: '👥 تحرير مشترك'
-      open_studio: '🎨 فتح في الاستوديو'
+      open_studio: '🎨 الاستوديو'
       catalog_add: '🗂 إضافة للكتالوج'
       catalog_edit: "📝 تعديل الوصف واللغات"
       catalog_delete: "إزالة من الكتالوج"
@@ -221,6 +242,7 @@ callback:
       manage: "⚙️ إدارة"
       catalog_on: "🗂 في الكتالوج ✓"
       catalog_return: "↩️ إعادة إلى الكتالوج"
+      emoji: '😀 الرمز: ${emoji}'
     error:
       restore: |
         لم أتمكن من استعادة الحزمة.
@@ -251,6 +273,8 @@ callback:
   group_settings:
     title: "من يمكنه إضافة الملصقات وحذفها في حزمة المجموعة:"
     admin_only: "فقط المشرفون يمكنهم تغيير الصلاحيات."
+    pack: "حزمة المجموعة: <a href=\"${link}\">${title}</a>"
+    no_pack: "ليس لهذه المجموعة حزمة بعد."
 sticker:
   add:
     no_pack:
@@ -417,10 +441,14 @@ scenes:
     error:
       not_enough_credits: |
         الرصيد لا يكفي. للشحن: /donate
+      no_credits: "لا يوجد رصيد كافٍ لتفعيل Boost."
   catalog:
     publish:
       publish_new: "<b>أرسل ملصقًا من الحزمة التي تريد نشرها في الكتالوج.</b>"
       owner_proof: "هذه الحزمة لم تُنشأ هنا. حوّل إليّ رد @Stickers على <code>/packstats</code> الخاص بها."
+      btn_stickers_bot: "💬 فتح @Stickers"
+      owner_proof_not_forward: "هذا ليس ردًا حديثًا من @Stickers. أرسل له <code>/packstats</code>، اختر الحزمة، وحوّل إليّ الرد خلال 15 دقيقة."
+      owner_proof_other_pack: "هذا الرد يخص حزمة أخرى. أرسل إلى @Stickers الأمر <code>/packstats</code>، اختر <b>${name}</b>، وحوّل إليّ الرد."
       banned: "النشر في الكتالوج غير متاح لك. للأسئلة راسل @Ly_oBot"
       keep_description: "إبقاء كما هو"
       select_language: "<b>لأي لغات هذه الحزمة؟</b> يمكنك اختيار أكثر من لغة."
@@ -476,6 +504,7 @@ scenes:
   btn:
     cancel: '← إلغاء'
     done: "تم"
+    back: "‹ رجوع"
   unexpected: 'أنتظر شيئًا آخر الآن. نفّذ الخطوة أعلاه أو اضغط إلغاء.'
   expired: "⌛ انتهى وضع ${command}. أرسل ${command} وحاول مجددًا."
   reset: "🔄 تم تحديث البوت وأُعيد ضبط هذه الخطوة. ابدأ من جديد: ${command}"
