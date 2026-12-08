@@ -86,23 +86,36 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker, options) {
   if (!stickerSet.inline) {
     try {
       await ctx.deleteStickerFromSet(fileId)
-    } catch (error) {
-      const description = error?.description || error?.message || ''
-      // The whole pack is gone from Telegram (deleted in @Stickers) while our
-      // rows still list it: checked once more by name, then marked deleted so
-      // it leaves /packs, and the person is told the pack is not there.
-      if (/STICKERSET_INVALID/i.test(description)) {
-        const gone = await ctx.tg.getStickerSet(stickerSet.name)
-          .then(() => false)
-          .catch((lookup) => matchTelegramErrorReason(lookup) === 'pack_invalid')
-        if (gone) {
+    } catch (firstError) {
+      let error = firstError
+      // STICKERSET_INVALID is also Telegram's answer to a file_id that is not
+      // this pack's copy of the sticker: the file_id of the pack it was taken
+      // from is resolved to that pack, which this bot didn't make (measured
+      // on the test bot 2026-12-08). The pack is read once more by name.
+      if (/STICKERSET_INVALID/i.test(error?.description || error?.message || '')) {
+        const current = await ctx.tg.getStickerSet(stickerSet.name)
+          .catch((lookup) => (matchTelegramErrorReason(lookup) === 'pack_invalid' ? null : undefined))
+        // The whole pack is gone from Telegram (deleted in @Stickers) while
+        // our rows still list it: marked deleted so it leaves /packs, and the
+        // person is told the pack is not there.
+        if (current === null) {
           await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { deleted: true, deletedAt: new Date() }).catch(() => {})
           if (coedit.idOf(ctx.session.userInfo?.stickerSet) === coedit.idOf(stickerSet)) ctx.session.userInfo.stickerSet = null
           return { error: ctx.i18n.t('callback.pack.answerCbQuer.not_found') }
         }
+        if (current?.stickers) {
+          const uid = sticker?.fileUniqueId || fileUniqueId
+          const own = current.stickers.find((s) => s.file_unique_id === uid)
+          // Not in the pack any more: the delete asked for is done.
+          if (!own) error = null
+          else if (own.file_id !== fileId) {
+            error = await ctx.deleteStickerFromSet(own.file_id).then(() => null, (retry) => retry)
+          }
+        }
       }
+      const description = error?.description || error?.message || ''
       // Already gone from the set: sync the database and report success.
-      if (!STICKER_GONE.test(description)) {
+      if (error && !STICKER_GONE.test(description)) {
         // The user only sees a generic text; the cause has to be in the log.
         logError(error, { where: 'sticker-delete', context: contextOf(ctx) })
         return { error: humanizeTelegramError(ctx, error) }

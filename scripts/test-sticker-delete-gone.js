@@ -95,13 +95,46 @@ const makeCtx = (deleteError) => {
     assert.notStrictEqual(stickerDoc.deleted, true)
   })
 
-  await test('STICKERSET_INVALID while the pack still opens: an error, nothing marked', async () => {
-    const { ctx } = makeCtx(telegramError('STICKERSET_INVALID'))
+  // Telegram says STICKERSET_INVALID to a file_id of the pack the sticker
+  // was taken from (test bot, 2026-12-08); this pack's own copy deletes.
+  await test('STICKERSET_INVALID while the pack opens: retried with the pack\'s own file_id', async () => {
+    const { ctx, stickerDoc } = makeCtx(null)
+    const tried = []
+    ctx.deleteStickerFromSet = async (fileId) => {
+      tried.push(fileId)
+      if (fileId !== 'own_file') throw telegramError('STICKERSET_INVALID')
+    }
+    ctx.tg.getStickerSet = async () => ({ stickers: [{ file_unique_id: 'other', file_id: 'x' }, { file_unique_id: 'uid', file_id: 'own_file' }] })
+    const result = await deleteSticker(ctx, 'uid')
+    assert.ok(result.ok, `expected ok, got ${JSON.stringify(result)}`)
+    assert.deepStrictEqual(tried, ['file_uid', 'own_file'])
+    assert.strictEqual(stickerDoc.deleted, true)
+  })
+
+  await test('STICKERSET_INVALID while the pack opens without the sticker: counts as deleted', async () => {
+    const { ctx, stickerDoc } = makeCtx(telegramError('STICKERSET_INVALID'))
     const updates = []
     ctx.db.StickerSet.updateOne = async (...args) => { updates.push(args) }
     const result = await deleteSticker(ctx, 'uid')
-    assert.ok(result.error)
+    assert.ok(result.ok)
+    assert.strictEqual(stickerDoc.deleted, true)
     assert.strictEqual(updates.length, 0)
+  })
+
+  await test('STICKERSET_INVALID and the retry fails too, or the pack can\'t be read: an error, nothing marked', async () => {
+    for (const lookup of [
+      async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'own_file' }] }),
+      async () => { throw new Error('ETIMEDOUT') }
+    ]) {
+      const { ctx, stickerDoc } = makeCtx(telegramError('STICKERSET_INVALID'))
+      const updates = []
+      ctx.db.StickerSet.updateOne = async (...args) => { updates.push(args) }
+      ctx.tg.getStickerSet = lookup
+      const result = await deleteSticker(ctx, 'uid')
+      assert.ok(result.error)
+      assert.strictEqual(updates.length, 0)
+      assert.notStrictEqual(stickerDoc.deleted, true)
+    }
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)
