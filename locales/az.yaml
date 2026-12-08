@@ -4,16 +4,13 @@ name: fStik — Stikerlər və emoji
 description:
   long: "Foto, video və ya GIF göndər, ondan stiker və ya emoji düzəldim."
   short: "Foto, video və GIF-lərdən stiker və emoji. 🇺🇦"
-ratelimit: "Demo paket dəqiqədə bir fayl qəbul edir."
+ratelimit: "Bu paket hamı üçün ortaqdır, ona görə dəqiqədə bir fayl qəbul edir."
 cmd:
   start:
     enter: |
       Salam, ${name}!
       Foto, video və ya GIF göndər, stiker düzəldim.
-    group: |
-      Salam, ${groupTitle}! Mən stiker və emoji yaradıram.
-
-      Qrup paketinə stiker əlavə etmək üçün foto, video, GIF və ya stikerə cavab olaraq /ss göndər.
+    group: "Salam, ${groupTitle}! Mən stiker və emoji yaradıram.\n\nQrup paketinə stiker əlavə etmək üçün foto, video, GIF və ya stikerə cavab olaraq /ss göndər. Qrup paketini admin /group_settings bölməsində seçir.\n"
     catalog: "<b>🗂 Stiker kataloqu</b>"
     commands:
       ss: '➕ Qrup paketinə əlavə et'
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 Kataloqu aç"
     hint: 'Foto, video, GIF və ya stiker göndər, <a href="${link}">${title}</a> paketinə əlavə edim.'
     hello: "Salam, ${name}!"
-    add_to_group: "Məni qrupa əlavə et. Orada fotoya /ss ilə cavab verəndə stiker hazır olur."
+    add_to_group: "Məni qrupa əlavə et. Orada fotoya /ss ilə cavab verəndə stiker hazır olur, qrup paketini isə admin /group_settings bölməsində seçir."
   guide:
-    web: "Foto, video və ya GIF göndər, stiker düzəldim. Paketlərin /packs bölməsindədir."
+    web: "Foto, video və ya GIF göndər, stiker düzəldim. Paketlərin /packs bölməsindədir. Stikerin kimə aid olduğunu /about göstərir."
     btn:
       open: '📖 Bələdçini aç'
       back: "‹ Geri"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ Kopyalamağa davam"
 coedit:
   link_dead: Bu paket linki artıq işləmir.
-  info: |
-    <b>👥 Birgə redaktə</b> <a href="${link}">${title}</a>
-
-    Aşağıdakı düymə ilə linki göndər. Onu açan hər kəs paketə qoşulur.
+  info: "<b>👥 Birgə redaktə</b> <a href=\"${link}\">${title}</a>\n\nAşağıdakı düymə ilə linki göndər. Onu açan hər kəs paketə qoşulur. Nə edə biləcəklərini ⚙️ düyməsi təyin edir.\n"
   btn:
     send: '📤 Linki göndər'
     reset: "🔁 Yeni link"
@@ -213,7 +207,7 @@ callback:
       <b>${title}</b>
 
       İstənilən çatda istifadə et: <code>@${botUsername} </code>
-    hidden: <a href="${link}">${title}</a> paketini siyahından gizlətdim.
+    hidden: "<a href=\"${link}\">${title}</a> siyahından gizlədilib. Geri qaytar və ya sil."
     emoji: |
       <a href="${link}">${title}</a> paketindəki yeni stikerlər üçün emoji: ${emoji}
 
@@ -226,7 +220,7 @@ callback:
       restore: "↩️ Geri qaytar"
       use_pack: "📦 Paketi aç"
       boost: '⚡ Gücləndirmə'
-      frame: "🖼 Stiker forması"
+      frame: "🔲 Künclər"
       rename: '✏️ Adını dəyiş'
       coedit: '👥 Birgə redaktə'
       open_studio: '🎨 Studiyada aç'
@@ -257,6 +251,7 @@ callback:
           admins: "yalnız adminlər"
     catalog_header: "<a href=\"${link}\">${title}</a> artıq kataloqdadır"
     catalog_removed: "<a href=\"${link}\">${title}</a> kataloqdan çıxarıldı"
+    emoji_existing: "Paketdə artıq olan stikerin emojisini dəyişmək üçün mənə həmin stikeri, sonra isə emojini göndər."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -293,7 +288,7 @@ sticker:
     copy_offer:
       text: "<b>${title}</b> paketini tam kopyalayaq?"
       btn: "Kopyala"
-    public_one: "Demo paket dəqiqədə bir fayl qəbul edir. Birincini əlavə edirəm, qalan ${count} faylı bir az sonra göndər."
+    public_one: "Bu paket hamı üçün ortaqdır, ona görə dəqiqədə bir fayl qəbul edir. Birincini əlavə edirəm, qalan ${count} faylı bir az sonra göndər."
     rate_limit_wait: "⏳ ${seconds} san gözlə, özüm əlavə edəcəm."
     ok: "✅ <a href=\"${link}\">${title}</a> paketinə əlavə edildi"
     ok_inline: "✅ <b>${title}</b> paketinə əlavə edildi"
@@ -374,7 +369,7 @@ scenes:
 
           Bir az sonra yenidən cəhd et.
     btn:
-      custom_link: '🔗 Öz linkimi təyin et'
+      custom_link: "🔗 Öz linkim"
   copy:
     progress: |
       ⏳ Kopyalanır: ${current}/${total}
@@ -408,6 +403,8 @@ scenes:
       <a href="${link}">${title}</a> üçün yeni ad:
     success: "✅ Ad dəyişdirildi"
     cut: "Ad ${max} simvola qədər qısaldıldı."
+    max: "${max} simvola qədər."
+    suffix: "Sondakı :: @${botUsername} yazısını ⚡ Boost silir."
   packAbout:
     enter: |
       <b>🔎 Stiker haqqında</b>
