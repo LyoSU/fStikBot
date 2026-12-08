@@ -44,8 +44,9 @@ cmd:
     switch_pm: '📁 Choisir un pack'
   lang:
     choose: "🌐 Choisis ta langue"
-  restore: "Envoie le lien du pack que tu veux récupérer."
-  copy: "Envoie le lien du pack que tu veux copier."
+  restore: "Aucun pack masqué. Pour en récupérer un, envoie son lien ou un sticker dedans."
+  restore_pick: "Quel pack veux-tu récupérer ? Touche-le, ou envoie son lien ou un sticker dedans."
+  copy: "Envoie un sticker du pack que tu veux copier, ou son lien."
   report: "Tu vois un pack qui enfreint les règles ? Envoie son lien à @StickersReportBot."
   packs:
     info: |
@@ -57,6 +58,7 @@ cmd:
       shared: "Partagés"
     empty: "Pas encore de packs. Envoie une photo et on crée le premier."
     inline_title: Pack inline
+    page: 'Packs : ${total}, page ${page} sur ${pages}'
     select_group_pack_info: |
       <b>📁 Choisir un pack</b>
 
@@ -94,6 +96,7 @@ cmd:
       Écris la taille de la grille (ex. 3x4) :
     custom_invalid: "Écris comme ça : 3x4. Jusqu'à 10 lignes et colonnes, 50 au total."
     no_space: "Il reste ${freeSlots} places dans le pack et il en faut ${total}. Choisis une grille plus petite."
+    pack_full: "Il ne reste que ${freeSlots} places dans ce pack, pas assez pour une mosaïque. Crée un nouveau pack ou choisis-en un autre."
     blurry_warning: "⚠️ La photo est trop petite, la grille risque d'être floue."
     uploading: "⏳ Envoi ${current}/${total}..."
     done: "✅ Mosaïque ${rows}×${cols} ajoutée."
@@ -124,6 +127,7 @@ donate:
       Les étoiles ont été débitées, mais un bug a bloqué les crédits. Écris à @Ly_oBot, on les ajoute à la main.
   btn_back: "‹ Retour"
   btn_boost_pack: "⚡ Booster ${title} (1 crédit)"
+  btn_resume_copy: "▶️ Reprendre la copie"
 coedit:
   link_dead: Ce lien vers le pack ne fonctionne plus.
   info: |
@@ -141,6 +145,9 @@ coedit:
     leave: '🚪 Quitter le pack'
     back: '‹ Retour'
     manage: "👥 Gérer l'accès"
+    copy: '📋 Copier le lien'
+    members: '👥 Membres (${count})'
+    leave_confirm: '🚪 Oui, quitter'
   roles:
     editor: ajoute et supprime
     contributor: ajout uniquement
@@ -156,6 +163,14 @@ coedit:
   clear_confirm: |
     Retirer l'accès à <b>${title}</b> pour tous les membres (${count}) ? L'ancien lien ne marchera plus non plus.
   cleared: 'C''est fait, l''accès a été retiré à tout le monde et l''ancien lien ne marche plus.'
+  members: |
+    <b>👥 Membres (${count})</b> de <a href="${link}">${title}</a>
+
+    Touche quelqu'un pour changer son rôle ou lui retirer l'accès.
+
+  leave_confirm: |
+    Quitter <b>${title}</b> ? Pour revenir il te faudra de nouveau le lien, et le propriétaire sera prévenu.
+
   joined: "👥 Tu es dans le pack <a href=\"${link}\">${title}</a>, ton rôle : ${role}. Envoie des photos ou des stickers, je les ajoute ici."
   joined_notice: "👥 ${name} a rejoint le pack <a href=\"${link}\">${title}</a>."
   left: "🚪 Tu ne fais plus partie du pack <b>${title}</b>."
@@ -199,6 +214,12 @@ callback:
 
       Utilise-le avec <code>@${botUsername} </code>dans n'importe quel chat.
     hidden: J'ai masqué <a href="${link}">${title}</a> de ta liste.
+    emoji: |
+      Emoji pour les nouveaux stickers dans <a href="${link}">${title}</a> : ${emoji}
+
+      Choisis-en un autre ci-dessous.
+
+    emoji_any: 'Ou envoie <code>/emoji 😎</code> avec l''emoji de ton choix.'
     btn:
       hide: '👁 Masquer le pack'
       delete: '🗑 Supprimer le pack'
@@ -208,7 +229,7 @@ callback:
       frame: "🖼 Forme"
       rename: '✏️ Renommer'
       coedit: '👥 Coédition'
-      open_studio: '🎨 Ouvrir dans Studio'
+      open_studio: '🎨 Studio'
       catalog_add: '🗂 Ajouter au catalogue'
       catalog_edit: "📝 Modifier description et langues"
       catalog_delete: "Retirer du catalogue"
@@ -221,6 +242,7 @@ callback:
       manage: "⚙️ Gérer"
       catalog_on: "🗂 Au catalogue ✓"
       catalog_return: "↩️ Remettre au catalogue"
+      emoji: '😀 Emoji: ${emoji}'
     error:
       restore: |
         Impossible de récupérer le pack.
@@ -251,6 +273,8 @@ callback:
   group_settings:
     title: "Qui peut ajouter et supprimer des stickers dans le pack du groupe :"
     admin_only: "Seuls les admins peuvent modifier ces droits."
+    pack: "Pack du groupe : <a href=\"${link}\">${title}</a>"
+    no_pack: "Ce groupe n'a pas encore de pack."
 sticker:
   add:
     no_pack:
@@ -417,10 +441,14 @@ scenes:
     error:
       not_enough_credits: |
         Pas assez de crédits. Recharger : /donate
+      no_credits: "Pas assez de crédits pour un boost."
   catalog:
     publish:
       publish_new: "<b>Envoie un sticker du pack pour le catalogue.</b>"
       owner_proof: "Ce pack n'a pas été créé ici. Transfère-moi la réponse de @Stickers à <code>/packstats</code> pour ce pack."
+      btn_stickers_bot: "💬 Ouvrir @Stickers"
+      owner_proof_not_forward: "Ce n'est pas une réponse récente de @Stickers. Envoie-lui <code>/packstats</code>, choisis le pack et transfère-moi sa réponse dans les 15 minutes."
+      owner_proof_other_pack: "Cette réponse concerne un autre pack. Envoie <code>/packstats</code> à @Stickers, choisis <b>${name}</b> et transfère-moi la réponse."
       banned: "Tu ne peux pas publier dans le catalogue. Pour toute question, écris à @Ly_oBot"
       keep_description: "Garder tel quel"
       select_language: "<b>Pour quelles langues est ce pack ?</b> Tu peux en choisir plusieurs."
@@ -476,6 +504,7 @@ scenes:
   btn:
     cancel: '← Annuler'
     done: "Terminé"
+    back: "‹ Retour"
   unexpected: 'J''attends autre chose pour le moment. Fais l''étape ci-dessus ou appuie sur Annuler.'
   expired: "⌛ Le mode ${command} s'est désactivé. Envoie ${command} et réessaie."
   reset: "🔄 Le bot a été mis à jour et cette étape a été réinitialisée. Recommence : ${command}"
