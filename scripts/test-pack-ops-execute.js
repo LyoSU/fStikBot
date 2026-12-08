@@ -793,11 +793,38 @@ async function runToEnd (initialCommit, tg, store, lock, world, deps = {}) {
     tg.outOfBand((pack) => { pack.gone = true })
     const draft = [{ assetId: 'a-a', fileUniqueId: 'a', emojiList: ['🙂'] }, { assetId: 'n', file: { fileId: 'up' }, emojiList: ['😀'] }]
     // No fresh read: getStickerSet still serves the old copy.
-    const commit = await runCommit(newCommit({ name: 'p', ownerTelegramId: 1, base: ['a'], draft }), { telegram: tg, store: fakeStore(world), lock: fakeLock(world) })
+    const paused = []
+    const commit = await runCommit(newCommit({ name: 'p', ownerTelegramId: 1, base: ['a'], draft }), { telegram: tg, store: fakeStore(world), lock: fakeLock(world), pause: async (ms) => { paused.push(ms) } })
     assert.strictEqual(commit.status, 'failed')
     assert.strictEqual(commit.packGone, undefined)
     assert.strictEqual(commit.error, 'Bad Request: STICKERSET_INVALID')
+    // Sent three times in all, with a pause before each repeat.
+    assert.strictEqual(paused.length, 2)
   })
+
+  // Telegram says STICKERSET_INVALID about a live pack now and then, and the
+  // same call goes through a moment later (test bot 2026-12-08).
+  for (const [label, draft, method] of [
+    ['an add', [{ assetId: 'a-a', fileUniqueId: 'a', emojiList: ['🙂'] }, { assetId: 'n', file: { fileId: 'up' }, emojiList: ['😀'] }], 'addStickerToSet'],
+    ['a move', [{ assetId: 'b-b', fileUniqueId: 'b', emojiList: ['🙂'] }, { assetId: 'a-a', fileUniqueId: 'a', emojiList: ['🙂'] }], 'setStickerPositionInSet'],
+    ['an emoji change', [{ assetId: 'a-a', fileUniqueId: 'a', emojiList: ['😎'] }, { assetId: 'b-b', fileUniqueId: 'b', emojiList: ['🙂'] }], 'setStickerEmojiList']
+  ]) {
+    await test(`a passing STICKERSET_INVALID on ${label} is sent again and the publish succeeds`, async () => {
+      const world = { faultAt: -1 }
+      const tg = fakeTelegram(['a', 'b'], world)
+      const real = tg.callApi.bind(tg)
+      let refused = 0
+      tg.callApi = async (m, params) => {
+        if (m === method && refused === 0) { refused++; throw telegramError(400, 'Bad Request: STICKERSET_INVALID') }
+        return real(m, params)
+      }
+      const paused = []
+      const commit = await runCommit(newCommit({ name: 'p', ownerTelegramId: 1, base: ['a', 'b'], draft }), { telegram: tg, store: fakeStore(world), lock: fakeLock(world), pause: async (ms) => { paused.push(ms) } })
+      assert.strictEqual(commit.status, 'succeeded', commit.error)
+      assert.strictEqual(refused, 1)
+      assert.strictEqual(paused.length, 1)
+    })
+  }
 
   for (const fault of ['lost', 'noreply', 'crash-before', 'crash-after']) {
     await test(`a "${fault}" fault on every call of 150 random publishes recovers exactly`, async () => {

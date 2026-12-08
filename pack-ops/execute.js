@@ -34,6 +34,14 @@ const { isServerError } = require('../utils/transient-error')
 
 const LOCK_TTL_MS = 2 * 60 * 1000
 
+// Telegram now and then answers STICKERSET_INVALID about a pack that is there,
+// and the same call goes through a moment later (test bot 2026-12-08; prod
+// had about 18 such failed publishes a day, each from a different person).
+// A step that gets it while the pack is still there is sent again after a
+// pause, up to this many times in all.
+const SET_INVALID_TRIES = 3
+const SET_INVALID_PAUSE_MS = 2000
+
 const uidsOf = (set) => set.stickers.map((s) => s.file_unique_id)
 
 const inputSticker = (item, format) => ({
@@ -123,7 +131,7 @@ class StickerMissing extends Interrupted {}
  * @param {Function} [deps.now]
  * @returns {Promise<Object>} the commit, with its final status
  */
-async function runCommit (commit, { telegram, store, lock, assets, formatTitle = (_, title) => title, botUsername, nameTaken, register, readFresh, freshUids, onProgress, lockRenewMs = LOCK_TTL_MS / 4, now: clock = () => new Date() }) {
+async function runCommit (commit, { telegram, store, lock, assets, formatTitle = (_, title) => title, botUsername, nameTaken, register, readFresh, freshUids, onProgress, lockRenewMs = LOCK_TTL_MS / 4, now: clock = () => new Date(), pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) }) {
   if (commit.status === 'succeeded' || commit.status === 'conflict' || commit.status === 'failed') return commit
 
   // A new pack's name changes once it is made; the lock stays under the first.
@@ -220,7 +228,7 @@ async function runCommit (commit, { telegram, store, lock, assets, formatTitle =
     }
 
     if (commit.phase === 'content') {
-      await runSteps(commit, 'content', { call, getSet, readPack, save, lock, lockName, token })
+      await runSteps(commit, 'content', { call, getSet, readPack, packGone, pause, save, lock, lockName, token })
       commit.phase = 'arrange'
       await save()
     }
@@ -249,7 +257,7 @@ async function runCommit (commit, { telegram, store, lock, assets, formatTitle =
         for (const step of commit.steps) if (!step.phase) Object.assign(step, { phase: 'arrange', state: 'pending' })
         await save()
       }
-      await runSteps(commit, 'arrange', { call, getSet, readPack, save, lock, lockName, token })
+      await runSteps(commit, 'arrange', { call, getSet, readPack, packGone, pause, save, lock, lockName, token })
       commit.phase = 'settings'
       await save()
     }
@@ -266,7 +274,7 @@ async function runCommit (commit, { telegram, store, lock, assets, formatTitle =
         commit.steps.push(...steps)
         await save()
       }
-      await runSteps(commit, 'settings', { call, getSet, readPack, save, lock, lockName, token, assets })
+      await runSteps(commit, 'settings', { call, getSet, readPack, packGone, pause, save, lock, lockName, token, assets })
       commit.phase = 'verify'
       await save()
     }
@@ -324,7 +332,7 @@ async function runCommit (commit, { telegram, store, lock, assets, formatTitle =
 
 // Steps of one phase, in order. A step left `running`/`uncertain` by an
 // earlier run is reconciled against the pack before anything else happens.
-async function runSteps (commit, phase, { call, getSet, readPack, save, lock, lockName, token, assets }) {
+async function runSteps (commit, phase, { call, getSet, readPack, packGone, pause, save, lock, lockName, token, assets }) {
   // The pack as it stands, kept current: reread after every add/replace (to
   // check what Telegram did) and patched locally after a delete. `set` is the
   // Bot API's copy, for file_ids; `now` the file_unique_ids in order.
@@ -400,7 +408,19 @@ async function runSteps (commit, phase, { call, getSet, readPack, save, lock, lo
 
     const prev = now
     try {
-      await applyStep(commit, step, { call, fileIdOf, itemOf, customEmojiIdOf, assets })
+      for (let tries = 1; ; tries++) {
+        try {
+          await applyStep(commit, step, { call, fileIdOf, itemOf, customEmojiIdOf, assets })
+          break
+        } catch (err) {
+          if (tries >= SET_INVALID_TRIES || !isTelegramAnswer(err) || !isSetInvalid(err)) throw err
+          // A pack that is gone stays failed: the commit says so (runCommit).
+          if (await packGone().catch(() => true)) throw err
+          await pause(SET_INVALID_PAUSE_MS)
+          // file_ids for the next try from a fresh read of the pack.
+          set = await getSet().catch(() => set)
+        }
+      }
       step.error = null
     } catch (err) {
       step.error = errorText(err)
