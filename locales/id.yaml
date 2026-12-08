@@ -4,16 +4,13 @@ name: fStik — Stiker & Emoji
 description:
   long: "Kirim foto, video, atau GIF, nanti kubuat jadi stiker atau emoji."
   short: "Stiker dan emoji dari foto, video, dan GIF. 🇺🇦"
-ratelimit: "Paket demo menerima satu file per menit."
+ratelimit: "Paket ini dipakai bersama semua orang, jadi menerima satu file per menit."
 cmd:
   start:
     enter: |
       Halo, ${name}!
       Kirim foto, video, atau GIF, aku buatkan stikernya.
-    group: |
-      Halo, ${groupTitle}! Aku bisa buat stiker dan emoji.
-
-      Untuk menambahkan stiker ke paket grup, balas foto, video, GIF, atau stiker dengan /ss.
+    group: "Halo, ${groupTitle}! Aku bisa buat stiker dan emoji.\n\nUntuk menambahkan stiker ke paket grup, balas foto, video, GIF, atau stiker dengan /ss. Admin bisa memilih paket grup di /group_settings.\n"
     catalog: "<b>🗂 Katalog stiker</b>"
     commands:
       ss: '➕ Tambah ke paket grup'
@@ -34,9 +31,9 @@ cmd:
       catalog: "🗂 Buka katalog"
     hint: 'Kirim foto, video, GIF, atau stiker, nanti kutambahkan ke <a href="${link}">${title}</a>.'
     hello: "Halo, ${name}!"
-    add_to_group: "Tambahkan aku ke grup. Di sana, balas foto dengan /ss untuk bikin stiker."
+    add_to_group: "Tambahkan aku ke grup. Di sana, balas foto dengan /ss untuk bikin stiker, dan admin bisa memilih paket grup di /group_settings."
   guide:
-    web: "Kirim foto, video, atau GIF, aku buatkan stikernya. Paketmu ada di /packs."
+    web: "Kirim foto, video, atau GIF, aku buatkan stikernya. Paketmu ada di /packs. Stiker punya siapa? Tanya /about."
     btn:
       open: '📖 Buka panduan'
       back: "‹ Kembali"
@@ -130,10 +127,7 @@ donate:
   btn_resume_copy: "▶️ Lanjut menyalin"
 coedit:
   link_dead: Tautan paket ini sudah tidak berfungsi.
-  info: |
-    <b>👥 Akses bersama</b> <a href="${link}">${title}</a>
-
-    Bagikan tautan lewat tombol di bawah. Siapa pun yang membukanya akan bergabung ke paket.
+  info: "<b>👥 Akses bersama</b> <a href=\"${link}\">${title}</a>\n\nBagikan tautan lewat tombol di bawah. Siapa pun yang membukanya akan bergabung ke paket. Apa yang bisa mereka lakukan diatur lewat tombol ⚙️.\n"
   btn:
     send: '📤 Kirim tautan'
     reset: "🔁 Tautan baru"
@@ -213,7 +207,7 @@ callback:
       <b>${title}</b>
 
       Gunakan: <code>@${botUsername} </code>di chat mana pun.
-    hidden: Paket <a href="${link}">${title}</a> disembunyikan dari daftarmu.
+    hidden: "<a href=\"${link}\">${title}</a> disembunyikan dari daftarmu. Kembalikan atau hapus saja."
     emoji: |
       Emoji untuk stiker baru di <a href="${link}">${title}</a>: ${emoji}
 
@@ -226,7 +220,7 @@ callback:
       restore: "↩️ Kembalikan"
       use_pack: "📦 Buka paket"
       boost: '⚡ Tingkatkan'
-      frame: "🖼 Bentuk stiker"
+      frame: "🔲 Sudut stiker"
       rename: '✏️ Ubah nama'
       coedit: '👥 Akses bersama'
       open_studio: '🎨 Buka di Studio'
@@ -257,6 +251,7 @@ callback:
           admins: "hanya admin"
     catalog_header: "<a href=\"${link}\">${title}</a> sudah di katalog"
     catalog_removed: "<a href=\"${link}\">${title}</a> dihapus dari katalog"
+    emoji_existing: "Untuk mengubah emoji stiker yang sudah ada di paket, kirim stiker itu ke aku, lalu kirim emojinya."
   sticker:
     answerCbQuery:
       in_progress: |
@@ -293,7 +288,7 @@ sticker:
     copy_offer:
       text: "Salin seluruh paket <b>${title}</b>?"
       btn: "Salin"
-    public_one: "Paket demo menerima satu file per menit. Yang pertama sedang kutambahkan, kirim ${count} sisanya nanti ya."
+    public_one: "Paket ini dipakai bersama semua orang, jadi menerima satu file per menit. Yang pertama sedang kutambahkan, kirim ${count} sisanya nanti ya."
     rate_limit_wait: "⏳ Tunggu ${seconds} dtk, nanti aku tambahkan sendiri."
     ok: "✅ Ditambahkan ke <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Ditambahkan ke <b>${title}</b>"
@@ -374,7 +369,7 @@ scenes:
 
           Coba lagi nanti ya.
     btn:
-      custom_link: '🔗 Atur tautan sendiri'
+      custom_link: "🔗 Tautan sendiri"
   copy:
     progress: |
       ⏳ Menyalin: ${current}/${total}
@@ -408,6 +403,8 @@ scenes:
       Nama baru untuk <a href="${link}">${title}</a>:
     success: "✅ Nama diubah"
     cut: "Judul dipotong menjadi ${max} karakter."
+    max: "Sampai ${max} karakter."
+    suffix: "Akhiran :: @${botUsername} akan hilang dengan ⚡ Boost."
   packAbout:
     enter: |
       <b>🔎 Tentang stiker</b>
