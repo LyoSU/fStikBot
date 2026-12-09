@@ -497,6 +497,7 @@ scenes:
       Não deu para fazer um vídeo redondo com esse vídeo. Tente outro.
     forbidden: "Não consigo enviar vídeo redondo: permita mensagens de voz nas configurações de privacidade do Telegram."
     processing: "⏳ Na fila: ${position}º"
+    making: "⏳ Fazendo o vídeo redondo…"
   leave: "Envie uma foto, vídeo ou GIF e eu faço um sticker."
   btn:
     cancel: '← Cancelar'
@@ -525,6 +526,7 @@ error:
       O Telegram não aceita esse emoji. Envie um emoji comum.
     cannot_reach_user: |
       Não consigo falar com essa pessoa: ela bloqueou o bot ou o chat não está disponível.
+    owner_unreachable: "O Telegram não me deixa alterar este pacote: o dono não abriu o bot ou o bloqueou. Assim que o dono abrir o bot e tocar em Iniciar, vai funcionar."
   file_too_big: "O arquivo é grande demais: até 20 MB."
   download: |
     Não foi possível baixar o arquivo. Tente de novo.
