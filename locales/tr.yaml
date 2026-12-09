@@ -222,7 +222,7 @@ callback:
       boost: '⚡ Takviye'
       frame: "🔲 Köşeler"
       rename: '✏️ Adı değiştir'
-      coedit: '👥 Ortak düzenleme'
+      coedit: '👥 Ortak erişim'
       open_studio: '🎨 Studio''da aç'
       catalog_add: '🗂 Kataloğa ekle'
       catalog_edit: "📝 Açıklamayı ve dilleri değiştir"
