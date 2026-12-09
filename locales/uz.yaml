@@ -497,6 +497,7 @@ scenes:
       Bu videodan dumaloq video chiqmadi. Boshqa video bilan urinib koʻring.
     forbidden: "Dumaloq videoxabar yubora olmayman: Telegram maxfiylik sozlamalarida ovozli xabarlarga ruxsat bering."
     processing: "⏳ Navbatda: ${position}-oʻrin"
+    making: "⏳ Dumaloq videoxabar tayyorlanmoqda…"
   leave: "Rasm, video yoki GIF yuboring, stiker yasab beraman."
   btn:
     cancel: '← Bekor qilish'
@@ -525,6 +526,7 @@ error:
       Telegram bu emojini qabul qilmaydi. Oddiy emoji yuboring.
     cannot_reach_user: |
       Bu kishiga yoza olmayapman: botni bloklagan yoki chat mavjud emas.
+    owner_unreachable: "Telegram bu toʻplamni oʻzgartirishga ruxsat bermayapti: egasi botni ochmagan yoki bloklagan. Egasi botni ochib, Boshlash tugmasini bossa, hammasi ishlaydi."
   file_too_big: "Fayl juda katta: 20 MB gacha."
   download: |
     Faylni yuklab olib boʻlmadi. Qayta urinib koʻring.
