@@ -219,7 +219,7 @@ callback:
       boost: '⚡ Улучшить'
       frame: "🔲 Углы стикеров"
       rename: '✏️ Переименовать'
-      coedit: '👥 Совместный доступ'
+      coedit: '👥 Доступ'
       open_studio: '🎨 Студия'
       catalog_add: '🗂 В каталог'
       catalog_edit: "📝 Изменить описание и языки"
