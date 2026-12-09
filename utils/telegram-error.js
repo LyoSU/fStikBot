@@ -12,7 +12,7 @@ const ERROR_PATTERNS = [
   { match: /sticker set name is already occupied/i, reason: 'pack_name_taken' },
   { match: /PACK_SHORT_NAME_INVALID/i, reason: 'pack_name_invalid' },
   { match: /STICKER_PNG_NOPNG|STICKER_PNG_DIMENSIONS|STICKER_TGS_NOTGS|STICKER_VIDEO_NOWEBM|STICKER_VIDEO_BIG|STICKER_FILE_INVALID|STICKER_DOCUMENT_INVALID/i, reason: 'invalid_sticker_format' },
-  { match: /STICKER_EMOJI_INVALID|EMOJI_INVALID/i, reason: 'invalid_emoji' },
+  { match: /STICKER_EMOJI_INVALID|EMOJI_INVALID|expected a Unicode emoji/i, reason: 'invalid_emoji' },
   { match: /Too Many Requests|FLOOD_WAIT/i, reason: 'rate_limited' },
   { match: /^Forbidden|bot was blocked|user is deactivated|chat not found|PEER_ID_INVALID/i, reason: 'cannot_reach_user' }
 ]

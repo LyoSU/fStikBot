@@ -1,5 +1,5 @@
 const Markup = require('telegraf/markup')
-const emojiRegex = require('emoji-regex')
+const { emojiOf } = require('../pack-ops/emoji')
 const coedit = require('../utils/coedit')
 const { emojiScreen } = require('./pack-menu')
 
@@ -35,9 +35,11 @@ module.exports = async (ctx) => {
   }
 
   const uncleanUserInput = ctx.message.text.substring(0, 15)
-  const emojiSymbols = uncleanUserInput.match(emojiRegex())
+  // Whole emoji only, and only those Telegram takes: a regex with older
+  // tables used to store 🐦‍🔥 as 🐦🔥.
+  const emojiSymbols = emojiOf(uncleanUserInput)
 
-  if (!emojiSymbols) {
+  if (!emojiSymbols.length) {
     const { text, extra } = emojiScreen(ctx, stickerSet, { back: false })
     return ctx.replyWithHTML(text, { ...extra, ...replyTo(ctx) })
   }

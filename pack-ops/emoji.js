@@ -34,6 +34,16 @@ const TOO_NEW = /[\u{1FAEA}\u{1FAEF}\u{1FAC8}\u{1FACD}\u{1F6D8}\u{1FA8A}\u{1FA8E
 const isEmoji = (text) => typeof text === 'string' && text.length <= 64 && !TOO_NEW.test(text) &&
   (RGI.test(qualified(text)) || UNKNOWN_PICTOGRAPH.test(text))
 
+// The emoji of a free text (a caption, a pack's default), one per item, in
+// order: what an InputSticker's emoji_list takes. Split by grapheme, so a ZWJ
+// sequence newer than a regex's tables (🐦‍🔥) stays whole; anything Telegram
+// would refuse is dropped.
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+const emojiOf = (text) => (typeof text === 'string'
+  ? [...GRAPHEMES.segment(text)].map((part) => part.segment).filter(isEmoji)
+  : [])
+
 const codePoints = (text) => [...String(text)].slice(0, 16)
   .map((point) => `U+${point.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
   .join(' ')
@@ -75,4 +85,4 @@ function emojiContext (commit) {
   return {}
 }
 
-module.exports = { emojiContext, isEmoji, codePoints }
+module.exports = { emojiContext, isEmoji, emojiOf, codePoints }

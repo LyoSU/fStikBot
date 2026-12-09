@@ -2,7 +2,7 @@
 // carried, for its failure line.
 
 const assert = require('assert')
-const { emojiContext, isEmoji, codePoints } = require('../pack-ops/emoji')
+const { emojiContext, isEmoji, emojiOf, codePoints } = require('../pack-ops/emoji')
 
 let passed = 0
 let failed = 0
@@ -98,6 +98,14 @@ test('nothing for another failure, or when every emoji looks right', () => {
   assert.deepStrictEqual(emojiContext({ error: REFUSED, draft: [{ emojiList: ['😀'] }] }), {})
   assert.deepStrictEqual(emojiContext({ error: REFUSED }), {})
   assert.deepStrictEqual(emojiContext(null), {})
+})
+
+test('the emoji of a text, one per item, only what Telegram takes', () => {
+  assert.deepStrictEqual(emojiOf('😀😎'), ['😀', '😎'], 'a pack default of two')
+  assert.deepStrictEqual(emojiOf('hi 😀 1 #'), ['😀'])
+  assert.deepStrictEqual(emojiOf('🐦‍🔥'), ['🐦‍🔥'], 'a ZWJ sequence stays whole')
+  assert.deepStrictEqual(emojiOf('\u{1FAEA}'), [], 'Emoji 17.0')
+  for (const none of [undefined, null, '', '♡', 42]) assert.deepStrictEqual(emojiOf(none), [])
 })
 
 console.log(`\n${passed} passed, ${failed} failed`)

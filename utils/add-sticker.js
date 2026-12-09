@@ -1,5 +1,5 @@
 const sharp = require('sharp')
-const emojiRegex = require('emoji-regex')
+const { emojiOf } = require('../pack-ops/emoji')
 const { db } = require('../database')
 const { convertQueue, removebgQueue } = require('./queues')
 const { runQueueJob } = require('./queue-job')
@@ -21,6 +21,8 @@ const log = require('./logger').scope('add-sticker')
 
 // Bot API hard limit on InputSticker.emoji_list
 const MAX_EMOJI_LIST = 20
+// What a sticker gets when neither the message nor the pack names an emoji.
+const DEFAULT_EMOJI = '🌟'
 
 // Background removal for a "!" caption shares the /clear queue.
 const REMOVEBG_TIMEOUT_MS = 120 * 1000
@@ -104,23 +106,13 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     }
   }
 
-  const emojis = []
-
-  if (inputFile.emoji) {
-    if (Array.isArray(inputFile.emoji)) {
-      emojis.push(...inputFile.emoji)
-    } else if (typeof inputFile.emoji === 'string') {
-      const emojiList = inputFile.emoji.match(emojiRegex())
-
-      if (emojiList) {
-        emojis.push(...emojiList)
-      }
-    }
-  }
-
-  if (emojis.length === 0) {
-    emojis.push(stickerSet.emojiSuffix)
-  }
+  // One emoji per item, only what Telegram takes: an emoji_list item holding
+  // two emoji, none at all (a pack with no default) or one newer than
+  // Telegram knows is refused as "expected a Unicode emoji" and the add fails.
+  const given = Array.isArray(inputFile.emoji) ? inputFile.emoji.join('') : inputFile.emoji
+  let emojis = emojiOf(given)
+  if (emojis.length === 0) emojis = emojiOf(stickerSet.emojiSuffix)
+  if (emojis.length === 0) emojis = [DEFAULT_EMOJI]
 
   // Bot API allows 1–20 emoji per sticker. A caption with 25 of them used to
   // come back as a raw Telegram error instead of just working.
