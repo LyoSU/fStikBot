@@ -497,6 +497,7 @@ scenes:
       Impossible d'en faire une vidéo ronde. Essaie une autre vidéo.
     forbidden: "Impossible d'envoyer une vidéo ronde : autorise les messages vocaux dans les paramètres de confidentialité de Telegram."
     processing: "⏳ File d'attente : ${position}ᵉ"
+    making: "⏳ Je prépare la vidéo ronde…"
   leave: "Envoie une photo, une vidéo ou un GIF, j'en fais un sticker."
   btn:
     cancel: '← Annuler'
@@ -525,6 +526,7 @@ error:
       Telegram n'accepte pas cet emoji. Envoie un emoji normal.
     cannot_reach_user: |
       Impossible d'écrire à cette personne : elle a bloqué le bot ou le chat est indisponible.
+    owner_unreachable: "Telegram ne me laisse pas modifier ce pack : son propriétaire n'a pas ouvert le bot ou l'a bloqué. Dès que le propriétaire ouvre le bot et appuie sur Démarrer, ça marchera."
   file_too_big: "Le fichier est trop lourd : jusqu'à 20 Mo."
   download: |
     Impossible de télécharger le fichier. Réessaie.
