@@ -497,6 +497,7 @@ scenes:
       No pude hacer un videomensaje con este video. Prueba con otro.
     forbidden: "No puedo enviarte el videomensaje: permite los mensajes de voz en la configuración de privacidad de Telegram."
     processing: "⏳ En cola: ${position}.º"
+    making: "⏳ Haciendo el videomensaje…"
   leave: "Envía una foto, un video o un GIF y hago un sticker."
   btn:
     cancel: '← Cancelar'
@@ -525,6 +526,7 @@ error:
       Telegram no acepta ese emoji. Envía un emoji normal.
     cannot_reach_user: |
       No puedo escribirle a esta persona: bloqueó al bot o el chat no está disponible.
+    owner_unreachable: "Telegram no me deja cambiar este pack: su dueño no ha abierto el bot o lo ha bloqueado. En cuanto el dueño abra el bot y pulse Iniciar, funcionará."
   file_too_big: "El archivo es demasiado grande: hasta 20 MB."
   download: |
     No se pudo descargar el archivo. Inténtalo de nuevo.
