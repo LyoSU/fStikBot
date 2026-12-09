@@ -7,6 +7,7 @@ const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { logError, contextOf } = require('../utils/error-line')
+const telegramApi = require('../utils/telegram-api')
 
 // The sticker is no longer in the set: removed in a Telegram app
 // (STICKER_ALREADY_DELETED; the app keeps showing a cached copy for hours,
@@ -16,11 +17,13 @@ const STICKER_GONE = /STICKER_INVALID|STICKER_ALREADY_DELETED|STICKERSET_NOT_MOD
 
 const SET_INVALID = /STICKERSET_INVALID/i
 
-// Telegram now and then answers STICKERSET_INVALID about a pack that is there
-// and to that pack's own file_id; the same call goes through a moment later
-// (pack-ops/execute.js has the same resend). Prod 2026-12-09: 113 of 116
-// failed deletes a day were this, the first answer kept because the pack's
-// file_id was the one already tried. Sent this many times in all.
+// STICKERSET_INVALID to a pack's own file_id nearly always means the pack is
+// gone: its owner deleted it in a Telegram app or in @Stickers, and the Bot
+// API goes on listing it for 15 minutes (utils/telegram-api.js
+// stickerSetExists; prod 2026-12-09: 5-18 such deletes an hour, none helped by
+// a resend). MTProto is asked first. When it says the pack is there, or can't
+// say, the delete is resent after a pause, as pack-ops/execute.js does. Sent
+// this many times in all.
 const SET_INVALID_TRIES = 3
 const SET_INVALID_PAUSE_MS = 2000
 
@@ -33,17 +36,20 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
  * to a file_id that is not this pack's copy of the sticker (the file_id of the
  * pack it was taken from resolves to that pack, which this bot didn't make;
  * test bot 2026-12-08), so the pack is read by name and the delete resent with
- * the file_id the pack lists, after a pause when that one was just refused.
+ * the file_id the pack lists. When that one was already refused, the pack the
+ * Bot API read may be a stale copy of a deleted one, so MTProto is asked
+ * whether it exists before the resend.
  *
  * @returns {Promise<{packGone?: boolean, error: Error|null, fields?: Object}>}
  *   `error` null when the sticker is out of the pack; `fields` are safe ones
  *   for the log line of a delete that stayed refused.
  */
-async function settleSetInvalid (ctx, { sticker, stickerSet, fileId }, fileUniqueId, firstError, pause = sleep) {
+async function settleSetInvalid (ctx, { sticker, stickerSet, fileId }, fileUniqueId, firstError, { pause = sleep, setExists = telegramApi.stickerSetExists } = {}) {
   const uid = sticker?.fileUniqueId || fileUniqueId
   const tried = new Set([fileId])
   let error = firstError
   let fields = {}
+  let setChecked = false
 
   for (let tries = 1; ; tries++) {
     const current = await ctx.tg.getStickerSet(stickerSet.name)
@@ -57,10 +63,18 @@ async function settleSetInvalid (ctx, { sticker, stickerSet, fileId }, fileUniqu
     if (!own) return { error: null }
 
     fields = {
+      ...fields,
       deleteCase: tried.has(own.file_id) ? 'own_file_id_refused' : 'other_file_id_refused',
       // Whether Telegram itself files this sticker under this pack.
       ownSetMatches: own.set_name ? own.set_name === stickerSet.name : undefined,
       tries
+    }
+    if (tried.has(own.file_id) && !setChecked) {
+      setChecked = true
+      const exists = await setExists(stickerSet.name).catch(() => null)
+      if (exists === false) return { packGone: true, error }
+      // Whether MTProto could vouch for the pack: true, or absent when it couldn't say.
+      fields.setExists = exists ?? undefined
     }
     if (tries >= SET_INVALID_TRIES) return { error, fields }
 
@@ -147,7 +161,7 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker, options) {
     } catch (firstError) {
       let error = firstError
       if (SET_INVALID.test(descriptionOf(error))) {
-        const settled = await settleSetInvalid(ctx, target, fileUniqueId, firstError, options?.pause)
+        const settled = await settleSetInvalid(ctx, target, fileUniqueId, firstError, options)
         if (settled.packGone) {
           // The whole pack is gone from Telegram (deleted in @Stickers) while
           // our rows still list it: marked deleted so it leaves /packs, and the

@@ -1,6 +1,7 @@
 // MTProto client (gram.js), used only for messages.GetStickerSet — the Bot API
 // does not expose a set's owner, and the MTProto set id encodes it
-// (utils/decode-sticker-set-id.js).
+// (utils/decode-sticker-set-id.js); and it is the one place that knows at once
+// that a set is gone (stickerSetExists).
 //
 // Lazy: nothing connects until the first getClient() call, so requiring the
 // utils barrel (scripts, tests) never opens a network session. Optional:
@@ -117,6 +118,39 @@ async function getClient () {
   return connecting
 }
 
+// How long a set lookup may take before the answer counts as unknown: the
+// caller is a person waiting on a button.
+const SET_LOOKUP_TIMEOUT_MS = 5000
+
+/**
+ * Whether Telegram still has a sticker set, asked over MTProto.
+ *
+ * The Bot API can't tell: its server keeps a set it has read for 15 minutes
+ * and does not see what changed outside the Bot API, so a pack its owner
+ * deleted in a Telegram app or in @Stickers still comes back from
+ * getStickerSet, stickers and set_name intact, while every write to it gets
+ * STICKERSET_INVALID (test bot 2026-12-09: served at 882 s, gone at 912 s).
+ * MTProto answers STICKERSET_INVALID at once.
+ *
+ * @param {string} name the set's short name
+ * @returns {Promise<boolean|null>} null when it can't be told (MTProto not
+ *   configured, not connected, slow, or another error)
+ */
+async function stickerSetExists (name) {
+  const mtproto = await getClient()
+  if (!mtproto) return null
+  let timer
+  const timeout = new Promise((resolve) => { timer = setTimeout(resolve, SET_LOOKUP_TIMEOUT_MS, null) })
+  const lookup = mtproto.invoke(new Api.messages.GetStickerSet({
+    stickerset: new Api.InputStickerSetShortName({ shortName: name }),
+    hash: 0
+  })).then(
+    () => true,
+    (error) => (/STICKERSET_INVALID/.test(error?.errorMessage || error?.message || '') ? false : null)
+  )
+  return Promise.race([lookup, timeout]).finally(() => clearTimeout(timer))
+}
+
 // What gram.js keeps for the current client, for the [mem] line in bot.js.
 function _entityCounts () {
   return {
@@ -129,5 +163,6 @@ function _entityCounts () {
 module.exports = {
   Api,
   getClient,
+  stickerSetExists,
   _entityCounts
 }

@@ -121,8 +121,8 @@ const makeCtx = (deleteError) => {
     assert.strictEqual(updates.length, 0)
   })
 
-  // Prod 2026-12-09: the pack lists the sticker under the file_id that was
-  // just refused; the same call goes through a moment later.
+  // The pack lists the sticker under the file_id that was just refused, and
+  // MTProto says the pack is there: the same call may go through a moment later.
   await test('STICKERSET_INVALID to the pack\'s own file_id: resent after a pause', async () => {
     const { ctx, stickerDoc } = makeCtx(null)
     const tried = []
@@ -132,10 +132,46 @@ const makeCtx = (deleteError) => {
       if (tried.length < 3) throw telegramError('STICKERSET_INVALID')
     }
     ctx.tg.getStickerSet = async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'file_uid', set_name: 'own_by_bot' }] })
-    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async (ms) => { pauses.push(ms) } })
+    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async (ms) => { pauses.push(ms) }, setExists: async () => true })
     assert.ok(result.ok, `expected ok, got ${JSON.stringify(result)}`)
     assert.deepStrictEqual(tried, ['file_uid', 'file_uid', 'file_uid'])
     assert.deepStrictEqual(pauses, [2000, 2000])
+    assert.strictEqual(stickerDoc.deleted, true)
+  })
+
+  // Test bot 2026-12-09: a pack deleted outside the Bot API is listed by
+  // getStickerSet for 15 more minutes while every write gets STICKERSET_INVALID.
+  await test('STICKERSET_INVALID, the Bot API still lists the pack, MTProto says it is gone: pack marked deleted, no resend', async () => {
+    const { ctx, stickerDoc } = makeCtx(null)
+    const updates = []
+    const pauses = []
+    const asked = []
+    let sent = 0
+    ctx.deleteStickerFromSet = async () => { sent++; throw telegramError('STICKERSET_INVALID') }
+    ctx.db.StickerSet.updateOne = async (...args) => { updates.push(args) }
+    ctx.tg.getStickerSet = async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'file_uid', set_name: 'own_by_bot' }] })
+    const result = await deleteSticker(ctx, 'uid', undefined, {
+      pause: async (ms) => { pauses.push(ms) },
+      setExists: async (name) => { asked.push(name); return false }
+    })
+    assert.strictEqual(result.error, t('callback.pack.answerCbQuer.not_found'))
+    assert.deepStrictEqual(asked, ['own_by_bot'])
+    assert.strictEqual(sent, 1)
+    assert.deepStrictEqual(pauses, [])
+    assert.strictEqual(updates.length, 1)
+    assert.strictEqual(updates[0][1].deleted, true)
+    assert.strictEqual(ctx.session.userInfo.stickerSet, null)
+    assert.notStrictEqual(stickerDoc.deleted, true)
+  })
+
+  await test('the MTProto lookup fails: treated as unknown, the delete is resent', async () => {
+    const { ctx, stickerDoc } = makeCtx(null)
+    let sent = 0
+    ctx.deleteStickerFromSet = async () => { if (sent++ < 1) throw telegramError('STICKERSET_INVALID') }
+    ctx.tg.getStickerSet = async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'file_uid' }] })
+    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {}, setExists: async () => { throw new Error('Not connected') } })
+    assert.ok(result.ok, `expected ok, got ${JSON.stringify(result)}`)
+    assert.strictEqual(sent, 2)
     assert.strictEqual(stickerDoc.deleted, true)
   })
 
@@ -143,7 +179,7 @@ const makeCtx = (deleteError) => {
     const { ctx, stickerDoc } = makeCtx(telegramError('STICKERSET_INVALID'))
     let reads = 0
     ctx.tg.getStickerSet = async () => ({ stickers: reads++ ? [] : [{ file_unique_id: 'uid', file_id: 'file_uid' }] })
-    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {} })
+    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {}, setExists: async () => null })
     assert.ok(result.ok, `expected ok, got ${JSON.stringify(result)}`)
     assert.strictEqual(stickerDoc.deleted, true)
   })
@@ -153,7 +189,7 @@ const makeCtx = (deleteError) => {
     let calls = 0
     ctx.deleteStickerFromSet = async () => { throw telegramError(calls++ ? 'STICKER_ALREADY_DELETED' : 'STICKERSET_INVALID') }
     ctx.tg.getStickerSet = async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'own_file' }] })
-    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {} })
+    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {}, setExists: async () => null })
     assert.ok(result.ok, `expected ok, got ${JSON.stringify(result)}`)
     assert.strictEqual(stickerDoc.deleted, true)
   })
@@ -176,7 +212,7 @@ const makeCtx = (deleteError) => {
       console.error = (line) => { lines.push(line) }
       let result
       try {
-        result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {} })
+        result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {}, setExists: async () => null })
       } finally {
         console.error = realError
       }
