@@ -27,6 +27,26 @@ const { Api, getClient } = require('../utils/telegram-api')
     hash: 0
   }))
   assert.strictEqual(set, sent)
+  // A dropped connection, which gram.js reports as an error before it
+  // reconnects, is counted and stays out of the error log; the rest gets there.
+  const printed = []
+  // The logger keeps console's own functions, so the streams are what is
+  // watched.
+  const original = { out: process.stdout.write, err: process.stderr.write }
+  process.stdout.write = process.stderr.write = (chunk) => printed.push(String(chunk)) > 0
+  try {
+    client._log.error(new Error('Not connected'))
+    client._log.warn('Connection closed while receiving data...')
+    client._log.error('Automatic reconnection failed 5 time(s)')
+    client._log.info('not at this level')
+  } finally {
+    process.stdout.write = original.out
+    process.stderr.write = original.err
+  }
+  assert.strictEqual(require('../utils/telegram-api')._entityCounts().drops, 1)
+  assert.strictEqual(printed.length, 1, printed.join('\n'))
+  assert.match(printed[0], /\[ERROR\] \[mtproto\] Automatic reconnection failed/)
+
   console.log('test-mtproto-no-entities: ok')
   process.exit(0)
 })().catch((err) => {

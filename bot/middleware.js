@@ -21,6 +21,14 @@ module.exports = (bot, {
   // handlerTimeout (see bot.js) — no detach middleware needed here, and every
   // handler error reaches bot.catch the normal way.
 
+  // A channel's direct messages chat (the bot is an admin of that channel):
+  // people there write to the channel, not to the bot, and any reply without
+  // the topic fails with "channel direct messages topic must be specified".
+  bot.use((ctx, next) => {
+    if (ctx.chat?.is_direct_messages) return false
+    return next()
+  })
+
   // answerCbQuery text is capped at 200 chars by Telegram and rendered as
   // plain text; our i18n strings are HTML written for replyWithHTML and a
   // dozen locales exceed the cap. Clamp centrally (utils/callback-text.js).
@@ -139,12 +147,24 @@ module.exports = (bot, {
   // requests just throttle-bump updatedAt via a fire-and-forget updateOne
   // (see utils/last-seen.js). This turns ~every-update saves into ~once-
   // per-hour-per-user cheap updates + real saves only on real changes.
+  // Updates of one user run in parallel (an album, a double tap) and share
+  // the session's user document; mongoose refuses a second save() while one
+  // is in flight (ParallelSaveError) and the later change was lost. Saves of
+  // one document queue up instead, the next one writing whatever is dirty by
+  // then.
+  const savingUsers = new WeakMap()
+  const saveUser = (user) => {
+    const save = () => (user.isModified() ? user.save() : null)
+    const queued = (savingUsers.get(user) || Promise.resolve()).then(save)
+      .catch(err => log.error('Failed to save user:', err.message))
+    savingUsers.set(user, queued)
+    return queued
+  }
+
   const persistUserIfDirty = (ctx) => {
     const user = ctx.session?.userInfo
     if (!user || typeof user.save !== 'function') return null
-    if (user.isModified && user.isModified()) {
-      return user.save().catch(err => log.error('Failed to save user:', err.message))
-    }
+    if (user.isModified && user.isModified()) return saveUser(user)
     // Not dirty — no save, just bump last-seen (throttled, async).
     touchLastSeen(ctx.db.User, user._id)
     return null

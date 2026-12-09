@@ -6,7 +6,7 @@
 // utils barrel (scripts, tests) never opens a network session. Optional:
 // without TELEGRAM_API_ID / TELEGRAM_API_HASH getClient() resolves to null and
 // the owner lookup is simply skipped.
-const { Api, TelegramClient } = require('telegram')
+const { Api, TelegramClient, Logger } = require('telegram')
 const { StringSession } = require('telegram/sessions')
 const fs = require('fs')
 const path = require('path')
@@ -26,6 +26,29 @@ class NoEntitiesSession extends StringSession {
   processEntities () {}
 }
 
+// gram.js prints with its own console logger ("[time] [ERROR] - [Error: Not
+// connected]", in red). Its lines go through ours instead, and the one that is
+// not an error is not logged as one: Telegram drops this connection now and
+// then (prod 2026-12-09: 234 times a day, by day, almost never at night), the
+// receive loop reports that as an Error at error level and the sender then
+// reconnects by itself and sends the pending requests again. The drops are
+// counted for the [mem] line; a reconnect that fails still logs as an error
+// ("Automatic reconnection failed"). Warnings are let through as well, since
+// they are where gram.js names a cause other than a closed socket ("Invalid
+// buffer", "Broken authorization key", "Security error").
+const ROUTINE_DROP = /^(Error: )?Not connected$|^Connection closed while receiving data/
+let drops = 0
+class MtprotoLogger extends Logger {
+  log (level, message) {
+    const text = message instanceof Error ? `${message.name}: ${message.message}` : String(message)
+    if (ROUTINE_DROP.test(text)) {
+      if (level === 'error') drops++
+      return log.debug('connection dropped, reconnecting')
+    }
+    ;(log[level] || log.info)(text)
+  }
+}
+
 let client = null
 let connecting = null
 let lastFailureAt = 0
@@ -42,10 +65,9 @@ async function connect () {
     new NoEntitiesSession(savedSession),
     parseInt(process.env.TELEGRAM_API_ID, 10),
     process.env.TELEGRAM_API_HASH,
-    { connectionRetries: 5 }
+    { connectionRetries: 5, baseLogger: new MtprotoLogger('warn') }
   )
   fresh._entityCache.add = () => {}
-  fresh.setLogLevel('error')
 
   await fresh.start({ botAuthToken: process.env.BOT_TOKEN })
 
@@ -99,7 +121,8 @@ async function getClient () {
 function _entityCounts () {
   return {
     rows: client?.session?._entities?.size ?? 0,
-    cached: client?._entityCache?.cacheMap?.size ?? 0
+    cached: client?._entityCache?.cacheMap?.size ?? 0,
+    drops
   }
 }
 

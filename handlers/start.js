@@ -58,12 +58,22 @@ module.exports = async (ctx) => {
     reply_markup: Markup.inlineKeyboard(keyboard)
   })
 
-  ctx.telegram.callApi('deleteMyCommands', {
-    scope: {
-      type: 'chat',
-      chat_id: ctx.chat.id
-    }
-  }).catch(err => console.error('Failed to delete chat commands:', err.message))
+  clearChatCommands(ctx)
+}
+
+// Old versions set a command menu per chat; it hides the bot-wide one until
+// deleted. Once per chat per process is enough, and a refusal (a 429 in a
+// burst of /start) is not worth a log line: the next /start after a restart
+// tries again.
+const clearedChats = new Set()
+const MAX_CLEARED_CHATS = 50000
+
+function clearChatCommands (ctx) {
+  const chatId = ctx.chat.id
+  if (clearedChats.has(chatId)) return
+  if (clearedChats.size >= MAX_CLEARED_CHATS) clearedChats.clear()
+  clearedChats.add(chatId)
+  ctx.telegram.callApi('deleteMyCommands', { scope: { type: 'chat', chat_id: chatId } }).catch(() => {})
 }
 
 // /group — the "/" menu entry that replaced "Add to group" on /start.

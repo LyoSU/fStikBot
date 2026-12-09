@@ -168,6 +168,7 @@ module.exports = async (ctx, next) => {
   if (refusal) return ctx.replyWithHTML(ctx.i18n.t(refusal), replyTo(ctx))
 
   let packInvalid = false
+  let stickerGone = false
   const setEmoji = (fileId) => ctx.tg.callApi('setStickerEmojiList', {
     sticker: fileId,
     emoji_list: emojis
@@ -179,7 +180,10 @@ module.exports = async (ctx, next) => {
     // Telegram says the sticker is gone (removed via a client / @Stickers)
     // while our row still says deleted:false — sync so the next attempt
     // doesn't retarget the same ghost.
-    if (/STICKER_ALREADY_DELETED|STICKER_INVALID/i.test(description)) await markStickerGone(ctx, sticker)
+    if (/STICKER_ALREADY_DELETED|STICKER_INVALID/i.test(description)) {
+      stickerGone = true
+      await markStickerGone(ctx, sticker)
+    }
   })
 
   let updateResult = await setEmoji(sticker.getFileId())
@@ -208,6 +212,11 @@ module.exports = async (ctx, next) => {
   } else if (packInvalid && pack?.current?.stickers && !pack.current.stickers.some((s) => s.file_unique_id === sticker.fileUniqueId)) {
     // The pack is there, the sticker is not: removed in a Telegram app.
     await markStickerGone(ctx, sticker)
+    await ctx.replyWithHTML(ctx.i18n.t('callback.sticker.error.not_found'), replyTo(ctx))
+  } else if (stickerGone) {
+    // Removed in a Telegram app after it was added here: the row is marked
+    // above, and the person is told what happened, not "something went wrong"
+    // (prod 2026-12-09: 51 of these a day).
     await ctx.replyWithHTML(ctx.i18n.t('callback.sticker.error.not_found'), replyTo(ctx))
   } else if (packInvalid && !pack?.stickerSet) {
     ctx.session.previousSticker = null

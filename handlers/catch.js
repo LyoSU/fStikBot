@@ -8,7 +8,7 @@ const { isRateLimitError, getRetryAfter } = require('../utils/retry-api')
 const { redactErrorToken } = require('../utils/telegram-error')
 const log = require('../utils/logger').scope('error-handler')
 const { isExpectedNoise } = require('../utils/expected-noise')
-const { logError, contextOf } = require('../utils/error-line')
+const { logError, contextOf, isUnansweredRequest } = require('../utils/error-line')
 const metrics = require('../utils/metrics')
 
 // Probe once at module load: is .git available at project root?
@@ -116,6 +116,17 @@ module.exports = async (error, ctx) => {
         ? ctx.i18n.t('error.rate_limit_seconds', { seconds: retryAfter })
         : ctx.i18n.t('error.rate_limit')
       await ctx.replyWithHTML(waitText).catch(() => {})
+    }
+    return
+  }
+
+  // Telegram never answered (a dropped or timed out connection): the person
+  // is told to try again, and the log channel is spared a stack that names no
+  // line of ours. The line above keeps the count.
+  if (isUnansweredRequest(error)) {
+    metrics.track('error_network')
+    if (ctx?.chat?.type === 'private') {
+      await ctx.replyWithHTML(ctx.i18n.t('error.unknown')).catch(() => {})
     }
     return
   }

@@ -140,7 +140,7 @@ const tgError = (description) => {
     })
   }
 
-  await test('STICKER_ALREADY_DELETED from Telegram marks our row deleted and reports the error once', async () => {
+  await test('STICKER_ALREADY_DELETED from Telegram marks our row deleted and says the sticker was not found', async () => {
     const ghost = fakeSticker('ghost', 'file_ghost')
     const ctx = makeCtx({
       previousSticker: { id: 'ghost' },
@@ -161,7 +161,7 @@ const tgError = (description) => {
     assert.ok(ghost.deletedAt instanceof Date)
     assert.strictEqual(ghost.saved, 1)
     assert.strictEqual(ctx.session.previousSticker, null)
-    assert.deepStrictEqual(ctx.replies, ['error.unknown'])
+    assert.deepStrictEqual(ctx.replies, ['callback.sticker.error.not_found'])
   })
 
   await test('happy path: live previousSticker gets the new emoji', async () => {

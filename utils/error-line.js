@@ -7,9 +7,11 @@
 //
 // Errors the world causes (a blocked bot, a message that was not modified, a
 // callback answered too late) are warnings with their Telegram code, not
-// errors: nothing in our code to fix.
+// errors: nothing in our code to fix. So is a request Telegram never answered
+// (a dropped or timed out connection): it has no Telegram code to tell it by.
 const { scrub, fingerprint } = require('./fingerprint')
 const { isExpectedNoise } = require('./expected-noise')
+const { isNetworkError } = require('./transient-error')
 
 const USER_CAUSED = /message is not modified|query is too old|query ID is invalid|message to edit not found|message to delete not found|message can't be (?:edited|deleted)|MESSAGE_ID_INVALID/i
 
@@ -31,6 +33,10 @@ const telegramDescription = (error) => {
   const description = error?.description || error?.response?.description
   return description ? clean(description, 200) : undefined
 }
+
+// A request to Telegram that got no answer. Only telegraf's own fetch: a
+// dropped connection to the database or the queue stays an error.
+const isUnansweredRequest = (error) => error?.name === 'FetchError' && isNetworkError(error)
 
 function isUserCaused (error) {
   return isExpectedNoise(error) || USER_CAUSED.test(error?.description || error?.response?.description || '')
@@ -67,7 +73,7 @@ function errorLine (error, { kind = 'bot_error', where, level, context, fields }
   const stack = error?.stack ? clean(error.stack, 2000) : undefined
 
   return JSON.stringify(compact({
-    level: level || (isUserCaused(error) ? 'warn' : 'error'),
+    level: level || (isUserCaused(error) || isUnansweredRequest(error) ? 'warn' : 'error'),
     kind,
     release: release(),
     fp: fingerprint(where, message, stack),
@@ -99,4 +105,4 @@ function logEvent (kind, message, options) {
   else console.log(line)
 }
 
-module.exports = { errorLine, logError, eventLine, logEvent, contextOf, isUserCaused, release, clean }
+module.exports = { errorLine, logError, eventLine, logEvent, contextOf, isUserCaused, isUnansweredRequest, release, clean }

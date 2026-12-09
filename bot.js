@@ -111,7 +111,7 @@ registerCommands(bot, privateMessage, {
       const mt = require('./utils/telegram-api')._entityCounts()
       const updates = require('./utils/perf-timing').perfSnapshot().handler?.total || 0
       log.info(`[mem] heap=${mb(m.heapUsed)}/${mb(m.heapTotal)} rss=${mb(m.rss)} ext=${mb(m.external)} ` +
-        `sessions=${require('./bot/session-store')._sessionCount()} mtRows=${mt.rows} mtCached=${mt.cached} ` +
+        `sessions=${require('./bot/session-store')._sessionCount()} mtRows=${mt.rows} mtCached=${mt.cached} mtDrops=${mt.drops} ` +
         `waits=${waitsNow()} updates=${updates} uptime=${Math.round(process.uptime())}`)
     } catch (err) {
       log.warn('[mem] failed:', err.message)

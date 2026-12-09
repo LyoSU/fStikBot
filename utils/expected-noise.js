@@ -28,13 +28,14 @@ function isExpectedNoise (error) {
   }
 
   // We cannot post to that chat — the bot was demoted, kicked, blocked, the
-  // topic is closed, the user is gone. Nothing in our code to fix; the admin
+  // topic is closed, the user is gone, or it is a channel's direct messages
+  // chat, where a message needs a topic the bot does not work with. Nothing in our code to fix; the admin
   // log channel used to get one of these per /ss in a locked-down group.
   if (UNREACHABLE_CHAT.test(description)) return true
 
   return false
 }
 
-const UNREACHABLE_CHAT = /not enough rights|CHAT_WRITE_FORBIDDEN|bot was kicked|bot is not a member|bot was blocked by the user|user is deactivated|TOPIC_CLOSED|have no rights to send a message/i
+const UNREACHABLE_CHAT = /not enough rights|CHAT_WRITE_FORBIDDEN|bot was kicked|bot is not a member|bot was blocked by the user|user is deactivated|TOPIC_CLOSED|have no rights to send a message|direct messages topic must be specified/i
 
 module.exports = { isExpectedNoise }

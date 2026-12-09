@@ -99,6 +99,11 @@ test('Telegram errors users cause are warnings with their code', () => {
     assert.strictEqual(line.level, 'warn')
     assert.strictEqual(typeof line.tgCode, 'number')
   }
+  // A request Telegram never answered is a warning too; a dropped connection
+  // to anything else is not.
+  const unanswered = Object.assign(new Error('request to https://api.telegram.org/bot<redacted>/sendMessage failed, reason: '), { name: 'FetchError', type: 'system', code: 'ETIMEDOUT' })
+  assert.strictEqual(JSON.parse(errorLine(unanswered, { where: 'bot' })).level, 'warn')
+  assert.strictEqual(JSON.parse(errorLine(Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }), { where: 'queue' })).level, 'error')
   const bug = capture(() => logError(tgError(400, 'Bad Request: STICKERSET_INVALID'), { where: 'bot' }))
   assert.strictEqual(bug[0][0], 'error')
   assert.strictEqual(JSON.parse(bug[0][1]).tgDescription, 'Bad Request: STICKERSET_INVALID')

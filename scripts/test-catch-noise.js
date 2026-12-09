@@ -40,6 +40,10 @@ test('CHAT_WRITE_FORBIDDEN and kicked/left variants are noise', () => {
   assert.strictEqual(isExpectedNoise(tgError(400, 'Bad Request: TOPIC_CLOSED')), true)
 })
 
+test('a channel\'s direct messages chat, where a reply needs a topic, is noise', () => {
+  assert.strictEqual(isExpectedNoise(tgError(400, 'Bad Request: channel direct messages topic must be specified')), true)
+})
+
 test('expired callback query is still noise', () => {
   assert.strictEqual(isExpectedNoise(tgError(400, 'Bad Request: query is too old and response timeout expired or query ID is invalid', 'answerCallbackQuery')), true)
 })
