@@ -2,6 +2,7 @@ const Scene = require('telegraf/scenes/base')
 const { videoNoteQueue } = require('../utils/queues')
 const { runQueueJob } = require('../utils/queue-job')
 const { doneKeyboard } = require('../utils/scene-exit')
+const userQueue = require('../utils/user-queue')
 
 // How long a job may wait in the converter's queue before it is dropped.
 const MAX_QUEUE_AGE_MS = 2 * 60 * 1000
@@ -11,6 +12,14 @@ const MAX_QUEUE_AGE_MS = 2 * 60 * 1000
 // "couldn't make it" by the time the circle was ready.
 const TIMEOUT_MS = MAX_QUEUE_AGE_MS + 4 * 60 * 1000
 const POSITION_REFRESH_MS = 5000
+// One person's videos in the converter at a time; the rest wait their turn in
+// the bot, up to the user queue's cap, and past it are refused. There was no
+// limit at all: on 2026-12-07 about 1100 videos came into this mode within 12
+// minutes, the converter ran them next to its sticker jobs, and for 40 minutes
+// everyone's video sticker waited a minute or two (half of the circles were
+// dropped as too old anyway).
+const ROUNDS_AT_ONCE = 2
+const QUEUE_FULL_QUIET_MS = 60 * 1000
 
 const videoRound = new Scene('videoRound')
 
@@ -59,7 +68,42 @@ const retryKeyboard = (ctx) => ({
   }
 })
 
-async function processVideo (ctx, fileUrl, replyToMessageId = ctx.message.message_id) {
+const setReaction = (ctx, messageId, emoji) => ctx.telegram.callApi('setMessageReaction', {
+  chat_id: ctx.chat.id,
+  message_id: messageId,
+  reaction: emoji ? [{ type: 'emoji', emoji }] : []
+}).catch(() => {})
+
+// Resolves when the circle is sent (or refused), as before the queue.
+function processVideo (ctx, fileUrl, replyToMessageId = ctx.message.message_id) {
+  return new Promise((resolve, reject) => {
+    let reacted = null
+    const queued = userQueue.enqueue(`round:${ctx.from.id}`, async () => {
+      if (reacted) await reacted.then(() => setReaction(ctx, replyToMessageId, null))
+      return makeRound(ctx, fileUrl, replyToMessageId).then(resolve, reject)
+    }, { concurrency: ROUNDS_AT_ONCE })
+
+    if (queued) {
+      // Waiting behind the person's earlier videos: show it was received.
+      if (!queued.started) reacted = setReaction(ctx, replyToMessageId, '👀')
+      return
+    }
+
+    // Said in words once a minute; a burst past the cap gets a reaction, not
+    // a message per video.
+    const session = ctx.session || {}
+    if (Date.now() - (session.roundFullAt || 0) < QUEUE_FULL_QUIET_MS) {
+      return setReaction(ctx, replyToMessageId, '🤷').then(resolve, reject)
+    }
+    session.roundFullAt = Date.now()
+    ctx.replyWithHTML(ctx.i18n.t('sticker.add.error.queue_full'), {
+      reply_to_message_id: replyToMessageId,
+      allow_sending_without_reply: true
+    }).then(resolve, reject)
+  })
+}
+
+async function makeRound (ctx, fileUrl, replyToMessageId) {
   // No ads here: a tool's result is what the person came for.
   ctx.replyWithChatAction('record_video_note').catch(() => {})
 
@@ -169,3 +213,5 @@ module.exports = [videoRound]
 module.exports.videoOf = videoOf
 module.exports.fromReply = fromReply
 module.exports.retryKeyboard = retryKeyboard
+// For scripts/test-video-round-queue.js.
+module.exports._test = { processVideo, ROUNDS_AT_ONCE }
