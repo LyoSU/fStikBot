@@ -121,19 +121,77 @@ const makeCtx = (deleteError) => {
     assert.strictEqual(updates.length, 0)
   })
 
-  await test('STICKERSET_INVALID and the retry fails too, or the pack can\'t be read: an error, nothing marked', async () => {
-    for (const lookup of [
-      async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'own_file' }] }),
-      async () => { throw new Error('ETIMEDOUT') }
-    ]) {
-      const { ctx, stickerDoc } = makeCtx(telegramError('STICKERSET_INVALID'))
+  // Prod 2026-12-09: the pack lists the sticker under the file_id that was
+  // just refused; the same call goes through a moment later.
+  await test('STICKERSET_INVALID to the pack\'s own file_id: resent after a pause', async () => {
+    const { ctx, stickerDoc } = makeCtx(null)
+    const tried = []
+    const pauses = []
+    ctx.deleteStickerFromSet = async (fileId) => {
+      tried.push(fileId)
+      if (tried.length < 3) throw telegramError('STICKERSET_INVALID')
+    }
+    ctx.tg.getStickerSet = async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'file_uid', set_name: 'own_by_bot' }] })
+    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async (ms) => { pauses.push(ms) } })
+    assert.ok(result.ok, `expected ok, got ${JSON.stringify(result)}`)
+    assert.deepStrictEqual(tried, ['file_uid', 'file_uid', 'file_uid'])
+    assert.deepStrictEqual(pauses, [2000, 2000])
+    assert.strictEqual(stickerDoc.deleted, true)
+  })
+
+  await test('STICKERSET_INVALID, then the sticker is out of the pack on the next read: counts as deleted', async () => {
+    const { ctx, stickerDoc } = makeCtx(telegramError('STICKERSET_INVALID'))
+    let reads = 0
+    ctx.tg.getStickerSet = async () => ({ stickers: reads++ ? [] : [{ file_unique_id: 'uid', file_id: 'file_uid' }] })
+    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {} })
+    assert.ok(result.ok, `expected ok, got ${JSON.stringify(result)}`)
+    assert.strictEqual(stickerDoc.deleted, true)
+  })
+
+  await test('a resend refused for another reason follows that reason', async () => {
+    const { ctx, stickerDoc } = makeCtx(null)
+    let calls = 0
+    ctx.deleteStickerFromSet = async () => { throw telegramError(calls++ ? 'STICKER_ALREADY_DELETED' : 'STICKERSET_INVALID') }
+    ctx.tg.getStickerSet = async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'own_file' }] })
+    const result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {} })
+    assert.ok(result.ok, `expected ok, got ${JSON.stringify(result)}`)
+    assert.strictEqual(stickerDoc.deleted, true)
+  })
+
+  await test('STICKERSET_INVALID on every try, or the pack can\'t be read: generic text, one log line, nothing marked', async () => {
+    const cases = [
+      [async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'own_file', set_name: 'own_by_bot' }] }), 'own_file_id_refused', 3],
+      [async () => ({ stickers: [{ file_unique_id: 'uid', file_id: 'file_uid', set_name: 'else_by_other' }] }), 'own_file_id_refused', 3],
+      [async () => { throw new Error('ETIMEDOUT') }, 'pack_unreadable', 1]
+    ]
+    for (const [lookup, deleteCase, sends] of cases) {
+      const { ctx, stickerDoc } = makeCtx(null)
       const updates = []
+      let sent = 0
+      ctx.deleteStickerFromSet = async () => { sent++; throw telegramError('STICKERSET_INVALID') }
       ctx.db.StickerSet.updateOne = async (...args) => { updates.push(args) }
       ctx.tg.getStickerSet = lookup
-      const result = await deleteSticker(ctx, 'uid')
-      assert.ok(result.error)
+      const lines = []
+      const realError = console.error
+      console.error = (line) => { lines.push(line) }
+      let result
+      try {
+        result = await deleteSticker(ctx, 'uid', undefined, { pause: async () => {} })
+      } finally {
+        console.error = realError
+      }
+      // Not "Pack not found": the pack is there (or can't be told).
+      assert.strictEqual(result.error, t('error.unknown'))
+      assert.strictEqual(sent, sends)
       assert.strictEqual(updates.length, 0)
       assert.notStrictEqual(stickerDoc.deleted, true)
+      assert.strictEqual(ctx.session.userInfo.stickerSet, OWN_PACK)
+      assert.strictEqual(lines.length, 1)
+      const line = JSON.parse(lines[0])
+      assert.strictEqual(line.deleteCase, deleteCase)
+      assert.strictEqual(line.where, 'sticker-delete')
+      if (deleteCase !== 'pack_unreadable') assert.strictEqual(line.ownSetMatches, lookup === cases[0][0])
+      assert.ok(!/own_by_bot|file_uid/.test(lines[0].replace(/"stack":"[^"]*"/, '')), 'no pack name or file_id in the line')
     }
   })
 

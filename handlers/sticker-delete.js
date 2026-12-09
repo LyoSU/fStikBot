@@ -14,6 +14,64 @@ const { logError, contextOf } = require('../utils/error-line')
 // (STICKERSET_NOT_MODIFIED). Either way the delete the user asked for is done.
 const STICKER_GONE = /STICKER_INVALID|STICKER_ALREADY_DELETED|STICKERSET_NOT_MODIFIED/i
 
+const SET_INVALID = /STICKERSET_INVALID/i
+
+// Telegram now and then answers STICKERSET_INVALID about a pack that is there
+// and to that pack's own file_id; the same call goes through a moment later
+// (pack-ops/execute.js has the same resend). Prod 2026-12-09: 113 of 116
+// failed deletes a day were this, the first answer kept because the pack's
+// file_id was the one already tried. Sent this many times in all.
+const SET_INVALID_TRIES = 3
+const SET_INVALID_PAUSE_MS = 2000
+
+const descriptionOf = (error) => error?.description || error?.message || ''
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * What to make of STICKERSET_INVALID on a delete. It is also Telegram's answer
+ * to a file_id that is not this pack's copy of the sticker (the file_id of the
+ * pack it was taken from resolves to that pack, which this bot didn't make;
+ * test bot 2026-12-08), so the pack is read by name and the delete resent with
+ * the file_id the pack lists, after a pause when that one was just refused.
+ *
+ * @returns {Promise<{packGone?: boolean, error: Error|null, fields?: Object}>}
+ *   `error` null when the sticker is out of the pack; `fields` are safe ones
+ *   for the log line of a delete that stayed refused.
+ */
+async function settleSetInvalid (ctx, { sticker, stickerSet, fileId }, fileUniqueId, firstError, pause = sleep) {
+  const uid = sticker?.fileUniqueId || fileUniqueId
+  const tried = new Set([fileId])
+  let error = firstError
+  let fields = {}
+
+  for (let tries = 1; ; tries++) {
+    const current = await ctx.tg.getStickerSet(stickerSet.name)
+      .catch((lookup) => (matchTelegramErrorReason(lookup) === 'pack_invalid' ? null : undefined))
+    if (current === null) return { packGone: true, error }
+    // The pack can't be read: nothing to go by.
+    if (!current?.stickers) return { error, fields: { ...fields, deleteCase: 'pack_unreadable', tries } }
+
+    const own = current.stickers.find((s) => s.file_unique_id === uid)
+    // Not in the pack (any more): the delete asked for is done.
+    if (!own) return { error: null }
+
+    fields = {
+      deleteCase: tried.has(own.file_id) ? 'own_file_id_refused' : 'other_file_id_refused',
+      // Whether Telegram itself files this sticker under this pack.
+      ownSetMatches: own.set_name ? own.set_name === stickerSet.name : undefined,
+      tries
+    }
+    if (tries >= SET_INVALID_TRIES) return { error, fields }
+
+    // A file_id not tried yet goes out at once; a refused one after a pause.
+    if (tried.has(own.file_id)) await pause(SET_INVALID_PAUSE_MS)
+    tried.add(own.file_id)
+    error = await ctx.deleteStickerFromSet(own.file_id).then(() => null, (retry) => retry)
+    if (!error || !SET_INVALID.test(descriptionOf(error))) return { error }
+  }
+}
+
 const isOwnerOf = (ctx, stickerSet) => String(stickerSet.owner) === String(ctx.session.userInfo.id)
 
 const canDeleteInGroup = async (ctx, stickerSet) => {
@@ -88,34 +146,27 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker, options) {
       await ctx.deleteStickerFromSet(fileId)
     } catch (firstError) {
       let error = firstError
-      // STICKERSET_INVALID is also Telegram's answer to a file_id that is not
-      // this pack's copy of the sticker: the file_id of the pack it was taken
-      // from is resolved to that pack, which this bot didn't make (measured
-      // on the test bot 2026-12-08). The pack is read once more by name.
-      if (/STICKERSET_INVALID/i.test(error?.description || error?.message || '')) {
-        const current = await ctx.tg.getStickerSet(stickerSet.name)
-          .catch((lookup) => (matchTelegramErrorReason(lookup) === 'pack_invalid' ? null : undefined))
-        // The whole pack is gone from Telegram (deleted in @Stickers) while
-        // our rows still list it: marked deleted so it leaves /packs, and the
-        // person is told the pack is not there.
-        if (current === null) {
+      if (SET_INVALID.test(descriptionOf(error))) {
+        const settled = await settleSetInvalid(ctx, target, fileUniqueId, firstError, options?.pause)
+        if (settled.packGone) {
+          // The whole pack is gone from Telegram (deleted in @Stickers) while
+          // our rows still list it: marked deleted so it leaves /packs, and the
+          // person is told the pack is not there.
           await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { deleted: true, deletedAt: new Date() }).catch(() => {})
           if (coedit.idOf(ctx.session.userInfo?.stickerSet) === coedit.idOf(stickerSet)) ctx.session.userInfo.stickerSet = null
           return { error: ctx.i18n.t('callback.pack.answerCbQuer.not_found') }
         }
-        if (current?.stickers) {
-          const uid = sticker?.fileUniqueId || fileUniqueId
-          const own = current.stickers.find((s) => s.file_unique_id === uid)
-          // Not in the pack any more: the delete asked for is done.
-          if (!own) error = null
-          else if (own.file_id !== fileId) {
-            error = await ctx.deleteStickerFromSet(own.file_id).then(() => null, (retry) => retry)
-          }
+        if (settled.error && SET_INVALID.test(descriptionOf(settled.error))) {
+          // The pack is there and the delete still didn't go through. "Pack
+          // not found" would be false here, so the text is the generic one;
+          // the log line says which way it failed.
+          logError(settled.error, { where: 'sticker-delete', context: contextOf(ctx), fields: settled.fields })
+          return { error: ctx.i18n.t('error.unknown') }
         }
+        error = settled.error
       }
-      const description = error?.description || error?.message || ''
       // Already gone from the set: sync the database and report success.
-      if (error && !STICKER_GONE.test(description)) {
+      if (error && !STICKER_GONE.test(descriptionOf(error))) {
         // The user only sees a generic text; the cause has to be in the log.
         logError(error, { where: 'sticker-delete', context: contextOf(ctx) })
         return { error: humanizeTelegramError(ctx, error) }
