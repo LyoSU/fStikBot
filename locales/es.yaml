@@ -234,7 +234,7 @@ callback:
       boost_on: "⚡ Boost ✓"
       catalog: "🗂 Al catálogo"
       manage: "⚙️ Gestionar"
-      catalog_on: "🗂 En el catálogo ✓"
+      catalog_on: "🗂 En catálogo ✓"
       catalog_return: "↩️ Volver al catálogo"
       emoji: '😀 Emoji: ${emoji}'
     error:
