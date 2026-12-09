@@ -15,6 +15,9 @@ const mediaGroup = require('../utils/media-group')
 const { waitForJob } = require('../utils/queue-job')
 const packLink = require('../utils/pack-link')
 const { parseCaption, extractMedia } = require('../utils/sticker-media')
+const { isHeicDecodeError } = require('../utils/sniff-media')
+const { isForeignPack } = require('../utils/foreign-pack')
+const { logError } = require('../utils/error-line')
 const log = require('../utils/logger').scope('sticker')
 const metrics = require('../utils/metrics')
 const { failureReason } = require('../utils/failure-reason')
@@ -163,6 +166,15 @@ const shortRateWait = (result) => {
   return seconds && seconds <= RATE_WAIT_MAX_S ? seconds : null
 }
 
+// A HEIC photo that came as image/jpeg or under another name gets past the
+// file-type check (the mime and the name are all it has) and fails in sharp,
+// whose libvips has no HEVC decoder. It used to surface as a generic error
+// and a bot_error line; the user is told what to do instead.
+const heicRefusal = (error) => {
+  if (!isHeicDecodeError(error)) throw error
+  return { error: { i18nKey: 'sticker.add.error.file_type.heic' } }
+}
+
 const addOne = async (ctx, stickerSet, file, { stickerSetInfo, replyTo, onWait }) => {
   const claimKey = inflight.claim(stickerSet._id || stickerSet.id, file.file_unique_id)
   if (claimKey === false) {
@@ -187,7 +199,7 @@ const addOne = async (ctx, stickerSet, file, { stickerSetInfo, replyTo, onWait }
       claimKey
     })
 
-    let result = await add()
+    let result = await add().catch(heicRefusal)
     const wait = shortRateWait(result)
     if (wait) {
       metrics.track('sticker_rate_wait')
@@ -435,6 +447,11 @@ const maybeShowAds = (ctx, stickerSet) => {
 
 const addItems = async (ctx, stickerSet, items, { created } = {}) => {
   const sorted = [...items].sort((a, b) => a.messageId - b.messageId)
+
+  // A record of somebody else's pack (utils/foreign-pack.js) must not be the
+  // target, however it got selected: here every entry point passes.
+  if (isForeignPack(stickerSet, ctx.options?.username)) return refuseForeignPack(ctx, stickerSet, sorted)
+
   // An album has one caption, on one of its messages; it applies to all. A
   // forwarded series is separate messages, each with its own caption.
   const sharedCaption = sorted[0]?.series ? null : sorted.find((item) => item.caption)?.caption
@@ -843,6 +860,31 @@ const rescue = async (ctx, stickerSet, result, items, replyTo) => {
   return true
 }
 
+// The selection is dropped and the files are held and routed like files that
+// had no pack. In a group there is nothing to route to: it asks for a pack.
+const refuseForeignPack = async (ctx, stickerSet, items) => {
+  logError('add into a pack the bot did not make', {
+    kind: 'foreign_pack',
+    where: 'sticker',
+    level: 'warn',
+    fields: { thirdParty: !!stickerSet.thirdParty, created: !!stickerSet.create, chat: ctx.chat.type }
+  })
+  const replyTo = items[0]?.replyTo
+
+  if (ctx.chat.type !== 'private') {
+    await ctx.db.Group.updateOne({ telegram_id: ctx.chat.id, stickerSet: stickerSet._id }, { $unset: { stickerSet: 1 } }).catch(() => {})
+    return reply(ctx, ctx.i18n.t('sticker.add.error.no_selected_group_pack'), replyTo, {
+      reply_markup: Markup.inlineKeyboard([
+        Markup.switchToCurrentChatButton(ctx.i18n.t('cmd.packs.select_group_pack'), 'select_group_pack')
+      ])
+    })
+  }
+
+  if (sameId(ctx.session.userInfo.stickerSet, stickerSet)) ctx.session.userInfo.stickerSet = null
+  for (const item of items) rememberPending(ctx, item)
+  return routeHeld(ctx, replyTo, { exclude: stickerSet, file: items[0]?.file })
+}
+
 const resolveGroupPack = async (ctx, replyTo) => {
   const group = await ctx.db.Group.findOne({ telegram_id: ctx.chat.id }).populate('stickerSet')
 
@@ -987,4 +1029,4 @@ module.exports.holdForNewPack = holdForNewPack
 module.exports.selectPack = selectPack
 module.exports.showMorePacks = showMorePacks
 // For scripts/test-sticker-routing.js.
-module.exports._test = { routeHeld, rescue, noteForeignSticker, mayDelete }
+module.exports._test = { routeHeld, rescue, noteForeignSticker, mayDelete, addItems, heicRefusal }

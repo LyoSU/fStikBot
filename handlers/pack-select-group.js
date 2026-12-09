@@ -37,6 +37,8 @@ module.exports = async (ctx, next) => {
   const stickerSet = await ctx.db.StickerSet.findOne({
     name: packName,
     owner: ctx.session.userInfo.id,
+    // Not a third-party pack the user put in the catalog: the bot can't add to it.
+    thirdParty: { $ne: true },
     deleted: { $ne: true }
   })
   const group = stickerSet && await ctx.db.Group.findOne({ telegram_id: ctx.chat.id })

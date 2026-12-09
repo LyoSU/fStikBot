@@ -3,7 +3,7 @@
 // mime_type, duration or file extension to tell them apart from an image.
 
 const assert = require('assert')
-const { sniffMedia, isVideoContainer } = require('../utils/sniff-media')
+const { sniffMedia, isVideoContainer, isHeicDecodeError } = require('../utils/sniff-media')
 
 let passed = 0
 let failed = 0
@@ -66,6 +66,42 @@ test('gzip (a .tgs) is neither image nor video', () => {
   const buf = hex('1f8b0800000000000003')
   assert.strictEqual(sniffMedia(buf), 'tgs')
   assert.strictEqual(isVideoContainer(buf), false)
+})
+
+// ftyp boxes as phones write them: size, 'ftyp', major brand, minor version,
+// compatible brands.
+const ftyp = (major, ...compatible) => {
+  const body = Buffer.from(major + '\0\0\0\0' + compatible.join(''), 'latin1')
+  const head = Buffer.alloc(8)
+  head.writeUInt32BE(body.length + 8, 0)
+  head.write('ftyp', 4, 'latin1')
+  return Buffer.concat([head, body, Buffer.alloc(16)])
+}
+
+test('a HEIC photo is heic, not a video', () => {
+  for (const buf of [ftyp('heic', 'mif1', 'heic'), ftyp('heix', 'mif1', 'heix'), ftyp('mif1', 'mif1', 'heic'), ftyp('msf1', 'hevc')]) {
+    assert.strictEqual(sniffMedia(buf), 'heic')
+    assert.strictEqual(isVideoContainer(buf), false)
+  }
+})
+
+test('an AVIF still is avif (sharp reads it), an AVIF sequence stays a video', () => {
+  assert.strictEqual(sniffMedia(ftyp('avif', 'avif', 'mif1', 'miaf')), 'avif')
+  assert.strictEqual(sniffMedia(ftyp('mif1', 'mif1', 'avif')), 'avif')
+  assert.strictEqual(isVideoContainer(ftyp('avif', 'avif', 'mif1')), false)
+  assert.strictEqual(sniffMedia(ftyp('avis', 'avis', 'msf1')), 'mp4')
+})
+
+test('mov and m4v are still video', () => {
+  assert.strictEqual(sniffMedia(ftyp('qt  ', 'qt  ')), 'mp4')
+  assert.strictEqual(sniffMedia(ftyp('M4V ', 'isom')), 'mp4')
+})
+
+test("sharp's HEIC failure from the prod log is recognised, other failures are not", () => {
+  const prod = 'source: bad seek to 30357\nheif: Error while loading plugin: Support for this compression format has not been built in: HEVC (a suitable decoder plugin is libde265) (11.6003)\nvips2png: unable to write to target target'
+  assert.strictEqual(isHeicDecodeError(new Error(prod)), true)
+  assert.strictEqual(isHeicDecodeError(new Error('Input buffer contains unsupported image format')), false)
+  assert.strictEqual(isHeicDecodeError(null), false)
 })
 
 test('unknown / short / empty input is null and not video', () => {

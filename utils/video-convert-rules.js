@@ -64,19 +64,36 @@ const TOO_OLD = /\btoo_old\b|Job timeout - older than/
 
 const isTooOld = (reason) => TOO_OLD.test(String(reason || ''))
 
+// The converter could not read the file at all (src/ffmpeg.js, CORRUPT_INPUT):
+// a broken or cut-off upload, or something that is not a video.
+const BAD_INPUT = /Source file is corrupt or incomplete/
+
+// The converter never got the file from Telegram: the link answered with an
+// HTTP error or the connection stalled.
+const DOWNLOAD_FAILED = /Failed to download file|Download timeout|Download wall-clock timeout/
+
 /**
  * What a failed chat conversion means. A job that waited too long is load: the
  * user hears "high load", it counts as a timeout, and it is a warning with no
- * message to the log chat. Anything else is the video or the converter.
+ * message to the log chat. A file the converter could not read is the file,
+ * and one it could not download is Telegram or the network: each has its own
+ * words, and neither goes to the log chat. Anything else is the video or the
+ * converter.
  *
  * @param {string} reason Bull's failedReason
  */
 function convertFailure (reason) {
-  const timedOut = reason === 'timeout' || isTooOld(reason)
-
-  return timedOut
-    ? { code: 'too_old', level: 'warn', i18nKey: 'sticker.add.error.timeout', metric: 'timeout', logChat: false }
-    : { code: 'failed', level: 'error', i18nKey: 'sticker.add.error.convert', metric: 'convert', logChat: true }
+  const text = String(reason || '')
+  if (reason === 'timeout' || isTooOld(reason)) {
+    return { code: 'too_old', level: 'warn', i18nKey: 'sticker.add.error.timeout', metric: 'timeout', logChat: false }
+  }
+  if (BAD_INPUT.test(text)) {
+    return { code: 'bad_input', level: 'warn', i18nKey: 'sticker.add.error.invalid_file', metric: 'convert', logChat: false }
+  }
+  if (DOWNLOAD_FAILED.test(text)) {
+    return { code: 'download', level: 'warn', i18nKey: 'error.download', metric: 'convert', logChat: false }
+  }
+  return { code: 'failed', level: 'error', i18nKey: 'sticker.add.error.convert', metric: 'convert', logChat: true }
 }
 
 /** The fields a queue line carries about its job, for grouping in the logs. */

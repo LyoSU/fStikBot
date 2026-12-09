@@ -8,7 +8,7 @@ process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
 const assert = require('assert')
 const sticker = require('../handlers/sticker')
 const { makingFirstPack } = sticker
-const { routeHeld, rescue, noteForeignSticker, mayDelete } = sticker._test
+const { routeHeld, rescue, noteForeignSticker, mayDelete, addItems, heicRefusal } = sticker._test
 const { showMorePacks } = sticker
 const { freeTitle } = require('../utils/auto-pack-title')
 
@@ -76,6 +76,8 @@ const held = (ctx, id = 10) => {
     items: [{ file: { file_unique_id: `u${id}`, stickerType: 'photo' }, replyTo: id, messageId: id, chatId: 7 }]
   }
 }
+
+const sameSet = (a, b) => String(a?._id || '') === String(b?._id || '')
 
 const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map((b) => b.callback_data)
 
@@ -308,6 +310,37 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     await noteForeignSticker(ctx, { ...foreign(3), set_name: 'other' }, selected)
     await noteForeignSticker(ctx, foreign(4), selected)
     assert.strictEqual(ctx.replies.length, 0)
+  })
+
+  await test('a third-party pack record is never added to: deselected, the file held and routed', async () => {
+    const mine = pack('a')
+    const ctx = makeCtx({ packs: [mine], owned: true })
+    const foreign = pack('x', { name: 'Cats', create: false, thirdParty: true })
+    ctx.session.userInfo.stickerSet = foreign
+    const calls = []
+    ctx.telegram.callApi = async (method) => { calls.push(method) }
+    const item = { file: { file_unique_id: 'u1', stickerType: 'photo' }, replyTo: 10, messageId: 10, chatId: 7 }
+    await addItems(ctx, foreign, [item])
+    assert.ok(!sameSet(ctx.session.userInfo.stickerSet, foreign), 'no longer the selected pack')
+    assert.ok(!calls.includes('createNewStickerSet') && !calls.includes('addStickerToSet'), 'Telegram is not asked')
+    assert.ok(!ctx.updates.some((u) => u.update?.deleted), 'the catalog record is not marked deleted')
+  })
+
+  await test('a third-party pack as a group pack asks for another one', async () => {
+    const ctx = makeCtx()
+    ctx.chat = { id: -100, type: 'supergroup' }
+    const groupUpdates = []
+    ctx.db.Group = { updateOne: async (filter, update) => { groupUpdates.push({ filter, update }) } }
+    const foreign = pack('x', { name: 'cats_by_otherbot', create: false })
+    await addItems(ctx, foreign, [{ file: { file_unique_id: 'u1', stickerType: 'photo' }, replyTo: 10, messageId: 10, chatId: -100 }])
+    assert.ok(ctx.replies[0].text.startsWith('sticker.add.error.no_selected_group_pack'))
+    assert.strictEqual(groupUpdates.length, 1)
+  })
+
+  await test("sharp's HEIC failure becomes the HEIC advice, anything else is thrown on", async () => {
+    const heic = new Error('heif: Error while loading plugin: Support for this compression format has not been built in: HEVC (a suitable decoder plugin is libde265) (11.6003)')
+    assert.deepStrictEqual(heicRefusal(heic), { error: { i18nKey: 'sticker.add.error.file_type.heic' } })
+    assert.throws(() => heicRefusal(new Error('boom')), /boom/)
   })
 
   console.log(`\nsticker routing: ${passed} passed, ${failed} failed`)

@@ -93,6 +93,22 @@ const served = (jobs) => [...jobs].sort((a, b) => a.priority - b.priority || a.a
     assert.strictEqual(isTooOld(undefined), false)
   })
 
+  await test('a file the converter could not read is the file: its own words, a warning, no log chat', () => {
+    assert.deepStrictEqual(convertFailure('05e1453a7060 ::: Source file is corrupt or incomplete (ffprobe could not read it)'), {
+      code: 'bad_input', level: 'warn', i18nKey: 'sticker.add.error.invalid_file', metric: 'convert', logChat: false
+    })
+  })
+
+  await test('a file the converter could not download says so', () => {
+    for (const reason of ['05e1453a7060 ::: Failed to download file: HTTP 404', '3534f3271ebb ::: Download timeout (socket idle)', 'host ::: Download wall-clock timeout after 60000ms']) {
+      assert.deepStrictEqual(convertFailure(reason), {
+        code: 'download', level: 'warn', i18nKey: 'error.download', metric: 'convert', logChat: false
+      })
+    }
+    // An ffmpeg failure that only mentions a download is still a failure.
+    assert.strictEqual(convertFailure('host ::: ffmpeg error (exit 234): ...').code, 'failed')
+  })
+
   await test('a queue line names the job, its priority and its wait', () => {
     assert.deepStrictEqual(jobFields({ id: 123456789, opts: { priority: 26000000 }, timestamp: 1000, processedOn: 61000 }), {
       jobId: '123456789', priority: 26000000, waitMs: 60000

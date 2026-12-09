@@ -3,7 +3,13 @@ const { videoNoteQueue } = require('../utils/queues')
 const { runQueueJob } = require('../utils/queue-job')
 const { doneKeyboard } = require('../utils/scene-exit')
 
-const TIMEOUT_MS = 2 * 60 * 1000
+// How long a job may wait in the converter's queue before it is dropped.
+const MAX_QUEUE_AGE_MS = 2 * 60 * 1000
+// How long the answer is waited for: the queue wait plus the encode. A 60 s
+// clip takes the converter up to 150 s under load (prod, 2026-12-09: jobs done
+// in 139 s and 154 s), and with one 2 min limit for both the bot had answered
+// "couldn't make it" by the time the circle was ready.
+const TIMEOUT_MS = MAX_QUEUE_AGE_MS + 4 * 60 * 1000
 const POSITION_REFRESH_MS = 5000
 
 const videoRound = new Scene('videoRound')
@@ -65,7 +71,7 @@ async function processVideo (ctx, fileUrl, replyToMessageId = ctx.message.messag
     fileUrl: typeof fileUrl === 'string' ? fileUrl : fileUrl.href,
     maxDuration: 60,
     // Nobody waits longer than this: the converter drops the job past it.
-    maxAgeMs: TIMEOUT_MS
+    maxAgeMs: MAX_QUEUE_AGE_MS
   }, {
     priority: ctx.i18n.locale() === 'ru' ? 15 : 10,
     timeoutMs: TIMEOUT_MS,
