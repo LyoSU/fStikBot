@@ -9,8 +9,11 @@
 // two, a combining mark nothing, a ${placeholder} nothing (its value is the
 // user's, e.g. a pack title, and is not ours to shorten).
 //
-// Rows built at run time (push in a loop, a spread of another array) are not
-// seen here.
+// A button may come from a helper (const catalogButton = (ctx, set) =>
+// Markup.callbackButton(...)) and a row may take some of its buttons from a
+// spread (...(cond ? [button] : [])): both are followed. Rows built at run
+// time (push in a loop, a spread of a named array) are not seen here and are
+// listed in LOOP_ROWS.
 
 const fs = require('fs')
 const path = require('path')
@@ -69,7 +72,11 @@ function buttonKeys (node, bindings) {
   if (!node) return null
   switch (node.type) {
     case 'CallExpression':
-      return BUTTON_CALL.test(calleeName(node) || '') ? i18nKeys(node.arguments[0] || node) : null
+      if (BUTTON_CALL.test(calleeName(node) || '')) return i18nKeys(node.arguments[0] || node)
+      // catalogButton(ctx, set): a helper that returns a button.
+      return node.callee.type === 'Identifier' ? bindings.get(node.callee.name) || null : null
+    case 'ArrowFunctionExpression':
+      return node.body.type === 'BlockStatement' ? null : buttonKeys(node.body, bindings)
     case 'ObjectExpression': {
       const spread = node.properties.find((p) => p.type === 'SpreadElement')
       if (spread) return buttonKeys(spread.argument, bindings)
@@ -89,6 +96,20 @@ function buttonKeys (node, bindings) {
     default:
       return null
   }
+}
+
+// The elements of a row, with the buttons of a spread array among them:
+// ...(cond ? [a] : []) and ...[a, b]. A spread of anything else stays as it
+// is and makes the row unreadable (skipped).
+function spreadOut (elements) {
+  const inner = (node) => {
+    if (node.type === 'ArrayExpression') return node.elements
+    if (node.type !== 'ConditionalExpression') return null
+    const a = inner(node.consequent)
+    const b = inner(node.alternate)
+    return a && b ? (a.length >= b.length ? a : b) : null
+  }
+  return elements.flatMap((el) => (el && el.type === 'SpreadElement' && inner(el.argument)) || [el])
 }
 
 function rowsOf (file) {
@@ -112,9 +133,10 @@ function rowsOf (file) {
   const rows = []
   walk(ast, (n) => {
     // [a, b] or row(a, b): a row helper that drops the falsy ones.
-    const elements = n.type === 'ArrayExpression'
+    const listed = n.type === 'ArrayExpression'
       ? n.elements
       : n.type === 'CallExpression' && n.callee.type === 'Identifier' && /^row$/i.test(n.callee.name) ? n.arguments : null
+    const elements = listed && spreadOut(listed)
     if (!elements || elements.length < 2) return
     const slots = elements.map((el) => buttonKeys(el, bindings))
     if (slots.some((s) => s === null)) return
@@ -147,7 +169,16 @@ const LOOP_ROWS = [
   // Mosaic grid alternatives, two in a row ("4×5, 20 emoji").
   { file: 'scenes/mosaic.js', line: 33, size: 2, keys: ['cmd.mosaic.btn.option'] },
   // Pack menu: the Studio button is built in a helper, next to Open pack.
-  { file: 'handlers/pack-menu.js', line: 85, size: 2, keys: ['callback.pack.btn.open_studio'] }
+  { file: 'handlers/pack-menu.js', line: 85, size: 2, keys: ['callback.pack.btn.open_studio'] },
+  // /packs tabs: three in a row where all three fit, else two in a row; the
+  // open one gets "• " in front. Every tab has to fit a row of two.
+  {
+    file: 'handlers/packs.js',
+    line: 144,
+    size: 2,
+    keys: ['cmd.packs.types.regular', 'cmd.packs.types.custom_emoji', 'cmd.packs.types.inline', 'cmd.packs.types.shared'],
+    prefix: '• '
+  }
 ]
 
 const rows = [...jsFiles(ROOT).flatMap(rowsOf), ...LOOP_ROWS]

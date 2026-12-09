@@ -219,7 +219,7 @@ callback:
       boost: '⚡ Буст'
       frame: "🔲 Кути стікерів"
       rename: '✏️ Перейменувати'
-      coedit: '👥 Спільний доступ'
+      coedit: '👥 Доступ'
       open_studio: "🎨 Студія"
       catalog_add: '🗂 Додати до каталогу'
       catalog_edit: "📝 Змінити опис і мови"

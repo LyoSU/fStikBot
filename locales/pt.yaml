@@ -220,7 +220,7 @@ callback:
       mosaic: '🧩 Mosaico'
       send_to_chat: "↪ Enviar no chat"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 Pôr no catálogo"
+      catalog: "🗂 Ao catálogo"
       manage: "⚙️ Gerenciar"
       catalog_on: "🗂 No catálogo ✓"
       catalog_return: "↩️ Voltar ao catálogo"

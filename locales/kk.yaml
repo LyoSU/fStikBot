@@ -210,7 +210,7 @@ callback:
       boost: '⚡ Boost'
       frame: "🔲 Бұрыштар"
       rename: '✏️ Қайта атау'
-      coedit: '👥 Ортақ қолжетімділік'
+      coedit: '👥 Қолжетімділік'
       open_studio: '🎨 Студияда ашу'
       catalog_add: '🗂 Каталогқа қосу'
       catalog_edit: "📝 Сипаттама мен тілдерді өзгерту"

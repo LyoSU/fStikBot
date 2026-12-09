@@ -79,9 +79,18 @@ test('four tabs go in two rows of two', async () => {
   assert.deepStrictEqual(keyboard[0].map((b) => b.callback_data), ['packs:type:regular', 'packs:type:custom_emoji'])
   assert.deepStrictEqual(keyboard[1].map((b) => b.callback_data), ['packs:type:inline', 'packs:type:shared'])
 
+  // Three share a row where every label fits a third of it.
   const solo = makeCtx({ packs: [packDoc(1)] })
+  const key = solo.ctx.i18n.t
+  solo.ctx.i18n.t = (name, params) => (name.startsWith('cmd.packs.types.') ? 'Emoji' : key(name, params))
   await handlePacks(solo.ctx)
   assert.strictEqual(keyboardOf(solo.out.sent[0])[0].length, 3)
+
+  // A label too long for a third ("• ステッカー") moves the third tab down.
+  const wide = makeCtx({ packs: [packDoc(1)] })
+  wide.ctx.i18n.t = (name, params) => (name.startsWith('cmd.packs.types.') ? 'ステッカー' : key(name, params))
+  await handlePacks(wide.ctx)
+  assert.deepStrictEqual(keyboardOf(wide.out.sent[0]).slice(0, 2).map((row) => row.length), [2, 1])
 })
 
 test('the active tab has a dot, the selected pack a leading check', async () => {

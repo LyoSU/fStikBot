@@ -105,10 +105,10 @@ const renderMenu = async (ctx, pack, notice) => {
     ...(members.length > MEMBERS_INLINE
       ? [[Markup.callbackButton(t('coedit.btn.members', { count: members.length }), `ce:m:${pack._id}:0`)]]
       : members.map((member) => [memberButton(t, pack, member)])),
-    [
-      ...(hasActivity ? [Markup.callbackButton(t('coedit.btn.activity'), `ce:log:${pack._id}:0`)] : []),
-      Markup.callbackButton(t('coedit.btn.default_role', { role: coedit.roleLabel(t, defaultRole) }), `ce:def:${pack._id}`)
-    ],
+    // A row each: the role's name rides on the second one ("New: can only
+    // add"), and next to the history it was cut off on a phone.
+    ...(hasActivity ? [[Markup.callbackButton(t('coedit.btn.activity'), `ce:log:${pack._id}:0`)]] : []),
+    [Markup.callbackButton(t('coedit.btn.default_role', { role: coedit.roleLabel(t, defaultRole) }), `ce:def:${pack._id}`)],
     [Markup.callbackButton(t('coedit.btn.reset'), `coedit:reset:${pack._id}`)],
     // Red only on the confirmation it leads to.
     ...(members.length ? [[Markup.callbackButton(t('coedit.btn.clear'), `ce:clear:${pack._id}`)]] : []),
@@ -142,10 +142,10 @@ const renderMember = async (ctx, pack, member) => {
     date: member.addedAt ? timeAgo(member.addedAt, ctx.i18n.locale()) : '—',
     actions
   }), [
-    [
-      Markup.callbackButton(mark('editor') + roleButtonText(t, 'editor'), `ce:r:${pack._id}:${member.user}:e`),
-      Markup.callbackButton(mark('contributor') + roleButtonText(t, 'contributor'), `ce:r:${pack._id}:${member.user}:c`)
-    ],
+    // A row each: a role is a phrase in most languages ("adds and deletes"),
+    // and two side by side were cut off on a phone.
+    [Markup.callbackButton(mark('editor') + roleButtonText(t, 'editor'), `ce:r:${pack._id}:${member.user}:e`)],
+    [Markup.callbackButton(mark('contributor') + roleButtonText(t, 'contributor'), `ce:r:${pack._id}:${member.user}:c`)],
     [{ ...Markup.callbackButton(t('coedit.btn.remove'), `ce:rm:${pack._id}:${member.user}`), style: 'danger' }],
     [Markup.callbackButton(t('coedit.btn.back'), membersBack(pack))]
   ])

@@ -4,6 +4,7 @@ const { editPackMenu, isOwner, parseOrigin } = require('./pack-menu')
 const { flushPendingStickers } = require('./sticker')
 const coedit = require('../utils/coedit')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { width, roomFor } = require('../utils/button-width')
 
 const PAGE_SIZE = 10
 
@@ -145,8 +146,11 @@ async function renderList (ctx, view) {
       (view.packType === type ? '• ' : '') + t(`cmd.packs.types.${type}`),
       `packs:type:${type}`
     ))
-    // Four tabs in one row were cut off on a phone: two rows of two.
-    if (tabs.length > 3) keyboard.push(tabs.slice(0, 2), tabs.slice(2))
+    // Four tabs in one row were cut off on a phone: two rows of two. Three
+    // share a row only where every label fits a third of it with the dot
+    // ("• ステッカー" does not), so the layout stays put from tab to tab.
+    const fits = tabs.every((tab) => width('• ' + tab.text.replace(/^• /, '')) <= roomFor(tabs.length))
+    if (tabs.length > 3 || !fits) keyboard.push(tabs.slice(0, 2), tabs.slice(2))
     else keyboard.push(tabs)
   }
 
