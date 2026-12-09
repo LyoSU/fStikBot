@@ -222,7 +222,7 @@ callback:
       boost: '⚡ Буст'
       frame: "🔲 Вуглы стыкераў"
       rename: '✏️ Змяніць назву'
-      coedit: '👥 Супольны доступ'
+      coedit: '👥 Доступ'
       open_studio: '🎨 Студыя'
       catalog_add: '🗂 Дадаць у каталог'
       catalog_edit: "📝 Змяніць апісанне і мовы"
