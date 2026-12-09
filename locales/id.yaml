@@ -515,6 +515,7 @@ error:
       Telegram tidak menerima emoji ini. Kirim emoji biasa.
     cannot_reach_user: |
       Tidak bisa mengirim pesan ke orang ini: bot diblokir atau chat tidak tersedia.
+    owner_unreachable: "Telegram tidak mengizinkan saya mengubah paket ini: pemiliknya belum membuka bot atau memblokirnya. Begitu pemilik membuka bot dan menekan Mulai, semuanya akan berfungsi."
   file_too_big: "File terlalu besar: maks. 20 MB."
   download: |
     Gagal mengunduh file. Coba lagi.

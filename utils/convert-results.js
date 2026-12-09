@@ -186,7 +186,11 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
 
   if (!stickerSet) {
     trackVideo(input, { error: { i18nKey: 'pack_deleted' } })
-    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'sticker.add.error.convert'), replyExtra(input)).catch(() => {})
+    // The pack was deleted while the video converted: the progress message
+    // goes, and the person is told the pack is not there, not that the
+    // conversion failed.
+    if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
+    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'callback.pack.answerCbQuer.not_found'), replyExtra(input)).catch(() => {})
     return
   }
 

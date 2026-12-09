@@ -522,6 +522,7 @@ error:
       Telegram won't accept that emoji. Send a regular emoji.
     cannot_reach_user: |
       I can't message this person: they blocked the bot or the chat isn't available.
+    owner_unreachable: "Telegram won't let me change this pack: its owner hasn't opened the bot or has blocked it. Once the owner opens the bot and taps Start, it will work."
   file_too_big: "The file is too big: up to 20 MB."
   download: |
     Couldn't download the file. Try again.

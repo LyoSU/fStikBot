@@ -14,6 +14,10 @@ const ERROR_PATTERNS = [
   { match: /STICKER_PNG_NOPNG|STICKER_PNG_DIMENSIONS|STICKER_TGS_NOTGS|STICKER_VIDEO_NOWEBM|STICKER_VIDEO_BIG|STICKER_FILE_INVALID|STICKER_DOCUMENT_INVALID/i, reason: 'invalid_sticker_format' },
   { match: /STICKER_EMOJI_INVALID|EMOJI_INVALID|expected a Unicode emoji/i, reason: 'invalid_emoji' },
   { match: /Too Many Requests|FLOOD_WAIT/i, reason: 'rate_limited' },
+  // A sticker method names the pack's owner as user_id; Telegram says this when
+  // that account never opened the bot or has blocked it (a co-editor or a
+  // group adding to such a pack; prod: 42 adds a week got the generic error).
+  { match: /have no access to the user|user not found/i, reason: 'owner_unreachable' },
   { match: /^Forbidden|bot was blocked|user is deactivated|chat not found|PEER_ID_INVALID/i, reason: 'cannot_reach_user' }
 ]
 

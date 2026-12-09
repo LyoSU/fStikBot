@@ -515,6 +515,7 @@ error:
       Telegram bu emojini qəbul etmir. Adi emoji göndər.
     cannot_reach_user: |
       Bu şəxsə yaza bilmirəm: botu bloklayıb və ya söhbət əlçatan deyil.
+    owner_unreachable: "Telegram bu paketi dəyişməyə icazə vermir: sahibi botu açmayıb və ya bloklayıb. Sahibi botu açıb Başlat düyməsini basan kimi işləyəcək."
   file_too_big: "Fayl çox böyükdür: 20 MB-a qədər."
   download: |
     Faylı yükləmək alınmadı. Yenidən cəhd et.

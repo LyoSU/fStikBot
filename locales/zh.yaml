@@ -515,6 +515,7 @@ error:
       Telegram 不支持这个表情，换一个普通表情吧。
     cannot_reach_user: |
       没法给对方发消息：可能屏蔽了机器人，或者聊天不可用。
+    owner_unreachable: "Telegram 不允许我修改这个贴纸包：它的所有者没有打开过机器人，或者屏蔽了机器人。所有者打开机器人并点击“开始”后就可以了。"
   file_too_big: "文件太大了：最多 20 MB。"
   download: |
     文件没下载下来，再试一次吧。

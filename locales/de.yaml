@@ -515,6 +515,7 @@ error:
       Dieses Emoji nimmt Telegram nicht an. Schick ein normales Emoji.
     cannot_reach_user: |
       Ich kann dieser Person nicht schreiben: Der Bot ist blockiert oder der Chat ist nicht erreichbar.
+    owner_unreachable: "Telegram lässt mich dieses Paket nicht ändern: Der Besitzer hat den Bot nie geöffnet oder ihn blockiert. Sobald der Besitzer den Bot öffnet und auf Start tippt, klappt es."
   file_too_big: "Die Datei ist zu groß: bis 20 MB."
   download: |
     Die Datei konnte nicht heruntergeladen werden. Versuch es nochmal.

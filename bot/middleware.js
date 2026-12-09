@@ -78,14 +78,20 @@ module.exports = (bot, {
       ctx.session.chainActions.push(action)
     }
 
-    return next(ctx).then(() => {
-      // Answer a callback no handler answered, so its spinner stops. One
-      // that was answered already isn't answered again: that was a wasted
-      // Telegram call on every tap. Failures are swallowed: a long-running
-      // handler can outlive Telegram's ~5-10 min callback_query_id TTL.
-      if (ctx.callbackQuery && !ctx.state.cbAnswered) {
-        return ctx.answerCbQuery().catch(() => {})
-      }
+    // Answer a callback no handler answered, so its spinner stops. One
+    // that was answered already isn't answered again: that was a wasted
+    // Telegram call on every tap. Failures are swallowed: a long-running
+    // handler can outlive Telegram's ~5-10 min callback_query_id TTL.
+    const settleCallback = () => (
+      ctx.callbackQuery && !ctx.state.cbAnswered
+        ? ctx.answerCbQuery().catch(() => {})
+        : undefined
+    )
+    // A handler that threw answered nothing either: the button kept spinning
+    // next to the error message. The error still goes on to handlers/catch.js.
+    return next(ctx).then(settleCallback, async (error) => {
+      await settleCallback()
+      throw error
     })
   })
 
