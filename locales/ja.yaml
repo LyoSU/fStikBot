@@ -234,7 +234,7 @@ callback:
       boost_on: "⚡ Boost ✓"
       catalog: "🗂 カタログに公開"
       manage: "⚙️ 管理"
-      catalog_on: "🗂 カタログ掲載中 ✓"
+      catalog_on: "🗂 公開中 ✓"
       catalog_return: "↩️ カタログに戻す"
       emoji: '😀 絵文字: ${emoji}'
     error:
