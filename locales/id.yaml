@@ -232,7 +232,7 @@ callback:
       mosaic: '🧩 Mosaik'
       send_to_chat: "↪ Kirim ke chat"
       boost_on: "⚡ Boost ✓"
-      catalog: "🗂 Tambah ke katalog"
+      catalog: "🗂 Ke katalog"
       manage: "⚙️ Kelola"
       catalog_on: "🗂 Di katalog ✓"
       catalog_return: "↩️ Kembalikan ke katalog"
