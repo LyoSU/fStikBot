@@ -1,5 +1,19 @@
 const { sendPackMenu } = require('./pack-menu')
 const { flushPendingStickers } = require('./sticker')
+const telegramApi = require('../utils/telegram-api')
+const { createFreshReader, createFreshUids } = require('../pack-ops/fresh')
+
+// The pack's file_unique_ids as Telegram's servers have them now: an array,
+// false when the pack is gone, null when that can't be told. The Bot API goes
+// on listing a pack, or a sticker, deleted in a Telegram app or @Stickers for
+// 15 minutes (utils/telegram-api.js stickerSetExists), and this handler writes
+// its list into the database: a sticker just deleted in the app came back as
+// live, and a deleted pack was "restored" and selected. Replaced in tests.
+const deps = {
+  freshUids: (telegram, name, expected) =>
+    createFreshUids(createFreshReader(telegram, telegramApi.getClient, telegramApi.Api))(name, expected)
+      .catch((error) => (error?.code === 400 ? false : null))
+}
 
 module.exports = async (ctx, next) => {
   let messageText = ctx.i18n.t('callback.pack.error.restore')
@@ -17,7 +31,18 @@ module.exports = async (ctx, next) => {
 
   const getStickerSet = await ctx.telegram.getStickerSet(ctx.match[2]).catch(() => null)
 
-  if (!getStickerSet) {
+  const fresh = getStickerSet
+    ? await deps.freshUids(ctx.telegram, getStickerSet.name, getStickerSet.stickers.map((s) => s.file_unique_id))
+    : null
+  if (fresh) {
+    // A sticker the server no longer has is left out, so its row is archived
+    // below. One added outside the bot minutes ago is not in the Bot API's
+    // list yet and has no file_id to store: the next resync picks it up.
+    const live = new Set(fresh)
+    getStickerSet.stickers = getStickerSet.stickers.filter((s) => live.has(s.file_unique_id))
+  }
+
+  if (!getStickerSet || fresh === false) {
     return ctx.replyWithHTML(ctx.i18n.t('callback.pack.error.restore'), {
       reply_to_message_id: ctx.message.message_id,
       allow_sending_without_reply: true
@@ -140,3 +165,5 @@ module.exports = async (ctx, next) => {
     allow_sending_without_reply: true
   })
 }
+
+module.exports._deps = deps

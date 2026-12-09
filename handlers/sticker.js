@@ -17,7 +17,7 @@ const packLink = require('../utils/pack-link')
 const { parseCaption, extractMedia } = require('../utils/sticker-media')
 const { isHeicDecodeError } = require('../utils/sniff-media')
 const { isForeignPack } = require('../utils/foreign-pack')
-const { logError } = require('../utils/error-line')
+const { logError, contextOf } = require('../utils/error-line')
 const log = require('../utils/logger').scope('sticker')
 const metrics = require('../utils/metrics')
 const { failureReason } = require('../utils/failure-reason')
@@ -36,7 +36,10 @@ const VIDEO_WAIT_MS = 3 * 60 * 1000
 // Files sent before any pack existed are added once the user creates or picks
 // one — if that happens within this window.
 const PENDING_TTL_MS = 10 * 60 * 1000
-const MAX_PENDING_ITEMS = 10
+// As many as a user may have waiting in the queue (utils/user-queue.js): at 10,
+// someone forwarding 15 stickers before picking a pack lost the first five
+// without a word.
+const MAX_PENDING_ITEMS = 30
 // Telegram's short "wait N seconds" on an add is waited out once, and the
 // file added then — instead of an error the user had to act on. Longer waits
 // are Telegram's per-account limit (~40 min in prod) and are reported.
@@ -367,6 +370,11 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
           { parse_mode: 'HTML' }
         )
       }
+    }).catch((error) => {
+      // One file that throws is one failed file: thrown on, it left the
+      // progress message up and dropped every file after it without a word.
+      logError(error, { where: 'sticker', context: contextOf(ctx) })
+      return { error: { i18nKey: 'error.unknown' } }
     })
 
     // The pack can't take this file nor any after it: they go elsewhere.
@@ -665,11 +673,25 @@ const ownsAnyPack = (ctx) => ctx.db.StickerSet.exists({
   deleted: { $ne: true }
 })
 
+// The pack files go to, set in the session and in the database at once. The
+// add runs in the user's queue, after the update's own save of the user
+// (bot/middleware.js persistUserIfDirty), and the next update reads the user
+// from the database again (utils/user-update.js): a selection left to the
+// session alone was gone by the next file, which then met the same gone or
+// foreign pack and got the same message.
+const setSelectedPack = async (ctx, pack) => {
+  ctx.session.userInfo.stickerSet = pack
+  await ctx.db.User.updateOne(
+    { _id: ctx.session.userInfo._id },
+    { $set: { stickerSet: pack ? pack._id : null } }
+  ).catch((error) => logError(error, { where: 'sticker', level: 'warn' }))
+}
+
 // Make `pack` the one files go to, as picking it in /packs does.
 const selectPack = async (ctx, pack) => {
   pack.updatedAt = new Date()
   await ctx.db.StickerSet.updateOne({ _id: pack._id }, { updatedAt: pack.updatedAt })
-  ctx.session.userInfo.stickerSet = pack
+  await setSelectedPack(ctx, pack)
 }
 
 // Button labels for `packs`. Two packs with one title (made before titles were
@@ -802,7 +824,7 @@ const showMorePacks = async (ctx) => {
 // Telegram; `ownerDeletedAt` (restorable) stays unset.
 const dropGonePack = async (ctx, stickerSet) => {
   await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { deleted: true, deletedAt: new Date() }).catch(() => {})
-  if (sameId(ctx.session.userInfo.stickerSet, stickerSet)) ctx.session.userInfo.stickerSet = null
+  if (sameId(ctx.session.userInfo.stickerSet, stickerSet)) await setSelectedPack(ctx, null)
   metrics.track('pack_gone')
 }
 
@@ -880,7 +902,7 @@ const refuseForeignPack = async (ctx, stickerSet, items) => {
     })
   }
 
-  if (sameId(ctx.session.userInfo.stickerSet, stickerSet)) ctx.session.userInfo.stickerSet = null
+  if (sameId(ctx.session.userInfo.stickerSet, stickerSet)) await setSelectedPack(ctx, null)
   for (const item of items) rememberPending(ctx, item)
   return routeHeld(ctx, replyTo, { exclude: stickerSet, file: items[0]?.file })
 }

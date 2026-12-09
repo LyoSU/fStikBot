@@ -344,6 +344,17 @@ async function runSteps (commit, phase, { call, getSet, readPack, packGone, paus
       set = await getSet()
       sticker = set.stickers.find((s) => s.file_unique_id === uid)
     }
+    if (!sticker && now.includes(uid)) {
+      // The server has it and the Bot API's copy does not: added in a Telegram
+      // app within the last 15 minutes. A write of this bot's own makes the Bot
+      // API read the set again, and setting the title it already has is one
+      // that changes nothing (test bot 2026-12-09). Without it a delete of
+      // such a sticker was taken for "already gone" and never sent, and any
+      // other step on it interrupted the publish until the copy expired.
+      await call('setStickerSetTitle', { name: commit.name, title: set.title }).catch(() => {})
+      set = await getSet()
+      sticker = set.stickers.find((s) => s.file_unique_id === uid)
+    }
     if (!sticker) throw new StickerMissing(`sticker ${uid} is not in the pack`)
     return sticker.file_id
   }

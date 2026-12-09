@@ -5,6 +5,7 @@ const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
 const { stripBotSuffix } = require('../utils/auto-pack-title')
 const { matchTelegramErrorReason } = require('../utils/telegram-error')
+const telegramApi = require('../utils/telegram-api')
 
 // How long after a sticker lands an emoji message without a remembered sticker
 // still applies to the pack's last one.
@@ -40,11 +41,17 @@ const ackEmoji = (ctx) => ctx.tg.callApi('setMessageReaction', {
 // (measured on the test bot 2026-12-08). The pack is read once more by name:
 // `current` is its sticker list, null when Telegram has no such pack, and
 // undefined when it could not be read.
+// Replaced in tests.
+const deps = { stickerSetExists: (name) => telegramApi.stickerSetExists(name) }
+
 const readPack = async (ctx, sticker) => {
   const stickerSet = await ctx.db.StickerSet.findById(sticker.stickerSet).catch(() => null)
   if (!stickerSet) return { stickerSet: null }
-  const current = await ctx.tg.getStickerSet(stickerSet.name)
+  let current = await ctx.tg.getStickerSet(stickerSet.name)
     .catch((error) => (matchTelegramErrorReason(error) === 'pack_invalid' ? null : undefined))
+  // The Bot API lists a pack deleted outside it for 15 more minutes
+  // (utils/telegram-api.js stickerSetExists); MTProto knows at once.
+  if (current && await deps.stickerSetExists(stickerSet.name).catch(() => null) === false) current = null
   return { stickerSet, current }
 }
 
@@ -228,3 +235,4 @@ module.exports = async (ctx, next) => {
     })
   }
 }
+module.exports._deps = deps

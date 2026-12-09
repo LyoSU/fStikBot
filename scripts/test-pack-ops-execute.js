@@ -685,6 +685,32 @@ async function runToEnd (initialCommit, tg, store, lock, world, deps = {}) {
     assert.deepStrictEqual(tg.calls, ['getStickerSet'])
   })
 
+  // The first write of the publish is on a sticker only the server knows: the
+  // copy has no file_id for it. Setting the title the pack already has makes
+  // the Bot API read the set again (test bot 2026-12-09).
+  await test('a sticker added outside, deleted in the draft: the copy is refreshed and the delete is sent', async () => {
+    const world = { faultAt: -1 }
+    const tg = fakeTelegram(['a', 'b'], world)
+    tg.outOfBand((pack) => pack.stickers.push({ uid: 'o1', from: 'outside', emoji: ['🐶'], keywords: [] }))
+    const base = ['a', 'b', 'o1']
+    const draft = ['a', 'b'].map((uid) => ({ assetId: `a-${uid}`, fileUniqueId: uid, emojiList: ['🙂'] }))
+    const commit = await runCommit(newCommit({ name: 'p', ownerTelegramId: 1, base, draft }), { telegram: tg, store: fakeStore(world), lock: fakeLock(world), freshUids: serverUids(tg) })
+    assert.strictEqual(commit.status, 'succeeded', commit.error)
+    assert.deepStrictEqual(tg.pack.stickers.map((st) => st.uid), ['a', 'b'])
+    assert.ok(tg.calls.indexOf('setStickerSetTitle') !== -1 && tg.calls.indexOf('setStickerSetTitle') < tg.calls.indexOf('deleteStickerFromSet'), tg.calls.join(' '))
+  })
+
+  await test('a sticker added outside, relabelled in the draft: the copy is refreshed and the change lands', async () => {
+    const world = { faultAt: -1 }
+    const tg = fakeTelegram(['a'], world)
+    tg.outOfBand((pack) => pack.stickers.push({ uid: 'o1', from: 'outside', emoji: ['🐶'], keywords: [] }))
+    const draft = [{ assetId: 'a-a', fileUniqueId: 'a', emojiList: ['🙂'] }, { assetId: 'a-o1', fileUniqueId: 'o1', emojiList: ['🐱'] }]
+    const known = { a: { emojiList: ['🙂'] }, o1: { emojiList: ['🐶'] } }
+    const commit = await runCommit(newCommit({ name: 'p', ownerTelegramId: 1, base: ['a', 'o1'], draft, known }), { telegram: tg, store: fakeStore(world), lock: fakeLock(world), freshUids: serverUids(tg) })
+    assert.strictEqual(commit.status, 'succeeded', commit.error)
+    assert.deepStrictEqual(tg.pack.stickers.find((st) => st.uid === 'o1').emoji, ['🐱'])
+  })
+
   await test('the same draft published again over a lagging copy now succeeds instead of looping', async () => {
     // Prod: 7 publishes in 7 minutes with one base, each a conflict, because
     // reloading through the API gave the same old copy every time.

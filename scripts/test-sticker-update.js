@@ -4,6 +4,10 @@
 const assert = require('assert')
 const handler = require('../handlers/sticker-update')
 
+// MTProto's word on whether a pack exists; a test sets it, the default can't say.
+let setExists = null
+handler._deps.stickerSetExists = async () => setExists
+
 let passed = 0
 let failed = 0
 
@@ -336,6 +340,23 @@ const tgError = (description) => {
     assert.strictEqual(ctx.updates.length, 0)
     assert.strictEqual(sticker.deleted, false)
     assert.deepStrictEqual(ctx.replies.map((r) => r.text), ['error.unknown'])
+  })
+
+  // Test bot 2026-12-09: a pack deleted outside the Bot API is listed by
+  // getStickerSet for 15 more minutes while writes get STICKERSET_INVALID.
+  await test('STICKERSET_INVALID, the Bot API still lists the pack, MTProto says it is gone: pack marked deleted, person told so', async () => {
+    const { ctx, sticker } = packInvalidCtx({ packAlive: true, liveStickers: [{ file_unique_id: 'u_dup', file_id: 'file_dup' }] })
+    setExists = false
+    try {
+      await quiet(() => handler(ctx, async () => { throw new Error('next() must not be called') }))
+    } finally {
+      setExists = null
+    }
+    assert.strictEqual(ctx.updates.length, 1)
+    assert.strictEqual(ctx.updates[0].update.deleted, true)
+    assert.strictEqual(sticker.deleted, false)
+    assert.strictEqual(ctx.session.userInfo.stickerSet, null)
+    assert.ok(ctx.replies[0].text.startsWith('sticker.add.where.gone'), ctx.replies[0].text)
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)

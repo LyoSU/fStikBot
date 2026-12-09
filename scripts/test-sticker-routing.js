@@ -31,9 +31,11 @@ const pack = (id, extra = {}) => ({ _id: id, id, name: `p${id}_by_bot`, title: `
 const makeCtx = ({ packs = [], owned = false, setInfo = null, from = { id: 7 } } = {}) => {
   const replies = []
   const updates = []
+  const userUpdates = []
   const ctx = {
     replies,
     updates,
+    userUpdates,
     chat: { id: 7, type: 'private' },
     from,
     options: { username: 'bot' },
@@ -54,7 +56,8 @@ const makeCtx = ({ packs = [], owned = false, setInfo = null, from = { id: 7 } }
         },
         updateOne: async (filter, update) => { updates.push({ filter, update }) },
         exists: async () => owned
-      }
+      },
+      User: { updateOne: async (filter, update) => { userUpdates.push({ filter, update }) } }
     },
     telegram: {
       callApi: async () => {},
@@ -231,6 +234,10 @@ const buttons = (r) => (r.extra?.reply_markup?.inline_keyboard || []).flat().map
     // The gone pack is excluded, so the only other one is used.
     assert.strictEqual(ctx.session.userInfo.stickerSet.id, 'a')
     assert.ok(ctx.replies[0].text.includes('sticker.add.where.gone'))
+    // Saved at once: the next update reads the user from the database, and a
+    // selection kept in the session alone sent every later file to the gone pack.
+    assert.deepStrictEqual(ctx.userUpdates.map((u) => u.update.$set.stickerSet), [null, 'a'])
+    assert.ok(ctx.userUpdates.every((u) => u.filter._id === 'u1'))
   })
 
   await test('pack full: file held, "<title> 2" offered', async () => {

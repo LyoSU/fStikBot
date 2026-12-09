@@ -8,7 +8,7 @@ const { convertPriority, convertRank, maxVideoDuration, queueTooBusy } = require
 const downloadFileByUrl = require('./download-file-by-url')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
 const { fitStickerSize } = require('./sticker-geometry')
-const { isVideoContainer, sniffMedia } = require('./sniff-media')
+const { isVideoContainer, sniffMedia, isHeicDecodeError } = require('./sniff-media')
 const { isInCopyScope } = require('./retry-api')
 const { getStickerCooldown, buildCooldownError } = require('./sticker-cooldown')
 const { canAddByFileId } = require('./file-id-reuse')
@@ -436,9 +436,19 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     }
   }
 
-  stickerExtra.sticker = {
-    source: await pipeline.png({ compressionLevel: 6, effort: 3 }).toBuffer()
+  // An image sharp can open but not decode (a truncated file, one past the
+  // pixel limit) fails here, not at metadata(). Thrown on, it ended a whole
+  // album: the progress message stayed, the files after it were dropped
+  // without a word. HEIC keeps its own text (handlers/sticker.js heicRefusal).
+  let source
+  try {
+    source = await pipeline.png({ compressionLevel: 6, effort: 3 }).toBuffer()
+  } catch (err) {
+    if (isHeicDecodeError(err)) throw err
+    log.warn('sharp decode failed:', String(err.message).split('\n')[0], 'bytes:', fileData?.length)
+    return { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_image' } }
   }
+  stickerExtra.sticker = { source }
 
   return uploadSticker(ownerId, stickerSet, stickerFile, stickerExtra, getStickerSetCheck.stickers)
 }
