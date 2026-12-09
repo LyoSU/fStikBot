@@ -487,6 +487,7 @@ scenes:
       Video ini tidak bisa jadi video bulat. Coba video lain.
     forbidden: "Tidak bisa mengirim video bulat: izinkan pesan suara di pengaturan privasi Telegram."
     processing: "⏳ Antrean: ke-${position}"
+    making: "⏳ Membuat video bulat…"
   leave: "Kirim foto, video, atau GIF, aku buatkan stikernya."
   btn:
     cancel: '← Batal'

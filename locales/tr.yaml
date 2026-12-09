@@ -487,6 +487,7 @@ scenes:
       Bu videodan görüntülü mesaj çıkmadı. Başka bir video dene.
     forbidden: "Görüntülü mesaj gönderemiyorum: Telegram gizlilik ayarlarında sesli mesajlara izin ver."
     processing: "⏳ ${position}. sırada"
+    making: "⏳ Görüntülü mesajı hazırlıyorum…"
   leave: "Fotoğraf, video veya GIF gönder, çıkartma yapayım."
   btn:
     cancel: '← İptal et'

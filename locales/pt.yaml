@@ -487,6 +487,7 @@ scenes:
       Não deu para fazer um vídeo redondo com esse vídeo. Tente outro.
     forbidden: "Não consigo enviar vídeo redondo: permita mensagens de voz nas configurações de privacidade do Telegram."
     processing: "⏳ Na fila: ${position}º"
+    making: "⏳ Fazendo o vídeo redondo…"
   leave: "Envie uma foto, vídeo ou GIF e eu faço um sticker."
   btn:
     cancel: '← Cancelar'

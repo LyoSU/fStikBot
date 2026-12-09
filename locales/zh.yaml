@@ -487,6 +487,7 @@ scenes:
       这个视频没法做成圆形视频，换一个试试吧。
     forbidden: "发不了圆形视频：请在 Telegram 隐私设置里允许语音消息。"
     processing: "⏳ 排队中：第 ${position} 位"
+    making: "⏳ 正在制作圆形视频…"
   leave: "发照片、视频或 GIF，我来做成贴纸。"
   btn:
     cancel: '← 取消'

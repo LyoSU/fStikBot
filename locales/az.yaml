@@ -487,6 +487,7 @@ scenes:
       Bu videodan dairəvi video alınmadı. Başqa video yoxla.
     forbidden: "Dairəvi video göndərə bilmirəm: Telegram-ın məxfilik ayarlarında səsli mesajlara icazə ver."
     processing: "⏳ Növbədə: №${position}"
+    making: "⏳ Dairəvi video hazırlanır…"
   leave: "Foto, video və ya GIF göndər, stiker düzəldim."
   btn:
     cancel: '← Ləğv et'

@@ -487,6 +487,7 @@ scenes:
       No pude hacer un videomensaje con este video. Prueba con otro.
     forbidden: "No puedo enviarte el videomensaje: permite los mensajes de voz en la configuración de privacidad de Telegram."
     processing: "⏳ En cola: ${position}.º"
+    making: "⏳ Haciendo el videomensaje…"
   leave: "Envía una foto, un video o un GIF y hago un sticker."
   btn:
     cancel: '← Cancelar'

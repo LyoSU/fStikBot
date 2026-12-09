@@ -487,6 +487,7 @@ scenes:
       Bu videodan dumaloq video chiqmadi. Boshqa video bilan urinib koʻring.
     forbidden: "Dumaloq videoxabar yubora olmayman: Telegram maxfiylik sozlamalarida ovozli xabarlarga ruxsat bering."
     processing: "⏳ Navbatda: ${position}-oʻrin"
+    making: "⏳ Dumaloq videoxabar tayyorlanmoqda…"
   leave: "Rasm, video yoki GIF yuboring, stiker yasab beraman."
   btn:
     cancel: "← Bekor qilish"

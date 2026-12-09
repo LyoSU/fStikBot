@@ -487,6 +487,7 @@ scenes:
       Impossible d'en faire une vidéo ronde. Essaie une autre vidéo.
     forbidden: "Impossible d'envoyer une vidéo ronde : autorise les messages vocaux dans les paramètres de confidentialité de Telegram."
     processing: "⏳ File d'attente : ${position}ᵉ"
+    making: "⏳ Je prépare la vidéo ronde…"
   leave: "Envoie une photo, une vidéo ou un GIF, j'en fais un sticker."
   btn:
     cancel: '← Annuler'

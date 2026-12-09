@@ -494,6 +494,7 @@ scenes:
       Couldn't make a video message from that one. Try another video.
     forbidden: "Can't send you a video message: allow voice messages in your Telegram privacy settings."
     processing: "⏳ In queue: #${position}"
+    making: "⏳ Making the circle…"
   leave: "Send a photo, video, or GIF, and I'll make a sticker."
   btn:
     cancel: '← Cancel'

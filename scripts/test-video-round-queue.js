@@ -10,7 +10,9 @@ const queueJobPath = require.resolve('../utils/queue-job')
 require(queueJobPath)
 require.cache[queueJobPath].exports = {
   ...require.cache[queueJobPath].exports,
-  runQueueJob: (queue, data) => new Promise((resolve) => {
+  runQueueJob: (queue, data, { onQueued } = {}) => new Promise((resolve) => {
+    // Job ids nobody is waiting behind: the converter took them at once.
+    if (onQueued) onQueued({ id: `job${jobs.length}` })
     jobs.push({ data, finish: () => resolve({ error: 'timeout' }) })
   })
 }
@@ -118,6 +120,17 @@ async function main () {
     assert.ok(queued.started && ran)
     await drainAll()
     await Promise.all(waits)
+  })
+
+  await test('a video the converter has taken says it is being made, not "in queue: 0"', async () => {
+    const sent = []
+    const wait = processVideo(ctxOf(50, sent), 'https://e/1')
+    await tick()
+    await tick()
+    assert.ok(sent.includes('scenes.videoRound.making'), sent.join(' | '))
+    assert.ok(!sent.includes('scenes.videoRound.processing'))
+    await drainAll()
+    await wait
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)

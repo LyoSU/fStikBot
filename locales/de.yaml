@@ -487,6 +487,7 @@ scenes:
       Aus diesem Video wurde leider nichts. Versuch ein anderes.
     forbidden: "Ich kann dir keine Videonachricht senden: Erlaube Sprachnachrichten in den Telegram-Datenschutzeinstellungen."
     processing: "⏳ In der Warteschlange: Platz ${position}"
+    making: "⏳ Ich mache die Videonachricht…"
   leave: "Schick ein Foto, Video oder GIF, ich mache einen Sticker."
   btn:
     cancel: '← Abbrechen'

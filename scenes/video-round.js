@@ -120,7 +120,12 @@ async function makeRound (ctx, fileUrl, replyToMessageId) {
     priority: ctx.i18n.locale() === 'ru' ? 15 : 10,
     timeoutMs: TIMEOUT_MS,
     onQueued: async (job) => {
-      const text = async () => ctx.i18n.t('scenes.videoRound.processing', await queuePosition(job.id))
+      // A job the converter has taken is no longer among the waiting ones:
+      // it used to read "In queue: #0".
+      const text = async () => {
+        const place = await queuePosition(job.id)
+        return ctx.i18n.t(place.position > 0 ? 'scenes.videoRound.processing' : 'scenes.videoRound.making', place)
+      }
       progress = await ctx.replyWithHTML(await text(), replyTo).catch(() => null)
       if (!progress) return
       refresh = setInterval(async () => {
