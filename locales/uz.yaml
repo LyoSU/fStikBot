@@ -102,6 +102,8 @@ cmd:
       ❌ Baʼzi emojilarni oʻchirib boʻlmadi. Qoʻlda oʻchirib koʻring.
     reject_media: "Mozaika faqat rasm yoki statik stiker bilan ishlaydi."
     prompt: "Rasm yuboring, uni emoji toʻriga boʻlib beraman."
+    partial: "Bu mozaikadan ${count} ta emoji toʻplamda qoldi: Telegram hozircha ularni oʻchirishga ruxsat bermayapti. Birozdan soʻng tugmani bosing."
+    undo_wait: "⏳ Telegram hozircha oʻchirishga ruxsat bermayapti. ${seconds} s dan soʻng yana bosing."
   privacy: |
     🔒 Bot faqat ishlashi uchun zarur maʼlumotlarni saqlaydi.
     Telegramdagi toʻplamlar ochiq.
