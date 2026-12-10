@@ -102,6 +102,8 @@ cmd:
       ❌ Não deu para apagar alguns emojis. Apague-os manualmente.
     reject_media: "O mosaico só funciona com uma foto ou um sticker estático."
     prompt: "Envie uma foto e eu corto ela em uma grade de emojis."
+    partial: "Ficaram ${count} emojis deste mosaico no pacote: o Telegram ainda não me deixa apagá-los. Toque no botão um pouco mais tarde."
+    undo_wait: "⏳ O Telegram ainda não me deixa apagar. Toque de novo em ${seconds} s."
   privacy: |
     🔒 O bot guarda só o que precisa para funcionar.
     Os pacotes no Telegram são públicos.
