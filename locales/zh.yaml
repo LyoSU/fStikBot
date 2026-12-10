@@ -102,6 +102,8 @@ cmd:
       ❌ 有几个表情没删掉，手动删一下吧。
     reject_media: "拼图只支持照片或静态贴纸。"
     prompt: "发一张照片，我来把它切成表情网格。"
+    partial: "这张拼图还有 ${count} 个表情留在贴纸包里：Telegram 暂时不让我删。过一会儿再点按钮吧。"
+    undo_wait: "⏳ Telegram 暂时不让删。${seconds} 秒后再点一次吧。"
   privacy: |
     🔒 机器人只保存运行必需的数据。
     Telegram 里的贴纸包都是公开的。
