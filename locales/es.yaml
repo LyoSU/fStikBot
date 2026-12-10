@@ -102,6 +102,8 @@ cmd:
       ❌ No se pudieron quitar algunos emojis. Elimínalos manualmente.
     reject_media: "El mosaico solo funciona con una foto o un sticker estático."
     prompt: "Envía una foto y la cortaré en una cuadrícula de emojis."
+    partial: "Quedan ${count} emojis de este mosaico en el pack: Telegram aún no me deja quitarlos. Pulsa el botón un poco más tarde."
+    undo_wait: "⏳ Telegram aún no me deja eliminar. Pulsa de nuevo en ${seconds} s."
   privacy: |
     🔒 El bot guarda solo lo necesario para funcionar.
     Los packs en Telegram son públicos.
