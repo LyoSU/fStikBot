@@ -101,6 +101,8 @@ cmd:
     reject_media: "Mosaik funktioniert nur mit einem Foto oder einem statischen Sticker."
     prompt: "Schick ein Foto, ich schneide es in ein Emoji-Raster."
     pack_full: "Im Paket ist nur noch Platz für ${freeSlots}, zu wenig für ein Mosaik. Erstell ein neues Paket oder wähl ein anderes."
+    partial: "${count} Emoji aus diesem Mosaik sind noch im Paket: Telegram lässt mich sie gerade nicht entfernen. Tipp etwas später auf den Button."
+    undo_wait: "⏳ Telegram lässt mich gerade nicht löschen. Tipp in ${seconds} s nochmal."
   privacy: |
     🔒 Der Bot speichert nur das, ohne das er nicht funktioniert.
     Pakete in Telegram sind öffentlich.

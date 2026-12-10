@@ -101,6 +101,8 @@ cmd:
     reject_media: "El mosaico solo funciona con una foto o un sticker estático."
     prompt: "Envía una foto y la cortaré en una cuadrícula de emojis."
     pack_full: "En el pack solo queda espacio para ${freeSlots} más, no alcanza para un mosaico. Crea un pack nuevo o elige otro."
+    partial: "Quedan ${count} emojis de este mosaico en el pack: Telegram aún no me deja quitarlos. Pulsa el botón un poco más tarde."
+    undo_wait: "⏳ Telegram aún no me deja eliminar. Pulsa de nuevo en ${seconds} s."
   privacy: |
     🔒 El bot guarda solo lo necesario para funcionar.
     Los packs en Telegram son públicos.

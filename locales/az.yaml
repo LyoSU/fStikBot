@@ -101,6 +101,8 @@ cmd:
     reject_media: "Mozaika yalnız foto və ya statik stikerlə işləyir."
     prompt: "Foto göndər, onu emoji şəbəkəsinə kəsim."
     pack_full: "Paketdə cəmi ${freeSlots} yer qalıb, mozaika üçün çatmır. Yeni paket yarat və ya başqasını seç."
+    partial: "Bu mozaikadan ${count} emoji paketdə qaldı: Telegram hələlik onları silməyə icazə vermir. Bir az sonra düyməni bas."
+    undo_wait: "⏳ Telegram hələlik silməyə icazə vermir. ${seconds} saniyədən sonra yenidən bas."
   privacy: |
     🔒 Bot yalnız işləməsi üçün lazım olanları saxlayır.
     Telegram-da paketlər açıqdır.

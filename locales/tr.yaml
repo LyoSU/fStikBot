@@ -101,6 +101,8 @@ cmd:
     reject_media: "Mozaik yalnızca fotoğraf veya statik çıkartmayla çalışır."
     prompt: "Bir fotoğraf gönder, ifade ızgarasına böleyim."
     pack_full: "Pakette yalnızca ${freeSlots} yer kaldı, mozaik için yetmiyor. Yeni bir paket oluştur veya başka bir paket seç."
+    partial: "Bu mozaikten ${count} ifade pakette kaldı: Telegram şimdilik silmeme izin vermiyor. Biraz sonra düğmeye bas."
+    undo_wait: "⏳ Telegram şimdilik silmeme izin vermiyor. ${seconds} sn sonra tekrar bas."
   privacy: |
     🔒 Bot yalnızca çalışması için gerekenleri saklar.
     Telegram'daki paketler herkese açıktır.

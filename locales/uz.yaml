@@ -101,6 +101,8 @@ cmd:
     reject_media: "Mozaika faqat rasm yoki statik stiker bilan ishlaydi."
     prompt: "Rasm yuboring, uni emoji toʻriga boʻlib beraman."
     pack_full: "Toʻplamda atigi ${freeSlots} ta joy qoldi, mozaika uchun yetmaydi. Yangi toʻplam yarating yoki boshqasini tanlang."
+    partial: "Bu mozaikadan ${count} ta emoji toʻplamda qoldi: Telegram hozircha ularni oʻchirishga ruxsat bermayapti. Birozdan soʻng tugmani bosing."
+    undo_wait: "⏳ Telegram hozircha oʻchirishga ruxsat bermayapti. ${seconds} s dan soʻng yana bosing."
   privacy: |
     🔒 Bot faqat ishlashi uchun zarur maʼlumotlarni saqlaydi.
     Telegramdagi toʻplamlar ochiq.

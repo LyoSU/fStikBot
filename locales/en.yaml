@@ -102,6 +102,8 @@ cmd:
       ❌ Couldn't remove some emoji. Delete them manually.
     reject_media: "Mosaic only works with a photo or a static sticker."
     prompt: "Send a photo and I'll split it into a grid of emoji."
+    partial: "${count} emoji from this mosaic are still in the pack: Telegram won't let me remove them yet. Tap the button a bit later."
+    undo_wait: "⏳ Telegram won't let me delete yet. Tap again in ${seconds} s."
   privacy: |
     🔒 The bot only keeps what it needs to work.
     Packs in Telegram are public.

@@ -101,6 +101,8 @@ cmd:
     reject_media: "Mosaik hanya bisa dari foto atau stiker statis."
     prompt: "Kirim foto, aku potong jadi kisi emoji."
     pack_full: "Paket cuma muat ${freeSlots} lagi, tidak cukup untuk mosaik. Buat paket baru atau pilih yang lain."
+    partial: "Masih ada ${count} emoji dari mosaik ini di paket: Telegram belum mengizinkan saya menghapusnya. Tekan tombolnya sebentar lagi."
+    undo_wait: "⏳ Telegram belum mengizinkan penghapusan. Tekan lagi dalam ${seconds} dtk."
   privacy: |
     🔒 Bot hanya menyimpan data yang dibutuhkan biar bisa jalan.
     Paket di Telegram bersifat publik.

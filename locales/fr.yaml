@@ -101,6 +101,8 @@ cmd:
     reject_media: "La mosaïque marche seulement avec une photo ou un sticker statique."
     prompt: "Envoie une photo et je la découpe en grille d'emoji."
     pack_full: "Il ne reste que ${freeSlots} places dans ce pack, pas assez pour une mosaïque. Crée un nouveau pack ou choisis-en un autre."
+    partial: "Il reste ${count} emoji de cette mosaïque dans le pack : Telegram ne me laisse pas encore les retirer. Appuie sur le bouton un peu plus tard."
+    undo_wait: "⏳ Telegram ne me laisse pas encore supprimer. Appuie de nouveau dans ${seconds} s."
   privacy: |
     🔒 Le bot garde seulement ce dont il a besoin pour fonctionner.
     Les packs sur Telegram sont publics.

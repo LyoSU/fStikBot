@@ -12,8 +12,21 @@ const coedit = require('../utils/coedit')
 const sharp = require('sharp')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { doneKeyboard, replyAfterExit } = require('../utils/scene-exit')
+const { runInCopyScope } = require('../utils/retry-api')
 
 const mosaic = new Scene('mosaic')
+
+// Telegram limits sticker writes in bursts: after 18-30 cells in a row it asks
+// for 10-14 s, sometimes for ten minutes (prod, 2026-12). Adds and deletes
+// share the limit. The usual 5 s cap gave up on the add, the rollback's
+// deletes were refused the same way and swallowed, and the cells stayed in
+// the pack: 103 of them in 8 days, a second batch when the person tried again.
+// A cooldown this long is waited out; a longer one stops the mosaic.
+const MOSAIC_MAX_WAIT_S = 60
+// "Delete mosaic" is one tap: it waits less, then asks to tap again later.
+const UNDO_MAX_WAIT_S = 30
+// A delete Telegram refuses because the sticker is not in the pack any more.
+const ALREADY_GONE = /STICKER_ALREADY_DELETED|STICKERSET_NOT_MODIFIED|STICKER_INVALID/i
 
 const FALLBACK_EMOJI = ['🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '🟫', '⬛', '⬜', '🔲']
 
@@ -64,6 +77,52 @@ const withoutUndo = (message) => ({
     .map((row) => row.filter((button) => button.callback_data !== 'mosaic:undo'))
     .filter((row) => row.length > 0)
 })
+
+const undoMarkup = (ctx, link) => Markup.inlineKeyboard([
+  ...(link ? [[Markup.urlButton(ctx.i18n.t('callback.pack.btn.use_pack'), link)]] : []),
+  [Markup.callbackButton(ctx.i18n.t('cmd.mosaic.btn.undo'), 'mosaic:undo')]
+])
+
+// Undo outlives the mode ("Done", the idle timeout): it is kept outside the
+// scene's data and works from its own message only. The previous mosaic's
+// Undo goes: only one is remembered.
+const rememberUndo = async (ctx, undo) => {
+  const previous = ctx.session.mosaicUndo
+  ctx.session.mosaicUndo = undo
+  if (previous?.messageId && previous.messageId !== undo?.messageId) {
+    await ctx.telegram.editMessageReplyMarkup(ctx.chat.id, previous.messageId, null, linkOnly(ctx, previous.link)).catch(() => {})
+  }
+}
+
+/**
+ * Deletes stickers one by one and stops at the first rate limit: every
+ * delete after it would be refused too.
+ *
+ * @param {(fileId: string) => Promise<void>} [onDeleted] after each delete
+ * @returns {Promise<{deleted: number, left: string[], retryAfter: number}>}
+ *   `left` are the file ids still in the pack for all we know; `retryAfter`
+ *   is set when Telegram's limit stopped the run
+ */
+const deleteCells = async (ctx, fileIds, maxWait, onDeleted) => {
+  const result = { deleted: 0, left: [], retryAfter: 0 }
+  await runInCopyScope(async () => {
+    for (const fileId of fileIds) {
+      if (result.retryAfter) {
+        result.left.push(fileId)
+        continue
+      }
+      try {
+        await ctx.telegram.callApi('deleteStickerFromSet', { sticker: fileId })
+        result.deleted++
+        if (onDeleted) await onDeleted(fileId)
+      } catch (error) {
+        if (error?.code === 429) result.retryAfter = error.parameters?.retry_after || maxWait
+        if (!ALREADY_GONE.test(error?.description || '')) result.left.push(fileId)
+      }
+    }
+  }, { maxWait })
+  return result
+}
 
 const gridCaption = (ctx, width, height, recommended) => {
   const isBlurry = !checkMinCellSize(width, height, recommended.rows, recommended.cols)
@@ -351,79 +410,103 @@ const processMosaic = async (ctx, rows, cols) => {
     const uploadedFileIds = []
     let uploadedCount = 0
 
-    for (let i = 0; i < cells.length; i++) {
-      const r = Math.floor(i / cols) + 1
-      const c = (i % cols) + 1
-      const fallbackEmoji = FALLBACK_EMOJI[i % FALLBACK_EMOJI.length]
+    let waited = false
+    const showProgress = (current) => ctx.telegram.editMessageText(
+      ctx.chat.id, progressMsg.message_id, null,
+      ctx.i18n.t('cmd.mosaic.uploading', { current, total })
+    ).catch(() => {})
 
-      try {
-        // No outer retry: ctx.telegram.callApi is already wrapped by
-        // utils/retry-api (auto-retries 429 with retry_after ≤ 5s, caches
-        // method+user cooldowns). A second exponential-backoff layer here
-        // just re-tried synthetic 429s 25× and burned ~3min of waits per
-        // partial-failed mosaic.
-        const uploaded = await ctx.telegram.callApi('uploadStickerFile', {
-          user_id: ownerId,
-          sticker_format: 'static',
-          sticker: { source: cells[i] }
-        })
+    // null when every cell is in the pack, otherwise the error that stopped it.
+    const failure = await runInCopyScope(async () => {
+      for (let i = 0; i < cells.length; i++) {
+        const r = Math.floor(i / cols) + 1
+        const c = (i % cols) + 1
+        const fallbackEmoji = FALLBACK_EMOJI[i % FALLBACK_EMOJI.length]
 
-        await ctx.telegram.callApi('addStickerToSet', {
-          user_id: ownerId,
-          name: stickerSet.name,
-          sticker: {
-            sticker: uploaded.file_id,
-            format: 'static',
-            emoji_list: [fallbackEmoji],
-            keywords: ['mosaic', `r${r}c${c}`]
-          }
-        })
-        uploadedCount++
-      } catch (err) {
-        // Upload failed — roll back the cells that made it, but only when they
-        // are certainly ours; otherwise leave them rather than delete a
-        // sticker another member added in the meantime.
-        if (uploadedCount > 0) {
-          const partialSet = await ctx.telegram.callApi('getStickerSet', { name: stickerSet.name }).catch(() => null)
-          const added = partialSet ? newSince(partialSet) : []
-          if (added.length === uploadedCount) {
-            for (const s of added) {
-              await ctx.telegram.callApi('deleteStickerFromSet', { sticker: s.file_id }).catch(() => {})
+        try {
+          const uploaded = await ctx.telegram.callApi('uploadStickerFile', {
+            user_id: ownerId,
+            sticker_format: 'static',
+            sticker: { source: cells[i] }
+          })
+
+          await ctx.telegram.callApi('addStickerToSet', {
+            user_id: ownerId,
+            name: stickerSet.name,
+            sticker: {
+              sticker: uploaded.file_id,
+              format: 'static',
+              emoji_list: [fallbackEmoji],
+              keywords: ['mosaic', `r${r}c${c}`]
             }
-          }
+          })
+          uploadedCount++
+        } catch (err) {
+          return err
         }
-        await ctx.telegram.deleteMessage(ctx.chat.id, progressMsg.message_id).catch(() => {})
 
-        // Pick a message that actually tells the user WHY it failed,
-        // instead of the generic "undo_failed" for every kind of error.
-        const description = err?.description || err?.message || ''
-        // undo_failed is about a failed /undo; an upload that failed is not.
-        let replyKey = 'error.unknown'
-        if (err?.code === 429) {
-          const retryAfter = err?.parameters?.retry_after || getStickerCooldown(ownerId, { upload: true })
-          await ctx.replyWithHTML(ctx.i18n.t('error.rate_limit_seconds', { seconds: retryAfter || 30 }))
-          return
-        } else if (description.includes('STICKERSET_INVALID')) {
-          replyKey = 'callback.pack.answerCbQuer.not_found'
-        } else if (description.includes('TOO_MUCH')) {
-          replyKey = 'error.telegram_reasons.pack_full'
+        state.progress = { current: i + 1, total }
+
+        // Every 3 cells, and right after a wait so its text does not stay.
+        if (waited || (i + 1) % 3 === 0 || i === cells.length - 1) {
+          waited = false
+          await showProgress(i + 1)
+          await ctx.telegram.callApi('sendChatAction', {
+            chat_id: ctx.chat.id, action: 'choose_sticker'
+          }).catch(() => {})
         }
-        await ctx.replyWithHTML(ctx.i18n.t(replyKey))
-        return
       }
-
-      state.progress = { current: i + 1, total }
-
-      // Update progress every 3 uploads
-      if ((i + 1) % 3 === 0 || i === cells.length - 1) {
+      return null
+    }, {
+      maxWait: MOSAIC_MAX_WAIT_S,
+      onWait: async (seconds) => {
+        waited = true
         await ctx.telegram.editMessageText(
           ctx.chat.id, progressMsg.message_id, null,
-          ctx.i18n.t('cmd.mosaic.uploading', { current: i + 1, total })
+          ctx.i18n.t('sticker.add.rate_limit_wait', { seconds })
         ).catch(() => {})
-        await ctx.telegram.callApi('sendChatAction', {
-          chat_id: ctx.chat.id, action: 'choose_sticker'
-        }).catch(() => {})
       }
+    })
+
+    if (failure) {
+      // Roll back the cells that made it, but only when they are certainly
+      // ours; otherwise leave them rather than delete a sticker another
+      // member added in the meantime. `left`: null when not certain.
+      let left = []
+      if (uploadedCount > 0) {
+        const partialSet = await ctx.telegram.callApi('getStickerSet', { name: stickerSet.name }).catch(() => null)
+        const added = partialSet ? newSince(partialSet) : []
+        left = added.length === uploadedCount
+          ? (await deleteCells(ctx, added.map((sticker) => sticker.file_id), MOSAIC_MAX_WAIT_S)).left
+          : null
+      }
+      await ctx.telegram.deleteMessage(ctx.chat.id, progressMsg.message_id).catch(() => {})
+
+      // Pick a message that actually tells the user WHY it failed.
+      const description = failure?.description || failure?.message || ''
+      let reason = ctx.i18n.t('error.unknown')
+      if (failure?.code === 429) {
+        const retryAfter = failure?.parameters?.retry_after || getStickerCooldown(ownerId, { upload: true })
+        reason = ctx.i18n.t('error.rate_limit_seconds', { seconds: retryAfter || 30 })
+      } else if (description.includes('STICKERSET_INVALID')) {
+        reason = ctx.i18n.t('callback.pack.answerCbQuer.not_found')
+      } else if (description.includes('TOO_MUCH')) {
+        reason = ctx.i18n.t('error.telegram_reasons.pack_full')
+      }
+      await ctx.replyWithHTML(reason)
+
+      // Cells the rollback could not remove are said, not left silently:
+      // with a button when they are known, in words when they are not.
+      if (left === null) {
+        await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.undo_failed'))
+      } else if (left.length > 0) {
+        const packLink = `${ctx.config.emojiLinkPrefix}${stickerSet.name}`
+        const notice = await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.partial', { count: left.length }), {
+          reply_markup: undoMarkup(ctx, packLink)
+        }).catch(() => null)
+        if (notice) await rememberUndo(ctx, { messageId: notice.message_id, packId: state.packId, fileIds: left, link: packLink })
+      }
+      return
     }
 
     // Get all sticker IDs in one API call (instead of N calls during upload).
@@ -491,16 +574,9 @@ const processMosaic = async (ctx, rows, cols) => {
       reply_markup: Markup.inlineKeyboard(buttons)
     })
 
-    // Undo outlives the mode ("Done", the idle timeout): it is kept outside
-    // the scene's data and works from this message only. The previous
-    // mosaic's Undo goes: it can no longer be undone.
-    const previous = ctx.session.mosaicUndo
-    ctx.session.mosaicUndo = certain && result
+    await rememberUndo(ctx, certain && result
       ? { messageId: result.message_id, packId: state.packId, fileIds: uploadedFileIds, link: packLink }
-      : null
-    if (previous?.messageId) {
-      await ctx.telegram.editMessageReplyMarkup(ctx.chat.id, previous.messageId, null, linkOnly(ctx, previous.link)).catch(() => {})
-    }
+      : null)
     state.waitingCustom = false
   } finally {
     state.uploading = false
@@ -600,24 +676,28 @@ const undoMosaic = async (ctx) => {
   ctx.session.mosaicUndo = null
   await ctx.answerCbQuery().catch(() => {})
 
-  let deleted = 0
-  for (const fileId of undo.fileIds) {
-    try {
-      await ctx.telegram.callApi('deleteStickerFromSet', { sticker: fileId })
-      await ctx.db.Sticker.updateOne(
-        { fileId, stickerSet: undo.packId },
-        { $set: { deleted: true, deletedAt: new Date() } }
-      )
-      deleted++
-    } catch (e) {
-      // Sticker may already be deleted
-    }
-  }
+  // Deleting right after adding runs into the same Telegram limit as the
+  // adds did. The run stops there and the button stays for another tap: it
+  // used to go after the first refusal, with "delete them by hand".
+  const { deleted, left, retryAfter } = await deleteCells(ctx, undo.fileIds, UNDO_MAX_WAIT_S, (fileId) => (
+    ctx.db.Sticker.updateOne(
+      { fileId, stickerSet: undo.packId },
+      { $set: { deleted: true, deletedAt: new Date() } }
+    ).catch(() => {})
+  ))
 
   if (deleted > 0) await ctx.db.StickerSet.contentChanged(undo.packId)
 
+  if (retryAfter && left.length > 0) {
+    // Unless a newer mosaic took the slot meanwhile.
+    if (!ctx.session.mosaicUndo) ctx.session.mosaicUndo = { ...undo, fileIds: left }
+    const text = ctx.i18n.t('cmd.mosaic.undo_wait', { seconds: retryAfter })
+    const extra = { parse_mode: 'HTML', reply_markup: undoMarkup(ctx, undo.link) }
+    return ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
+  }
+
   // The result message says it, in place, and keeps only the pack link.
-  const text = ctx.i18n.t(deleted > 0 ? 'cmd.mosaic.undo_done' : 'cmd.mosaic.undo_failed')
+  const text = ctx.i18n.t(left.length === 0 || deleted > 0 ? 'cmd.mosaic.undo_done' : 'cmd.mosaic.undo_failed')
   const extra = { parse_mode: 'HTML', reply_markup: linkOnly(ctx, undo.link) }
   await ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
 }
@@ -687,5 +767,7 @@ mosaic.on('text', async (ctx, next) => {
 
 mosaic.undo = undoMosaic
 mosaic.pickPack = pickPack
+// For scripts/test-mosaic-rate-limit.js.
+mosaic._processMosaic = processMosaic
 
 module.exports = mosaic
