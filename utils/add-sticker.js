@@ -130,7 +130,7 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
   // nothing, so it still goes through during an upload flood. A pack copy
   // runs in copy scope and waits cooldowns out instead, so it skips this.
   if (!isInCopyScope()) {
-    const cooldown = getStickerCooldown(ownerId, { upload: !canAddByFileId(stickerFile, stickerSet) })
+    const cooldown = getStickerCooldown(ownerId, { upload: !canAddByFileId(stickerFile, stickerSet), probe: true })
     if (cooldown > 0) return { error: { telegram: buildCooldownError(cooldown) } }
   }
 

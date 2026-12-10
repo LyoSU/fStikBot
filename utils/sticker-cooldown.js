@@ -9,7 +9,7 @@
 //
 // On top of that, uploads are flooded bot-wide (see retry-api's upload
 // cooldown), which matters only when the file really has to be uploaded.
-const { getRateLimitRemaining, getUploadCooldownRemaining } = require('./retry-api')
+const { getRateLimitRemaining, getUploadCooldownRemaining, claimUploadProbe } = require('./retry-api')
 
 const STICKER_METHODS = ['uploadStickerFile', 'addStickerToSet', 'createNewStickerSet']
 
@@ -21,14 +21,19 @@ const STICKER_METHODS = ['uploadStickerFile', 'addStickerToSet', 'createNewStick
  * @param {Object}  [options]
  * @param {boolean} [options.upload=false] the add will upload a file, so the
  *   bot-wide upload cooldown applies too
+ * @param {boolean} [options.probe=false] the caller is about to upload for
+ *   real, so it may be let through as a probe of that cooldown
  * @returns {number}
  */
-function getStickerCooldown (userId, { upload = false } = {}) {
-  return Math.max(
-    0,
-    ...STICKER_METHODS.map((method) => getRateLimitRemaining(method, userId)),
-    upload ? getUploadCooldownRemaining() : 0
-  )
+function getStickerCooldown (userId, { upload = false, probe = false } = {}) {
+  const own = Math.max(0, ...STICKER_METHODS.map((method) => getRateLimitRemaining(method, userId)))
+  if (own > 0 || !upload) return own
+
+  const botWide = getUploadCooldownRemaining()
+  // An add about to upload may be the one that goes through as a probe of
+  // the bot-wide cooldown (retry-api.js): then nothing is in its way here.
+  if (botWide > 0 && probe && claimUploadProbe(userId)) return 0
+  return botWide
 }
 
 /**

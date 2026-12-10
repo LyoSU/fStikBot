@@ -23,6 +23,7 @@ const Telegram = require('telegraf/telegram')
 const log = require('./logger').scope('retry-api')
 const { redactErrorToken } = require('./telegram-error')
 const { isTransientError } = require('./transient-error')
+const { logEvent } = require('./error-line')
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -276,6 +277,74 @@ function noteUploadRateLimit (scopeId, retryAfterS) {
   )
 }
 
+// ── Probe ───────────────────────────────────────────────────────
+// Is the limit really bot-wide? On 2026-12-09 the cooldown above turned on 33
+// times and refused about 7900 adds, while Telegram itself had refused 11
+// uploads in those nine hours; for 43 minutes one user was limited over and
+// over and everyone else's uploads went through. The shared deadlines are
+// real, what they cover is not known. So while the cooldown is on, one gated
+// upload in UPLOAD_PROBE_EVERY goes to Telegram anyway and the answer is
+// logged (kind upload_probe): "ok" lines say the cooldown refused uploads
+// Telegram would have taken. UPLOAD_PROBE_EVERY=0 turns the probe off.
+const UPLOAD_PROBE_EVERY = parseInt(process.env.UPLOAD_PROBE_EVERY ?? '20', 10) || 0
+// A probe is claimed at the add's pre-check and used by its upload a moment
+// later (after the download); unused, it lapses.
+const UPLOAD_PROBE_TTL_MS = 60 * 1000
+
+const uploadProbes = new Map() // scopeId → expiresAt
+let gatedUploads = 0
+
+/**
+ * Whether this scope's upload goes to Telegram although the bot-wide upload
+ * cooldown is on. True for the scope holding a probe and, counting gated
+ * uploads, for every UPLOAD_PROBE_EVERY-th one, which then holds it. Never for
+ * a scope whose own 429 is part of the evidence: its answer is known.
+ *
+ * @param {number|string|null} scopeId
+ * @returns {boolean}
+ */
+function claimUploadProbe (scopeId) {
+  if (!UPLOAD_PROBE_EVERY || !scopeId) return false
+
+  const now = Date.now()
+  const held = uploadProbes.get(scopeId)
+  if (held) {
+    if (held > now) return true
+    uploadProbes.delete(scopeId)
+  }
+  if (uploadFloodEvidence.some((entry) => entry.scopeId === scopeId && entry.deadline > now)) return false
+
+  gatedUploads++
+  if (gatedUploads % UPLOAD_PROBE_EVERY !== 0) return false
+
+  for (const [id, expiresAt] of uploadProbes) {
+    if (expiresAt <= now) uploadProbes.delete(id)
+  }
+  uploadProbes.set(scopeId, now + UPLOAD_PROBE_TTL_MS)
+  return true
+}
+
+// One line per probe: what Telegram said to an upload the cooldown would have
+// refused. `sameDeadline` on a 429 means this scope, picked by count and not
+// by its load, was told to wait until the cooldown's own deadline.
+function reportUploadProbe (method, scopeId, cooldownLeft, error) {
+  uploadProbes.delete(scopeId)
+  const retryAfter = error?.code === 429 ? getRetryAfter(error) : null
+  const outcome = !error ? 'ok' : error.code === 429 ? 'limited' : 'failed'
+  logEvent('upload_probe', outcome, {
+    fields: {
+      method,
+      outcome,
+      cooldownLeft,
+      retryAfter: retryAfter || undefined,
+      sameDeadline: retryAfter
+        ? Math.abs(Date.now() + retryAfter * 1000 - uploadCooldownUntil) <= UPLOAD_DEADLINE_TOLERANCE_MS
+        : undefined,
+      code: error && error.code !== 429 ? error.code : undefined
+    }
+  })
+}
+
 /**
  * Seconds left on the bot-wide upload cooldown, or 0 when none is active.
  * For callers that want to skip download/convert work for a file that would
@@ -518,9 +587,13 @@ function patchTelegramPrototype () {
     // Short-circuit: this call uploads a file while the bot-wide upload
     // cooldown is on. Same copy-scope bypass as above.
     const isUpload = hasUpload(data)
+    // Above 0: this upload is a probe of the cooldown (see claimUploadProbe).
+    let probedCooldown = 0
     if (!inCopyScope && isUpload) {
-      const uploadCooldown = getUploadCooldownRemaining()
-      if (uploadCooldown > 0) return Promise.reject(buildUploadCooldownError(method, uploadCooldown))
+      probedCooldown = getUploadCooldownRemaining()
+      if (probedCooldown > 0 && !claimUploadProbe(scopeId)) {
+        return Promise.reject(buildUploadCooldownError(method, probedCooldown))
+      }
     }
 
     const description = describeCall(method, data)
@@ -543,7 +616,12 @@ function patchTelegramPrototype () {
     return withRetry(
       isSafeToRepeat(method, data) ? () => withTransientRetry(send, method) : send,
       retryOptions
-    ).catch((error) => {
+    ).then((result) => {
+      if (probedCooldown > 0) reportUploadProbe(method, scopeId, probedCooldown)
+      return result
+    }).catch((error) => {
+      if (probedCooldown > 0) reportUploadProbe(method, scopeId, probedCooldown, error)
+
       // 403 on a private chat (positive id = user_id / DM chat_id) →
       // cache briefly: "blocked by user", "user deactivated", "chat not
       // found". Groups/supergroups have negative ids and 403 there is
@@ -647,6 +725,7 @@ module.exports = {
   clearBlockedChat,
   getRateLimitRemaining,
   getUploadCooldownRemaining,
+  claimUploadProbe,
   _blockedCacheSize: () => blockedChats.size,
   _rateLimitCacheSize: () => rateLimitedCalls.size,
   _resetChatActions: () => chatActionSentAt.clear(),
