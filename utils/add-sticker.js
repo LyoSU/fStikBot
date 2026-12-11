@@ -66,7 +66,11 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
   // If inputFile is already a sticker from a Telegram set, use it directly
   // (it's already converted and validated by Telegram)
   // Only look for original if it's a new file upload (no set_name)
-  if (!stickerFile.set_name) {
+  // skip_reencode uploads the bytes as they are, so they must be the sticker
+  // the caller passed. The original behind it can be a raw video: a restore
+  // of a sticker copied from another fStik pack uploaded that pack's mp4
+  // source and got "file is too big" (prod 2026-12-11).
+  if (!stickerFile.set_name && !inputFile.skip_reencode) {
     const originalSticker = await ctx.db.Sticker.findOne({
       fileUniqueId: stickerFile.file_unique_id
     })

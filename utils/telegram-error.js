@@ -12,6 +12,8 @@ const ERROR_PATTERNS = [
   { match: /sticker set name is already occupied/i, reason: 'pack_name_taken' },
   { match: /PACK_SHORT_NAME_INVALID/i, reason: 'pack_name_invalid' },
   { match: /STICKER_PNG_NOPNG|STICKER_PNG_DIMENSIONS|STICKER_TGS_NOTGS|STICKER_VIDEO_NOWEBM|STICKER_VIDEO_BIG|STICKER_FILE_INVALID|STICKER_DOCUMENT_INVALID/i, reason: 'invalid_sticker_format' },
+  // getFile past 20 MB, or an upload over the sticker size limit.
+  { match: /file is too big/i, reason: 'file_too_big' },
   { match: /STICKER_EMOJI_INVALID|EMOJI_INVALID|expected a Unicode emoji/i, reason: 'invalid_emoji' },
   { match: /Too Many Requests|FLOOD_WAIT/i, reason: 'rate_limited' },
   // A sticker method names the pack's owner as user_id; Telegram says this when
@@ -29,6 +31,7 @@ const REASON_KEYS = {
   pack_invalid: 'callback.pack.answerCbQuer.not_found',
   invalid_sticker_format: 'sticker.add.error.invalid_file',
   pack_name_taken: 'scenes.new_pack.error.telegram.name_occupied',
+  file_too_big: 'error.file_too_big',
   rate_limited: 'error.rate_limit'
 }
 

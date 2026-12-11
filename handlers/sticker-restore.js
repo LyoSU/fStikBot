@@ -10,6 +10,16 @@ const inflight = require('../utils/inflight-adds')
 const escapeHTML = require('../utils/html-escape')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { logError, contextOf } = require('../utils/error-line')
+
+// A restore that ends in the generic text: the alert carries no #err_ ref,
+// so the cause has to be in the log (prod 2026-12-11: a failed restore left
+// nothing to find).
+const logRefusal = (ctx, sticker, reason, error) => logError(error || new Error(reason), {
+  where: 'sticker-restore',
+  context: contextOf(ctx),
+  fields: { reason, pack: sticker.stickerSet?.name, fileUniqueId: sticker.fileUniqueId }
+})
 
 // A callback alert shows text as is: no HTML.
 const plain = (text) => text.replace(/<[^>]+>/g, '').trim()
@@ -142,13 +152,16 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
       } else if (description.includes('STICKERSET_INVALID')) {
         return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
       } else if (result.error.telegram) {
+        logRefusal(ctx, sticker, 'telegram', result.error.telegram)
         return ctx.answerCbQuery(humanizeTelegramError(ctx, result.error.telegram), true)
       } else if (result.error.i18nKey) {
+        if (result.error.i18nKey === 'error.unknown') logRefusal(ctx, sticker, 'internal')
         return ctx.answerCbQuery(ctx.i18n.t(result.error.i18nKey), true)
       }
 
       // uploadSticker's { error: { message } } shape used to fall through every
       // branch above and end up reporting "successfully restored".
+      logRefusal(ctx, sticker, `unhandled_error_shape:${Object.keys(result.error).join(',')}`)
       return ctx.answerCbQuery(ctx.i18n.t('error.unknown'), true)
     }
 
@@ -164,6 +177,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
   }
 
   if (!newFileUniqueId) {
+    logRefusal(ctx, sticker, 'no_file_unique_id')
     return ctx.answerCbQuery(ctx.i18n.t('error.unknown'), true)
   }
 
