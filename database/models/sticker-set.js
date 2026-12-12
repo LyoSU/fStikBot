@@ -214,4 +214,20 @@ stickerSetsSchema.index(
   { partialFilterExpression: { placeholderCheckAt: { $exists: true } } }
 )
 
+// The fstik-nsfw moderation queue (LyoSU/fstik-nsfw, src/queue.ts). Both are
+// partial, so each holds only the sets its lane can take, not all 34M packs.
+// Intake: find({ public: true, 'moderation.checkedAt': null, ... }).sort({ _id: -1 }).
+// "Never verified" must be queried as null, not $exists: false, or the planner
+// cannot bound it; without this index the lane, once empty, walked every
+// public set per claim and stalled moderation for two days in December 2026.
+stickerSetsSchema.index(
+  { 'moderation.checkedAt': 1, _id: -1 },
+  { name: 'moderation_intake', partialFilterExpression: { public: true } }
+)
+// Recheck: find({ 'moderation.checkedAt': { $lt: cutoff }, ... }).sort({ 'moderation.checkedAt': 1 }).
+stickerSetsSchema.index(
+  { 'moderation.checkedAt': 1 },
+  { name: 'moderation_recheck', partialFilterExpression: { 'moderation.checkedAt': { $exists: true } } }
+)
+
 module.exports = stickerSetsSchema
