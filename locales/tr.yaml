@@ -314,6 +314,7 @@ sticker:
     album_done: '✅ ${total} dosyadan ${added} tanesi <a href="${link}">${title}</a> paketine eklendi'
     album_converting: "⏳ ${count} video daha işleniyor, hazır olunca yazacağım."
     album_duplicates: '♻️ Zaten pakette: ${count}.'
+    album_in_progress: "⏳ Bunları zaten ekliyorum, tekrar göndermene gerek yok: ${count}."
     album_failed: '⚠️ Eklenemedi: ${count}.'
   link:
     sticker_not_found: |

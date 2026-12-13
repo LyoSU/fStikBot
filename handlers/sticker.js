@@ -349,7 +349,7 @@ const addSingle = async (ctx, stickerSet, item, stickerSetInfo, created) => {
 const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
   const total = items.length
   metrics.track('album')
-  const counts = { added: 0, converting: 0, duplicates: 0, failed: 0 }
+  const counts = { added: 0, converting: 0, duplicates: 0, inProgress: 0, failed: 0 }
   let failReason = null
   let lastSticker = null
   let stopped = null
@@ -388,8 +388,13 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
       lastSticker = result.ok.sticker
     } else if (result.wait) {
       counts.converting++
-    } else if (result.error?.type === 'duplicate' || result.error?.type === 'in_progress') {
+    } else if (result.error?.type === 'duplicate') {
       counts.duplicates++
+    } else if (result.error?.type === 'in_progress') {
+      // Sent again while the first copy still converts: it is not in the pack
+      // yet, so "already in the pack" was untrue (support case 2026-12-13). It
+      // can also be a file repeated in this album while its first copy converts.
+      counts.inProgress++
     } else {
       counts.failed++
       if (!failReason) failReason = addStickerText(result, ctx.i18n.locale(), { userId: ctx.from?.id, where: 'sticker:album' }).messageText
@@ -416,7 +421,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
 
   rememberSticker(ctx, lastSticker, true)
 
-  const attempted = counts.added + counts.converting + counts.duplicates + counts.failed
+  const attempted = counts.added + counts.converting + counts.duplicates + counts.inProgress + counts.failed
   if (stopped && attempted === 0) return rescue(ctx, stickerSet, stopped.result, stopped.items, items[0].replyTo)
 
   const lines = [ctx.i18n.t('sticker.add.album_done', {
@@ -427,6 +432,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
   })]
   if (counts.converting) lines.push(ctx.i18n.t('sticker.add.album_converting', { count: counts.converting }))
   if (counts.duplicates) lines.push(ctx.i18n.t('sticker.add.album_duplicates', { count: counts.duplicates }))
+  if (counts.inProgress) lines.push(ctx.i18n.t('sticker.add.album_in_progress', { count: counts.inProgress }))
   if (counts.failed) lines.push(ctx.i18n.t('sticker.add.album_failed', { count: counts.failed }) + '\n' + (failReason || '').trim())
   if (created?.note) lines[0] += '\n' + created.note
 
