@@ -324,6 +324,7 @@ sticker:
     album_done: '✅ Adicionados ${added} de ${total} a <a href="${link}">${title}</a>'
     album_converting: "⏳ Ainda estou processando ${count} vídeos, aviso quando ficarem prontos."
     album_duplicates: '♻️ Já estão no pacote: ${count}.'
+    album_in_progress: "⏳ Já estou adicionando estes, não precisa enviar de novo: ${count}."
     album_failed: '⚠️ Não foi possível adicionar: ${count}.'
   link:
     sticker_not_found: |
