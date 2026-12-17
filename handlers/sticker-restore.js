@@ -2,7 +2,7 @@ const Markup = require('telegraf/markup')
 const {
   addSticker
 } = require('../utils')
-const { humanizeTelegramError } = require('../utils/telegram-error')
+const { humanizeTelegramError, matchTelegramErrorReason } = require('../utils/telegram-error')
 const { safeEditMessage } = require('../utils/safe-edit')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
@@ -152,7 +152,11 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
       } else if (description.includes('STICKERSET_INVALID')) {
         return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
       } else if (result.error.telegram) {
-        logRefusal(ctx, sticker, 'telegram', result.error.telegram)
+        // A full pack is the user's to fix and the alert says so; logged as an
+        // error it was over half of this handler's errors (prod 2026-12).
+        if (matchTelegramErrorReason(result.error.telegram) !== 'pack_full') {
+          logRefusal(ctx, sticker, 'telegram', result.error.telegram)
+        }
         return ctx.answerCbQuery(humanizeTelegramError(ctx, result.error.telegram), true)
       } else if (result.error.i18nKey) {
         if (result.error.i18nKey === 'error.unknown') logRefusal(ctx, sticker, 'internal')
