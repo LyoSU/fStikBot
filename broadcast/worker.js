@@ -133,7 +133,8 @@ const tick = async () => {
       await releaseLock(broadcast._id)
       activeRun = null
       // Says nothing unless the campaign is completed, paused or failed.
-      if (!shuttingDown) notifyAuthor(broadcast._id)
+      // Awaited, so that a pause during a shutdown is told before the exit.
+      await notifyAuthor(broadcast._id)
     }
   })()
 }

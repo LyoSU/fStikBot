@@ -183,6 +183,14 @@ const markedDone = () => calls.filter((c) => c.model === 'BroadcastRecipient').f
     assert.strictEqual(broadcastUpdate().$inc['progress.failed'], 0)
   })
 
+  await test('timeouts cut short by a shutdown pause the campaign, nobody is written off', async () => {
+    const results = times(10, (i) => i < 4 ? failure(i, 'SEND_TIMEOUT', '') : failure(i, 'SEND_SKIPPED', ''))
+    const result = await applyBatchResults({ ...broadcast, progress: { lastRecipientId: null, total: 4 } }, recipients(10), results)
+    assert.ok(result.pauseReason)
+    assert.strictEqual(result.nextLastRecipientId, null)
+    assert.strictEqual(broadcastUpdate().$inc['progress.failed'], 0)
+  })
+
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed ? 1 : 0)
 })()

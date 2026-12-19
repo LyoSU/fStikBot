@@ -3,13 +3,14 @@ const { db } = require('../database')
 
 // Registry of broadcast audiences. Each entry exposes:
 //   - label:  human-readable name for the wizard inline keyboard
-//   - count:  () => Promise<number>   — total recipients matching now
-//   - cursor: () => MongooseCursor    — stream of { telegram_id } docs
+//   - count:  () => Promise<number|null> — total recipients matching now,
+//                                          null when it takes too long to tell
+//   - cursor: () => AsyncIterable        — { telegram_id } docs; null means
+//                                          "still looking"
 //
 // `count` is used at the confirmation step in the wizard. It can be expensive
-// on big collections (countDocuments with $ne, or aggregation $lookup over
-// stickersets), so it's wrapped in a small TTL cache + server-side maxTimeMS
-// kill-switch. Adding a new audience = one entry here + a button in
+// on big collections, so it's wrapped in a small TTL cache + server-side
+// maxTimeMS kill-switch. Adding a new audience = one entry here + a button in
 // scenes/broadcast.js.
 
 // User-document fields we project — _id is dropped because the recipient
@@ -50,14 +51,14 @@ const REACHABLE = { blocked: { $ne: true }, banned: { $ne: true } }
 // while `banned` would have to be read from every user document, which for
 // 330k users does not fit in the time limit. The few banned users are still
 // skipped when the audience is collected.
-const COUNT_INDEX = { locale: 1, blocked: 1 }
+const LOCALE_INDEX = { locale: 1, blocked: 1 }
 
 const findAudience = (key, label, locale) => ({
   label,
   count: withCache(`count:${key}`, async () => {
     return db.User
       .countDocuments({ locale, blocked: REACHABLE.blocked })
-      .hint(COUNT_INDEX)
+      .hint(LOCALE_INDEX)
       .maxTimeMS(COUNT_MAX_TIME_MS)
   }),
   cursor: () => db.User.find({ ...REACHABLE, locale }).select(PROJECTION).lean().cursor()
@@ -66,63 +67,72 @@ const findAudience = (key, label, locale) => ({
 // ───────────────────────────────────────────────────────────────────────
 // "Active with packs" audiences
 // ───────────────────────────────────────────────────────────────────────
-// Start from the StickerSet collection (indexed on `owner`) because that
-// filter is far more selective than scanning every User. The same pipeline
-// is reused for count (with $count) and for streaming (with $project).
-const buildActivePipeline = (locale) => {
-  const monthAgo = moment().subtract(1, 'month').toDate()
-  const threeMonthsAgo = moment().subtract(3, 'months').toDate()
+// Seen within a month, joined over three months ago, owns two packs or more.
+//
+// Walks the users of the locale and picks the active ones here. One query
+// asking Mongo for them reads tens of thousands of documents between two
+// matches, and grouping all 34M packs by owner first is slower still: either
+// outlives the connection's 30s socket timeout. A page of USER_PAGE takes
+// seconds whatever it holds. The whole walk is long, 25 minutes for English.
+const USER_PAGE = 2000
+const OWNER_PAGE = 500
 
-  const localeMatch = locale
-    ? { 'user.locale': locale }
-    : { 'user.locale': { $nin: ['en', 'ru', 'uk'] } }
-
-  return [
-    { $group: { _id: '$owner', packCount: { $sum: 1 } } },
-    { $match: { packCount: { $gte: 2 } } },
-    { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'user' } },
-    { $unwind: '$user' },
-    {
-      $match: {
-        'user.blocked': { $ne: true },
-        'user.banned': { $ne: true },
-        ...localeMatch,
-        'user.updatedAt': { $gte: monthAgo },
-        'user.createdAt': { $lte: threeMonthsAgo }
-      }
-    }
-  ]
+// Those of the users who own two packs or more.
+const withPacks = async (users) => {
+  const owners = await db.StickerSet.aggregate([
+    { $match: { owner: { $in: users.map((user) => user._id) } } },
+    { $group: { _id: '$owner', packs: { $sum: 1 } } },
+    { $match: { packs: { $gte: 2 } } }
+  ]).option({ hint: { owner: 1 } })
+  const ids = new Set(owners.map((owner) => String(owner._id)))
+  return users.filter((user) => ids.has(String(user._id)))
 }
 
-const activeAudience = (key, label, locale) => ({
+// Yields null after a page with nobody in it, so that the caller can notice a
+// cancel or a shutdown.
+async function * activeUsers (locale) {
+  const monthAgo = moment().subtract(1, 'month').toDate()
+  const threeMonthsAgo = moment().subtract(3, 'months').toDate()
+  const cursor = db.User
+    .find({ locale, blocked: REACHABLE.blocked })
+    .hint(LOCALE_INDEX)
+    .select({ telegram_id: 1, banned: 1, updatedAt: 1, createdAt: 1 })
+    .lean()
+    .cursor({ batchSize: USER_PAGE })
+
+  let active = []
+  let read = 0
+  for await (const user of cursor) {
+    if (!user.banned && user.updatedAt >= monthAgo && user.createdAt <= threeMonthsAgo) active.push(user)
+    if (active.length >= OWNER_PAGE) {
+      yield * await withPacks(active)
+      active = []
+    }
+    if (++read % USER_PAGE === 0) yield null
+  }
+  if (active.length) yield * await withPacks(active)
+}
+
+const activeAudience = (label, locale) => ({
   label,
-  count: withCache(`count:${key}`, async () => {
-    const res = await db.StickerSet
-      .aggregate([...buildActivePipeline(locale), { $count: 'n' }])
-      .allowDiskUse(true)
-      .option({ maxTimeMS: COUNT_MAX_TIME_MS })
-    return (res[0] && res[0].n) || 0
-  }),
-  cursor: () => db.StickerSet
-    .aggregate([
-      ...buildActivePipeline(locale),
-      { $project: { _id: 0, telegram_id: '$user.telegram_id' } }
-    ])
-    .allowDiskUse(true)
-    .cursor()
+  // Counting is the same walk as collecting.
+  count: async () => null,
+  cursor: () => activeUsers(locale)
 })
 
 // ───────────────────────────────────────────────────────────────────────
 // Registry
 // ───────────────────────────────────────────────────────────────────────
+const OTHER_LOCALES = { $nin: ['en', 'ru', 'uk'] }
+
 const AUDIENCES = {
   all: findAudience('all', '🌐 All users (excl. RU)', { $ne: 'ru' }),
   ru: findAudience('ru', '🇷🇺 Russian', 'ru'),
   uk: findAudience('uk', '🇺🇦 Ukrainian', 'uk'),
   en: findAudience('en', '🇬🇧 English', 'en'),
-  other: findAudience('other', '🌐 Other locales', { $nin: ['en', 'ru', 'uk'] }),
-  en_active: activeAudience('en_active', '🇬🇧 Active EN (≥2 packs)', 'en'),
-  other_active: activeAudience('other_active', '🌐 Active other-lang (≥2 packs)', null)
+  other: findAudience('other', '🌐 Other locales', OTHER_LOCALES),
+  en_active: activeAudience('🇬🇧 Active EN (≥2 packs)', 'en'),
+  other_active: activeAudience('🌐 Active other-lang (≥2 packs)', OTHER_LOCALES)
 }
 
 const list = () => Object.entries(AUDIENCES).map(([key, { label }]) => ({ key, label }))

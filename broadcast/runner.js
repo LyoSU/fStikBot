@@ -9,6 +9,7 @@ const { STATUS } = require('./status')
 // Tunables
 const BATCH_SIZE = parseInt(process.env.BROADCAST_BATCH_SIZE, 10) || 100
 const MATERIALIZE_BATCH = parseInt(process.env.BROADCAST_MATERIALIZE_BATCH, 10) || 5000
+const MATERIALIZE_CHECK_MS = 5000 // how often a cancel is looked for while collecting
 const ERROR_SAMPLES_PER_BATCH = 5 // how many error samples to push per batch
 const ERROR_SAMPLES_MAX = 20 // cap total samples kept on the document
 // Anything above this threshold is treated as "Telegram wants us to stop",
@@ -64,11 +65,13 @@ const materialize = async (broadcast, shouldStop) => {
   // few rows if users register/block during materialization).
   try {
     const estimate = await audience.count()
-    await db.Broadcast.updateOne(
-      { _id: broadcast._id },
-      { $set: { 'progress.total': estimate } }
-    )
-    broadcast.progress.total = estimate
+    if (estimate !== null) {
+      await db.Broadcast.updateOne(
+        { _id: broadcast._id },
+        { $set: { 'progress.total': estimate } }
+      )
+      broadcast.progress.total = estimate
+    }
   } catch (err) {
     log.warn(`pre-materialize count failed for ${broadcast._id}: ${err.message}`)
   }
@@ -83,6 +86,12 @@ const materialize = async (broadcast, shouldStop) => {
   // Rows of a walk that was stopped halfway. The unique index would skip them
   // too, but only where ops have created it.
   await cleanupRecipients(broadcast._id)
+
+  // Only for the card to show: failing to save it must not stop the campaign.
+  const saveCollected = (collected) => db.Broadcast
+    .updateOne({ _id: broadcast._id }, { $set: { 'progress.collected': collected } })
+    .catch((err) => log.warn(`collected count not saved for ${broadcast._id}: ${err.message}`))
+  await saveCollected(0)
 
   const cursor = audience.cursor()
   let buffer = []
@@ -106,16 +115,20 @@ const materialize = async (broadcast, shouldStop) => {
     buffer = []
   }
 
+  let checkedAt = Date.now()
   for await (const doc of cursor) {
-    if (!doc || !doc.telegram_id) continue
-    buffer.push({ broadcastId: broadcast._id, telegram_id: doc.telegram_id })
-    total++
-    if (buffer.length >= MATERIALIZE_BATCH) {
+    if (doc?.telegram_id) {
+      buffer.push({ broadcastId: broadcast._id, telegram_id: doc.telegram_id })
+      total++
+    }
+    // By the clock too: an "active" audience finds 5000 people in minutes.
+    if (shouldStop() || buffer.length >= MATERIALIZE_BATCH || Date.now() - checkedAt >= MATERIALIZE_CHECK_MS) {
+      checkedAt = Date.now()
       await flush()
       // The walk can take minutes. Leaving `materialized` false makes the next
       // claim walk again from the start.
       if (await stopped()) return false
-      await db.Broadcast.updateOne({ _id: broadcast._id }, { $set: { 'progress.collected': total } })
+      await saveCollected(total)
     }
   }
   if (await stopped()) return false
@@ -177,6 +190,11 @@ const isLongRateLimit = (err) => {
 const isSystemic = (count, batchSize, total) =>
   count >= Math.min(SYSTEMIC_MIN, total || SYSTEMIC_MIN) && count * 2 >= batchSize
 
+// Sends a shutdown skipped say nothing about Telegram: counted in, 49 timeouts
+// out of 49 tries looked like half a batch and were written off.
+const attempted = (results) =>
+  results.filter((r) => r.ok || classify(r.err) !== CODE.NOT_SENT).length
+
 // Telegram refusing the post itself (bad button URL, revoked token, …) answers
 // every recipient with the same unclassified error and lets nobody through.
 // Returns that error text, or null.
@@ -189,7 +207,7 @@ const findRejectedPost = (results, total) => {
     counts.set(text, (counts.get(text) || 0) + 1)
   }
   for (const [text, count] of counts) {
-    if (isSystemic(count, results.length, total)) return text
+    if (isSystemic(count, attempted(results), total)) return text
   }
   return null
 }
@@ -212,9 +230,9 @@ const triage = (results, retries, total) => {
   const codes = results.map((r) => (r.ok ? null : classify(r.err)))
   const count = (code) => codes.filter((c) => c === code).length
 
-  const outage = isSystemic(count(CODE.TRANSIENT), results.length, total)
+  const outage = isSystemic(count(CODE.TRANSIENT), attempted(results), total)
   const outagePause = outage && retries.outageRounds >= OUTAGE_DELAYS_MS.length
-  const timeoutPause = isSystemic(count(CODE.TIMEOUT), results.length, total)
+  const timeoutPause = isSystemic(count(CODE.TIMEOUT), attempted(results), total)
   const rejectedPost = findRejectedPost(results, total)
 
   const isPause = (r, code) => isPauseTrigger(code) ||
@@ -366,6 +384,7 @@ const applyBatchResults = async (broadcast, recipients, results, retries = newRe
 // ───────────────────────────────────────────────────────────────────────
 // Main send loop
 // ───────────────────────────────────────────────────────────────────────
+// True when everyone has been dealt with, false when stopped before that.
 const sendLoop = async (broadcast, shouldStop) => {
   let lastId = broadcast.progress.lastRecipientId
   const retries = newRetries()
@@ -381,7 +400,7 @@ const sendLoop = async (broadcast, shouldStop) => {
         { $set: { status: STATUS.QUEUED } }
       )
       log.info(`broadcast ${broadcast._id} re-queued for shutdown`)
-      return
+      return false
     }
 
     // Cheap status check — one indexed read per batch (100 sends).
@@ -389,11 +408,11 @@ const sendLoop = async (broadcast, shouldStop) => {
     const fresh = await db.Broadcast.findById(broadcast._id).select('status').lean()
     if (!fresh) {
       log.warn(`broadcast ${broadcast._id} disappeared mid-flight`)
-      return
+      return false
     }
     if (fresh.status !== STATUS.SENDING) {
       log.info(`broadcast ${broadcast._id} stopped: status=${fresh.status}`)
-      return
+      return false
     }
 
     // A cooldown left by the previous campaign can last an hour. Wait for it
@@ -413,7 +432,7 @@ const sendLoop = async (broadcast, shouldStop) => {
       .limit(BATCH_SIZE)
       .lean()
 
-    if (!recipients.length) return // drained → caller marks completed
+    if (!recipients.length) return true
 
     const results = await dispatchBatch(broadcast, recipients, shouldStop)
     const { pauseReason, nextLastRecipientId, wait, outage } =
@@ -421,7 +440,7 @@ const sendLoop = async (broadcast, shouldStop) => {
 
     if (pauseReason) {
       log.warn(`broadcast ${broadcast._id} paused: ${pauseReason}`)
-      return
+      return false
     }
 
     // Mirror in-memory cursor with the persisted checkpoint, so subsequent
@@ -439,6 +458,7 @@ const sendLoop = async (broadcast, shouldStop) => {
 const runBroadcast = async (broadcast, { shouldStop = () => false } = {}) => {
   log.info(`starting broadcast ${broadcast._id} "${broadcast.name}"`)
 
+  let drained = false
   let ready = broadcast.progress.materialized
   if (!ready) {
     try {
@@ -451,7 +471,7 @@ const runBroadcast = async (broadcast, { shouldStop = () => false } = {}) => {
   }
 
   if (ready) {
-    await sendLoop(broadcast, shouldStop)
+    drained = await sendLoop(broadcast, shouldStop)
   } else {
     // Still `sending` means a shutdown stopped it: hand it back to the queue.
     await db.Broadcast.updateOne(
@@ -460,9 +480,10 @@ const runBroadcast = async (broadcast, { shouldStop = () => false } = {}) => {
     )
   }
 
-  // Drained the queue without any pause/cancel — mark completed. Conditional,
-  // so a cancel that landed meanwhile stays a cancel.
-  if (ready) {
+  // Conditional, so a cancel that landed meanwhile stays a cancel. Only after a
+  // drained queue: a campaign handed back by a shutdown may be `sending` again
+  // by now, in the process that took it over.
+  if (drained) {
     await db.Broadcast.updateOne(
       { _id: broadcast._id, status: STATUS.SENDING },
       { $set: { status: STATUS.COMPLETED, completedAt: new Date() } }

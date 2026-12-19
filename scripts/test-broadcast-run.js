@@ -151,6 +151,40 @@ const run = (options) => runBroadcast({ ...doc, progress: { ...doc.progress } },
     assert.ok(doc.progress.collected <= doc.progress.total)
   })
 
+  await test('a campaign handed back by a shutdown is not completed by the old process', async () => {
+    // The new process has claimed it by the time the old one looks again.
+    let stop = false
+    let sends = 0
+    onSend = async () => { if (++sends === 3) stop = true; return true }
+    const updateOne = db.Broadcast.updateOne
+    db.Broadcast.updateOne = async (filter, update) => {
+      const result = await updateOne(filter, update)
+      if (update.$set?.status === 'queued') doc.status = 'sending'
+      return result
+    }
+    try {
+      await run({ shouldStop: () => stop })
+    } finally {
+      db.Broadcast.updateOne = updateOne
+    }
+    assert.strictEqual(doc.status, 'sending')
+    assert.ok(rows.length > 0, 'the rest of the recipients are kept')
+  })
+
+  await test('a lost progress note does not stop the campaign', async () => {
+    const updateOne = db.Broadcast.updateOne
+    db.Broadcast.updateOne = async (filter, update) => {
+      if (update.$set && 'progress.collected' in update.$set) throw new Error('mongo is away')
+      return updateOne(filter, update)
+    }
+    try {
+      await run()
+    } finally {
+      db.Broadcast.updateOne = updateOne
+    }
+    assert.strictEqual(doc.status, 'completed')
+  })
+
   await test('a resumed campaign does not go back to where it was resumed', async () => {
     // Paused after the first recipient, resumed; the third batch then starts
     // with a failure.

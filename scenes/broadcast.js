@@ -91,7 +91,7 @@ const BACK = [tap('« Back to the draft', 'card')]
 
 const peopleLine = (draft) => {
   if (draft.count === undefined) return ' · <i>counting…</i>'
-  if (draft.count === null) return ' · <i>could not count, the number will be known at sending</i>'
+  if (draft.count === null) return ' · <i>no quick count, the number will be known once collected</i>'
   if (draft.count === 0) return ' · ⚠️ <b>nobody matches</b>'
   return ` · <b>${plural(draft.count, 'user')}</b>, ${schedule.formatDuration(draft.count / broadcast.RATE_PER_SEC)} to send`
 }
