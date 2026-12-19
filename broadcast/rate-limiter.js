@@ -11,6 +11,8 @@
 // through the same Telegram client and shares that global ceiling.
 
 const DEFAULT_RATE_PER_SEC = parseInt(process.env.BROADCAST_RATE_PER_SEC, 10) || 25
+// How often a waiting send looks whether it should stop.
+const STOP_CHECK_MS = 500
 
 class RateLimiter {
   constructor (ratePerSec = DEFAULT_RATE_PER_SEC) {
@@ -27,15 +29,28 @@ class RateLimiter {
   // A cooldown that starts while a caller sleeps on its slot holds it too:
   // the slot is taken again past the cooldown. Before, callers already
   // asleep sent right into the limit Telegram had just announced.
-  async acquire () {
+  //
+  // Resolves to false, with no turn taken, once shouldStop() says so: a
+  // cooldown can outlast the time the process has to shut down.
+  async acquire (shouldStop = () => false) {
     for (;;) {
+      if (shouldStop()) return false
       const now = Date.now()
       const scheduled = Math.max(now, this.nextAvailable)
       this.nextAvailable = scheduled + this.intervalMs
       const wait = scheduled - now
-      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
-      if (Date.now() >= this.blockedUntil) return
+      const until = now + wait
+      for (let left = wait; left > 0; left = until - Date.now()) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(left, STOP_CHECK_MS)))
+        if (shouldStop()) return false
+      }
+      if (Date.now() >= this.blockedUntil) return true
     }
+  }
+
+  // How long until the current cooldown ends, in ms.
+  cooldownLeft () {
+    return Math.max(0, this.blockedUntil - Date.now())
   }
 
   // Used by the runner when Telegram explicitly asks us to back off for
@@ -53,4 +68,4 @@ class RateLimiter {
 // of which campaign is active.
 const shared = new RateLimiter()
 
-module.exports = { RateLimiter, shared }
+module.exports = { RateLimiter, shared, RATE_PER_SEC: DEFAULT_RATE_PER_SEC }

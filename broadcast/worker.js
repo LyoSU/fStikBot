@@ -3,6 +3,7 @@ const { db } = require('../database')
 const log = require('../utils/logger').scope('broadcast:worker')
 const { runBroadcast } = require('./runner')
 const { STATUS } = require('./status')
+const { notifyAuthor } = require('./notify')
 
 // Single-process worker. One tick claims at most one broadcast; while it's
 // running, subsequent ticks short-circuit. Multiple campaigns are processed
@@ -21,6 +22,7 @@ let tickTimer = null
 let activeRun = null // Promise of the in-flight runBroadcast, if any
 let claiming = false // synchronous guard around the awaited claim
 let shuttingDown = false
+let lastTick = null // the latest claim attempt, for stop() to wait out
 
 // ───────────────────────────────────────────────────────────────────────
 // Atomic claim — two attempts: a fresh queued broadcast, then a stale-lock
@@ -64,13 +66,14 @@ const claimNext = async () => {
 // Lock renewal: while a broadcast is running, keep extending lockedUntil so
 // another replica doesn't preempt us. Stopped automatically when runBroadcast
 // resolves (either way).
-const startLockRenewal = (broadcastId) => {
+const startLockRenewal = (broadcastId, onLost) => {
   return setInterval(async () => {
     try {
-      await db.Broadcast.updateOne(
+      const { matchedCount } = await db.Broadcast.updateOne(
         { _id: broadcastId, lockedBy: PROCESS_ID },
         { $set: { lockedUntil: new Date(Date.now() + LOCK_TTL_MS) } }
       )
+      if (!matchedCount) onLost()
     } catch (err) {
       log.error('lock renewal failed:', err.message)
     }
@@ -103,11 +106,17 @@ const tick = async () => {
   }
   if (!broadcast) return
 
-  const renewal = startLockRenewal(broadcast._id)
+  // Another process took the campaign over after our renewals failed for the
+  // whole TTL: stop, or both would send.
+  let lockLost = false
+  const renewal = startLockRenewal(broadcast._id, () => {
+    if (!lockLost) log.error(`lost the lock on broadcast ${broadcast._id}, stopping`)
+    lockLost = true
+  })
 
   activeRun = (async () => {
     try {
-      await runBroadcast(broadcast, { shouldStop: () => shuttingDown })
+      await runBroadcast(broadcast, { shouldStop: () => shuttingDown || lockLost })
     } catch (err) {
       log.error(`broadcast ${broadcast._id} crashed:`, err.stack || err.message)
       // Keep the materialized recipients: a crash here is usually a transient
@@ -115,13 +124,16 @@ const tick = async () => {
       // the campaign from its checkpoint. The TTL index on BroadcastRecipient
       // reclaims the rows if nobody ever retries.
       await db.Broadcast.updateOne(
-        { _id: broadcast._id },
+        // Only a running campaign can fail: a cancel or a pause stays.
+        { _id: broadcast._id, status: STATUS.SENDING },
         { $set: { status: STATUS.FAILED, pausedReason: String(err.message || err).slice(0, 300) } }
       ).catch(() => {})
     } finally {
       clearInterval(renewal)
       await releaseLock(broadcast._id)
       activeRun = null
+      // Says nothing unless the campaign is completed, paused or failed.
+      if (!shuttingDown) notifyAuthor(broadcast._id)
     }
   })()
 }
@@ -133,7 +145,8 @@ const start = () => {
   if (tickTimer) return
   log.info(`worker started (process=${PROCESS_ID}, interval=${TICK_INTERVAL_MS}ms)`)
   tickTimer = setInterval(() => {
-    tick().catch((err) => log.error('tick error:', err.message))
+    if (activeRun || claiming) return
+    lastTick = tick().catch((err) => log.error('tick error:', err.message))
   }, TICK_INTERVAL_MS)
   // Don't pin the event loop open just for this housekeeping timer.
   tickTimer.unref()
@@ -158,6 +171,8 @@ const stop = () => {
   }
 
   stopPromise = (async () => {
+    // A claim still in flight may be about to take a campaign.
+    await lastTick
     if (activeRun) {
       log.info('waiting for in-flight broadcast to drain...')
       await activeRun.catch(() => {})

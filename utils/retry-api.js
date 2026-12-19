@@ -82,7 +82,7 @@ const ownRetryScope = new AsyncLocalStorage()
 // replies immediately, no TTL wait.
 const blockedChats = new Map()
 
-function cacheBlocked (chatId) {
+function cacheBlocked (chatId, description) {
   if (!chatId) return
   // LRU-ish eviction: when full, drop the oldest ~10%. Map iterates in
   // insertion order so this is O(k) without a separate heap.
@@ -95,14 +95,14 @@ function cacheBlocked (chatId) {
       blockedChats.delete(key)
     }
   }
-  blockedChats.set(chatId, Date.now() + BLOCKED_CACHE_TTL_MS)
+  blockedChats.set(chatId, { expiresAt: Date.now() + BLOCKED_CACHE_TTL_MS, description })
 }
 
 function isBlockedCached (chatId) {
   if (!chatId) return false
-  const expiresAt = blockedChats.get(chatId)
-  if (!expiresAt) return false
-  if (expiresAt < Date.now()) {
+  const entry = blockedChats.get(chatId)
+  if (!entry) return false
+  if (entry.expiresAt < Date.now()) {
     blockedChats.delete(chatId)
     return false
   }
@@ -117,7 +117,9 @@ function clearBlockedChat (chatId) {
 function buildBlockedError (chatId, method) {
   const err = new Error(`Forbidden: cached 403 for chat_id=${chatId} (${method})`)
   err.code = 403
-  err.description = 'Forbidden: bot was blocked by the user'
+  // Telegram's own words: not every 403 is a block, and the broadcast marks
+  // the user as blocked by this text.
+  err.description = blockedChats.get(chatId)?.description || 'Forbidden: bot was blocked by the user'
   err.on = { method }
   err.__cachedBlock = true
   return err
@@ -567,6 +569,9 @@ function patchTelegramPrototype () {
     const scopeId = targetScopeId(data)
     const copyStore = copyScope.getStore()
     const inCopyScope = !!copyStore
+    // The caller waits out 429s itself: a cached one would only tell it to wait
+    // without saying how long.
+    const ownRetry = !!ownRetryScope.getStore()
 
     // Short-circuit: recently-seen 403 for this chat_id/user_id.
     if (scopeId && isBlockedCached(scopeId)) {
@@ -577,7 +582,7 @@ function patchTelegramPrototype () {
     // still in its retry_after window — skip the network and the log.
     // Bypassed inside a copy scope: the copy owns its retry budget and
     // must not be short-circuited by a cooldown a sibling call left.
-    if (!inCopyScope && isRateLimitCached(method, scopeId)) {
+    if (!inCopyScope && !ownRetry && isRateLimitCached(method, scopeId)) {
       return Promise.reject(buildRateLimitError(method, scopeId))
     }
 
@@ -605,7 +610,7 @@ function patchTelegramPrototype () {
           maxRetries: copyStore.maxRetries ?? COPY_RETRY_MAX_ATTEMPTS,
           onWait: copyStore.onWait
         }
-      : isChatAction || ownRetryScope.getStore()
+      : isChatAction || ownRetry
         ? { method: description, maxRetries: 0 }
         : { method: description }
 
@@ -627,7 +632,7 @@ function patchTelegramPrototype () {
       // found". Groups/supergroups have negative ids and 403 there is
       // usually "not enough rights" (bot demoted) — caching would
       // silently skip all sends for TTL, so we skip groups entirely.
-      if (error?.code === 403 && scopeId > 0) cacheBlocked(scopeId)
+      if (error?.code === 403 && scopeId > 0) cacheBlocked(scopeId, error.description)
 
       // 429 that withRetry already decided to fail-fast on (retry_after
       // exceeds maxWait) → cache so siblings don't each re-hit the wall.
@@ -638,7 +643,7 @@ function patchTelegramPrototype () {
       if (error?.code === 429) {
         const retryAfter = getRetryAfter(error)
         if (retryAfter && (retryAfter > RETRY_MAX_WAIT_S || isChatAction)) {
-          if (!inCopyScope) cacheRateLimit(method, scopeId, retryAfter)
+          if (!inCopyScope && !ownRetry) cacheRateLimit(method, scopeId, retryAfter)
           // Upload 429s feed bot-wide flood detection from every scope, the
           // copy included — its evidence can't short-circuit the copy itself.
           if (isUpload) noteUploadRateLimit(scopeId, retryAfter)

@@ -2,6 +2,7 @@ const telegram = require('../utils/telegram').get(process.env.MAIN_BOT_TOKEN)
 const { buildSendCall } = require('./capture')
 const { shared: rateLimiter } = require('./rate-limiter')
 const { runWithOwnRetry } = require('../utils/retry-api')
+const { SEND_TIMEOUT } = require('./errors')
 
 // True 1:1 message dispatch.
 //
@@ -28,18 +29,35 @@ const { runWithOwnRetry } = require('../utils/retry-api')
 const SHORT_RETRY_AFTER_S = parseInt(process.env.BROADCAST_SHORT_RETRY_AFTER_S, 10) || 30
 const MAX_RETRIES = 2
 
-const sendToRecipient = async (broadcast, chatId) => {
+// The HTTP client has no timeout of its own, and a batch waits for all of its
+// sends: one dead connection used to hold the campaign forever while the lock
+// kept being renewed. Below the shutdown window in bot.js (35s).
+const SEND_TIMEOUT_MS = parseInt(process.env.BROADCAST_SEND_TIMEOUT_MS, 10) || 20000
+
+const withTimeout = (promise) => {
+  let timer
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error(`no answer from Telegram in ${SEND_TIMEOUT_MS / 1000}s`)
+      err.code = SEND_TIMEOUT
+      reject(err)
+    }, SEND_TIMEOUT_MS)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
+const sendToRecipient = async (broadcast, chatId, shouldStop) => {
   const { method, payload } = buildSendCall(broadcast, chatId)
 
   for (let attempt = 1; attempt <= MAX_RETRIES + 1; attempt++) {
     try {
-      return await runWithOwnRetry(() => telegram.callApi(method, payload))
+      return await withTimeout(runWithOwnRetry(() => telegram.callApi(method, payload)))
     } catch (err) {
       const retryAfter = err && err.parameters && err.parameters.retry_after
       const canRetry = retryAfter && retryAfter <= SHORT_RETRY_AFTER_S && attempt <= MAX_RETRIES
       if (!canRetry) throw err
       rateLimiter.cooldown(retryAfter + 1)
-      await rateLimiter.acquire()
+      if (!(await rateLimiter.acquire(shouldStop))) throw err
     }
   }
 }
