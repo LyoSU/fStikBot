@@ -115,6 +115,7 @@ const materialize = async (broadcast, shouldStop) => {
       // The walk can take minutes. Leaving `materialized` false makes the next
       // claim walk again from the start.
       if (await stopped()) return false
+      await db.Broadcast.updateOne({ _id: broadcast._id }, { $set: { 'progress.collected': total } })
     }
   }
   if (await stopped()) return false

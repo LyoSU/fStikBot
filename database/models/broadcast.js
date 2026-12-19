@@ -40,6 +40,8 @@ const broadcastSchema = new mongoose.Schema({
     total: { type: Number, default: 0 },
     sent: { type: Number, default: 0 },
     failed: { type: Number, default: 0 },
+    // Recipients written so far while the audience is being collected.
+    collected: { type: Number, default: 0 },
     materialized: { type: Boolean, default: false },
     // Keyset checkpoint — last successfully-dispatched recipient _id.
     // On crash/restart we resume from BroadcastRecipient._id > lastRecipientId.

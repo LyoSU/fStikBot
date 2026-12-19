@@ -145,6 +145,12 @@ const run = (options) => runBroadcast({ ...doc, progress: { ...doc.progress } },
     assert.strictEqual(doc.progress.failed, 0)
   })
 
+  await test('the card can show how many are collected so far', async () => {
+    await run()
+    assert.ok(doc.progress.collected > 0)
+    assert.ok(doc.progress.collected <= doc.progress.total)
+  })
+
   await test('a resumed campaign does not go back to where it was resumed', async () => {
     // Paused after the first recipient, resumed; the third batch then starts
     // with a failure.

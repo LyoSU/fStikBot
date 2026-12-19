@@ -43,12 +43,24 @@ const withCache = (key, computeFn) => async () => {
 // ───────────────────────────────────────────────────────────────────────
 // Simple find-based audiences
 // ───────────────────────────────────────────────────────────────────────
-const findAudience = (key, label, filterFn) => ({
+// Nobody unreachable or banned, whatever the audience.
+const REACHABLE = { blocked: { $ne: true }, banned: { $ne: true } }
+
+// The count leaves `banned` out: the other two fields are all in this index,
+// while `banned` would have to be read from every user document, which for
+// 330k users does not fit in the time limit. The few banned users are still
+// skipped when the audience is collected.
+const COUNT_INDEX = { locale: 1, blocked: 1 }
+
+const findAudience = (key, label, locale) => ({
   label,
   count: withCache(`count:${key}`, async () => {
-    return db.User.countDocuments(filterFn()).maxTimeMS(COUNT_MAX_TIME_MS)
+    return db.User
+      .countDocuments({ locale, blocked: REACHABLE.blocked })
+      .hint(COUNT_INDEX)
+      .maxTimeMS(COUNT_MAX_TIME_MS)
   }),
-  cursor: () => db.User.find(filterFn()).select(PROJECTION).lean().cursor()
+  cursor: () => db.User.find({ ...REACHABLE, locale }).select(PROJECTION).lean().cursor()
 })
 
 // ───────────────────────────────────────────────────────────────────────
@@ -103,22 +115,12 @@ const activeAudience = (key, label, locale) => ({
 // ───────────────────────────────────────────────────────────────────────
 // Registry
 // ───────────────────────────────────────────────────────────────────────
-// Nobody unreachable or banned, whatever the audience. Used to differ per
-// audience (some forgot `banned`, `ru` filtered on a `premium` field that no
-// longer exists in the User schema).
-const REACHABLE = { blocked: { $ne: true }, banned: { $ne: true } }
-
 const AUDIENCES = {
-  all: findAudience('all', '🌐 All users (excl. RU)',
-    () => ({ ...REACHABLE, locale: { $ne: 'ru' } })),
-  ru: findAudience('ru', '🇷🇺 Russian',
-    () => ({ ...REACHABLE, locale: 'ru' })),
-  uk: findAudience('uk', '🇺🇦 Ukrainian',
-    () => ({ ...REACHABLE, locale: 'uk' })),
-  en: findAudience('en', '🇬🇧 English',
-    () => ({ ...REACHABLE, locale: 'en' })),
-  other: findAudience('other', '🌐 Other locales',
-    () => ({ ...REACHABLE, locale: { $nin: ['en', 'ru', 'uk'] } })),
+  all: findAudience('all', '🌐 All users (excl. RU)', { $ne: 'ru' }),
+  ru: findAudience('ru', '🇷🇺 Russian', 'ru'),
+  uk: findAudience('uk', '🇺🇦 Ukrainian', 'uk'),
+  en: findAudience('en', '🇬🇧 English', 'en'),
+  other: findAudience('other', '🌐 Other locales', { $nin: ['en', 'ru', 'uk'] }),
   en_active: activeAudience('en_active', '🇬🇧 Active EN (≥2 packs)', 'en'),
   other_active: activeAudience('other_active', '🌐 Active other-lang (≥2 packs)', null)
 }

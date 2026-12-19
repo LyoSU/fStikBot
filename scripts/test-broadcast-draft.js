@@ -316,6 +316,13 @@ const withDraft = async (options, message = { text: 'Hello & welcome' }) => {
     }
   })
 
+  await test('collecting shows how far it got', async () => {
+    const collecting = { ...campaign, progress: { total: 329166, collected: 45000, sent: 0, failed: 0, materialized: false } }
+    const chat = makeChat({ campaigns: { [id]: collecting } })
+    await chat.data(`admin:messaging:status:${id}`, 7)
+    assert.ok(/Collecting the audience… 45,000 of about 329,166/.test(chat.live.get(7).text), chat.live.get(7).text)
+  })
+
   await test('a campaign is copied into a new draft', async () => {
     const chat = makeChat({ campaigns: { [id]: campaign } })
     await chat.data(`admin:messaging:copy:${id}`, 7)

@@ -54,7 +54,14 @@ const renderProgressBar = (percent, width = 12) => {
 const progressLines = (b) => {
   const { total = 0, sent = 0, failed = 0, materialized } = b.progress
   if (b.status === STATUS.QUEUED && !materialized) return []
-  if (!materialized) return b.status === STATUS.SENDING ? ['', '<i>Collecting the audience…</i>'] : []
+  if (!materialized) {
+    if (b.status !== STATUS.SENDING) return []
+    const about = total || b.audience.snapshotCount
+    const collected = b.progress.collected
+      ? ` ${number(b.progress.collected)}${about ? ` of about ${number(about)}` : ''}`
+      : ''
+    return ['', `<i>Collecting the audience…${collected}</i>`]
+  }
 
   const percent = percentOf(b.progress)
   const left = Math.max(0, total - sent - failed)
