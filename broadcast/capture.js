@@ -109,17 +109,7 @@ const TYPES = {
       vcard: m.contact.vcard
     })
   },
-  location: {
-    method: 'sendLocation',
-    capture: (m) => ({
-      latitude: m.location.latitude,
-      longitude: m.location.longitude,
-      horizontal_accuracy: m.location.horizontal_accuracy,
-      live_period: m.location.live_period,
-      heading: m.location.heading,
-      proximity_alert_radius: m.location.proximity_alert_radius
-    })
-  },
+  // Before location: a venue message carries both.
   venue: {
     method: 'sendVenue',
     capture: (m) => ({
@@ -131,6 +121,17 @@ const TYPES = {
       foursquare_type: m.venue.foursquare_type,
       google_place_id: m.venue.google_place_id,
       google_place_type: m.venue.google_place_type
+    })
+  },
+  location: {
+    method: 'sendLocation',
+    capture: (m) => ({
+      latitude: m.location.latitude,
+      longitude: m.location.longitude,
+      horizontal_accuracy: m.location.horizontal_accuracy,
+      live_period: m.location.live_period,
+      heading: m.location.heading,
+      proximity_alert_radius: m.location.proximity_alert_radius
     })
   },
   poll: {
