@@ -145,13 +145,13 @@ async function flipAndCredit (ctx, successfulPayment) {
       const payment = await ctx.db.Payment.findOneAndUpdate(
         { _id: successfulPayment.invoice_payload, status: 'pending', currency: 'XTR', price: successfulPayment.total_amount },
         { $set: { status: 'paid', user: ctx.session.userInfo._id, resultData: successfulPayment } },
-        { new: true, session }
+        { returnDocument: 'after', session }
       )
       if (!payment) return
       const user = await ctx.db.User.findByIdAndUpdate(
         ctx.session.userInfo._id,
         { $inc: { balance: payment.amount } },
-        { new: true, projection: { balance: 1 }, session }
+        { returnDocument: 'after', projection: { balance: 1 }, session }
       )
       if (!user) throw new Error('payer not found')
       credited = { payment, user }

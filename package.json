@@ -28,7 +28,7 @@
     "error-stack-parser": "^2.0.6",
     "limax": "^4.1.0",
     "moment": "^2.31.0",
-    "mongoose": "^8.24.4",
+    "mongoose": "^9.13.6",
     "sharp": "^0.35.5",
     "stegcloak": "^0.0.1",
     "sticker-pack-names": "^1.0.0",

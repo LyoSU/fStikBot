@@ -53,6 +53,9 @@ const REACHABLE = { blocked: { $ne: true }, banned: { $ne: true } }
 // skipped when the audience is collected.
 const LOCALE_INDEX = { locale: 1, blocked: 1 }
 
+// The driver leaves the page size to the server, which fills 16 MB at a time.
+const FIND_PAGE = 1000
+
 const findAudience = (key, label, locale) => ({
   label,
   count: withCache(`count:${key}`, async () => {
@@ -61,7 +64,7 @@ const findAudience = (key, label, locale) => ({
       .hint(LOCALE_INDEX)
       .maxTimeMS(COUNT_MAX_TIME_MS)
   }),
-  cursor: () => db.User.find({ ...REACHABLE, locale }).select(PROJECTION).lean().cursor()
+  cursor: () => db.User.find({ ...REACHABLE, locale }).select(PROJECTION).lean().cursor({ batchSize: FIND_PAGE })
 })
 
 // ───────────────────────────────────────────────────────────────────────

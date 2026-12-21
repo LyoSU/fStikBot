@@ -37,7 +37,7 @@ function mongoRepo (db) {
         ]
       },
       { $set: { 'invoice.state': 'creating', 'invoice.claimedAt': now } },
-      { sort: { createdAt: 1 }, new: true }
+      { sort: { createdAt: 1 }, returnDocument: 'after' }
     ).lean(),
     findUser: (id) => db.User.findById(id).select('locale priceLocale').lean(),
     // Only our own claim is settled: a request that timed out meanwhile and was

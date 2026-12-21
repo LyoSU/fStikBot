@@ -306,7 +306,7 @@ const handleBanUser = async (ctx, input, mode = 'toggle') => {
   const updated = await ctx.db.User.findByIdAndUpdate(
     user._id,
     { $set: { banned: ban } },
-    { new: true }
+    { returnDocument: 'after' }
   )
 
   const status = updated.banned ? '🚫 banned' : '✅ unbanned'
@@ -338,7 +338,7 @@ const handleSetPremium = async (ctx, input) => {
   const updated = await ctx.db.User.findByIdAndUpdate(
     user._id,
     { $inc: { balance: credit } },
-    { new: true }
+    { returnDocument: 'after' }
   )
 
   const sign = credit >= 0 ? '+' : ''

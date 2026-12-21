@@ -292,7 +292,7 @@ composer.action(/^admin:messaging:pause:([a-f0-9]{24})$/, async (ctx) => {
   const updated = await ctx.db.Broadcast.findOneAndUpdate(
     { _id: ctx.match[1], status: { $in: [STATUS.QUEUED, STATUS.SENDING] } },
     { $set: { status: STATUS.PAUSED, pausedReason: broadcast.PAUSED_BY_ADMIN } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean()
   if (!updated) return ctx.replyWithHTML('⚠️ Cannot pause: the broadcast is not running.')
   await showStatus(ctx, updated)
@@ -324,7 +324,7 @@ composer.action(/^admin:messaging:cancel:([a-f0-9]{24})$/, async (ctx) => {
   const updated = await ctx.db.Broadcast.findOneAndUpdate(
     { _id: id, status: { $nin: FINISHED } },
     { $set: { status: STATUS.CANCELLED, completedAt: new Date() } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean()
 
   if (!updated) {
@@ -345,7 +345,7 @@ composer.action(/^admin:messaging:resume:([a-f0-9]{24})$/, async (ctx) => {
   const updated = await ctx.db.Broadcast.findOneAndUpdate(
     { _id: ctx.match[1], status: { $in: [STATUS.PAUSED, STATUS.FAILED] } },
     { $set: { status: STATUS.QUEUED, pausedReason: null } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean()
   if (!updated) {
     return ctx.replyWithHTML('⚠️ Cannot resume — broadcast is neither paused nor failed.')

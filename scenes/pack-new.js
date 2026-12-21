@@ -508,7 +508,7 @@ const chargeCopy = async (ctx) => {
   const charged = await ctx.db.User.findOneAndUpdate(
     { _id: userId, balance: { $gte: 1 } },
     { $inc: { balance: -1 } },
-    { new: true, projection: { balance: 1 } }
+    { returnDocument: 'after', projection: { balance: 1 } }
   )
   if (!charged) return null
 
@@ -521,7 +521,7 @@ const chargeCopy = async (ctx) => {
       const refundedUser = await ctx.db.User.findOneAndUpdate(
         { _id: userId },
         { $inc: { balance: 1 } },
-        { new: true, projection: { balance: 1 } }
+        { returnDocument: 'after', projection: { balance: 1 } }
       ).catch((error) => log.error('failed to refund copy credit:', error))
       syncBalance(ctx.session.userInfo, refundedUser?.balance)
     }

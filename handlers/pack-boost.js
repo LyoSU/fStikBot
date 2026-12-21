@@ -75,7 +75,7 @@ composer.action(/^boost:(yes|no):(.+)$/, rateLimit({
   const charged = await ctx.db.User.findOneAndUpdate(
     { _id: ctx.session.userInfo._id, balance: { $gte: 1 } },
     { $inc: { balance: -1 } },
-    { new: true, projection: { balance: 1 } }
+    { returnDocument: 'after', projection: { balance: 1 } }
   )
   if (!charged) {
     // An old "Boost" button with the credits gone. The alert used to say

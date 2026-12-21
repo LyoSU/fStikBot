@@ -42,7 +42,7 @@ async function run () {
 
   const start = Date.now()
   let done = 0
-  const cursor = db.StickerSet.find(filter).select('_id').lean().cursor()
+  const cursor = db.StickerSet.find(filter).select('_id').lean().cursor({ batchSize: 1000 })
   let ops = []
 
   for await (const pack of cursor) {

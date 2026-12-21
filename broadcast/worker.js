@@ -49,7 +49,7 @@ const claimNext = async () => {
         startedAt: { $ifNull: ['$startedAt', now] }
       }
     }],
-    { sort: { scheduledAt: 1 }, new: true }
+    { sort: { scheduledAt: 1 }, returnDocument: 'after', updatePipeline: true }
   )
   if (fresh) return fresh
 
@@ -59,7 +59,7 @@ const claimNext = async () => {
   return db.Broadcast.findOneAndUpdate(
     { status: STATUS.SENDING, $or: [{ lockedUntil: null }, { lockedUntil: { $lt: now } }] },
     { $set: { lockedBy: PROCESS_ID, lockedUntil } },
-    { sort: { startedAt: 1 }, new: true }
+    { sort: { startedAt: 1 }, returnDocument: 'after' }
   )
 }
 
@@ -184,4 +184,4 @@ const stop = () => {
   return stopPromise
 }
 
-module.exports = { start, stop }
+module.exports = { start, stop, claimNext }

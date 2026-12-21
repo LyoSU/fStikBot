@@ -19,7 +19,7 @@ module.exports = async (ctx) => {
   const updated = await ctx.db.StickerSet.findOneAndUpdate(
     { _id: stickerSet._id, hide: hide ? { $ne: true } : true },
     { $set: { hide } },
-    { new: true }
+    { returnDocument: 'after' }
   )
   if (!updated) return ctx.answerCbQuery()
 
