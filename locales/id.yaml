@@ -295,6 +295,7 @@ sticker:
     ok: "✅ Ditambahkan ke <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Ditambahkan ke <b>${title}</b>"
     ok_repainting_notice: "Di paket ini warnanya akan putih."
+    ok_trimmed: "✂️ Diambil ${kept} detik pertama dari ${total}."
     converting_process: "⏳ Antrean: ke-${progress}"
     catalog_offer: |
       Mau bagikan <a href="${link}">${title}</a>?
@@ -325,7 +326,7 @@ sticker:
     album_converting: "⏳ Masih memproses ${count} video lagi, nanti kukabari kalau sudah siap."
     album_duplicates: '♻️ Sudah ada di paket: ${count}.'
     album_in_progress: "⏳ Ini sudah sedang kutambahkan, tidak perlu dikirim lagi: ${count}."
-    album_failed: '⚠️ Gagal ditambahkan: ${count}.'
+    album_failed: '🤷 Gagal ditambahkan: ${count}.'
   link:
     sticker_not_found: |
       Stiker ini sudah tidak ada di <a href="${link}">${title}</a>.
@@ -492,6 +493,7 @@ scenes:
       Lagi tidak bisa dipakai sekarang. Coba lagi nanti ya.
     not_image: 'Kirim foto atau gambar sebagai berkas (PNG, JPEG, WebP).'
     retry: "↻ Varian lain"
+    again: "↻ Coba lagi"
   videoRound:
     enter: "⭕ Kirim video, kubuatkan video bulat."
     not_video: |
