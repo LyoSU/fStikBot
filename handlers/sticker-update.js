@@ -86,6 +86,19 @@ const replyTo = (ctx) => ({
   allow_sending_without_reply: true
 })
 
+// The sticker a replied-to result is about: its "Delete" button names it.
+const repliedSticker = async (ctx) => {
+  const { reply_to_message: message } = ctx.message
+  if (!message || message.from?.id !== ctx.botInfo?.id) return null
+  const button = (message.reply_markup?.inline_keyboard || []).flat()
+    .find((b) => b.callback_data?.startsWith('delete_sticker:'))
+  if (!button) return null
+  const query = { fileUniqueId: button.callback_data.slice('delete_sticker:'.length), deleted: false }
+  // A copied sticker keeps its id, so other packs can have it as well.
+  const selected = ctx.session.userInfo?.stickerSet
+  return (selected && await ctx.db.Sticker.findOne({ ...query, stickerSet: selected })) || ctx.db.Sticker.findOne(query)
+}
+
 module.exports = async (ctx, next) => {
   // In an inline pack any text captions the file just added — only one that
   // just landed: a message hours later is a message, not a caption.
@@ -127,9 +140,11 @@ module.exports = async (ctx, next) => {
   const emojis = ctx.message.text.match(emojiRegex())
   if (!emojis || emojis.length === 0) return next()
 
-  let sticker
+  // A reply to "Added" means that very sticker.
+  let sticker = await repliedSticker(ctx)
 
-  if (ctx.session.previousSticker) {
+  // Hours later an emoji is a message, not an edit.
+  if (!sticker && fresh) {
     sticker = await ctx.db.Sticker.findById(ctx.session.previousSticker.id)
 
     // The delete button doesn't touch session.previousSticker, so after

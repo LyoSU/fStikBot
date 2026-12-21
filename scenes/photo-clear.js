@@ -99,7 +99,11 @@ const removeBackground = async (ctx, source, replyToMessageId, modelIndex = 0) =
       disabled: 'scenes.photoClear.error_queue_disabled',
       timeout: 'scenes.photoClear.error_timeout'
     }[outcome.error] || 'error.unknown'
-    return ctx.replyWithHTML(ctx.i18n.t(key), replyTo)
+    return ctx.replyWithHTML(ctx.i18n.t(key), {
+      ...replyTo,
+      // The photo is the message replied to: one tap instead of sending it again.
+      reply_markup: { inline_keyboard: [[{ text: ctx.i18n.t('scenes.photoClear.again'), callback_data: `clear_retry:${index}` }]] }
+    })
   }
 
   // A real PNG: it used to be a .webp.
@@ -138,6 +142,9 @@ const retry = async (ctx) => {
   if (!source) return ctx.answerCbQuery(ctx.i18n.t('scenes.photoClear.enter'))
 
   await ctx.answerCbQuery()
+  // Under an error the button goes after one tap, so one tap makes one job;
+  // under a result it stays for the next variant.
+  if (!ctx.callbackQuery.message?.document) await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
   return removeBackground(ctx, source, replyToMessageId, parseInt(ctx.match[1], 10) % MODELS.length)
 }
 

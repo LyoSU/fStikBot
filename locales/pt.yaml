@@ -285,6 +285,7 @@ sticker:
     ok: "✅ Adicionado a <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Adicionado a <b>${title}</b>"
     ok_repainting_notice: "Neste pacote ele vai ficar branco."
+    ok_trimmed: "✂️ Foram usados os primeiros ${kept} s de ${total}."
     converting_process: "⏳ Na fila: ${progress}º"
     catalog_offer: |
       Quer compartilhar <a href="${link}">${title}</a>?
@@ -482,6 +483,7 @@ scenes:
       Isso não está funcionando agora. Tente um pouco mais tarde.
     not_image: 'Envie uma foto ou uma imagem como arquivo (PNG, JPEG, WebP).'
     retry: "↻ Outra variante"
+    again: "↻ Tentar de novo"
   videoRound:
     enter: "⭕ Envie um vídeo e eu faço um vídeo redondo."
     not_video: |

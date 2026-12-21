@@ -9,8 +9,8 @@ const {
 } = require('../utils')
 const userQueue = require('../utils/user-queue')
 const inflight = require('../utils/inflight-adds')
-const sleep = require('../utils/sleep')
-const { matchTelegramErrorReason, extractRetryAfterSeconds } = require('../utils/telegram-error')
+const { withRateWait } = require('../utils/rate-wait')
+const { matchTelegramErrorReason } = require('../utils/telegram-error')
 const mediaGroup = require('../utils/media-group')
 const { waitForJob } = require('../utils/queue-job')
 const packLink = require('../utils/pack-link')
@@ -40,10 +40,6 @@ const PENDING_TTL_MS = 10 * 60 * 1000
 // someone forwarding 15 stickers before picking a pack lost the first five
 // without a word.
 const MAX_PENDING_ITEMS = 30
-// Telegram's short "wait N seconds" on an add is waited out once, and the
-// file added then — instead of an error the user had to act on. Longer waits
-// are Telegram's per-account limit (~40 min in prod) and are reported.
-const RATE_WAIT_MAX_S = 90
 // Stickers-in-pack counts at which an unpublished pack is offered the catalog.
 const CATALOG_OFFER_AT = [50, 90]
 // Forwarded files arriving this close together are one series: one progress
@@ -161,14 +157,6 @@ const findExisting = (ctx, stickerSet, file) => ctx.db.Sticker.findLiveBySource(
 // the sticker is in the pack — for a video, until the convert handler in
 // utils/add-sticker.js releases it. Without it the same video sent twice while
 // the first was converting passed the check and landed twice.
-// Seconds to wait before one more try, or null when the result isn't a short 429.
-const shortRateWait = (result) => {
-  const error = result?.error?.telegram
-  if (!error || matchTelegramErrorReason(error) !== 'rate_limited') return null
-  const seconds = extractRetryAfterSeconds(error)
-  return seconds && seconds <= RATE_WAIT_MAX_S ? seconds : null
-}
-
 // A HEIC photo that came as image/jpeg or under another name gets past the
 // file-type check (the mime and the name are all it has) and fails in sharp,
 // whose libvips has no HEVC decoder. It used to surface as a generic error
@@ -202,14 +190,7 @@ const addOne = async (ctx, stickerSet, file, { stickerSetInfo, replyTo, onWait }
       claimKey
     })
 
-    let result = await add().catch(heicRefusal)
-    const wait = shortRateWait(result)
-    if (wait) {
-      metrics.track('sticker_rate_wait')
-      if (onWait) await onWait(wait).catch(() => {})
-      await sleep((wait + 1) * 1000)
-      result = await add()
-    }
+    const result = await withRateWait(() => add().catch(heicRefusal), { onWait })
 
     if (result.ok) metrics.track('sticker_added')
     else if (result.wait) metrics.track('video_queued')
@@ -294,6 +275,7 @@ const addSingle = async (ctx, stickerSet, item, stickerSetInfo, created) => {
     stickerSetInfo,
     replyTo: item.replyTo,
     onWait: async (seconds) => {
+      if (notice) return
       notice = await reply(ctx, ctx.i18n.t('sticker.add.rate_limit_wait', { seconds }), item.replyTo).catch(() => null)
     }
   })

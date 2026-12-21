@@ -285,6 +285,7 @@ sticker:
     ok: "✅ <a href=\"${link}\">${title}</a> toʻplamiga qoʻshildi"
     ok_inline: "✅ <b>${title}</b> toʻplamiga qoʻshildi"
     ok_repainting_notice: "Bu toʻplamda u oq boʻladi."
+    ok_trimmed: "✂️ ${total} soniyaning dastlabki ${kept} soniyasi olindi."
     converting_process: "⏳ Navbatda: ${progress}-oʻrin"
     catalog_offer: |
       <a href="${link}">${title}</a> toʻplamini ulashmoqchimisiz?
@@ -482,6 +483,7 @@ scenes:
       Hozir bu ishlamayapti. Birozdan keyin qayta urinib koʻring.
     not_image: "Rasm yuboring yoki fayl sifatida yuboring (PNG, JPEG, WebP)."
     retry: "↻ Boshqa variant"
+    again: "↻ Qayta urinish"
   videoRound:
     enter: "⭕ Video yuboring, dumaloq videoxabar yasab beraman."
     not_video: |

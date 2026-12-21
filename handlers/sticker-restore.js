@@ -7,6 +7,7 @@ const { safeEditMessage } = require('../utils/safe-edit')
 const coedit = require('../utils/coedit')
 const publicPackLimit = require('../utils/public-pack-limit')
 const inflight = require('../utils/inflight-adds')
+const { withRateWait } = require('../utils/rate-wait')
 const escapeHTML = require('../utils/html-escape')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
@@ -70,6 +71,17 @@ module.exports = async (ctx) => {
 const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
   const wasDeleted = sticker.deleted
   let newFileUniqueId
+
+  // A tap is answered once. After a wait announced in that answer, the outcome
+  // comes as a reply to the message.
+  let waited = false
+  const answer = (text, alert) => {
+    if (!waited) return ctx.answerCbQuery(text, alert)
+    return ctx.reply(text, {
+      reply_to_message_id: ctx.callbackQuery.message?.message_id,
+      allow_sending_without_reply: true
+    }).catch(() => {})
+  }
 
   // Undoing a delete must not add a second copy: the user may have sent the
   // same file again since. ("Copy" on a live sticker is an explicit second copy.)
@@ -144,33 +156,42 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
     }
     // else: static — no additional flags needed
 
-    const result = await addSticker(ctx, fileForRestore, sticker.stickerSet, true, { claimKey: claim.key })
+    const result = await withRateWait(
+      () => addSticker(ctx, fileForRestore, sticker.stickerSet, true, { claimKey: claim.key }),
+      {
+        onWait: async (seconds) => {
+          if (waited) return
+          waited = true
+          await ctx.answerCbQuery(plain(ctx.i18n.t('sticker.add.rate_limit_wait', { seconds })))
+        }
+      }
+    )
 
     if (result?.error) {
       const description = result.error.telegram?.description || result.error.telegram?.message || ''
 
       if (result.error.type === 'duplicate') {
-        return ctx.answerCbQuery(plain(ctx.i18n.t('sticker.add.error.have_already')))
+        return answer(plain(ctx.i18n.t('sticker.add.error.have_already')))
       } else if (result.error.type === 'unconfirmed') {
-        return ctx.answerCbQuery(plain(ctx.i18n.t('sticker.add.error.unconfirmed')), true)
+        return answer(plain(ctx.i18n.t('sticker.add.error.unconfirmed')), true)
       } else if (description.includes('STICKERSET_INVALID')) {
-        return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
+        return answer(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
       } else if (result.error.telegram) {
         // A full pack is the user's to fix and the alert says so; logged as an
         // error it was over half of this handler's errors (prod 2026-12).
         if (matchTelegramErrorReason(result.error.telegram) !== 'pack_full') {
           logRefusal(ctx, sticker, 'telegram', result.error.telegram)
         }
-        return ctx.answerCbQuery(humanizeTelegramError(ctx, result.error.telegram), true)
+        return answer(humanizeTelegramError(ctx, result.error.telegram), true)
       } else if (result.error.i18nKey) {
         if (result.error.i18nKey === 'error.unknown') logRefusal(ctx, sticker, 'internal')
-        return ctx.answerCbQuery(ctx.i18n.t(result.error.i18nKey), true)
+        return answer(ctx.i18n.t(result.error.i18nKey), true)
       }
 
       // uploadSticker's { error: { message } } shape used to fall through every
       // branch above and end up reporting "successfully restored".
       logRefusal(ctx, sticker, `unhandled_error_shape:${Object.keys(result.error).join(',')}`)
-      return ctx.answerCbQuery(ctx.i18n.t('error.unknown'), true)
+      return answer(ctx.i18n.t('error.unknown'), true)
     }
 
     // Queued for conversion (e.g. a static sticker in a framed pack): the
@@ -178,7 +199,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
     // error" here used to be followed seconds later by "sticker added".
     if (result?.wait) {
       claim.handedOver = !!result.job
-      return ctx.answerCbQuery()
+      return waited ? undefined : ctx.answerCbQuery()
     }
 
     newFileUniqueId = result?.ok?.stickerInfo?.file_unique_id
@@ -186,7 +207,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
 
   if (!newFileUniqueId) {
     logRefusal(ctx, sticker, 'no_file_unique_id')
-    return ctx.answerCbQuery(ctx.i18n.t('error.unknown'), true)
+    return answer(ctx.i18n.t('error.unknown'), true)
   }
 
   if (wasDeleted) {
@@ -210,7 +231,7 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
     : set.inline
       ? ctx.i18n.t('sticker.add.ok_inline', { title })
       : ctx.i18n.t('sticker.add.ok', { title, link: packLink(set) })
-  await ctx.answerCbQuery(plain(text)).catch(() => {})
+  if (!waited) await ctx.answerCbQuery(plain(text)).catch(() => {})
 
   // Only "Delete" from here: a "Copy" under every restored sticker made each
   // extra tap one more duplicate. (Third arg of callbackButton is `hide`.)

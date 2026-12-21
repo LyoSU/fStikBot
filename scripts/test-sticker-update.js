@@ -43,7 +43,8 @@ const makeCtx = ({ previousSticker, byId, setStickers, fromDb, callApi, userId =
     from: { id: 42 },
     message: { text: '😀', message_id: 1, chat: { id: 7 } },
     session: {
-      previousSticker,
+      // The bot always notes when (handlers/sticker.js rememberSticker).
+      previousSticker: previousSticker && { at: Date.now(), ...previousSticker },
       userInfo: { _id: userId, stickerSet: { name: 'set_by_bot', inline: false } }
     },
     db: {
@@ -107,6 +108,40 @@ const tgError = (description) => {
     assert.deepStrictEqual(ctx.replies, [])
     assert.deepStrictEqual(ctx.reactions, ['👌'])
     assert.strictEqual(lastInSet.emojis, '😀')
+  })
+
+  await test('a remembered sticker from an hour ago is left alone, the message goes on', async () => {
+    let passedOn = false
+    const ctx = makeCtx({
+      previousSticker: { id: 'old', at: Date.now() - 60 * 60 * 1000 },
+      byId: fakeSticker('old', 'file_old'),
+      setStickers: [],
+      callApi: async () => { throw new Error('must not call Telegram') }
+    })
+    await handler(ctx, async () => { passedOn = true })
+    assert.ok(passedOn)
+  })
+
+  await test('an emoji replying to "Added" goes to that sticker, not to the last one', async () => {
+    const calls = []
+    const queries = []
+    const ctx = makeCtx({
+      previousSticker: { id: 'last' },
+      byId: fakeSticker('last', 'file_last'),
+      callApi: async (method, data) => { calls.push(data.sticker); return true }
+    })
+    ctx.botInfo = { id: 99 }
+    ctx.db.Sticker.findOne = async (query) => { queries.push(query); return query.stickerSet ? fakeSticker('replied', 'file_replied') : null }
+    const markup = { inline_keyboard: [[{ url: 'x' }, { callback_data: 'delete_sticker:u_replied' }]] }
+    ctx.message.reply_to_message = { from: { id: 99 }, reply_markup: markup }
+    await handler(ctx, async () => { throw new Error('next() must not be called') })
+    assert.deepStrictEqual(calls, ['file_replied'])
+    assert.strictEqual(queries[0].fileUniqueId, 'u_replied')
+
+    // Someone else's message with such a button proves nothing.
+    ctx.message.reply_to_message = { from: { id: 5 }, reply_markup: markup }
+    await handler(ctx, async () => { throw new Error('next() must not be called') })
+    assert.deepStrictEqual(calls, ['file_replied', 'file_last'])
   })
 
   await test('no remembered sticker: the last sticker in the set gets the emoji if it just landed (video conversion)', async () => {

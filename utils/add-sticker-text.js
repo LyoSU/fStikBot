@@ -51,7 +51,9 @@ const logUnknown = (error, meta) => logError(error?.telegram || error?.message |
  *   reply goes to a private chat (enables the "new pack / my packs" buttons);
  *   `emojiHint` when the user may change the emoji of a sticker already there;
  *   `canDelete` when the user may delete from this pack (private chats only):
- *   a single add then gets a delete button next to the pack one
+ *   a single add then gets a delete button next to the pack one;
+ *   `trimmed` ({ kept, total } in seconds) when only the start of a video was
+ *   taken
  */
 module.exports = (addStickerResult, lang, meta = {}) => {
   let messageText = ''
@@ -79,6 +81,8 @@ module.exports = (addStickerResult, lang, meta = {}) => {
       if (addStickerResult.ok.repainting) {
         messageText += '\n' + i18n.t(lang, 'sticker.add.ok_repainting_notice')
       }
+
+      if (meta.trimmed) messageText += '\n' + i18n.t(lang, 'sticker.add.ok_trimmed', meta.trimmed)
 
       replyMarkup = Markup.inlineKeyboard([[
         Markup.urlButton(i18n.t(lang, 'callback.pack.btn.use_pack'), addStickerResult.ok.link),

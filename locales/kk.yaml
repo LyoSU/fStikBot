@@ -285,6 +285,7 @@ sticker:
     ok: "✅ <a href=\"${link}\">${title}</a> жинағына қосылды"
     ok_inline: "✅ <b>${title}</b> жинағына қосылды"
     ok_repainting_notice: "Бұл жинақта ол ақ болады."
+    ok_trimmed: "✂️ ${total} секундтың алғашқы ${kept} секунды алынды."
     converting_process: "⏳ Кезекте: №${progress}"
     catalog_offer: |
       <a href="${link}">${title}</a> жинағымен бөліскің келе ме?
@@ -482,6 +483,7 @@ scenes:
       Қазір бұл істемей тұр. Сәл кейінірек қайталап көр.
     not_image: 'Фото немесе суретті файл ретінде жібер (PNG, JPEG, WebP).'
     retry: "↻ Басқа нұсқа"
+    again: "↻ Қайталап көру"
   videoRound:
     enter: "⭕ Бейне жібер, дөңгелек бейне жасаймын."
     not_video: |

@@ -7,6 +7,7 @@ const { removebgPlace } = require('./removebg-priority')
 const { convertPriority, convertRank, maxVideoDuration, queueTooBusy } = require('./video-convert-rules')
 const downloadFileByUrl = require('./download-file-by-url')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
+const convertingMark = require('./converting-mark')
 const { fitStickerSize } = require('./sticker-geometry')
 const { isVideoContainer, isRasterImage, sniffMedia, isHeicDecodeError } = require('./sniff-media')
 const { isInCopyScope } = require('./retry-api')
@@ -19,6 +20,9 @@ const { isVideoInput, isVideoNoteInput, initialFormat, urlPathname: pathOf, form
 // Registers the convert-queue result handlers.
 require('./convert-results')
 const log = require('./logger').scope('add-sticker')
+
+// The converter cuts a custom emoji to this (Telegram's own limit).
+const MAX_EMOJI_SECONDS = 3
 
 // Bot API hard limit on InputSticker.emoji_list
 const MAX_EMOJI_LIST = 20
@@ -335,25 +339,30 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
       frameType = stickerSet.frameType || 'square'
     }
 
+    // Telegram gives whole seconds, and none for a video sent as a file.
+    const keptDuration = stickerSet.packType === 'custom_emoji' ? Math.min(maxDuration, MAX_EMOJI_SECONDS) : maxDuration
+    const input = {
+      botId: ctx.botInfo.id,
+      userId: ownerId,
+      chatId: ctx.chat.id,
+      replyToMessageId: options.replyToMessageId || null,
+      actor: { id: ctx.from.id, first_name: ctx.from.first_name, last_name: ctx.from.last_name, username: ctx.from.username },
+      locale: ctx.i18n.locale(),
+      showResult,
+      tracked: !!options.track,
+      // Released by the convert handlers (see handlers/sticker.js addOne).
+      claimKey: options.claimKey || null,
+      convertingMessageId: convertingMessage ? convertingMessage.message_id : null,
+      stickerExtra,
+      stickerSet,
+      stickerFile,
+      trimmed: inputFile.duration > keptDuration ? { kept: keptDuration, total: inputFile.duration } : null
+    }
+
     let job
     try {
       job = await convertQueue.add({
-        input: {
-          botId: ctx.botInfo.id,
-          userId: ownerId,
-          chatId: ctx.chat.id,
-          replyToMessageId: options.replyToMessageId || null,
-          actor: { id: ctx.from.id, first_name: ctx.from.first_name, last_name: ctx.from.last_name, username: ctx.from.username },
-          locale: ctx.i18n.locale(),
-          showResult,
-          tracked: !!options.track,
-          // Released by the convert handlers (see handlers/sticker.js addOne).
-          claimKey: options.claimKey || null,
-          convertingMessageId: convertingMessage ? convertingMessage.message_id : null,
-          stickerExtra,
-          stickerSet,
-          stickerFile
-        },
+        input,
         fileUrl,
         fileData: fileData ? Buffer.from(fileData).toString('base64') : null,
         timestamp: Date.now(),
@@ -380,6 +389,8 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
       }
       return { error: { i18nKey: 'sticker.add.error.convert' } }
     }
+
+    convertingMark.start(job.id, input)
 
     return { wait: true, job }
   }

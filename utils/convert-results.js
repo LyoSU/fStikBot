@@ -15,6 +15,9 @@ const metrics = require('./metrics')
 const { failureReason } = require('./failure-reason')
 const inflight = require('./inflight-adds')
 const { uploadSticker } = require('./sticker-upload')
+const { withRateWait } = require('./rate-wait')
+const convertingMark = require('./converting-mark')
+const { peekSession } = require('../bot/session-store')
 const Markup = require('telegraf/markup')
 
 // This bot's id, straight from the token (`<id>:<secret>`). The convert queue's
@@ -111,6 +114,18 @@ convertQueue.on('global:completed', (jobId, result) => {
 let stopping = false
 const running = new Set()
 
+// Waiting out a rate limit (up to 90 s) doesn't fit into the shutdown: stop()
+// cuts it, and the user gets the limit's own text instead of silence.
+let cutWaits
+const stopped = new Promise((resolve) => { cutWaits = resolve })
+const pauseUnlessStopped = async (ms) => {
+  let timer
+  const done = new Promise((resolve) => { timer = setTimeout(resolve, ms) })
+  await Promise.race([done, stopped])
+  clearTimeout(timer)
+  return !stopping
+}
+
 async function handleConvertCompleted (jobId, result) {
   const seen = {}
   const work = finishConvertedAdd(jobId, result, seen)
@@ -119,6 +134,7 @@ async function handleConvertCompleted (jobId, result) {
     await work
   } finally {
     running.delete(work)
+    convertingMark.end(jobId, seen.input, seen.taken)
     // The (pack, file) claim from handlers/sticker.js ends with the job,
     // whatever the outcome — a throw midway included.
     if (seen.input?.claimKey && !isForeignJob(seen.input)) inflight.release(seen.input.claimKey)
@@ -162,6 +178,7 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
   if (isForeignJob(input)) return
   seen.input = input
   if (!await takeJob(jobId)) return
+  seen.taken = true
 
   const stickerExtra = input.stickerExtra
 
@@ -211,10 +228,20 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
     // The set as it was before this add: tells our sticker apart from one a
     // sibling job added meanwhile, and lets a 5xx on the add be checked
     // against the set instead of reported as a failure the user then resends.
-    const before = stickerSet.create === false
-      ? null
-      : await telegram.getStickerSet(stickerSet.name).catch(() => null)
-    uploadResult = await uploadSticker(input.userId, stickerSet, input.stickerFile, stickerExtra, before?.stickers)
+    // Read again for a repeat: siblings may have landed during the wait.
+    uploadResult = await withRateWait(async () => {
+      const before = stickerSet.create === false
+        ? null
+        : await telegram.getStickerSet(stickerSet.name).catch(() => null)
+      return uploadSticker(input.userId, stickerSet, input.stickerFile, stickerExtra, before?.stickers)
+    }, {
+      pause: pauseUnlessStopped,
+      onWait: async (seconds) => {
+        if (!input.convertingMessageId) return
+        await telegram.editMessageText(input.chatId, input.convertingMessageId, null,
+          i18n.t(input.locale || 'en', 'sticker.add.rate_limit_wait', { seconds }), { parse_mode: 'HTML' })
+      }
+    })
   } catch (err) {
     // A Mongo or network throw here used to escape to the event listener's
     // .catch: the "converting" message stayed forever and the user never got
@@ -225,6 +252,12 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
     if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
   }
 
+  // An emoji sent next is for this sticker (handlers/sticker-update.js), not
+  // for one added before the video was ready.
+  const added = uploadResult?.ok?.sticker
+  const session = added?._id && input.actor && peekSession(input.actor.id, input.chatId)
+  if (session) session.previousSticker = { id: String(added._id), own: true, at: Date.now() }
+
   trackVideo(input, uploadResult)
   if (uploadResult?.ok && input.actor) coedit.track(db, stickerSet, input.actor, 'add', { count: 1 })
 
@@ -234,7 +267,8 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
       where: 'queue:convert:add',
       private: input.chatId > 0,
       canDelete: !!uploadResult?.ok && mayDelete(input, stickerSet, byMember),
-      format: input.stickerExtra?.sticker_format
+      format: input.stickerExtra?.sticker_format,
+      trimmed: input.trimmed
     })
 
     if (textResult.messageText) {
@@ -275,7 +309,9 @@ async function handleConvertFailed (jobId, errorData) {
   // messages the user.
   if (isForeignJob(input)) return
   inflight.release(input.claimKey)
-  if (!await takeJob(jobId)) return
+  const taken = await takeJob(jobId)
+  convertingMark.end(jobId, input, taken)
+  if (!taken) return
 
   // A job that waited too long is load, not the video: no message to the log
   // chat for it, the JSON line is the record (a burst used to post hundreds).
@@ -306,6 +342,7 @@ async function handleConvertFailed (jobId, errorData) {
 /** For shutdown: take no more jobs, wait for the ones being added. */
 async function stop () {
   stopping = true
+  cutWaits()
   await Promise.allSettled([...running])
 }
 

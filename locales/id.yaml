@@ -285,6 +285,7 @@ sticker:
     ok: "✅ Ditambahkan ke <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Ditambahkan ke <b>${title}</b>"
     ok_repainting_notice: "Di paket ini warnanya akan putih."
+    ok_trimmed: "✂️ Diambil ${kept} detik pertama dari ${total}."
     converting_process: "⏳ Antrean: ke-${progress}"
     catalog_offer: |
       Mau bagikan <a href="${link}">${title}</a>?
@@ -482,6 +483,7 @@ scenes:
       Lagi tidak bisa dipakai sekarang. Coba lagi nanti ya.
     not_image: 'Kirim foto atau gambar sebagai file (PNG, JPEG, WebP).'
     retry: "↻ Varian lain"
+    again: "↻ Coba lagi"
   videoRound:
     enter: "⭕ Kirim video, kubuatkan video bulat."
     not_video: |

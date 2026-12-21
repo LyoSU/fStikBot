@@ -285,6 +285,7 @@ sticker:
     ok: "✅ <a href=\"${link}\">${title}</a> に追加しました"
     ok_inline: "✅ <b>${title}</b> に追加しました"
     ok_repainting_notice: "このパックでは白く表示されます。"
+    ok_trimmed: "✂️ ${total}秒のうち最初の${kept}秒を使いました。"
     converting_process: "⏳ 順番待ち：${progress}番目"
     catalog_offer: |
       <a href="${link}">${title}</a> を共有しませんか？
@@ -482,6 +483,7 @@ scenes:
       今は使えません。少しあとでもう一度お試しください。
     not_image: '写真、または画像ファイル（PNG、JPEG、WebP）を送ってください。'
     retry: "↻ 別の案"
+    again: "↻ もう一度試す"
   videoRound:
     enter: "⭕ 動画を送ると丸いビデオメッセージにします。"
     not_video: |

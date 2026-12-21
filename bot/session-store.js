@@ -93,8 +93,16 @@ function sessionMiddleware () {
   return session({ store: sessionStore, getSessionKey, ttl: SESSION_TTL_SECONDS })
 }
 
+// The live session of a user in a chat, for work that ends outside an update
+// (a converted video); undefined when there is none. Never creates one.
+function peekSession (userId, chatId) {
+  const entry = store.get(getSessionKey({ from: { id: userId }, chat: { id: chatId } }))
+  return entry && !(entry.expires && entry.expires < Date.now()) ? entry.session : undefined
+}
+
 module.exports = {
   sessionMiddleware,
+  peekSession,
   getSessionKey,
   sceneMarker,
   _sessionCount: () => store.size

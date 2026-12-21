@@ -285,6 +285,7 @@ sticker:
     ok: "✅ <a href=\"${link}\">${title}</a> paketine eklendi"
     ok_inline: "✅ <b>${title}</b> paketine eklendi"
     ok_repainting_notice: "Bu pakette beyaz görünecek."
+    ok_trimmed: "✂️ ${total} saniyenin ilk ${kept} saniyesi alındı."
     converting_process: "⏳ ${progress}. sırada"
     catalog_offer: |
       <a href="${link}">${title}</a> paketini paylaşmak ister misin?
@@ -482,6 +483,7 @@ scenes:
       Bu özellik şu an çalışmıyor. Biraz sonra tekrar dene.
     not_image: 'Fotoğraf veya dosya olarak bir görsel gönder (PNG, JPEG, WebP).'
     retry: "↻ Başka seçenek"
+    again: "↻ Tekrar dene"
   videoRound:
     enter: "⭕ Bir video gönder, görüntülü mesaj yapayım."
     not_video: |

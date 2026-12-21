@@ -285,6 +285,7 @@ sticker:
     ok: "✅ Ավելացվեց <a href=\"${link}\">${title}</a> փաթեթում"
     ok_inline: "✅ Ավելացվեց <b>${title}</b> փաթեթում"
     ok_repainting_notice: "Այս փաթեթում այն սպիտակ կլինի։"
+    ok_trimmed: "✂️ Վերցվել է ${total} վրկ-ից առաջին ${kept}-ը։"
     converting_process: "⏳ Հերթում՝ №${progress}"
     catalog_offer: |
       Ուզո՞ւմ ես կիսվել <a href="${link}">${title}</a> փաթեթով։
@@ -482,6 +483,7 @@ scenes:
       Հիմա սա չի աշխատում։ Փորձիր մի քիչ հետո։
     not_image: 'Ուղարկիր լուսանկար կամ պատկեր՝ որպես ֆայլ (PNG, JPEG, WebP)։'
     retry: "↻ Այլ տարբերակ"
+    again: "↻ Կրկին փորձել"
   videoRound:
     enter: "⭕ Ուղարկիր տեսանյութ՝ կլոր տեսահաղորդագրություն կսարքեմ։"
     not_video: |

@@ -285,6 +285,7 @@ sticker:
     ok: "✅ تمت الإضافة إلى <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ تمت الإضافة إلى <b>${title}</b>"
     ok_repainting_notice: "سيظهر باللون الأبيض في هذه الحزمة."
+    ok_trimmed: "✂️ أُخذت أول ${kept} ث من أصل ${total}."
     converting_process: "⏳ في الطابور: #${progress}"
     catalog_offer: |
       تريد مشاركة <a href="${link}">${title}</a>؟
@@ -482,6 +483,7 @@ scenes:
       هذا لا يعمل الآن. حاول لاحقًا.
     not_image: 'أرسل صورة، أو ابعثها كملف صورة (PNG، JPEG، WebP).'
     retry: "↻ خيار آخر"
+    again: "↻ حاول مرة أخرى"
   videoRound:
     enter: "⭕ أرسل فيديو، وسأحوله إلى فيديو دائري."
     not_video: |
