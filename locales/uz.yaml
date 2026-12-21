@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Guruh toʻplamiga qoʻshish'
       packs: '📁 Toʻplamlarim'
+      group_settings: "⚙️ Guruh sozlamalari"
       new: '➕ Yangi toʻplam'
       catalog: "🗂 Katalog"
       publish: '📤 Eʼlon qilish'
@@ -54,6 +55,9 @@ cmd:
       inline: Inline
       shared: "Umumiy"
     empty: "Hali toʻplam yoʻq. Rasm yuboring, birinchisini yasaymiz."
+    empty_tab: "Bu yerda hali hech narsa yoʻq."
+    gif_search: "🔎 GIF qidirish"
+    gif_on: "Endi GIF qidiraman. Stikerlarga qaytish uchun toʻplam tanlang."
     inline_title: Inline toʻplam
     page: 'Toʻplamlar: ${total}, ${page}/${pages}-sahifa'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     Savollar boʻlsa, @Ly_oBot ga yozing
 donate:
   menu: |
-    ⚡ 1 kredit = bitta toʻplamga Boost. Nom ${titleSuffix} qoʻshimchasisiz va ${titleMaxBoost} belgigacha, video 35 s gacha, fayllaringiz birinchi boʻlib qayta ishlanadi.
+    ⚡ 1 kredit = bitta toʻplamga Boost:
+    • ${titleSuffix} qoʻshimchasisiz, ${titleMaxBoost} belgigacha nom
+    • 35 s gacha video
+    • fayllaringiz navbatda birinchi
+
     <b>Balans:</b> ${balance}
   invoice_title: "⚡ Boost uchun kreditlar: ${amount}"
   description: "1 kredit = bitta toʻplamga Boost. Nom :: @fStikBot qoʻshimchasisiz va uzunroq boʻladi, video 35 s gacha, fayllar birinchi boʻlib qayta ishlanadi."
@@ -145,7 +153,7 @@ coedit:
     members: '👥 Aʼzolar (${count})'
     leave_confirm: '🚪 Ha, chiqish'
   roles:
-    editor: tahrirlovchi
+    editor: "qoʻshish va oʻchirish"
     contributor: faqat qoʻshish
   share: |
     Havolani oching va Start tugmasini bosing, ${title} toʻplamiga ruxsat olasiz
@@ -158,6 +166,8 @@ coedit:
     <b>30 kundagi amallar:</b> ${actions}
   clear_confirm: |
     Barcha aʼzolar (${count}) <b>${title}</b> toʻplamidan chiqarilsinmi? Havola ham endi ishlamaydi.
+  remove_confirm: "<b>${name}</b> <b>${title}</b> toʻplamidan chiqarilsinmi?"
+  reset_confirm: "Eski havola ishlamay qoladi. Yangisini yarataymi?"
   cleared: 'Tayyor, hamma chiqarildi va eski havola endi ishlamaydi.'
   members: |
     <b>👥 Aʼzolar (${count})</b>: <a href="${link}">${title}</a>
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ Qaytarish"
       use_pack: "📦 Ochish"
       boost: '⚡ Kuchaytiring'
-      frame: "🔲 Burchaklar"
+      frame: "🔲 Shakl"
       rename: '✏️ Qayta nomlash'
       coedit: '👥 Birgalikda'
       open_studio: '🎨 Studiya'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "Toʻplamda allaqachon bor. Emoji yuboring, oʻzgartiraman."
     album_progress: "⏳ Qoʻshilmoqda: ${current}/${total}"
     album_done: '✅ ${total} tadan ${added} tasi <a href="${link}">${title}</a> toʻplamiga qoʻshildi'
+    album_trimmed: "✂️ Uzun videolarning dastlabki ${kept} soniyasi olindi."
     album_converting: "⏳ Yana ${count} ta video qayta ishlanmoqda, tayyor boʻlganda yozaman."
     album_duplicates: '♻️ Toʻplamda allaqachon bor: ${count}.'
     album_in_progress: "⏳ Bularni allaqachon qoʻshyapman, qayta yuborish shart emas: ${count}."
     album_failed: '🤷 Qoʻshib boʻlmadi: ${count}.'
+    album_undo:
+      btn: '↩️ Bekor qilish'
+      done: '↩️ Bekor qilindi. <a href="${link}">${title}</a> avvalgidek.'
+      done_short: '↩️ Bekor qilindi.'
+      left: 'Hammasini olib tashlab boʻlmadi. Yana bosing.'
+      expired: 'Endi bekor qilib boʻlmaydi. Stikerni oʻchirish: /delete'
   link:
     sticker_not_found: |
       Bu stiker endi <a href="${link}">${title}</a> toʻplamida yoʻq.
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">Kanalga obuna boʻling</a>, yangiliklar va yangi imkoniyatlar shu yerda.
   join_btn: '📢 Obuna boʻlish'
-  continue: "Davom etish"
+  continue: "Hozir emas"
 userAbout:
   result: |
     <b>🎨 Toʻplamlar: ${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>Toʻplam turini oʻzgartirish</b> 1 kredit turadi.
       Balans: ${balance}
-    pay_btn: "Tasdiqlash"
+    pay_btn: "1 kreditga oʻzgartirish"
     error:
       all_failed: |
         ❌ <a href="${originalLink}">${originalTitle}</a> toʻplamidan birorta ham stikerni nusxalab boʻlmadi.
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       <a href="${link}">${title}</a> toʻplamiga Boost yoqilsinmi?
-      Nom ${titleSuffix} qoʻshimchasisiz va ${titleMaxBoost} belgigacha, video 35 s gacha, fayllaringiz birinchi boʻlib qayta ishlanadi.
+      • ${titleSuffix} qoʻshimchasisiz, ${titleMaxBoost} belgigacha nom
+      • 35 s gacha video
+      • fayllaringiz navbatda birinchi
 
       <b>Narxi:</b> 1 kredit
       <b>Balans:</b> ${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ Boost olish"
     success: "⚡ <a href=\"${link}\">${title}</a> uchun Boost yoqildi"
     error:
-      not_enough_credits: |
-        Kredit yetarli emas. Toʻldirish: /donate
+      not_enough_credits: "Kredit yetarli emas."
       no_credits: "Boost uchun kredit yetarli emas."
   catalog:
     publish:
       publish_new: "<b>Katalog uchun toʻplamdan stiker yuboring.</b>"
-      owner_proof: "Bu toʻplam bu yerda yaratilmagan. @Stickers ning shu toʻplam uchun <code>/packstats</code> ga bergan javobini menga yoʻnaltiring."
+      owner_proof: "Bu toʻplam bu yerda yaratilmagan. Sizniki ekanini koʻrsatish uchun @Stickers ga <code>/packstats</code> yuboring, toʻplamni tanlang va javobni menga yoʻnaltiring."
       btn_stickers_bot: "💬 @Stickers ochish"
       owner_proof_not_forward: "Bu @Stickers ning yangi javobi emas. Unga <code>/packstats</code> yuboring, toʻplamni tanlang va javobni 15 daqiqa ichida menga yoʻnaltiring."
       owner_proof_other_pack: "Bu javob boshqa toʻplam haqida. @Stickers ga <code>/packstats</code> yuboring, <b>${name}</b> toʻplamini tanlang va javobni menga yoʻnaltiring."
@@ -531,7 +549,7 @@ error:
       Telegram bu emojini qabul qilmaydi. Oddiy emoji yuboring.
     cannot_reach_user: |
       Bu kishiga yoza olmayapman: botni bloklagan yoki chat mavjud emas.
-    owner_unreachable: "Telegram bu toʻplamni oʻzgartirishga ruxsat bermayapti: egasi botni ochmagan yoki bloklagan. Egasi botni ochib, Boshlash tugmasini bossa, hammasi ishlaydi."
+    owner_unreachable: "Egasi botni ochib, Boshlash tugmasini bosmaguncha Telegram bu toʻplamni oʻzgartirishga ruxsat bermaydi."
   file_too_big: "Fayl juda katta: 20 MB gacha."
   download: |
     Faylni yuklab olib boʻlmadi. Qayta urinib koʻring.
