@@ -1,5 +1,6 @@
 const path = require('path')
 const metrics = require('../../utils/metrics')
+const { stepLines, isStep } = require('../../utils/wizard-steps')
 const Composer = require('telegraf/composer')
 const Markup = require('telegraf/markup')
 const I18n = require('telegraf-i18n')
@@ -135,21 +136,28 @@ const displayAdminPanel = async (ctx) => {
 // Conversion rates: [label, from events, to events] — each side is a sum.
 // Sticker and video rates count finished attempts only: duplicates are not
 // failures, and a queued video has no outcome until the worker reports it.
+// pack_created also counts packs made without /new (the first file's, one
+// tap's), so /new has its own pair (utils/wizard-steps.js).
 const METRIC_FUNNELS = [
-  ['/new → pack created', ['new_pack_started'], ['pack_created']],
+  ['/new → pack created', ['new_step_started'], ['new_step_created']],
   ['copy → pack created', ['copy_started'], ['copy_created']],
   ['stickers added (non-video)', ['sticker_added', 'sticker_failed'], ['sticker_added']],
   ['videos added', ['video_added', 'video_failed'], ['video_added']],
   ['files → added, all', ['sticker_received'], ['sticker_added', 'video_added']]
 ]
 
-const displayMetrics = async (ctx) => {
+const weekMetrics = async () => {
   const days = await metrics.recent(7)
   const total = {}
   for (const { counts } of days) {
     for (const [name, count] of Object.entries(counts)) total[name] = (total[name] || 0) + count
   }
   const today = days[0]?.day === new Date().toISOString().slice(0, 10) ? days[0].counts : {}
+  return { total, today }
+}
+
+const displayMetrics = async (ctx) => {
+  const { total, today } = await weekMetrics()
 
   const sum = (names) => names.reduce((acc, name) => acc + (total[name] || 0), 0)
   const funnels = METRIC_FUNNELS
@@ -157,7 +165,7 @@ const displayMetrics = async (ctx) => {
     .filter(([, from]) => from)
     .map(([label, from, to]) => `${label}: <b>${Math.round((to / from) * 100)}%</b> (${to}/${from})`)
 
-  const rows = Object.keys(total).sort().map((name) => `<code>${name}</code> — ${total[name]} <i>(today ${today[name] || 0})</i>`)
+  const rows = Object.keys(total).filter((name) => !isStep(name)).sort().map((name) => `<code>${name}</code> — ${total[name]} <i>(today ${today[name] || 0})</i>`)
 
   const text = [
     '📈 <b>Product metrics</b> — last 7 days',
@@ -167,8 +175,22 @@ const displayMetrics = async (ctx) => {
   ].join('\n')
 
   await renderMessage(ctx, text, Markup.inlineKeyboard([
+    [Markup.callbackButton('🪜 /new by step', 'admin:metrics:steps')],
     [Markup.callbackButton('🔄 Refresh', 'admin:metrics')],
     [Markup.callbackButton('« Back', 'admin:back')]
+  ]))
+}
+
+const displayStepMetrics = async (ctx) => {
+  const { total, today } = await weekMetrics()
+  const parts = [['🪜 <b>/new by step</b>', 'new'], ['🪜 <b>Copy by step</b>', 'copy']].map(([title, kind]) => {
+    const lines = stepLines(kind, total, today)
+    return [title, ...(lines.length ? lines : ['<i>No data yet.</i>'])].join('\n')
+  })
+
+  await renderMessage(ctx, `${parts.join('\n\n')}\n\n<i>Last 7 days, share of those who started.</i>`, Markup.inlineKeyboard([
+    [Markup.callbackButton('🔄 Refresh', 'admin:metrics:steps')],
+    [Markup.callbackButton('« Back', 'admin:metrics')]
   ]))
 }
 
@@ -522,6 +544,7 @@ composer.action('admin:user_management', requireRight('users'), displayUserManag
 composer.action('admin:financial_ops', requireRight('finance'), displayFinancialOps)
 composer.action('admin:transactions', requireRight('finance'), displayTransactionHistory)
 composer.action('admin:metrics', requireAnyAdmin, displayMetrics)
+composer.action('admin:metrics:steps', requireAnyAdmin, displayStepMetrics)
 
 // User-management actions
 composer.action('admin:user:ban', requireRight('users'), promptBanUser)

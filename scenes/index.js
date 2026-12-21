@@ -2,6 +2,7 @@ const Stage = require('telegraf/stage')
 const Markup = require('telegraf/markup')
 const I18n = require('telegraf-i18n')
 const metrics = require('../utils/metrics')
+const { countExit } = require('../utils/wizard-steps')
 const { replyAfterExit, clearKeyboard } = require('../utils/scene-exit')
 const { getSessionKey, sceneMarker } = require('../bot/session-store')
 const { settleQuestion, ask } = require('../utils/wizard-question')
@@ -125,6 +126,7 @@ const backFromScene = async (ctx, packId, { keyboard = true, inPlace = false, ..
 // is the next message, so the keyboard just goes, without a word.
 const leaveSilently = async (ctx) => {
   const id = ctx.scene.current?.id
+  countExit(ctx, 'left')
   await leaveScene(ctx)
   if (ctx.chat?.type === 'private' && hasReplyKeyboard(id)) await clearKeyboard(ctx)
 }
@@ -385,6 +387,7 @@ const staleCancel = (ctx) => {
 // flow). Under a question of a mode that has already ended it does nothing.
 stage.action('scene:cancel', async (ctx) => {
   if (staleCancel(ctx)) return staleButton(ctx)
+  countExit(ctx, 'cancel')
   // Read the scene before any await: a second update from the same user
   // (a double tap, a message) can end it meanwhile.
   const packId = cardToReturnTo(ctx)

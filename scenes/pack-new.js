@@ -20,6 +20,7 @@ const { takenDown } = require('../utils/takedowns')
 const { flushPendingStickers, hasPending, holdForNewPack } = require('../handlers/sticker')
 const log = require('../utils/logger').scope('pack-new')
 const metrics = require('../utils/metrics')
+const { countStep, startSteps } = require('../utils/wizard-steps')
 const { syncBalance } = require('../utils/session-balance')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { cancelButton, settleQuestion, askInPlace, takeQuestion, staleToast } = require('../utils/wizard-question')
@@ -140,7 +141,7 @@ const retype = async (ctx) => {
   await ctx.answerCbQuery().catch(() => {})
   const { newPack, copyPack } = ctx.session.scene || {}
   if (!copyPack) return ctx.scene.leave()
-  return ctx.scene.enter('newPack', { copyPack, newPack: { fillColor: newPack?.fillColor }, chooseType: true })
+  return ctx.scene.enter('newPack', { copyPack, newPack: { fillColor: newPack?.fillColor, steps: newPack?.steps }, chooseType: true })
 }
 
 // Open the pack, or send it to a chat (inline), and its menu (pack_menu:<id>,
@@ -211,7 +212,10 @@ newPack.enter(async (ctx) => {
   ctx.session.scene.newPack = { ...(enterState.newPack || {}) }
   if (enterState.copyPack) ctx.session.scene.copyPack = enterState.copyPack
   else delete ctx.session.scene.copyPack
-  if (!enterState.chooseType) metrics.track(enterState.copyPack ? 'copy_started' : 'new_pack_started')
+  if (!enterState.chooseType) {
+    metrics.track(enterState.copyPack ? 'copy_started' : 'new_pack_started')
+    startSteps(ctx.session.scene)
+  }
 
   const args = ctx.message?.text?.split(' ') || []
   // Adaptive emoji (repainted in the text colour) are rare and the word means
@@ -230,6 +234,7 @@ newPack.enter(async (ctx) => {
   if (ctx.session.scene.newPack.packType && !ctx.session.scene.copyPack) return ctx.scene.enter('newPackTitle')
 
   // Back here by "Change pack type": the tapped question turns into this one.
+  countStep(ctx.session.scene, 'type_asked')
   const { text, extra } = typeQuestion(ctx)
   await askInPlace(ctx, text, extra)
 })
@@ -241,6 +246,7 @@ newPack.action(/^wiz:type:(regular|custom_emoji)$/, async (ctx) => {
   await ctx.answerCbQuery().catch(() => {})
   const { newPack, copyPack } = ctx.session.scene || {}
   if (!newPack) return ctx.scene.leave()
+  countStep(ctx.session.scene, 'type_chosen')
 
   if (ctx.match[1] === 'custom_emoji') {
     newPack.packType = 'custom_emoji'
@@ -276,6 +282,7 @@ const payQuestion = (ctx) => {
 newPackCopyPay.prompt = payQuestion
 
 newPackCopyPay.enter(async (ctx) => {
+  countStep(ctx.session.scene, 'pay_asked')
   const { text, extra } = payQuestion(ctx)
   await askInPlace(ctx, text, extra)
 })
@@ -283,6 +290,7 @@ newPackCopyPay.enter(async (ctx) => {
 newPackCopyPay.action('wiz:pay', async (ctx) => {
   if (!takeQuestion(ctx)) return staleToast(ctx)
   await ctx.answerCbQuery().catch(() => {})
+  countStep(ctx.session.scene, 'paid')
   return ctx.scene.enter('newPackTitle')
 })
 
@@ -325,6 +333,7 @@ newPackTitle.prompt = (ctx) => ctx.session.scene?.newPack ? titleQuestion(ctx) :
 
 newPackTitle.enter(async (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.leave()
+  countStep(ctx.session.scene, 'title_asked')
   const { text, extra } = await titleQuestion(ctx)
   await askInPlace(ctx, text, extra)
 })
@@ -333,6 +342,7 @@ newPackTitle.enter(async (ctx) => {
 // "ready" card (cutNote).
 const takeTitle = (ctx, title) => {
   const { newPack } = ctx.session.scene
+  countStep(ctx.session.scene, 'title_chosen')
   newPack.cut = countUncodeChars(title) > ctx.config.charTitleMax
   newPack.title = newPack.cut ? substrUnicode(title, 0, ctx.config.charTitleMax) : title
   return ctx.scene.enter('newPackConfirm')
@@ -388,6 +398,7 @@ newPackName.prompt = (ctx) => nameQuestion(ctx)
 // "Set my own link" turns the title question into this one; a refused
 // address (entered with { error }) is a new message under the waits.
 newPackName.enter((ctx) => {
+  countStep(ctx.session.scene, ctx.scene.state?.error ? 'name_refused' : 'link_asked')
   const { text, extra } = nameQuestion(ctx, ctx.scene.state?.error)
   return askInPlace(ctx, text, { ...replyTo(ctx), ...extra })
 })
@@ -403,6 +414,7 @@ newPackName.action('wiz:back', async (ctx) => {
 newPackName.on('text', (ctx) => {
   if (!ctx.session.scene?.newPack) return ctx.scene.enter('newPack')
   const { newPack } = ctx.session.scene
+  countStep(ctx.session.scene, 'link_sent')
   newPack.name = ctx.message.text
   return ctx.scene.enter(newPack.title ? 'newPackConfirm' : 'newPackTitle')
 })
@@ -671,6 +683,7 @@ newPackConfirm.enter(async (ctx) => {
   // Taken before any await: another update from the same user can clear
   // session.scene while this one waits.
   const { copyPack, newPack } = ctx.session.scene
+  const count = (step) => countStep({ copyPack, newPack }, step)
   // The last question (title or address) is answered: its buttons go.
   await settleQuestion(ctx)
   if (!ctx.session.userInfo) ctx.session.userInfo = await ctx.db.User.getData(ctx.from)
@@ -724,6 +737,7 @@ newPackConfirm.enter(async (ctx) => {
   if (copyPack && copyPack.sticker_type !== packType) {
     charged = await chargeCopy(ctx)
     if (!charged) {
+      count('failed')
       // A rare race (credits spent meanwhile): the way to buy them, as a button.
       await ctx.replyWithHTML(ctx.i18n.t('scenes.boost.error.not_enough_credits'), {
         reply_markup: Markup.inlineKeyboard([buyCreditsButton(ctx)])
@@ -755,6 +769,7 @@ newPackConfirm.enter(async (ctx) => {
       seedAttempted = seed.attempted
 
       if (stickers.length === 0) {
+        count('failed')
         await ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.error.telegram.upload_failed'), replyTo(ctx))
         return abandon(ctx, newPack)
       }
@@ -764,6 +779,7 @@ newPackConfirm.enter(async (ctx) => {
       // starts with a placeholder that the first real sticker replaces.
       const uploaded = await uploadPlaceholder(ctx, packType, !!copyPack)
       if (!uploaded) {
+        count('failed')
         await charged.refund()
         await ctx.replyWithHTML(ctx.i18n.t('scenes.new_pack.error.telegram.upload_failed'), replyTo(ctx))
         return abandon(ctx, newPack)
@@ -775,6 +791,8 @@ newPackConfirm.enter(async (ctx) => {
     created = await createSet(ctx, { names, title, packType, fillColor, stickers, copy: !!copyPack, reupload })
 
     if (created.error) {
+      // A refused address is counted where it is asked again (newPackName).
+      if (!NAME_REJECTED.test(created.error.description || '')) count('failed')
       await charged.refund()
       if (!isCurrent()) return abandon(ctx, newPack)
       return handleCreateError(ctx, created.error, { customName, newPack })
@@ -787,6 +805,7 @@ newPackConfirm.enter(async (ctx) => {
   }
 
   metrics.track(copyPack ? 'copy_created' : 'pack_created')
+  count('created')
 
   const userStickerSet = await ctx.db.StickerSet.newSet({
     owner: ctx.session.userInfo.id,

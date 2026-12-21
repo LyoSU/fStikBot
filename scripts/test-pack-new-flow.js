@@ -6,7 +6,9 @@ const assert = require('assert')
 const Context = require('telegraf/context')
 process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
 process.env.COPY_PACE_MS = '1'
+const metrics = require('../utils/metrics')
 const stage = require('../scenes')
+const { stepLines } = require('../utils/wizard-steps')
 
 let passed = 0
 let failed = 0
@@ -234,6 +236,90 @@ async function main () {
     const reply = ctx.replies.find((r) => keyOf(r.text) === 'scenes.boost.error.not_enough_credits')
     assert.ok(reply)
     assert.deepStrictEqual(dataOf(reply), ['donate:topup'])
+  })
+
+  // Every wizard step counted while `fn` runs, in order.
+  const countedIn = async (fn) => {
+    const { track } = metrics
+    const names = []
+    metrics.track = (name) => { if (/_step_/.test(name)) names.push(name) }
+    try { await fn() } finally { metrics.track = track }
+    return names
+  }
+  const enter = (ctx, state) => stage.middleware()(ctx, () => ctx.scene.enter('newPack', state))
+  const canCreate = (ctx, callApi) => {
+    ctx.telegram.callApi = callApi
+    ctx.telegram.getStickerSet = async () => ({ stickers: [{ file_unique_id: 'ph' }] })
+    ctx.db.StickerSet.exists = async () => false
+    ctx.db.StickerSet.newSet = async (data) => ({ id: 'new1', _id: 'new1', ...data })
+    ctx.db.User = { updateOne: async () => {} }
+    return ctx
+  }
+  const newSession = () => ({ userInfo: { id: 'u1', _id: 'u1' } })
+
+  await test('steps: a whole /new, each step once, going back not counted again', async () => {
+    const s = newSession()
+    const names = await countedIn(async () => {
+      await enter(makeCtx(s, { message: { message_id: 80, text: '/new' } }))
+      await run(makeCtx(s, tap('wiz:type:regular', s.scene.askId)))
+      await run(makeCtx(s, tap('wiz:link', s.scene.askId)))
+      await run(makeCtx(s, tap('wiz:back', s.scene.askId)))
+      await run(canCreate(makeCtx(s, { message: { message_id: 81, text: 'Cats' } }), async () => ({ file_id: 'ph' })))
+    })
+    assert.deepStrictEqual(names, ['started', 'type_asked', 'type_chosen', 'title_asked', 'link_asked', 'title_chosen', 'created'].map((n) => `new_step_${n}`))
+  })
+
+  await test('steps: a refused address and a failed creation are told apart', async () => {
+    const failing = (description) => async (method) => {
+      if (method === 'createNewStickerSet') throw Object.assign(new Error(description), { description })
+      return { file_id: 'ph' }
+    }
+    const attempt = (description) => countedIn(async () => {
+      const s = newSession()
+      await enter(makeCtx(s, tap('new_pack:regular', 1)), { newPack: { packType: 'regular' } })
+      await run(canCreate(makeCtx(s, { message: { message_id: 85, text: 'Cats' } }), failing(description)))
+    })
+    assert.strictEqual((await attempt('Bad Request: sticker set name is already occupied')).pop(), 'new_step_name_refused')
+    assert.strictEqual((await attempt('Bad Request: USER_IS_BLOCKED')).pop(), 'new_step_failed')
+  })
+
+  await test('steps: Cancel and a command say where the wizard was left', async () => {
+    const leave = (update) => countedIn(async () => {
+      const s = newSession()
+      await enter(makeCtx(s, { message: { message_id: 90, text: '/new' } }))
+      await run(makeCtx(s, update(s)))
+    })
+    const command = { message: { message_id: 91, text: '/packs', entities: [{ type: 'bot_command', offset: 0, length: 6 }] } }
+    assert.strictEqual((await leave((s) => tap('scene:cancel', s.scene.askId))).pop(), 'new_step_cancel_type')
+    assert.strictEqual((await leave(() => command)).pop(), 'new_step_left_type')
+  })
+
+  await test('steps: a copy has its own; a retype keeps the run; inline and one-tap packs are not counted', async () => {
+    const s = newSession()
+    const names = await countedIn(async () => {
+      const ctx = makeCtx(s, { message: { message_id: 95, text: 'link' } })
+      ctx.db.StickerSet.exists = async () => false
+      await enter(ctx, { copyPack: copyPack() })
+      await run(makeCtx(s, tap('wiz:retype', s.scene.askId)))
+      await run(makeCtx(s, tap('wiz:type:custom_emoji', s.scene.askId)))
+    })
+    assert.deepStrictEqual(names, ['started', 'title_asked', 'type_asked', 'type_chosen', 'pay_asked'].map((n) => `copy_step_${n}`))
+
+    assert.deepStrictEqual(await countedIn(() => enter(makeCtx(newSession(), tap('new_pack:inline', 1)), { newPack: { inline: true, packType: 'regular' } })), [])
+    assert.deepStrictEqual(await countedIn(async () => {
+      const quick = { ...newSession(), scene: { newPack: { packType: 'regular', title: 'Lina', quick: true } } }
+      const ctx = canCreate(makeCtx(quick, { message: { message_id: 96, text: 'x' } }), async () => ({ file_id: 'ph' }))
+      await stage.middleware()(ctx, () => ctx.scene.enter('newPackConfirm'))
+    }), [])
+  })
+
+  await test('steps report: shares of those who started, nothing before the first run', async () => {
+    assert.deepStrictEqual(stepLines('new', {}, {}), [])
+    const lines = stepLines('new', { new_step_started: 200, new_step_created: 150, new_step_cancel_title: 10 }, { new_step_created: 5 })
+    assert.deepStrictEqual(lines, [
+      'started: <b>100%</b> — 200 <i>(today 0)</i>', 'pack created: <b>75%</b> — 150 <i>(today 5)</i>', '',
+      'cancelled at title: <b>5%</b> — 10 <i>(today 0)</i>'
+    ])
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)
