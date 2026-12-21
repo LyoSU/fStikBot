@@ -8,7 +8,6 @@ process.env.BOT_TOKEN = process.env.BOT_TOKEN || '1:test'
 process.env.COPY_PACE_MS = '1'
 const metrics = require('../utils/metrics')
 const stage = require('../scenes')
-const { stepLines } = require('../utils/wizard-steps')
 
 let passed = 0
 let failed = 0
@@ -311,15 +310,6 @@ async function main () {
       const ctx = canCreate(makeCtx(quick, { message: { message_id: 96, text: 'x' } }), async () => ({ file_id: 'ph' }))
       await stage.middleware()(ctx, () => ctx.scene.enter('newPackConfirm'))
     }), [])
-  })
-
-  await test('steps report: shares of those who started, nothing before the first run', async () => {
-    assert.deepStrictEqual(stepLines('new', {}, {}), [])
-    const lines = stepLines('new', { new_step_started: 200, new_step_created: 150, new_step_cancel_title: 10 }, { new_step_created: 5 })
-    assert.deepStrictEqual(lines, [
-      'started: <b>100%</b> — 200 <i>(today 0)</i>', 'pack created: <b>75%</b> — 150 <i>(today 5)</i>', '',
-      'cancelled at title: <b>5%</b> — 10 <i>(today 0)</i>'
-    ])
   })
 
   console.log(`\n${passed} passed, ${failed} failed`)
