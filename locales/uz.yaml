@@ -295,6 +295,7 @@ sticker:
     ok: "✅ <a href=\"${link}\">${title}</a> toʻplamiga qoʻshildi"
     ok_inline: "✅ <b>${title}</b> toʻplamiga qoʻshildi"
     ok_repainting_notice: "Bu toʻplamda u oq boʻladi."
+    ok_trimmed: "✂️ ${total} soniyaning dastlabki ${kept} soniyasi olindi."
     converting_process: "⏳ Navbatda: ${progress}-oʻrin"
     catalog_offer: |
       <a href="${link}">${title}</a> toʻplamini ulashmoqchimisiz?
@@ -325,7 +326,7 @@ sticker:
     album_converting: "⏳ Yana ${count} ta video qayta ishlanmoqda, tayyor boʻlganda yozaman."
     album_duplicates: '♻️ Toʻplamda allaqachon bor: ${count}.'
     album_in_progress: "⏳ Bularni allaqachon qoʻshyapman, qayta yuborish shart emas: ${count}."
-    album_failed: '⚠️ Qoʻshib boʻlmadi: ${count}.'
+    album_failed: '🤷 Qoʻshib boʻlmadi: ${count}.'
   link:
     sticker_not_found: |
       Bu stiker endi <a href="${link}">${title}</a> toʻplamida yoʻq.
@@ -492,6 +493,7 @@ scenes:
       Hozir bu ishlamayapti. Birozdan keyin qayta urinib koʻring.
     not_image: 'Rasm yuboring yoki fayl sifatida yuboring (PNG, JPEG, WebP).'
     retry: "↻ Boshqa variant"
+    again: "↻ Qayta urinish"
   videoRound:
     enter: "⭕ Video yuboring, dumaloq videoxabar yasab beraman."
     not_video: |
