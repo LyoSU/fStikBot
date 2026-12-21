@@ -13,6 +13,7 @@ const { isInCopyScope } = require('./retry-api')
 const { getStickerCooldown, buildCooldownError } = require('./sticker-cooldown')
 const { canAddByFileId } = require('./file-id-reuse')
 const { fileLinkForAdd } = require('./file-link')
+const { takenDown, TAKEN_DOWN } = require('./takedowns')
 const { uploadSticker, tryAddByFileId, uploadRetargetedTgs, internalError } = require('./sticker-upload')
 const { isVideoInput, isVideoNoteInput, initialFormat, urlPathname: pathOf, formatFromPath, hasImageExtension } = require('./sticker-format')
 // Registers the convert-queue result handlers.
@@ -89,6 +90,9 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
       }
     }
   }
+
+  const refused = await takenDown([inputFile.file_id, inputFile.reuse_file_id, stickerFile.file_id])
+  if (refused.size) return TAKEN_DOWN
 
   const stickerSet = toStickerSet
   const ownerId = await resolveOwnerId(ctx, stickerSet)

@@ -132,9 +132,9 @@ stickersSchema.index({ stickerSet: 1, deleted: 1 })
 stickersSchema.index({ fileUniqueId: 1 })
 
 // No index on `original.fileUniqueId` (nor on `file.file_unique_id`, never
-// declared here): their one reader, findLiveBySource below, goes through
-// { stickerSet, deleted }. Both exist on production until dropped by hand
-// (scripts/README.md, "Sticker uid indexes").
+// declared here): their one reader in the bot, findLiveBySource below, goes
+// through { stickerSet, deleted }. Both exist on production, and fstikbot-api
+// reads them (scripts/README.md, "Sticker uid indexes").
 
 // TTL index - auto-delete documents 30 days after deletedAt is set
 // Note: Created manually in MongoDB, not via Mongoose to avoid recreation issues
@@ -155,7 +155,7 @@ stickersSchema.index({ fileUniqueId: 1 })
 // few hundred, and the $or is checked on those. Left to the planner, the $or
 // could run as an OR over three uid indexes, and it is the only reader of two
 // of them: `file.file_unique_id` (8.1 GB) and `original.fileUniqueId` (1.2 GB).
-// With this hint neither is read by anything, so they can be dropped
+// With this hint the bot reads neither, but fstikbot-api does, so they stay
 // (scripts/README.md, "Sticker uid indexes"). `file.file_unique_id` is not a
 // copy of `fileUniqueId`: in legacy rows it is the source the user sent (a
 // photo, a document), and it differs from the sticker's uid in every row

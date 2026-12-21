@@ -275,7 +275,10 @@ Two caveats to earlier versions of this note:
 `file.file_unique_id` (8.1 GB, made by hand) and `original.fileUniqueId_1`
 (1.2 GB). `Sticker.findLiveBySource` now reads a pack's live stickers through
 `stickerSet_1_deleted_1` (a hint) and checks the three uid fields on those, so
-nothing reads them. The fields stay: `file.file_unique_id` is the legacy rows'
+nothing in the bot reads them. **Do not drop them while fstikbot-api does**: its
+`utils/takedown-list.js` finds the copies of files taken down (`filetakedowns`)
+by exactly these two fields, and without the indexes each lookup scans the whole
+collection. The fields stay: `file.file_unique_id` is the legacy rows'
 source file (what the user sent), not a copy of `fileUniqueId`; the two differ
 in every row sampled.
 

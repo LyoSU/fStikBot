@@ -16,6 +16,7 @@ const { humanizeTelegramError } = require('../utils/telegram-error')
 const { runInCopyScope } = require('../utils/retry-api')
 const { buildSeedPlan, isFileRejectionError, stickerFormatOf, emojiListOf } = require('../utils/file-id-reuse')
 const { removePlaceholderIfPending } = require('../utils/placeholder')
+const { takenDown } = require('../utils/takedowns')
 const { flushPendingStickers, hasPending, holdForNewPack } = require('../handlers/sticker')
 const log = require('../utils/logger').scope('pack-new')
 const metrics = require('../utils/metrics')
@@ -604,10 +605,12 @@ const copyRemaining = async (ctx, { copyPack, userStickerSet, seeded, seedAttemp
 // createNewStickerSet. Stickers go in by file_id where possible; the rest are
 // uploaded one by one with pacing, and one that fails is skipped (re-adding it
 // later would break the order). `reupload` redoes the file_id entries as
-// uploads when Telegram refuses them, keeping the order.
+// uploads when Telegram refuses them, keeping the order. A sticker that was
+// taken down is left out and counts as one that failed.
 const uploadSeed = async (ctx, copyPack, packType) => {
   const batch = copyPack.stickers.slice(0, SEED_BATCH)
-  const plan = buildSeedPlan(batch, packType)
+  const refused = await takenDown(batch.map((sticker) => sticker.file_id))
+  const plan = buildSeedPlan(batch.filter((sticker) => !refused.has(sticker.file_id)), packType)
 
   const upload = async (items) => {
     const wait = await startWaitMessage(ctx)

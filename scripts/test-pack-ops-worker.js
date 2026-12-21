@@ -41,6 +41,7 @@ function world ({ commits = [], assets = [], stickers = [], pack = { _id: 'pack1
     published: [],
     sources: {}, // other sets, as this bot's getStickerSet shows them: name -> stickers
     sourceReads: [],
+    takenDown: [], // file_ids that may not go into a pack
     refunds: [],
     refundedOnUser: new Set(), // commits marked on the user as refunded
     removed: [], // packs marked deleted
@@ -187,6 +188,7 @@ function world ({ commits = [], assets = [], stickers = [], pack = { _id: 'pack1
     repo: w.repo,
     store: w.store,
     telegram: w.telegram,
+    takenDown: async (fileIds) => new Set(fileIds.filter((id) => w.takenDown.includes(id))),
     now: () => w.clock,
     publish: async (id) => {
       w.published.push(id)
@@ -850,6 +852,20 @@ const threeAssets = () => ['x', 'y', 'z'].map((id) => asset(id))
     assert.strictEqual(gone.commits[0].error, 'copy_missing')
   })
 
+  await test('a copied sticker that was taken down is left out of a whole copy and fails any other commit', async () => {
+    const whole = world({ commits: [copyCommit({ create: { title: 'Copy', copyOf: 'cats' } })], assets: [asset('x')] })
+    Object.assign(whole, { sources: sources(), takenDown: ['BOT-s2'] })
+    await whole.worker.step()
+    assert.deepStrictEqual(whole.commits[0].draft.map((i) => i.assetId), ['c:s1', 'c:d1', 'a:x'])
+    assert.deepStrictEqual(whole.published, ['c1'])
+
+    const w = world({ commits: [copyCommit()], assets: [asset('x')] })
+    Object.assign(w, { sources: sources(), takenDown: ['BOT-s2'] })
+    await w.worker.step()
+    assert.strictEqual(w.commits[0].error, 'copy_missing')
+    assert.deepStrictEqual(w.published, [])
+  })
+
   await test('a copied sticker\'s emoji Telegram refuses are dropped, or replaced by the default', async () => {
     const c = copyCommit()
     c.draft[0].emojiList = ['\u{1FAEA}', '🙂']
@@ -895,6 +911,16 @@ const threeAssets = () => ['x', 'y', 'z'].map((id) => asset(id))
     assert.strictEqual(two.file.format, 'static', 'a legacy row keeps the one the API sent')
     assert.deepStrictEqual(w.published, ['c1'])
     assert.strictEqual(w.uploads.length, 0)
+  })
+
+  await test('a sticker that was taken down is not restored, by its own file or its original', async () => {
+    for (const fileId of ['PACK-a1', 'ORIG-a1']) {
+      const w = world({ commits: [restoreCommit([restoreItem('a1')])], stickers: archived() })
+      w.takenDown = [fileId]
+      await w.worker.step()
+      assert.strictEqual(w.commits[0].error, 'restore_unavailable', fileId)
+      assert.deepStrictEqual(w.published, [])
+    }
   })
 
   await test('a restore with no archived row in this pack fails the commit as restore_unavailable', async () => {

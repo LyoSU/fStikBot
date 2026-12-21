@@ -10,6 +10,7 @@ const inflight = require('../utils/inflight-adds')
 const escapeHTML = require('../utils/html-escape')
 const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
+const { takenDown, TAKEN_DOWN } = require('../utils/takedowns')
 const { logError, contextOf } = require('../utils/error-line')
 
 // A restore that ends in the generic text: the alert carries no #err_ ref,
@@ -79,6 +80,9 @@ const restoreClaimed = async (ctx, sticker, sourceUid, claim) => {
   }
 
   if (sticker.stickerSet.inline === true) {
+    if ((await takenDown([sticker.getFileId()])).size) {
+      return ctx.answerCbQuery(plain(ctx.i18n.t(TAKEN_DOWN.error.i18nKey)), true)
+    }
     // Inline stickers - just mark as not deleted
     sticker.deleted = false
     sticker.deletedAt = null

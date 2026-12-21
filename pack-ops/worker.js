@@ -137,9 +137,11 @@ function logDone (commit, at = new Date()) {
  * @param {{save: Function}} deps.store commit persistence (store.js)
  * @param {{callApi: Function}} deps.telegram
  * @param {Function} deps.publish (commitId) => commit, runs a pending commit
+ * @param {(fileIds: string[]) => Promise<Set<string>>} [deps.takenDown] which
+ *   files may not go into a pack (utils/takedowns.js)
  * @param {Function} [deps.now]
  */
-function createWorker ({ repo, store, telegram, publish, now = () => new Date() }) {
+function createWorker ({ repo, store, telegram, publish, takenDown = async () => new Set(), now = () => new Date() }) {
   let timer = null
   let active = null
   let stopping = false
@@ -223,7 +225,8 @@ function createWorker ({ repo, store, telegram, publish, now = () => new Date() 
 
         if (item.file.copy) {
           const sticker = await copiedSticker(sets, item.file.copy)
-          if (!sticker) {
+          // One that was taken down is treated as one that isn't there.
+          if (!sticker || (await takenDown([sticker.file_id])).size) {
             // A copy of a whole pack, whose source lost a sticker after the
             // preview: the pack is made without it. A source that is gone (no
             // sticker found anywhere in it) still fails.
@@ -243,7 +246,9 @@ function createWorker ({ repo, store, telegram, publish, now = () => new Date() 
 
         if (item.file.restore) {
           const sticker = await restoredSticker(commit, item.file.restore)
-          if (!sticker) return await settle('failed', 'restore_unavailable')
+          if (!sticker || (await takenDown([sticker.fileId, sticker.fallbackFileId])).size) {
+            return await settle('failed', 'restore_unavailable')
+          }
           item.file.fileId = sticker.fileId
           if (sticker.fallbackFileId) item.file.fallbackFileId = sticker.fallbackFileId
           if (sticker.format) item.file.format = sticker.format
@@ -278,7 +283,7 @@ function createWorker ({ repo, store, telegram, publish, now = () => new Date() 
       if (skipped.size) {
         commit.draft = commit.draft.filter((item) => !skipped.has(item))
         if (!commit.draft.length) return await settle('failed', 'copy_missing')
-        log.warn(`commit ${commit._id}: ${skipped.size} sticker(s) left the copied set, skipped`)
+        log.warn(`commit ${commit._id}: ${skipped.size} sticker(s) left the copied set or were taken down, skipped`)
       }
       // Every file is there: the publish counts its own limits afresh.
       commit.limitHits = 0
@@ -579,10 +584,12 @@ function getWorker () {
     const telegram = require('../utils/telegram')
     const { publishCommit, mongoStore } = require('./index')
     const { mongoRepo } = require('./worker-repo')
+    const { takenDown } = require('../utils/takedowns')
     instance = createWorker({
       repo: mongoRepo(db),
       store: mongoStore(db),
       telegram,
+      takenDown,
       publish: (id) => publishCommit(db, telegram, id)
     })
   }
