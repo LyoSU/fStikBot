@@ -295,6 +295,7 @@ sticker:
     ok: "✅ <a href=\"${link}\">${title}</a> paketine eklendi"
     ok_inline: "✅ <b>${title}</b> paketine eklendi"
     ok_repainting_notice: "Bu pakette beyaz görünecek."
+    ok_trimmed: "✂️ ${total} saniyenin ilk ${kept} saniyesi alındı."
     converting_process: "⏳ ${progress}. sırada"
     catalog_offer: |
       <a href="${link}">${title}</a> paketini paylaşmak ister misin?
@@ -325,7 +326,7 @@ sticker:
     album_converting: "⏳ ${count} video daha işleniyor, hazır olunca yazacağım."
     album_duplicates: '♻️ Zaten pakette: ${count}.'
     album_in_progress: "⏳ Bunları zaten ekliyorum, tekrar göndermene gerek yok: ${count}."
-    album_failed: '⚠️ Eklenemedi: ${count}.'
+    album_failed: '🤷 Eklenemedi: ${count}.'
   link:
     sticker_not_found: |
       Bu çıkartma artık <a href="${link}">${title}</a> paketinde yok.
@@ -492,6 +493,7 @@ scenes:
       Bu özellik şu an çalışmıyor. Biraz sonra tekrar dene.
     not_image: 'Fotoğraf veya dosya olarak bir görsel gönder (PNG, JPEG, WebP).'
     retry: "↻ Başka seçenek"
+    again: "↻ Tekrar dene"
   videoRound:
     enter: "⭕ Bir video gönder, görüntülü mesaj yapayım."
     not_video: |
