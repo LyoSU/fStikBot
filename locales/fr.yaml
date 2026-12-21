@@ -295,6 +295,7 @@ sticker:
     ok: "✅ Ajouté à <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Ajouté à <b>${title}</b>"
     ok_repainting_notice: "Dans ce pack, il sera blanc."
+    ok_trimmed: "✂️ Seules les ${kept} premières secondes sur ${total} ont été gardées."
     converting_process: "⏳ File d'attente : ${progress}ᵉ"
     catalog_offer: |
       Tu veux partager <a href="${link}">${title}</a> ?
@@ -325,7 +326,7 @@ sticker:
     album_converting: "⏳ Je traite encore ${count} vidéos, je t'écris dès qu'elles sont prêtes."
     album_duplicates: '♻️ Déjà dans le pack : ${count}.'
     album_in_progress: "⏳ Je les ajoute déjà, inutile de les renvoyer : ${count}."
-    album_failed: '⚠️ Impossible d''ajouter : ${count}.'
+    album_failed: '🤷 Impossible d''ajouter : ${count}.'
   link:
     sticker_not_found: |
       Ce sticker n'est plus dans le pack <a href="${link}">${title}</a>.
@@ -492,6 +493,7 @@ scenes:
       Ça ne marche pas en ce moment. Réessaie un peu plus tard.
     not_image: 'Envoie une photo ou une image en fichier (PNG, JPEG, WebP).'
     retry: "↻ Autre variante"
+    again: "↻ Réessayer"
   videoRound:
     enter: "⭕ Envoie une vidéo, j'en fais une vidéo ronde."
     not_video: |
