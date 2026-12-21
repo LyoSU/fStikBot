@@ -119,7 +119,9 @@ async function syncOneLocale (bot, i18n, localeName, enDescriptionLong, enDescri
   // GROUP COMMANDS
   const groupCommands = [
     { command: 'ss', description: i18n.t(localeName, 'cmd.start.commands.ss') },
-    { command: 'packs', description: i18n.t(localeName, 'cmd.start.commands.packs') }
+    // In a group /packs picks the group's pack, it doesn't list one's own.
+    { command: 'packs', description: `📁 ${i18n.t(localeName, 'cmd.packs.select_group_pack')}` },
+    { command: 'group_settings', description: i18n.t(localeName, 'cmd.start.commands.group_settings') }
   ]
 
   const myCommandsInGroup = await bot.telegram.callApi('getMyCommands', {

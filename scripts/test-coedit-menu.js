@@ -140,6 +140,43 @@ test('leave asks first; only the confirmation removes the member', async () => {
   }
 })
 
+test('removing one member asks first; Back returns to them', async () => {
+  const saved = { removeMember: coedit.removeMember, track: coedit.track, notify: coedit.notify }
+  const removed = []
+  coedit.removeMember = async (db, pack, userId) => { removed.push(userId) }
+  coedit.track = () => {}
+  coedit.notify = () => {}
+  try {
+    const data = `ce:rm:${PACK_ID}:${member(2).user}`
+    const ask = await tap(data, { pack: makePack(2) })
+    assert.strictEqual(ask.text, 'coedit.remove_confirm')
+    assert.deepStrictEqual(removed, [])
+    assert.deepStrictEqual(datas(ask.keyboard), [`${data}:y`, `ce:u:${PACK_ID}:${member(2).user}`])
+    assert.ok(Buffer.byteLength(`${data}:y`) <= 64)
+    await tap(`${data}:y`, { pack: makePack(2) })
+    assert.deepStrictEqual(removed, [member(2).user])
+  } finally {
+    Object.assign(coedit, saved)
+  }
+})
+
+test('a new link asks first: the old one is dead for good', async () => {
+  const track = coedit.track
+  coedit.track = () => {}
+  try {
+    const pack = makePack(1)
+    const ask = await tap(`coedit:reset:${PACK_ID}`, { pack })
+    assert.strictEqual(ask.text, 'coedit.reset_confirm')
+    assert.strictEqual(pack.passcode, 'f'.repeat(32))
+    assert.deepStrictEqual(datas(ask.keyboard), [`coedit:reset:${PACK_ID}:y`, `coedit:${PACK_ID}`])
+    const done = await tap(`coedit:reset:${PACK_ID}:y`, { pack })
+    assert.notStrictEqual(pack.passcode, 'f'.repeat(32))
+    assert.deepStrictEqual(done.answers, ['coedit.reset'])
+  } finally {
+    coedit.track = track
+  }
+})
+
 test('every button is answered and its data fits 64 bytes', async () => {
   const pack = makePack(12)
   for (const data of [`coedit:${PACK_ID}`, `ce:m:${PACK_ID}:1`, `ce:u:${PACK_ID}:${member(12).user}`]) {

@@ -365,7 +365,7 @@ async function main () {
     await run(ctx)
     assert.strictEqual(ctx.replies.length, 0, 'no second card')
     const edit = ctx.api.find((c) => c.method === 'editMessageText')
-    assert.ok(edit && edit.text.startsWith('callback.pack.set_pack'))
+    assert.ok(edit && edit.text.startsWith('<a href='))
     assert.ok(!ctx.api.some((c) => c.method === 'editMessageReplyMarkup' && c.messageId === 64), 'its buttons are replaced, not stripped first')
     assert.ok(!s.__scenes?.current)
   })

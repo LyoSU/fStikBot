@@ -85,6 +85,8 @@ donateScene.enter(async (ctx) => {
     return [Markup.callbackButton(`⚡ ${amount} — ${price} ⭐${discountLabel(amount)}`, `donate:buy:${amount}${suffix}`)]
   })
   if (packId) buttons.push([Markup.callbackButton(ctx.i18n.t('donate.btn_back'), `pack_menu:${packId}`)])
+  // Opened from a copy's paid type change: back to its question.
+  else if (ctx.callbackQuery && ctx.session.pendingCopy) buttons.push([Markup.callbackButton(ctx.i18n.t('donate.btn_back'), 'copy:resume')])
 
   if (ctx.callbackQuery) await ctx.answerCbQuery().catch(() => {})
 

@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Adicionar ao pacote do grupo'
       packs: '📁 Meus pacotes'
+      group_settings: "⚙️ Configurações do grupo"
       new: '➕ Novo pacote'
       catalog: "🗂 Catálogo"
       publish: '📤 Publicar'
@@ -53,6 +54,9 @@ cmd:
       inline: Inline
       shared: "Compartilhados"
     empty: "Você ainda não tem pacotes. Envie uma foto e fazemos o primeiro."
+    empty_tab: "Ainda não há nada aqui."
+    gif_search: "🔎 Buscar GIF"
+    gif_on: "Agora busco GIFs. Para voltar aos stickers, escolha um pacote."
     inline_title: Pacote inline
     select_group_pack_info: |
       <b>📁 Escolher pacote</b>
@@ -113,7 +117,11 @@ cmd:
   restore_pick: "Qual pacote você quer trazer de volta? Toque nele, ou envie o link ou um sticker dele."
 donate:
   menu: |
-    ⚡ 1 crédito = Boost para um pacote. Título sem ${titleSuffix} e com até ${titleMaxBoost} caracteres, vídeos de até 35 s e seus arquivos são processados primeiro.
+    ⚡ 1 crédito = Boost para um pacote:
+    • título sem ${titleSuffix}, até ${titleMaxBoost} caracteres
+    • vídeos de até 35 s
+    • seus arquivos vão primeiro
+
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Créditos de Boost: ${amount}"
   description: "1 crédito = Boost para um pacote. Título mais longo sem :: @fStikBot, vídeos de até 35 s e seus arquivos são processados primeiro."
@@ -145,7 +153,7 @@ coedit:
     leave_confirm: "🚪 Sim, sair"
     members: "👥 Membros (${count})"
   roles:
-    editor: 'adiciona e apaga'
+    editor: "adiciona e apaga"
     contributor: 'só adiciona'
   share: |
     Abra o link e toque em Iniciar para entrar no pacote ${title}
@@ -158,6 +166,8 @@ coedit:
     <b>Ações em 30 dias:</b> ${actions}
   clear_confirm: |
     Remover o acesso a <b>${title}</b> de todos os membros (${count})? O link também vai deixar de funcionar.
+  remove_confirm: "Remover o acesso de <b>${name}</b> a <b>${title}</b>?"
+  reset_confirm: "O link antigo vai parar de funcionar. Criar um novo?"
   cleared: 'Pronto, o acesso de todos foi removido e o link antigo não funciona mais.'
   joined: "👥 Você está no pacote <a href=\"${link}\">${title}</a>, sua função: ${role}. Envie fotos ou stickers que eu adiciono aqui."
   joined_notice: "👥 ${name} agora está no pacote <a href=\"${link}\">${title}</a>."
@@ -210,7 +220,7 @@ callback:
       restore: "↩️ Trazer de volta"
       use_pack: "📦 Abrir pacote"
       boost: '⚡ Boost'
-      frame: "🔲 Cantos"
+      frame: "🔲 Formato"
       rename: '✏️ Renomear'
       coedit: '👥 Colaboração'
       open_studio: "🎨 Studio"
@@ -331,7 +341,7 @@ news:
   join: |
     📢 <a href="${link}">Inscreva-se no canal</a>, lá saem as novidades e novos recursos.
   join_btn: '📢 Inscrever-se'
-  continue: "Continuar"
+  continue: "Agora não"
 userAbout:
   result: |
     <b>🎨 Pacotes: ${user}</b>
@@ -382,7 +392,7 @@ scenes:
     pay: |
       <b>Mudar o tipo do pacote</b> custa 1 crédito.
       Saldo: ${balance}
-    pay_btn: "Confirmar"
+    pay_btn: "Mudar por 1 crédito"
     error:
       all_failed: |
         ❌ Não foi possível copiar nenhum sticker de <a href="${originalLink}">${originalTitle}</a>.
@@ -427,7 +437,9 @@ scenes:
   boost:
     sure: |
       Ativar Boost em <a href="${link}">${title}</a>?
-      Título sem ${titleSuffix} e com até ${titleMaxBoost} caracteres, vídeos de até 35 s e seus arquivos são processados primeiro.
+      • título sem ${titleSuffix}, até ${titleMaxBoost} caracteres
+      • vídeos de até 35 s
+      • seus arquivos vão primeiro
 
       <b>Preço:</b> 1 crédito
       <b>Saldo:</b> ${balance}
@@ -437,13 +449,12 @@ scenes:
       buy: "⚡ Comprar Boost"
     success: "⚡ Boost ativo para <a href=\"${link}\">${title}</a>"
     error:
-      not_enough_credits: |
-        Créditos insuficientes. Recarregue em /donate
+      not_enough_credits: "Créditos insuficientes."
       no_credits: "Créditos insuficientes para o Boost."
   catalog:
     publish:
       publish_new: "<b>Envie um sticker do pacote para o catálogo.</b>"
-      owner_proof: "Este pacote não foi criado aqui. Encaminhe para mim a resposta do @Stickers a <code>/packstats</code> para este pacote."
+      owner_proof: "Este pacote não foi criado aqui. Para mostrar que é seu, envie <code>/packstats</code> ao @Stickers, escolha o pacote e encaminhe a resposta para mim."
       banned: "Você não pode publicar no catálogo. Qualquer dúvida, fale com @Ly_oBot"
       keep_description: "Manter como está"
       select_language: "<b>Para quais idiomas é este pacote?</b> Pode escolher vários."
@@ -528,7 +539,7 @@ error:
       O Telegram não aceita esse emoji. Envie um emoji comum.
     cannot_reach_user: |
       Não consigo falar com essa pessoa: ela bloqueou o bot ou o chat não está disponível.
-    owner_unreachable: "O Telegram não me deixa alterar este pacote: o dono não abriu o bot ou o bloqueou. Assim que o dono abrir o bot e tocar em Iniciar, vai funcionar."
+    owner_unreachable: "O Telegram só me deixa alterar este pacote depois que o dono abrir o bot e tocar em Iniciar."
   file_too_big: "O arquivo é grande demais: até 20 MB."
   download: |
     Não foi possível baixar o arquivo. Tente de novo.

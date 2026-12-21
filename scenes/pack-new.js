@@ -641,8 +641,10 @@ const cutNote = (ctx, newPack) => newPack.cut
 // one opens its menu (pack_menu:<id>, edited in place). Not sent when files
 // are already waiting: the reply to the first of them says "Added to «X»"
 // with these buttons instead (handlers/sticker.js addSingle).
+// copy: 'done' when every sticker is already in (up to 50 go in at once), or
+// 'created' while the rest are copied and a second message is to come.
 const createdCard = (ctx, stickerSet, { copy, note }) => {
-  const key = copy ? 'scenes.copy.created' : 'scenes.new_pack.ok'
+  const key = copy ? `scenes.copy.${copy}` : 'scenes.new_pack.ok'
   let text = ctx.i18n.t(key, {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),
     link: packLink(stickerSet)
@@ -808,7 +810,9 @@ newPackConfirm.enter(async (ctx) => {
   const note = cutNote(ctx, newPack)
   const held = !copyPack && !inline && hasPending(ctx)
   if (!held) {
-    await ctx.replyWithHTML(...createdCard(ctx, userStickerSet, { copy: !!copyPack, note }))
+    const copied = seeded === seedAttempted && seedAttempted === copyPack?.stickers.length
+    const copy = copyPack && (copied ? 'done' : 'created')
+    await ctx.replyWithHTML(...createdCard(ctx, userStickerSet, { copy, note }))
   }
 
   // The wizard is done — unless the user already moved on to something else.

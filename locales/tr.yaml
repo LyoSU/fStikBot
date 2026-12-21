@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Grup paketine ekle'
       packs: '📁 Paketlerim'
+      group_settings: "⚙️ Grup ayarları"
       new: '➕ Yeni paket'
       catalog: "🗂 Katalog"
       publish: '📤 Yayınla'
@@ -53,6 +54,9 @@ cmd:
       inline: Satır içi
       shared: "Ortak"
     empty: "Henüz paket yok. Bir fotoğraf gönder, ilkini yapalım."
+    empty_tab: "Burada henüz bir şey yok."
+    gif_search: "🔎 GIF arama"
+    gif_on: "Artık GIF arıyorum. Çıkartmalara dönmek için bir paket seç."
     inline_title: Satır içi paket
     select_group_pack_info: |
       <b>📁 Paket seç</b>
@@ -113,7 +117,11 @@ cmd:
   restore_pick: "Hangi paketi geri getirmek istiyorsun? Üzerine dokun ya da bağlantısını veya içinden bir çıkartma gönder."
 donate:
   menu: |
-    ⚡ 1 kredi = bir pakete Boost. Ad ${titleSuffix} eki olmadan ve en fazla ${titleMaxBoost} karakter olur, videolar 35 sn'ye çıkar, dosyaların öncelikli işlenir.
+    ⚡ 1 kredi = bir pakete Boost:
+    • ${titleSuffix} eki olmayan, ${titleMaxBoost} karaktere kadar ad
+    • 35 sn'ye kadar video
+    • dosyaların sırada önce gelir
+
     <b>Bakiye:</b> ${balance}
   invoice_title: "⚡ Boost kredisi: ${amount}"
   description: "1 kredi = bir pakete Boost. Ad :: @fStikBot eki olmadan daha uzun olur, videolar 35 sn'ye çıkar, dosyaların öncelikli işlenir."
@@ -145,7 +153,7 @@ coedit:
     leave_confirm: "🚪 Evet, ayrıl"
     members: "👥 Üyeler (${count})"
   roles:
-    editor: 'ekler ve siler'
+    editor: "ekler ve siler"
     contributor: 'sadece ekler'
   share: |
     Bağlantıyı aç ve Başlat'a dokun, ${title} paketine erişim al
@@ -158,6 +166,8 @@ coedit:
     <b>Son 30 gündeki işlemler:</b> ${actions}
   clear_confirm: |
     Tüm üyeler (${count}) <b>${title}</b> paketinden çıkarılsın mı? Bağlantı da artık çalışmayacak.
+  remove_confirm: "<b>${name}</b>, <b>${title}</b> paketinden çıkarılsın mı?"
+  reset_confirm: "Eski bağlantı artık çalışmayacak. Yenisi oluşturulsun mu?"
   cleared: 'Tamam, herkes çıkarıldı ve eski bağlantı artık çalışmıyor.'
   joined: "👥 <a href=\"${link}\">${title}</a> paketindesin, rolün: ${role}. Fotoğraf veya çıkartma gönder, buraya ekleyeyim."
   joined_notice: "👥 ${name} artık <a href=\"${link}\">${title}</a> paketinde."
@@ -210,7 +220,7 @@ callback:
       restore: "↩️ Geri getir"
       use_pack: "📦 Paketi aç"
       boost: '⚡ Boost'
-      frame: "🔲 Köşeler"
+      frame: "🔲 Şekil"
       rename: "✏️ Adı değiştir"
       coedit: '👥 Ortak erişim'
       open_studio: "🎨 Studio'da aç"
@@ -331,7 +341,7 @@ news:
   join: |
     📢 <a href="${link}">Kanala abone ol</a>, haberler ve yeni özellikler orada.
   join_btn: '📢 Abone ol'
-  continue: "Devam et"
+  continue: "Şimdi değil"
 userAbout:
   result: |
     <b>🎨 Paketler: ${user}</b>
@@ -382,7 +392,7 @@ scenes:
     pay: |
       <b>Paket türünü değiştirmek</b> 1 kredi.
       Bakiye: ${balance}
-    pay_btn: "Onayla"
+    pay_btn: "1 krediye değiştir"
     error:
       all_failed: |
         ❌ <a href="${originalLink}">${originalTitle}</a> paketinden hiçbir çıkartma kopyalanamadı.
@@ -427,7 +437,9 @@ scenes:
   boost:
     sure: |
       <a href="${link}">${title}</a> paketine Boost yapılsın mı?
-      Ad ${titleSuffix} eki olmadan ve en fazla ${titleMaxBoost} karakter olur, videolar 35 sn'ye çıkar, dosyaların öncelikli işlenir.
+      • ${titleSuffix} eki olmayan, ${titleMaxBoost} karaktere kadar ad
+      • 35 sn'ye kadar video
+      • dosyaların sırada önce gelir
 
       <b>Fiyat:</b> 1 kredi
       <b>Bakiye:</b> ${balance}
@@ -437,13 +449,12 @@ scenes:
       buy: "⚡ Boost satın al"
     success: "⚡ <a href=\"${link}\">${title}</a> için Boost etkin"
     error:
-      not_enough_credits: |
-        Kredi yetmiyor. Yüklemek için: /donate
+      not_enough_credits: "Kredi yetmiyor."
       no_credits: "Boost için yeterli kredin yok."
   catalog:
     publish:
       publish_new: "<b>Katalog için paketten bir çıkartma gönder.</b>"
-      owner_proof: "Bu paket burada oluşturulmamış. @Stickers botunun bu paket için <code>/packstats</code> yanıtını bana ilet."
+      owner_proof: "Bu paket burada oluşturulmamış. Senin olduğunu göstermek için @Stickers botuna <code>/packstats</code> gönder, paketi seç ve yanıtı bana ilet."
       banned: "Katalogda yayınlaman kapatıldı. Soruların için @Ly_oBot'a yaz"
       keep_description: "Olduğu gibi kalsın"
       select_language: "<b>Bu paket hangi diller için?</b> Birden fazla seçebilirsin."
@@ -528,7 +539,7 @@ error:
       Telegram bu emojiyi kabul etmiyor. Normal bir emoji gönder.
     cannot_reach_user: |
       Bu kişiye yazamıyorum: botu engellemiş veya sohbet kullanılamıyor.
-    owner_unreachable: "Telegram bu paketi değiştirmeme izin vermiyor: sahibi botu hiç açmamış veya engellemiş. Sahibi botu açıp Başlat'a bastığında çalışacak."
+    owner_unreachable: "Telegram, sahibi botu açıp Başlat'a basana kadar bu paketi değiştirmeme izin vermiyor."
   file_too_big: "Dosya çok büyük: en fazla 20 MB."
   download: |
     Dosya indirilemedi. Tekrar dene.

@@ -135,7 +135,9 @@ async function renderList (ctx, view) {
       text += '<i>' + ctx.i18n.t('cmd.packs.page', { total, page: view.page + 1, pages: Math.ceil(total / PAGE_SIZE) }) + '</i>\n'
     }
   } else {
-    text = t('cmd.packs.empty')
+    // "No packs yet, send a photo" only when it's true: another tab may have
+    // packs, and the photo would go to the selected one.
+    text = t(view.packType === 'regular' && !selectedId ? 'cmd.packs.empty' : 'cmd.packs.empty_tab')
   }
 
   // Tabs above the list, pages under it.
@@ -164,11 +166,9 @@ async function renderList (ctx, view) {
 
   if (view.packType === 'inline' && !view.hidden) {
     const gif = userInfo.inlineType === 'gif'
-    keyboard.push([
-      Markup.callbackButton(gif ? 'GIF ✓' : 'GIF', 'set_pack:gif'),
-      // GIF search is used from the inline query: one tap to a chat with it.
-      gif && Markup.switchToChatButton(t('callback.pack.btn.send_to_chat'), '')
-    ].filter(Boolean))
+    keyboard.push([Markup.callbackButton((gif ? '✓ ' : '') + t('cmd.packs.gif_search'), 'set_pack:gif')])
+    // GIF search is used from the inline query: one tap to a chat with it.
+    if (gif) keyboard.push([Markup.switchToChatButton(t('callback.pack.btn.send_to_chat'), '')])
   }
 
   const pagination = []
@@ -211,7 +211,7 @@ async function openPack (ctx) {
     userInfo.inlineType = 'gif'
     if (userInfo.stickerSet?.inline) userInfo.stickerSet = null
     userInfo.inlineStickerSet = null
-    await ctx.answerCbQuery()
+    await ctx.answerCbQuery(ctx.i18n.t('cmd.packs.gif_on'))
     return renderList(ctx, { packType: 'inline', page: 0, hidden: false })
   }
 
@@ -239,7 +239,9 @@ async function openPack (ctx) {
     userInfo.stickerSet = stickerSet
   }
 
-  await editPackMenu(ctx, stickerSet, { back: parseOrigin(origin) })
+  const back = parseOrigin(origin)
+  if (back) ctx.session.packOrigin = { id: String(stickerSet._id), back }
+  await editPackMenu(ctx, stickerSet, { back })
 
   if (stickerSet.hide !== true || !owner) flushPendingStickers(ctx, stickerSet)
 }

@@ -101,7 +101,10 @@ composer.on('inline_query', async (ctx, next) => {
   const stickerSets = await ctx.db.StickerSet.find({
     owner: ctx.session.userInfo.id,
     inline: false,
-    hide: false
+    hide: false,
+    // As /pack takes them (handlers/pack-select-group.js).
+    deleted: { $ne: true },
+    thirdParty: { $ne: true }
   })
     .select('_id title name')
     .sort({ updatedAt: -1 })

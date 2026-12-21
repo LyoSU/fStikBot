@@ -210,6 +210,18 @@ async function main () {
     assert.strictEqual(manage, 'pack_menu:new1')
   })
 
+  await test('a copy that went in whole says so, and promises no second message', async () => {
+    const stickers = [{ file_id: 'A', set_name: 'src_by_Other', type: 'regular', emoji: '😀' }]
+    const s = { userInfo: { id: 'u1', _id: 'u1' }, __scenes: { current: 'newPackTitle' }, scene: { newPack: { packType: 'regular' }, copyPack: copyPack(stickers), askId: 65 } }
+    const ctx = makeCtx(s, { message: { message_id: 66, text: 'Copy' } })
+    ctx.telegram.callApi = async () => true
+    ctx.db.StickerSet.exists = async () => false
+    ctx.db.StickerSet.newSet = async (data) => ({ id: 'new1', _id: 'new1', ...data })
+    ctx.db.User = { updateOne: async () => {} }
+    await run(ctx)
+    assert.deepStrictEqual(ctx.replies.map((r) => keyOf(r.text)).filter((k) => k.startsWith('scenes.copy.')), ['scenes.copy.done'])
+  })
+
   await test('credits gone by the time of the charge: the buy button comes with the error', async () => {
     const s = {
       userInfo: { id: 'u1', _id: 'u1', balance: 1 },

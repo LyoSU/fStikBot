@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Ajouter au pack du groupe'
       packs: '📁 Mes packs'
+      group_settings: "⚙️ Réglages du groupe"
       new: '➕ Nouveau pack'
       catalog: "🗂 Catalogue"
       publish: '📤 Publier'
@@ -53,6 +54,9 @@ cmd:
       inline: Inline
       shared: "Partagés"
     empty: "Pas encore de packs. Envoie une photo et on crée le premier."
+    empty_tab: "Rien ici pour l'instant."
+    gif_search: "🔎 Recherche GIF"
+    gif_on: "Je cherche maintenant des GIF. Pour revoir tes stickers, choisis un pack."
     inline_title: Pack inline
     select_group_pack_info: |
       <b>📁 Choisir un pack</b>
@@ -113,7 +117,11 @@ cmd:
   restore_pick: "Quel pack veux-tu récupérer ? Touche-le, ou envoie son lien ou un sticker dedans."
 donate:
   menu: |
-    ⚡ 1 crédit = un boost pour un pack. Titre sans ${titleSuffix} et jusqu'à ${titleMaxBoost} caractères, vidéos jusqu'à 35 s, tes fichiers passent en premier.
+    ⚡ 1 crédit = un boost pour un pack :
+    • titre sans ${titleSuffix}, jusqu'à ${titleMaxBoost} caractères
+    • vidéos jusqu'à 35 s
+    • tes fichiers passent en premier
+
     <b>Solde :</b> ${balance}
   invoice_title: "⚡ Crédits de boost : ${amount}"
   description: "1 crédit = un boost pour un pack. Titre plus long sans :: @fStikBot, vidéos jusqu'à 35 s, tes fichiers passent en premier."
@@ -145,7 +153,7 @@ coedit:
     leave_confirm: "🚪 Oui, quitter"
     members: "👥 Membres (${count})"
   roles:
-    editor: 'ajoute et supprime'
+    editor: "ajoute et supprime"
     contributor: 'ajout uniquement'
   share: |
     Ouvre le lien et appuie sur Démarrer pour accéder au pack ${title}
@@ -158,6 +166,8 @@ coedit:
     <b>Actions sur 30 jours :</b> ${actions}
   clear_confirm: |
     Retirer l'accès à <b>${title}</b> pour tous les membres (${count}) ? L'ancien lien ne marchera plus non plus.
+  remove_confirm: "Retirer à <b>${name}</b> l'accès à <b>${title}</b> ?"
+  reset_confirm: "L'ancien lien ne marchera plus. En créer un nouveau ?"
   cleared: "C'est fait, l'accès a été retiré à tout le monde et l'ancien lien ne marche plus."
   joined: "👥 Tu es dans le pack <a href=\"${link}\">${title}</a>, ton rôle : ${role}. Envoie des photos ou des stickers, je les ajoute ici."
   joined_notice: "👥 ${name} a rejoint le pack <a href=\"${link}\">${title}</a>."
@@ -210,7 +220,7 @@ callback:
       restore: "↩️ Récupérer"
       use_pack: "📦 Ouvrir le pack"
       boost: '⚡ Boost'
-      frame: "🔲 Coins"
+      frame: "🔲 Forme"
       rename: '✏️ Renommer'
       coedit: '👥 Coédition'
       open_studio: "🎨 Studio"
@@ -331,7 +341,7 @@ news:
   join: |
     📢 <a href="${link}">Abonne-toi à la chaîne</a>, j'y partage les nouveautés et les nouvelles fonctions.
   join_btn: "📢 S'abonner"
-  continue: "Continuer"
+  continue: "Pas maintenant"
 userAbout:
   result: |
     <b>🎨 Packs : ${user}</b>
@@ -382,7 +392,7 @@ scenes:
     pay: |
       <b>Changer le type du pack</b> coûte 1 crédit.
       Solde : ${balance}
-    pay_btn: "Confirmer"
+    pay_btn: "Changer pour 1 crédit"
     error:
       all_failed: |
         ❌ Aucun sticker n'a pu être copié depuis <a href="${originalLink}">${originalTitle}</a>.
@@ -427,7 +437,9 @@ scenes:
   boost:
     sure: |
       Booster <a href="${link}">${title}</a> ?
-      Titre sans ${titleSuffix} et jusqu'à ${titleMaxBoost} caractères, vidéos jusqu'à 35 s, tes fichiers passent en premier.
+      • titre sans ${titleSuffix}, jusqu'à ${titleMaxBoost} caractères
+      • vidéos jusqu'à 35 s
+      • tes fichiers passent en premier
 
       <b>Prix :</b> 1 crédit
       <b>Solde :</b> ${balance}
@@ -437,13 +449,12 @@ scenes:
       buy: "⚡ Acheter"
     success: "⚡ Boost actif pour <a href=\"${link}\">${title}</a>"
     error:
-      not_enough_credits: |
-        Pas assez de crédits. Recharger : /donate
+      not_enough_credits: "Pas assez de crédits."
       no_credits: "Pas assez de crédits pour un boost."
   catalog:
     publish:
       publish_new: "<b>Envoie un sticker du pack pour le catalogue.</b>"
-      owner_proof: "Ce pack n'a pas été créé ici. Transfère-moi la réponse de @Stickers à <code>/packstats</code> pour ce pack."
+      owner_proof: "Ce pack n'a pas été créé ici. Pour montrer qu'il est à toi, envoie <code>/packstats</code> à @Stickers, choisis le pack et transfère-moi la réponse."
       banned: "Tu ne peux pas publier dans le catalogue. Pour toute question, écris à @Ly_oBot"
       keep_description: "Garder tel quel"
       select_language: "<b>Pour quelles langues est ce pack ?</b> Tu peux en choisir plusieurs."
@@ -528,7 +539,7 @@ error:
       Telegram n'accepte pas cet emoji. Envoie un emoji normal.
     cannot_reach_user: |
       Impossible d'écrire à cette personne : elle a bloqué le bot ou le chat est indisponible.
-    owner_unreachable: "Telegram ne me laisse pas modifier ce pack : son propriétaire n'a pas ouvert le bot ou l'a bloqué. Dès que le propriétaire ouvre le bot et appuie sur Démarrer, ça marchera."
+    owner_unreachable: "Telegram ne me laisse pas modifier ce pack tant que son propriétaire n'a pas ouvert le bot et appuyé sur Démarrer."
   file_too_big: "Le fichier est trop lourd : jusqu'à 20 Mo."
   download: |
     Impossible de télécharger le fichier. Réessaie.

@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Qrup paketinə əlavə et'
       packs: '📁 Paketlərim'
+      group_settings: "⚙️ Qrup ayarları"
       new: '➕ Yeni paket'
       catalog: "🗂 Kataloq"
       publish: '📤 Dərc et'
@@ -53,6 +54,9 @@ cmd:
       inline: Inline
       shared: "Ortaq"
     empty: "Hələ paket yoxdur. Foto göndər, birincisini düzəldək."
+    empty_tab: "Burada hələ heç nə yoxdur."
+    gif_search: "🔎 GIF axtarışı"
+    gif_on: "İndi GIF axtarıram. Stikerlərə qayıtmaq üçün paket seç."
     inline_title: Inline paket
     select_group_pack_info: |
       <b>📁 Paket seçimi</b>
@@ -113,7 +117,11 @@ cmd:
   restore_pick: "Hansı paketi geri qaytarmaq istəyirsən? Üstünə toxun, ya da linkini və ya içindən stiker göndər."
 donate:
   menu: |
-    ⚡ 1 kredit = bir paketə Boost. Ad ${titleSuffix} olmadan və ${titleMaxBoost} simvola qədər, videolar 35 san-yə qədər, faylların ilk növbədə emal olunur.
+    ⚡ 1 kredit = bir paketə Boost:
+    • ${titleSuffix} olmadan, ${titleMaxBoost} simvola qədər ad
+    • 35 san-yə qədər video
+    • faylların növbədə birincidir
+
     <b>Balans:</b> ${balance}
   invoice_title: "⚡ Boost krediti: ${amount}"
   description: "1 kredit = bir paketə Boost. Ad :: @fStikBot olmadan daha uzun olur, videolar 35 san-yə qədər, faylların ilk növbədə emal olunur."
@@ -145,7 +153,7 @@ coedit:
     leave_confirm: "🚪 Bəli, çıx"
     members: "👥 Üzvlər (${count})"
   roles:
-    editor: 'əlavə edir və silir'
+    editor: "əlavə edir və silir"
     contributor: 'yalnız əlavə edir'
   share: |
     Linki aç və Başlat düyməsinə toxun, ${title} paketinə giriş əldə et
@@ -158,6 +166,8 @@ coedit:
     <b>30 gündə əməliyyatlar:</b> ${actions}
   clear_confirm: |
     Bütün üzvlər (${count}) <b>${title}</b> paketindən çıxarılsın? Link də artıq işləməyəcək.
+  remove_confirm: "<b>${name}</b> <b>${title}</b> paketindən çıxarılsın?"
+  reset_confirm: "Köhnə link artıq işləməyəcək. Yenisini yaradaq?"
   cleared: 'Hazırdır, hamı çıxarıldı və köhnə link artıq işləmir.'
   joined: "👥 <a href=\"${link}\">${title}</a> paketindəsən, rolun: ${role}. Foto və ya stiker göndər, bura əlavə edim."
   joined_notice: "👥 ${name} artıq <a href=\"${link}\">${title}</a> paketindədir."
@@ -210,7 +220,7 @@ callback:
       restore: "↩️ Geri qaytar"
       use_pack: "📦 Paketi aç"
       boost: '⚡ Boost'
-      frame: "🔲 Künclər"
+      frame: "🔲 Forma"
       rename: '✏️ Adını dəyiş'
       coedit: '👥 Birgə redaktə'
       open_studio: '🎨 Studiyada aç'
@@ -331,7 +341,7 @@ news:
   join: |
     📢 <a href="${link}">Kanala abunə ol</a>, xəbərlər və yeni funksiyalar oradadır.
   join_btn: '📢 Abunə ol'
-  continue: "Davam et"
+  continue: "İndi yox"
 userAbout:
   result: |
     <b>🎨 Paketlər: ${user}</b>
@@ -382,7 +392,7 @@ scenes:
     pay: |
       <b>Paket növünü dəyişmək</b> 1 kreditdir.
       Balans: ${balance}
-    pay_btn: "Təsdiqlə"
+    pay_btn: "1 kreditə dəyiş"
     error:
       all_failed: |
         ❌ <a href="${originalLink}">${originalTitle}</a> paketindən heç bir stikeri kopyalamaq alınmadı.
@@ -427,7 +437,9 @@ scenes:
   boost:
     sure: |
       <a href="${link}">${title}</a> paketinə Boost tətbiq edək?
-      Ad ${titleSuffix} olmadan və ${titleMaxBoost} simvola qədər, videolar 35 san-yə qədər, faylların ilk növbədə emal olunur.
+      • ${titleSuffix} olmadan, ${titleMaxBoost} simvola qədər ad
+      • 35 san-yə qədər video
+      • faylların növbədə birincidir
 
       <b>Qiymət:</b> 1 kredit
       <b>Balans:</b> ${balance}
@@ -437,13 +449,12 @@ scenes:
       buy: "⚡ Boost al"
     success: "⚡ <a href=\"${link}\">${title}</a> üçün Boost aktivdir"
     error:
-      not_enough_credits: |
-        Kredit çatışmır. Artırmaq üçün: /donate
+      not_enough_credits: "Kredit çatışmır."
       no_credits: "Boost üçün kredit çatmır."
   catalog:
     publish:
       publish_new: "<b>Kataloq üçün paketdən stiker göndər.</b>"
-      owner_proof: "Bu paket burada yaradılmayıb. @Stickers-in bu paket üçün <code>/packstats</code> əmrinə verdiyi cavabı mənə yönləndir."
+      owner_proof: "Bu paket burada yaradılmayıb. Sənin olduğunu göstərmək üçün @Stickers botuna <code>/packstats</code> göndər, paketi seç və cavabı mənə yönləndir."
       banned: "Kataloqda dərc etmək sənin üçün bağlıdır. Sualların üçün @Ly_oBot-a yaz"
       keep_description: "Olduğu kimi saxla"
       select_language: "<b>Bu paket hansı dillər üçündür?</b> Bir neçəsini seçə bilərsən."
@@ -528,7 +539,7 @@ error:
       Telegram bu emojini qəbul etmir. Adi emoji göndər.
     cannot_reach_user: |
       Bu şəxsə yaza bilmirəm: botu bloklayıb və ya söhbət əlçatan deyil.
-    owner_unreachable: "Telegram bu paketi dəyişməyə icazə vermir: sahibi botu açmayıb və ya bloklayıb. Sahibi botu açıb Başlat düyməsini basan kimi işləyəcək."
+    owner_unreachable: "Sahibi botu açıb Başlat düyməsini basana qədər Telegram bu paketi dəyişməyə icazə vermir."
   file_too_big: "Fayl çox böyükdür: 20 MB-a qədər."
   download: |
     Faylı yükləmək alınmadı. Yenidən cəhd et.

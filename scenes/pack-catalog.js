@@ -584,12 +584,17 @@ catalogPublishConfirm.action('catalog:confirm', async (ctx) => {
   // menu (only the owner's pack made here has one: not a pack made elsewhere,
   // nor a moderator's publish of someone else's pack).
   const stickerSet = publish.stickerSet
-  const hasMenu = !stickerSet.thirdParty && String(stickerSet.owner) === String(ctx.session.userInfo.id)
+  const owner = String(stickerSet.owner) === String(ctx.session.userInfo.id)
   const keyboard = [[
     Markup.urlButton(ctx.i18n.t('callback.pack.btn.catalog_open'), catalogLink(ctx, stickerSet)),
     Markup.urlButton(ctx.i18n.t('callback.pack.btn.catalog_share'), `https://t.me/share/url?url=${encodeURIComponent(catalogLink(ctx, stickerSet))}`)
   ]]
-  if (hasMenu) keyboard.push([Markup.callbackButton(ctx.i18n.t('cmd.guide.btn.back'), `pack_menu:${stickerSet._id}`)])
+  // With no menu, this is the one place to take the pack out of the catalog.
+  if (owner) {
+    keyboard.push([stickerSet.thirdParty
+      ? Markup.callbackButton(ctx.i18n.t('callback.pack.btn.catalog_delete'), `catalog:unpublish:${stickerSet._id}`)
+      : Markup.callbackButton(ctx.i18n.t('cmd.guide.btn.back'), `pack_menu:${stickerSet._id}`)])
+  }
   const extra = { parse_mode: 'HTML', reply_markup: Markup.inlineKeyboard(keyboard) }
 
   // The review becomes the answer: nothing left for leaving to strip.

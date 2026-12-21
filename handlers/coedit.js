@@ -146,7 +146,8 @@ const renderMember = async (ctx, pack, member) => {
     // and two side by side were cut off on a phone.
     [Markup.callbackButton(mark('editor') + roleButtonText(t, 'editor'), `ce:r:${pack._id}:${member.user}:e`)],
     [Markup.callbackButton(mark('contributor') + roleButtonText(t, 'contributor'), `ce:r:${pack._id}:${member.user}:c`)],
-    [{ ...Markup.callbackButton(t('coedit.btn.remove'), `ce:rm:${pack._id}:${member.user}`), style: 'danger' }],
+    // Red only on the confirmation it leads to.
+    [Markup.callbackButton(t('coedit.btn.remove'), `ce:rm:${pack._id}:${member.user}`)],
     [Markup.callbackButton(t('coedit.btn.back'), membersBack(pack))]
   ])
 }
@@ -180,9 +181,17 @@ const ownerActor = (ctx) => ctx.from
 
 // A new link: the old one stops working, members keep their access. People
 // removed earlier may join again through the new one — the owner sends it.
-composer.action(/^coedit:reset:(.+)$/, async (ctx) => {
+// Asks first: the link may already be out in a chat, and it can't be revived.
+composer.action(/^coedit:reset:(\w+)(:y)?$/, async (ctx) => {
   const pack = await loadOwned(ctx, ctx.match[1])
   if (!pack) return
+  if (!ctx.match[2]) {
+    await ctx.answerCbQuery()
+    return show(ctx, ctx.i18n.t('coedit.reset_confirm'), [
+      [Markup.callbackButton(ctx.i18n.t('coedit.btn.reset'), `coedit:reset:${pack._id}:y`)],
+      [Markup.callbackButton(ctx.i18n.t('coedit.btn.back'), `coedit:${pack._id}`)]
+    ])
+  }
   pack.passcode = generatePasscode()
   coedit.forgetRemoved(pack)
   await pack.save()
@@ -238,11 +247,18 @@ composer.action(/^ce:r:(\w+):(\w+):(e|c)$/, async (ctx) => {
   return renderMember(ctx, pack, member)
 })
 
-composer.action(/^ce:rm:(\w+):(\w+)$/, async (ctx) => {
+// Asks first: they are told at once, and only a new link lets them back.
+composer.action(/^ce:rm:(\w+):(\w+?)(:y)?$/, async (ctx) => {
   const pack = await loadOwned(ctx, ctx.match[1])
   if (!pack) return
   const member = findMember(pack, ctx.match[2])
   await ctx.answerCbQuery()
+  if (member && !ctx.match[3]) {
+    return show(ctx, ctx.i18n.t('coedit.remove_confirm', { name: escapeHTML(member.name), title: escapeHTML(stripBotSuffix(pack.title)) }), [
+      [{ ...Markup.callbackButton(ctx.i18n.t('coedit.btn.remove'), `ce:rm:${pack._id}:${member.user}:y`), style: 'danger' }],
+      [Markup.callbackButton(ctx.i18n.t('coedit.btn.back'), `ce:u:${pack._id}:${member.user}`)]
+    ])
+  }
   if (member) {
     // Kept out of this link: it used to let them straight back in.
     await coedit.removeMember(ctx.db, pack, member.user, { block: true })

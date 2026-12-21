@@ -204,7 +204,7 @@ async function main () {
     assert.strictEqual(s.__scenes?.current, undefined)
   })
 
-  await test('published pack made elsewhere: no Back to a menu it has not got', async () => {
+  await test('published pack made elsewhere: "Remove from catalog" where Back would be', async () => {
     const s = {
       __scenes: { current: 'catalogPublishConfirm' },
       scene: { askId: 50, publish: { stickerSet: pack({ thirdParty: true }), description: 'x', tags: [], languages: [] } },
@@ -213,7 +213,8 @@ async function main () {
     const ctx = makeCtx(s, tap('catalog:confirm', 50))
     await run(ctx)
     const edit = ctx.api.find((c) => c.method === 'editMessageText')
-    assert.strictEqual(edit.extra.reply_markup.inline_keyboard.length, 1)
+    const rows = edit.extra.reply_markup.inline_keyboard
+    assert.deepStrictEqual(rows.slice(1).flat().map((b) => b.callback_data), ['catalog:unpublish:p1'])
   })
 
   console.log('\nmosaic\n')
@@ -275,6 +276,19 @@ async function main () {
     assert.ok(!again.api.some((c) => c.method === 'deleteStickerFromSet'))
     const stripped = again.api.find((c) => c.method === 'editTapped')
     assert.deepStrictEqual(stripped.markup.inline_keyboard.flat().map((b) => b.url), ['https://t.me/addemoji/cats'])
+  })
+
+  await test('Undo that left some emoji behind says so', async () => {
+    const s = { mosaicUndo: { messageId: 30, packId: 'p1', fileIds: ['a', 'b'], link: 'l' } }
+    const ctx = makeCtx(s, tap('mosaic:undo', 30))
+    ctx.db.Sticker = { updateOne: async () => {} }
+    ctx.db.StickerSet.contentChanged = async () => {}
+    const { callApi, deleteStickerFromSet } = ctx.telegram
+    const refuse = (sticker) => { if (sticker === 'b') throw Object.assign(new Error('Bad Request: internal'), { code: 400, description: 'Bad Request: internal' }) }
+    ctx.telegram.callApi = async (method, args) => { refuse(args?.sticker); return callApi?.(method, args) }
+    ctx.telegram.deleteStickerFromSet = async (sticker) => { refuse(sticker); return deleteStickerFromSet?.(sticker) }
+    await mosaic.undo(ctx)
+    assert.strictEqual(ctx.api.find((c) => c.method === 'editMessageText').text, 'cmd.mosaic.undo_failed')
   })
 
   await test('Undo under an older mosaic does not undo the newer one', async () => {

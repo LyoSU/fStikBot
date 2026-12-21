@@ -16,7 +16,9 @@ const composer = new Composer()
 const loadOwnedPack = async (ctx, id) => {
   const stickerSet = await ctx.db.StickerSet.findById(id).catch(() => null)
 
-  if (!stickerSet || stickerSet.deleted) {
+  // A pack made elsewhere has no menu: the bot can't edit it, a boost would be
+  // a credit for nothing.
+  if (!stickerSet || stickerSet.deleted || stickerSet.thirdParty) {
     await ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_found'))
     return null
   }

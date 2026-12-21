@@ -57,7 +57,8 @@ module.exports = async (ctx) => {
   }
 
   await ctx.answerCbQuery(ctx.i18n.t(hide ? 'callback.pack.answerCbQuer.hidden' : 'callback.pack.answerCbQuer.restored'))
-  await editPackMenu(ctx, updated)
+  // Just hidden: "My packs" leads to the packs still there, not to the hidden ones.
+  await editPackMenu(ctx, updated, hide ? { back: `packs:list:${countType}:0` } : {})
   // Like opening a pack from /packs: files held for a pack go to this one.
   if (!hide) flushPendingStickers(ctx, updated)
 }

@@ -170,14 +170,31 @@ test('an old button with only the id still opens the menu in place', async () =>
 test('GIF mode: a button to send it in a chat', async () => {
   const on = makeCtx({ data: 'packs:type:inline', packs: [packDoc(1, { inline: true })], inlineType: 'gif' })
   await handlePacks(on.ctx)
-  const row = keyboardOf(on.out.edited[0]).find((r) => r.some((b) => b.callback_data === 'set_pack:gif'))
-  assert.strictEqual(row.length, 2)
-  assert.strictEqual(row[1].switch_inline_query, '')
+  const rows = keyboardOf(on.out.edited[0])
+  const at = rows.findIndex((r) => r.some((b) => b.callback_data === 'set_pack:gif'))
+  assert.ok(rows[at][0].text.startsWith('✓ '))
+  assert.strictEqual(rows[at + 1][0].switch_inline_query, '')
 
   const off = makeCtx({ data: 'packs:type:inline', packs: [packDoc(1, { inline: true })], inlineType: 'packs' })
   await handlePacks(off.ctx)
-  const plain = keyboardOf(off.out.edited[0]).find((r) => r.some((b) => b.callback_data === 'set_pack:gif'))
-  assert.strictEqual(plain.length, 1)
+  const plain = keyboardOf(off.out.edited[0]).flat()
+  assert.strictEqual(plain.find((b) => b.callback_data === 'set_pack:gif').text, 'cmd.packs.gif_search')
+  assert.ok(!plain.some((b) => 'switch_inline_query' in b))
+
+  const tapped = makeCtx({ data: 'set_pack:gif', packs: [packDoc(1, { inline: true })] })
+  await handlePacks(tapped.ctx)
+  assert.deepStrictEqual(tapped.out.answers.filter(Boolean), ['cmd.packs.gif_on'])
+})
+
+test('an empty tab: "no packs yet" only for someone with none', async () => {
+  const none = makeCtx({ data: 'packs:type:regular' })
+  await handlePacks(none.ctx)
+  assert.ok(none.out.edited[0].text.startsWith('cmd.packs.empty') && !none.out.edited[0].text.startsWith('cmd.packs.empty_tab'))
+  for (const [data, selected] of [['packs:type:custom_emoji', null], ['packs:type:regular', 'b'.repeat(24)]]) {
+    const { ctx, out } = makeCtx({ data, selected })
+    await handlePacks(ctx)
+    assert.ok(out.edited[0].text.startsWith('cmd.packs.empty_tab'), data)
+  }
 })
 
 ;(async () => {

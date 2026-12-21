@@ -9,7 +9,10 @@ const composer = new Composer()
 const RIGHTS = ['add', 'delete']
 const isGroup = (ctx) => ctx.chat?.type === 'group' || ctx.chat?.type === 'supergroup'
 
-const isGroupAdmin = (ctx) => ctx.telegram.getChatAdministrators(ctx.chat.id)
+// An admin posting as the group itself ("Remain anonymous") has no user to look up.
+const isAnonymousAdmin = (ctx) => !!ctx.message?.sender_chat && ctx.message.sender_chat.id === ctx.chat.id
+
+const isGroupAdmin = async (ctx) => isAnonymousAdmin(ctx) || ctx.telegram.getChatAdministrators(ctx.chat.id)
   .then((admins) => admins.some((admin) => admin.user.id === ctx.from?.id))
   .catch(() => false)
 
@@ -78,7 +81,13 @@ composer.action(/^group_rights:(add|delete)$/, async (ctx) => {
 // "/group_settings" shows the buttons. The old "/group_settings add all" form
 // still works for messages typed before.
 composer.command('group_settings', async (ctx) => {
-  if (!isGroup(ctx) || !await isGroupAdmin(ctx)) return
+  if (!isGroup(ctx)) return
+  if (!await isGroupAdmin(ctx)) {
+    return ctx.replyWithHTML(ctx.i18n.t('callback.group_settings.admin_only'), {
+      reply_to_message_id: ctx.message.message_id,
+      allow_sending_without_reply: true
+    })
+  }
 
   const group = await findGroup(ctx)
   if (!group) return

@@ -701,7 +701,7 @@ const undoMosaic = async (ctx) => {
   }
 
   // The result message says it, in place, and keeps only the pack link.
-  const text = ctx.i18n.t(left.length === 0 || deleted > 0 ? 'cmd.mosaic.undo_done' : 'cmd.mosaic.undo_failed')
+  const text = ctx.i18n.t(left.length === 0 ? 'cmd.mosaic.undo_done' : 'cmd.mosaic.undo_failed')
   const extra = { parse_mode: 'HTML', reply_markup: linkOnly(ctx, undo.link) }
   await ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))
 }
@@ -718,8 +718,9 @@ mosaic.action('mosaic:exit', async (ctx) => {
 })
 
 // mosaic:pack:<id> — a pack picked under "Mosaic only works with an emoji
-// pack": selects it and starts the mosaic in one tap (exported for
-// bot/commands.js; the mode isn't on when the list is shown).
+// pack"; mosaic:enter:<id> — "Mosaic" in that pack's menu. Selects the pack
+// and starts the mosaic in one tap (exported for bot/commands.js; the mode
+// isn't on when these are shown).
 const pickPack = async (ctx) => {
   const stickerSet = await ctx.db.StickerSet.findById(ctx.match[1]).catch(() => null)
   if (!stickerSet || stickerSet.deleted || stickerSet.packType !== 'custom_emoji') {
@@ -729,8 +730,8 @@ const pickPack = async (ctx) => {
     return ctx.answerCbQuery(ctx.i18n.t('callback.pack.answerCbQuer.not_owner')).catch(() => {})
   }
   await ctx.answerCbQuery().catch(() => {})
-  // The list is answered: the mode's own message comes next.
-  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
+  // The list is answered: the mode's own message comes next. A pack menu stays.
+  if (ctx.match[0].startsWith('mosaic:pack:')) await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
   ctx.session.userInfo.stickerSet = stickerSet
   return ctx.scene.enter('mosaic')
 }

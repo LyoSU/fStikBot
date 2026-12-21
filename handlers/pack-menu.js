@@ -21,6 +21,15 @@ const CATALOG_MIN_STICKERS = 10
 
 const isOwner = (ctx, stickerSet) => String(stickerSet.owner) === String(ctx.session.userInfo.id)
 
+// Where the next photo goes.
+const isSelected = (ctx, stickerSet) => coedit.idOf(ctx.session.userInfo?.stickerSet) === String(stickerSet._id || stickerSet.id)
+
+// A pack made elsewhere is only listed in the catalog: the bot can't edit it,
+// so it has no menu to go back to.
+const backToMenu = (ctx, stickerSet) => stickerSet.thirdParty
+  ? []
+  : [[Markup.callbackButton(ctx.i18n.t('cmd.guide.btn.back'), `pack_menu:${stickerSet.id}`)]]
+
 const row = (...buttons) => buttons.filter(Boolean)
 
 // The one catalog button, always there and labelled by state: a published
@@ -41,7 +50,7 @@ const catalogKeyboard = (ctx, stickerSet) => {
     ],
     [Markup.callbackButton(t('callback.pack.btn.catalog_edit'), `catalog:publish:${stickerSet.id}`)],
     [Markup.callbackButton(t('callback.pack.btn.catalog_delete'), `catalog:unpublish:${stickerSet.id}`)],
-    [Markup.callbackButton(t('cmd.guide.btn.back'), `pack_menu:${stickerSet.id}`)]
+    ...backToMenu(ctx, stickerSet)
   ]
 }
 
@@ -69,7 +78,7 @@ const catalogRemovedScreen = (ctx, stickerSet) => ({
     disable_web_page_preview: true,
     reply_markup: Markup.inlineKeyboard([
       [{ ...Markup.callbackButton(ctx.i18n.t('callback.pack.btn.catalog_return'), `catalog:republish:${stickerSet.id}`), style: 'primary' }],
-      [Markup.callbackButton(ctx.i18n.t('cmd.guide.btn.back'), `pack_menu:${stickerSet.id}`)]
+      ...backToMenu(ctx, stickerSet)
     ])
   }
 })
@@ -97,7 +106,9 @@ const menuText = (ctx, stickerSet, access, { rawTitle = false } = {}) => {
   let text
   if (hidden) text = t('callback.pack.hidden', { title, link: packLink(stickerSet) })
   else if (stickerSet.inline) text = t('callback.pack.set_inline_pack', { title, botUsername: ctx.options.username })
-  else text = t('callback.pack.set_pack', { title, link: packLink(stickerSet) })
+  // "Send a photo to add it" only where the photo would really land here.
+  else if (isSelected(ctx, stickerSet)) text = t('callback.pack.set_pack', { title, link: packLink(stickerSet) })
+  else text = `<a href="${packLink(stickerSet)}">${title}</a>\n`
 
   const member = ['editor', 'contributor'].includes(access?.role)
   if (member && !hidden) text += '\n' + t('coedit.your_role', { role: coedit.roleLabel(t, access.role) })
@@ -124,12 +135,16 @@ const parseOrigin = ([kind, type, page]) => {
   return `packs:${kind}:${type}:${Math.max(0, parseInt(page, 10) || 0)}`
 }
 
-// The list "📁 My packs" goes back to when the menu wasn't opened from one:
-// the pack's own tab (or the hidden list, for a hidden pack).
+// The list "📁 My packs" goes back to: the page the pack was last opened from
+// (kept in the session, so a trip through a submenu doesn't lose it), or the
+// pack's own tab. A pack hidden or restored since is in the other list.
 const defaultBack = (ctx, stickerSet) => {
+  const list = isOwner(ctx, stickerSet) && stickerSet.hide === true ? 'hidden' : 'list'
+  const origin = ctx.session.packOrigin
+  if (origin?.id === String(stickerSet.id) && origin.back.startsWith(`packs:${list}:`)) return origin.back
+
   if (!isOwner(ctx, stickerSet)) return 'packs:list:shared:0'
-  const type = stickerSet.inline ? 'inline' : (stickerSet.packType || 'regular')
-  return `packs:${stickerSet.hide === true ? 'hidden' : 'list'}:${type}:0`
+  return `packs:${list}:${stickerSet.inline ? 'inline' : (stickerSet.packType || 'regular')}:0`
 }
 
 /**
@@ -165,6 +180,12 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride, raw
     studio
   )]
 
+  // Opened without selecting it ("Manage", "Back"): one tap makes it the pack
+  // new files go to.
+  if (!hidden && !stickerSet.inline && !isSelected(ctx, stickerSet) && (owner || coedit.can(access, 'add'))) {
+    keyboard.push([{ ...Markup.callbackButton(t('callback.sticker.btn.add_to_pack'), `set_pack:${id}`), style: 'primary' }])
+  }
+
   if (owner && hidden) {
     // Not side by side: a slip off "Restore" must not land on "Delete".
     keyboard.push(
@@ -174,7 +195,7 @@ async function buildPackMenu (ctx, stickerSet, { notice, text: textOverride, raw
   } else if (owner && stickerSet.inline) {
     keyboard.push([Markup.callbackButton(t('callback.pack.btn.hide'), `hide_pack:${id}`)])
   } else if (owner) {
-    const mosaic = stickerSet.packType === 'custom_emoji' && Markup.callbackButton(t('callback.pack.btn.mosaic'), 'mosaic:enter')
+    const mosaic = stickerSet.packType === 'custom_emoji' && Markup.callbackButton(t('callback.pack.btn.mosaic'), `mosaic:enter:${id}`)
     keyboard.push(
       row(
         stickerSet.boost
@@ -247,7 +268,7 @@ const emojiButton = (ctx, stickerSet) => Markup.callbackButton(
 function emojiScreen (ctx, stickerSet, { back = true } = {}) {
   const t = (key, params) => ctx.i18n.t(key, params)
   const current = packEmoji(stickerSet)
-  const selected = coedit.idOf(ctx.session.userInfo?.stickerSet) === String(stickerSet.id)
+  const selected = isSelected(ctx, stickerSet)
 
   let text = t('callback.pack.emoji', {
     title: escapeHTML(stripBotSuffix(stickerSet.title)),

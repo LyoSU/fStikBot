@@ -18,7 +18,7 @@ const test = (name, fn) => queue.push([name, fn])
 const OWNER_ID = 'u1'
 
 const makeCtx = ({ stickers = 0 } = {}) => ({
-  session: { userInfo: { id: OWNER_ID, _id: OWNER_ID } },
+  session: { userInfo: { id: OWNER_ID, _id: OWNER_ID, stickerSet: 'a'.repeat(24) } },
   chat: { type: 'private' },
   options: { username: 'TestBot' },
   config: { stickerLinkPrefix: 't.me/addstickers/', emojiLinkPrefix: 't.me/addemoji/' },
@@ -115,6 +115,37 @@ test('"My packs" goes back to the list the pack was opened from', async () => {
   assert.strictEqual(last(opened.extra.reply_markup.inline_keyboard), 'packs:list:regular:3')
 })
 
+test('the page a pack was opened from is kept for the way back, unless it moved to the other list', async () => {
+  const ctx = makeCtx()
+  const last = async (fields) => { const k = await keyboardOf(ctx, pack(fields)); return k[k.length - 1][0].callback_data }
+  ctx.session.packOrigin = { id: 'a'.repeat(24), back: 'packs:list:regular:2' }
+  assert.strictEqual(await last({}), 'packs:list:regular:2')
+  assert.strictEqual(await last({ hide: true }), 'packs:hidden:regular:0')
+  ctx.session.packOrigin.id = 'b'.repeat(24)
+  assert.strictEqual(await last({}), 'packs:list:regular:0')
+})
+
+test('a pack that is not the selected one: no "send a photo", a button that selects it', async () => {
+  const ctx = makeCtx()
+  const select = `set_pack:${'a'.repeat(24)}`
+  const selected = await buildPackMenu(ctx, pack())
+  assert.ok(selected.text.startsWith('callback.pack.set_pack'))
+  assert.ok(!selected.extra.reply_markup.inline_keyboard.flat().some((b) => b.callback_data === select))
+
+  ctx.session.userInfo.stickerSet = { _id: 'b'.repeat(24) }
+  const other = await buildPackMenu(ctx, pack())
+  assert.ok(other.text.includes('Cats</a>') && !other.text.includes('set_pack'), other.text)
+  assert.strictEqual(other.extra.reply_markup.inline_keyboard[1][0].callback_data, select)
+
+  const hidden = await keyboardOf(ctx, pack({ hide: true }))
+  assert.ok(!hidden.flat().some((b) => b.callback_data === select))
+})
+
+test('Mosaic carries its pack', async () => {
+  const keyboard = await keyboardOf(makeCtx(), pack({ packType: 'custom_emoji' }))
+  assert.ok(keyboard.flat().some((b) => b.callback_data === `mosaic:enter:${'a'.repeat(24)}`))
+})
+
 test('list origin: parsed from set_pack data, old buttons carry none', () => {
   assert.strictEqual(parseOrigin(['list', 'custom_emoji', '2']), 'packs:list:custom_emoji:2')
   assert.strictEqual(parseOrigin(['hidden', 'regular', '0']), 'packs:hidden:regular:0')
@@ -148,6 +179,7 @@ test('emoji button: owner and editors, not inline packs or contributors', async 
 
 test('emoji screen: quick picks with the current one marked, hint for the selected pack', () => {
   const ctx = makeCtx()
+  ctx.session.userInfo.stickerSet = null
   ctx.i18n.t = (key, params) => (params?.emoji ? `${key}:${params.emoji}` : key)
   const screen = emojiScreen(ctx, pack({ emojiSuffix: '🔥' }))
   const buttons = screen.extra.reply_markup.inline_keyboard.flat()

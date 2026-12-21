@@ -110,7 +110,8 @@ const cardToReturnTo = (ctx) => {
 const backFromScene = async (ctx, packId, { keyboard = true, inPlace = false, ...extra } = {}) => {
   if (packId) {
     const pack = await ctx.db.StickerSet.findById(packId).catch(() => null)
-    if (pack && !pack.deleted) {
+    // Not a pack made elsewhere (catalog only): it has no menu.
+    if (pack && !pack.deleted && !pack.thirdParty) {
       if (keyboard) await clearKeyboard(ctx)
       // Required here: handlers/pack-menu.js pulls in half the bot.
       const { sendPackMenu, editPackMenu } = require('../handlers/pack-menu')
