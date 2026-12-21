@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ 添加到群组贴纸包'
       packs: '📁 我的贴纸包'
+      group_settings: "⚙️ 群组设置"
       new: '➕ 新建贴纸包'
       catalog: "🗂 目录"
       publish: '📤 发布'
@@ -54,6 +55,9 @@ cmd:
       inline: 内联
       shared: "共享"
     empty: "还没有贴纸包。发一张照片，我们做第一个。"
+    empty_tab: "这里还是空的。"
+    gif_search: "🔎 搜索 GIF"
+    gif_on: "现在搜索的是 GIF。想换回贴纸，选一个贴纸包就行。"
     inline_title: 内联贴纸包
     page: '贴纸包：${total} 个，第 ${page}/${pages} 页'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     有问题请找 @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 积分 = 为一个贴纸包开启 Boost。标题不带 ${titleSuffix} 且最长 ${titleMaxBoost} 个字符，视频最长 35 秒，你的文件优先处理。
+    ⚡ 1 积分 = 为一个贴纸包开启 Boost：
+    • 标题不带 ${titleSuffix}，最长 ${titleMaxBoost} 个字符
+    • 视频最长 35 秒
+    • 你的文件优先处理
+
     <b>余额：</b>${balance}
   invoice_title: "⚡ Boost 积分：${amount}"
   description: "1 积分 = 为一个贴纸包开启 Boost。标题更长且不带 :: @fStikBot，视频最长 35 秒，文件优先处理。"
@@ -145,7 +153,7 @@ coedit:
     members: '👥 成员 (${count})'
     leave_confirm: '🚪 确认退出'
   roles:
-    editor: 编辑
+    editor: "可添加和删除"
     contributor: 仅添加
   share: |
     打开链接并点开始，就能一起编辑贴纸包 ${title}
@@ -158,6 +166,8 @@ coedit:
     <b>近 30 天操作：</b>${actions}
   clear_confirm: |
     要收回所有成员（${count} 人）对 <b>${title}</b> 的权限吗？旧链接也会失效。
+  remove_confirm: "要把 <b>${name}</b> 移出 <b>${title}</b> 吗？"
+  reset_confirm: "旧链接会失效。要生成新的吗？"
   cleared: '好了，所有人的权限都已收回，旧链接也失效了。'
   members: |
     <b>👥 成员 (${count})</b>（<a href="${link}">${title}</a>）
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ 找回"
       use_pack: "📦 打开贴纸包"
       boost: '⚡ 助力'
-      frame: "🔲 贴纸边角"
+      frame: "🔲 形状"
       rename: '✏️ 重命名'
       coedit: '👥 协作'
       open_studio: '🎨 在工作室中打开'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "已经在包里了。发个表情给我，我来换掉。"
     album_progress: "⏳ 正在添加：${current}/${total}"
     album_done: '✅ 已添加 ${added}/${total} 个到 <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ 较长的视频只取了前 ${kept} 秒。"
     album_converting: "⏳ 还有 ${count} 个视频在处理，弄好了我会发给你。"
     album_duplicates: '♻️ 已经在包里：${count} 个。'
     album_in_progress: "⏳ 这些正在添加，不用再发一次：${count} 个。"
     album_failed: '🤷 没能添加：${count} 个。'
+    album_undo:
+      btn: '↩️ 撤销'
+      done: '↩️ 已撤销，<a href="${link}">${title}</a> 恢复原样。'
+      done_short: '↩️ 已撤销。'
+      left: '没能全部移除，再点一次吧。'
+      expired: '现在撤销不了了。要删贴纸请用 /delete'
   link:
     sticker_not_found: |
       这张贴纸已经不在 <a href="${link}">${title}</a> 里了。
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">订阅频道</a>，新动态和新功能都会发在那里。
   join_btn: '📢 订阅'
-  continue: "继续"
+  continue: "以后再说"
 userAbout:
   result: |
     <b>🎨 贴纸包：${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>转换贴纸包类型</b>需要 1 积分。
       余额：${balance}
-    pay_btn: "确认"
+    pay_btn: "花 1 积分更改"
     error:
       all_failed: |
         ❌ 没能从 <a href="${originalLink}">${originalTitle}</a> 复制任何贴纸。
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       要为 <a href="${link}">${title}</a> 开启 Boost 吗？
-      标题不带 ${titleSuffix} 且最长 ${titleMaxBoost} 个字符，视频最长 35 秒，文件优先处理。
+      • 标题不带 ${titleSuffix}，最长 ${titleMaxBoost} 个字符
+      • 视频最长 35 秒
+      • 你的文件优先处理
 
       <b>价格：</b>1 积分
       <b>余额：</b>${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ 购买 Boost"
     success: "⚡ <a href=\"${link}\">${title}</a> 已开启 Boost"
     error:
-      not_enough_credits: |
-        积分不够了。充值：/donate
+      not_enough_credits: "积分不够了。"
       no_credits: "积分不够开启 Boost。"
   catalog:
     publish:
       publish_new: "<b>从想发布到目录的贴纸包里发一张贴纸。</b>"
-      owner_proof: "这个包不是在这里建的。把 @Stickers 对这个包 <code>/packstats</code> 的回复转发给我。"
+      owner_proof: "这个包不是在这里建的。要证明它是你的，给 @Stickers 发 <code>/packstats</code>，选中这个包，再把回复转发给我。"
       btn_stickers_bot: "💬 打开 @Stickers"
       owner_proof_not_forward: "这不是 @Stickers 刚发来的回复。给它发 <code>/packstats</code>，选好贴纸包，在 15 分钟内把回复转发给我。"
       owner_proof_other_pack: "这条回复是别的贴纸包的。给 @Stickers 发 <code>/packstats</code>，选择 <b>${name}</b>，然后把回复转发给我。"
@@ -531,7 +549,7 @@ error:
       Telegram 不支持这个表情，换一个普通表情吧。
     cannot_reach_user: |
       没法给对方发消息：可能屏蔽了机器人，或者聊天不可用。
-    owner_unreachable: "Telegram 不允许我修改这个贴纸包：它的所有者没有打开过机器人，或者屏蔽了机器人。所有者打开机器人并点击“开始”后就可以了。"
+    owner_unreachable: "要等这个贴纸包的所有者打开机器人并点击“开始”，Telegram 才允许我修改它。"
   file_too_big: "文件太大了：最多 20 MB。"
   download: |
     文件没下载下来，再试一次吧。
