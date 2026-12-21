@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ إضافة إلى حزمة المجموعة'
       packs: '📁 حزمي'
+      group_settings: "⚙️ إعدادات المجموعة"
       new: '➕ حزمة جديدة'
       catalog: "🗂 الكتالوج"
       publish: '📤 نشر'
@@ -54,6 +55,9 @@ cmd:
       inline: مضمنة
       shared: "مشتركة"
     empty: "لا توجد حزم بعد. أرسل صورة، وسنصنع الأولى."
+    empty_tab: "لا شيء هنا بعد."
+    gif_search: "🔎 بحث GIF"
+    gif_on: "أبحث الآن عن GIF. للعودة إلى الملصقات، اختر حزمة."
     inline_title: حزمة مضمنة
     page: 'الحزم: ${total}، صفحة ${page} من ${pages}'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     للأسئلة راسل @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 رصيد = Boost لحزمة واحدة. عنوان بلا ${titleSuffix} وحتى ${titleMaxBoost} حرفًا، فيديو حتى 35 ث، وملفاتك تُعالج أولًا.
+    ⚡ 1 رصيد = Boost لحزمة واحدة:
+    • عنوان بلا ${titleSuffix}، حتى ${titleMaxBoost} حرفًا
+    • فيديو حتى 35 ث
+    • ملفاتك أولًا في الدور
+
     <b>الرصيد:</b> ${balance}
   invoice_title: "⚡ رصيد Boost: ${amount}"
   description: "1 رصيد = Boost لحزمة واحدة. عنوان أطول بلا :: @fStikBot، فيديو حتى 35 ث، وملفاتك تُعالج أولًا."
@@ -145,7 +153,7 @@ coedit:
     members: '👥 الأعضاء (${count})'
     leave_confirm: '🚪 نعم، غادر'
   roles:
-    editor: محرر
+    editor: "يضيف ويحذف"
     contributor: يضيف فقط
   share: |
     افتح الرابط واضغط بدء للحصول على وصول إلى حزمة ${title}
@@ -158,6 +166,8 @@ coedit:
     <b>الإجراءات خلال 30 يومًا:</b> ${actions}
   clear_confirm: |
     هل تريد إغلاق الوصول إلى <b>${title}</b> عن جميع الأعضاء (${count})؟ سيصبح الرابط غير صالح أيضًا.
+  remove_confirm: "هل تريد إزالة <b>${name}</b> من <b>${title}</b>؟"
+  reset_confirm: "سيتوقف الرابط القديم عن العمل. هل أنشئ رابطًا جديدًا؟"
   cleared: 'تم، أُغلق الوصول عن الجميع ولم يعد الرابط القديم يعمل.'
   members: |
     <b>👥 الأعضاء (${count})</b> في <a href="${link}">${title}</a>
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ استرجاع"
       use_pack: "📦 افتح الحزمة"
       boost: '⚡ التعزيز'
-      frame: "🔲 الزوايا"
+      frame: "🔲 الشكل"
       rename: '✏️ إعادة تسمية'
       coedit: '👥 تحرير مشترك'
       open_studio: '🎨 الاستوديو'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "موجود بالفعل في الحزمة. أرسل رمزًا تعبيريًا وسأغيّره."
     album_progress: "⏳ أضيف الآن: ${current}/${total}"
     album_done: '✅ أُضيف ${added} من ${total} إلى <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ أُخذت أول ${kept} ث من الفيديوهات الطويلة."
     album_converting: "⏳ أعالج ${count} فيديو بعد، وسأخبرك عندما تجهز."
     album_duplicates: '♻️ موجود في الحزمة بالفعل: ${count}.'
     album_in_progress: "⏳ أضيفها الآن، لا داعي لإرسالها مجددًا: ${count}."
     album_failed: '🤷 لم تنجح الإضافة: ${count}.'
+    album_undo:
+      btn: '↩️ تراجع'
+      done: '↩️ تم التراجع. عادت <a href="${link}">${title}</a> كما كانت.'
+      done_short: '↩️ تم التراجع.'
+      left: 'لم تنجح إزالة الكل. اضغط مرة أخرى.'
+      expired: 'فات أوان التراجع. لحذف الملصقات استخدم /delete'
   link:
     sticker_not_found: |
       هذا الملصق لم يعد في حزمة <a href="${link}">${title}</a>.
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">اشترك في القناة</a>، هناك الأخبار والميزات الجديدة.
   join_btn: '📢 اشتراك'
-  continue: "متابعة"
+  continue: "ليس الآن"
 userAbout:
   result: |
     <b>🎨 الحزم: ${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>تغيير نوع الحزمة</b> يكلف 1 رصيد.
       الرصيد: ${balance}
-    pay_btn: "تأكيد"
+    pay_btn: "التغيير مقابل 1 رصيد"
     error:
       all_failed: |
         ❌ لم يُنسخ أي ملصق من <a href="${originalLink}">${originalTitle}</a>.
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       تفعيل Boost لحزمة <a href="${link}">${title}</a>؟
-      عنوان بلا ${titleSuffix} وحتى ${titleMaxBoost} حرفًا، فيديو حتى 35 ث، وملفاتك تُعالج أولًا.
+      • عنوان بلا ${titleSuffix}، حتى ${titleMaxBoost} حرفًا
+      • فيديو حتى 35 ث
+      • ملفاتك أولًا في الدور
 
       <b>السعر:</b> 1 رصيد
       <b>الرصيد:</b> ${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ شراء Boost"
     success: "⚡ Boost مفعّل لحزمة <a href=\"${link}\">${title}</a>"
     error:
-      not_enough_credits: |
-        الرصيد لا يكفي. للشحن: /donate
+      not_enough_credits: "الرصيد لا يكفي."
       no_credits: "لا يوجد رصيد كافٍ لتفعيل Boost."
   catalog:
     publish:
       publish_new: "<b>أرسل ملصقًا من الحزمة التي تريد نشرها في الكتالوج.</b>"
-      owner_proof: "هذه الحزمة لم تُنشأ هنا. حوّل إليّ رد @Stickers على <code>/packstats</code> الخاص بها."
+      owner_proof: "هذه الحزمة لم تُنشأ هنا. لإثبات أنها لك، أرسل <code>/packstats</code> إلى @Stickers، واختر الحزمة، ثم حوّل إليّ الرد."
       btn_stickers_bot: "💬 فتح @Stickers"
       owner_proof_not_forward: "هذا ليس ردًا حديثًا من @Stickers. أرسل له <code>/packstats</code>، اختر الحزمة، وحوّل إليّ الرد خلال 15 دقيقة."
       owner_proof_other_pack: "هذا الرد يخص حزمة أخرى. أرسل إلى @Stickers الأمر <code>/packstats</code>، اختر <b>${name}</b>، وحوّل إليّ الرد."
@@ -531,7 +549,7 @@ error:
       Telegram لا يقبل هذا الرمز. أرسل رمزًا تعبيريًا عاديًا.
     cannot_reach_user: |
       لا أستطيع مراسلة هذا الشخص: حظر البوت أو المحادثة غير متاحة.
-    owner_unreachable: "تيليجرام لا يسمح لي بتعديل هذه الحزمة: مالكها لم يفتح البوت أو قام بحظره. عندما يفتح المالك البوت ويضغط «ابدأ» سيعمل كل شيء."
+    owner_unreachable: "لا يسمح لي تيليجرام بتعديل هذه الحزمة حتى يفتح مالكها البوت ويضغط «ابدأ»."
   file_too_big: "الملف كبير جدًا: الحد 20 ميغابايت."
   download: |
     لم أتمكن من تنزيل الملف. حاول مجددًا.
