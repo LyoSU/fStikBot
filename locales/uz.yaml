@@ -316,7 +316,7 @@ sticker:
     album_converting: "⏳ Yana ${count} ta video qayta ishlanmoqda, tayyor boʻlganda yozaman."
     album_duplicates: "♻️ Toʻplamda allaqachon bor: ${count}."
     album_in_progress: "⏳ Bularni allaqachon qoʻshyapman, qayta yuborish shart emas: ${count}."
-    album_failed: "⚠️ Qoʻshib boʻlmadi: ${count}."
+    album_failed: "🤷 Qoʻshib boʻlmadi: ${count}."
   link:
     sticker_not_found: |
       Bu stiker endi <a href="${link}">${title}</a> toʻplamida yoʻq.

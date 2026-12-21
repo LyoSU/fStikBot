@@ -316,7 +316,7 @@ sticker:
     album_converting: "⏳ Masih memproses ${count} video lagi, nanti kukabari kalau sudah siap."
     album_duplicates: '♻️ Sudah ada di paket: ${count}.'
     album_in_progress: "⏳ Ini sudah sedang kutambahkan, tidak perlu dikirim lagi: ${count}."
-    album_failed: '⚠️ Gagal ditambahkan: ${count}.'
+    album_failed: '🤷 Gagal ditambahkan: ${count}.'
   link:
     sticker_not_found: |
       Stiker ini sudah tidak ada di <a href="${link}">${title}</a>.

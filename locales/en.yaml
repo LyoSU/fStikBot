@@ -323,7 +323,7 @@ sticker:
     album_converting: "⏳ Still processing ${count} more videos, I'll reply when they're ready."
     album_duplicates: '♻️ Already in the pack: ${count}.'
     album_in_progress: "⏳ Already adding these, no need to send them again: ${count}."
-    album_failed: '⚠️ Couldn''t add: ${count}.'
+    album_failed: '🤷 Couldn''t add: ${count}.'
   link:
     sticker_not_found: |
       This sticker is no longer in <a href="${link}">${title}</a>.

@@ -316,7 +316,7 @@ sticker:
     album_converting: "⏳ 还有 ${count} 个视频在处理，弄好了我会发给你。"
     album_duplicates: '♻️ 已经在包里：${count} 个。'
     album_in_progress: "⏳ 这些正在添加，不用再发一次：${count} 个。"
-    album_failed: '⚠️ 没能添加：${count} 个。'
+    album_failed: '🤷 没能添加：${count} 个。'
   link:
     sticker_not_found: |
       这张贴纸已经不在 <a href="${link}">${title}</a> 里了。

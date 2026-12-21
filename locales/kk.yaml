@@ -316,7 +316,7 @@ sticker:
     album_converting: "⏳ Тағы ${count} бейне өңделіп жатыр, дайын болғанда жазамын."
     album_duplicates: '♻️ Жинақта бар: ${count}.'
     album_in_progress: "⏳ Бұларды қосып жатырмын, қайта жіберудің қажеті жоқ: ${count}."
-    album_failed: '⚠️ Қосу мүмкін болмады: ${count}.'
+    album_failed: '🤷 Қосу мүмкін болмады: ${count}.'
   link:
     sticker_not_found: |
       Бұл стикер енді <a href="${link}">${title}</a> жинағында жоқ.

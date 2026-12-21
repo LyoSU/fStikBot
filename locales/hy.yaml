@@ -316,7 +316,7 @@ sticker:
     album_converting: "⏳ Եվս ${count} տեսանյութ մշակվում է՝ կգրեմ, երբ պատրաստ լինեն։"
     album_duplicates: '♻️ Արդեն փաթեթում են՝ ${count}։'
     album_in_progress: "⏳ Սրանք արդեն ավելացնում եմ, կրկին ուղարկել պետք չէ՝ ${count}։"
-    album_failed: '⚠️ Չհաջողվեց ավելացնել՝ ${count}։'
+    album_failed: '🤷 Չհաջողվեց ավելացնել՝ ${count}։'
   link:
     sticker_not_found: |
       Այս ստիկերն այլևս չկա <a href="${link}">${title}</a> փաթեթում։

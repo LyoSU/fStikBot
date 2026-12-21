@@ -333,6 +333,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
   metrics.track('album')
   const counts = { added: 0, converting: 0, duplicates: 0, inProgress: 0, failed: 0 }
   let failReason = null
+  const failedMessages = new Set()
   let lastSticker = null
   let stopped = null
 
@@ -379,6 +380,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
       counts.inProgress++
     } else {
       counts.failed++
+      failedMessages.add(item.messageId)
       if (!failReason) failReason = addStickerText(result, ctx.i18n.locale(), { userId: ctx.from?.id, where: 'sticker:album' }).messageText
       // Nothing after this fits either.
       if (isPackFull(result)) {
@@ -387,6 +389,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
         const skipped = total - index - 1
         if (skipped) trackFailed(result, skipped)
         counts.failed += skipped
+        for (const it of items.slice(index + 1)) failedMessages.add(it.messageId)
         break
       }
     }
@@ -423,6 +426,10 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
     // A pack made for these files: the summary replaces its card.
     reply_markup: Markup.inlineKeyboard([created ? buttons : buttons.slice(0, 1)])
   })
+
+  // The summary's 🤷 line gives the count; the same 🤷 on a file says which.
+  // One at a time: a burst of reactions runs into the chat's limit.
+  for (const messageId of failedMessages) await setReaction(ctx, messageId, '🤷')
 
   if (counts.added) coedit.track(ctx.db, stickerSet, ctx.from, 'add', { count: counts.added })
   await maybeOfferCatalog(ctx, stickerSet, counts.added)
