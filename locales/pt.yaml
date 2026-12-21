@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Adicionar ao pacote do grupo'
       packs: '📁 Meus pacotes'
+      group_settings: "⚙️ Configurações do grupo"
       new: '➕ Novo pacote'
       catalog: "🗂 Catálogo"
       publish: '📤 Publicar'
@@ -54,6 +55,9 @@ cmd:
       inline: Inline
       shared: "Compartilhados"
     empty: "Você ainda não tem pacotes. Envie uma foto e fazemos o primeiro."
+    empty_tab: "Ainda não há nada aqui."
+    gif_search: "🔎 Buscar GIF"
+    gif_on: "Agora busco GIFs. Para voltar aos stickers, escolha um pacote."
     inline_title: Pacote inline
     page: 'Pacotes: ${total}, página ${page} de ${pages}'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     Qualquer dúvida, fale com @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 crédito = Boost para um pacote. Título sem ${titleSuffix} e com até ${titleMaxBoost} caracteres, vídeos de até 35 s e seus arquivos são processados primeiro.
+    ⚡ 1 crédito = Boost para um pacote:
+    • título sem ${titleSuffix}, até ${titleMaxBoost} caracteres
+    • vídeos de até 35 s
+    • seus arquivos vão primeiro
+
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Créditos de Boost: ${amount}"
   description: "1 crédito = Boost para um pacote. Título mais longo sem :: @fStikBot, vídeos de até 35 s e seus arquivos são processados primeiro."
@@ -145,7 +153,7 @@ coedit:
     members: '👥 Membros (${count})'
     leave_confirm: '🚪 Sim, sair'
   roles:
-    editor: adiciona e apaga
+    editor: "adiciona e apaga"
     contributor: só adiciona
   share: |
     Abra o link e toque em Iniciar para entrar no pacote ${title}
@@ -158,6 +166,8 @@ coedit:
     <b>Ações em 30 dias:</b> ${actions}
   clear_confirm: |
     Remover o acesso a <b>${title}</b> de todos os membros (${count})? O link também vai deixar de funcionar.
+  remove_confirm: "Remover o acesso de <b>${name}</b> a <b>${title}</b>?"
+  reset_confirm: "O link antigo vai parar de funcionar. Criar um novo?"
   cleared: 'Pronto, o acesso de todos foi removido e o link antigo não funciona mais.'
   members: |
     <b>👥 Membros (${count})</b> de <a href="${link}">${title}</a>
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ Trazer de volta"
       use_pack: "📦 Abrir pacote"
       boost: '⚡ Impulsionar'
-      frame: "🔲 Cantos"
+      frame: "🔲 Formato"
       rename: '✏️ Renomear'
       coedit: '👥 Colaboração'
       open_studio: '🎨 Studio'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "Já está no pacote. Envie um emoji e eu troco."
     album_progress: "⏳ Adicionando: ${current}/${total}"
     album_done: '✅ Adicionados ${added} de ${total} a <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ Dos vídeos longos ficaram os primeiros ${kept} s."
     album_converting: "⏳ Ainda estou processando ${count} vídeos, aviso quando ficarem prontos."
     album_duplicates: '♻️ Já estão no pacote: ${count}.'
     album_in_progress: "⏳ Já estou adicionando estes, não precisa enviar de novo: ${count}."
     album_failed: '🤷 Não foi possível adicionar: ${count}.'
+    album_undo:
+      btn: '↩️ Desfazer'
+      done: '↩️ Pronto, <a href="${link}">${title}</a> está como antes.'
+      done_short: '↩️ Desfeito.'
+      left: 'Não deu para remover tudo. Toque de novo.'
+      expired: 'Já não dá para desfazer. Para remover stickers, use /delete'
   link:
     sticker_not_found: |
       Este sticker não está mais no pacote <a href="${link}">${title}</a>.
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">Inscreva-se no canal</a>, lá saem as novidades e novos recursos.
   join_btn: '📢 Inscrever-se'
-  continue: "Continuar"
+  continue: "Agora não"
 userAbout:
   result: |
     <b>🎨 Pacotes: ${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>Mudar o tipo do pacote</b> custa 1 crédito.
       Saldo: ${balance}
-    pay_btn: "Confirmar"
+    pay_btn: "Mudar por 1 crédito"
     error:
       all_failed: |
         ❌ Não foi possível copiar nenhum sticker de <a href="${originalLink}">${originalTitle}</a>.
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       Ativar Boost em <a href="${link}">${title}</a>?
-      Título sem ${titleSuffix} e com até ${titleMaxBoost} caracteres, vídeos de até 35 s e seus arquivos são processados primeiro.
+      • título sem ${titleSuffix}, até ${titleMaxBoost} caracteres
+      • vídeos de até 35 s
+      • seus arquivos vão primeiro
 
       <b>Preço:</b> 1 crédito
       <b>Saldo:</b> ${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ Comprar Boost"
     success: "⚡ Boost ativo para <a href=\"${link}\">${title}</a>"
     error:
-      not_enough_credits: |
-        Créditos insuficientes. Recarregue em /donate
+      not_enough_credits: "Créditos insuficientes."
       no_credits: "Créditos insuficientes para o Boost."
   catalog:
     publish:
       publish_new: "<b>Envie um sticker do pacote para o catálogo.</b>"
-      owner_proof: "Este pacote não foi criado aqui. Encaminhe para mim a resposta do @Stickers a <code>/packstats</code> para este pacote."
+      owner_proof: "Este pacote não foi criado aqui. Para mostrar que é seu, envie <code>/packstats</code> ao @Stickers, escolha o pacote e encaminhe a resposta para mim."
       btn_stickers_bot: "💬 Abrir @Stickers"
       owner_proof_not_forward: "Essa não é uma resposta recente do @Stickers. Envie <code>/packstats</code> para ele, escolha o pacote e encaminhe a resposta para mim em até 15 minutos."
       owner_proof_other_pack: "Essa resposta é sobre outro pacote. Envie <code>/packstats</code> no @Stickers, escolha <b>${name}</b> e encaminhe a resposta para mim."
@@ -531,7 +549,7 @@ error:
       O Telegram não aceita esse emoji. Envie um emoji comum.
     cannot_reach_user: |
       Não consigo falar com essa pessoa: ela bloqueou o bot ou o chat não está disponível.
-    owner_unreachable: "O Telegram não me deixa alterar este pacote: o dono não abriu o bot ou o bloqueou. Assim que o dono abrir o bot e tocar em Iniciar, vai funcionar."
+    owner_unreachable: "O Telegram só me deixa alterar este pacote depois que o dono abrir o bot e tocar em Iniciar."
   file_too_big: "O arquivo é grande demais: até 20 MB."
   download: |
     Não foi possível baixar o arquivo. Tente de novo.
