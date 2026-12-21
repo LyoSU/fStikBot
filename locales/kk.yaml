@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Топ жинағына қосу'
       packs: '📁 Жинақтарым'
+      group_settings: "⚙️ Топ баптаулары"
       new: '➕ Жаңа жинақ'
       catalog: "🗂 Каталог"
       publish: '📤 Жариялау'
@@ -54,6 +55,9 @@ cmd:
       inline: Inline
       shared: "Ортақ"
     empty: "Әзірге жинақ жоқ. Фото жібер, алғашқысын жасайық."
+    empty_tab: "Мұнда әзірге бос."
+    gif_search: "🔎 GIF іздеу"
+    gif_on: "Енді GIF іздеймін. Стикерлерге қайту үшін жинақ таңда."
     inline_title: Inline-жинақ
     page: 'Жинақтар: ${total}, ${pages} беттен ${page}-бет'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     Сұрақ болса, @Ly_oBot-қа жаз
 donate:
   menu: |
-    ⚡ 1 кредит = бір жинаққа Boost. Атауы ${titleSuffix}-сыз және ${titleMaxBoost} таңбаға дейін, 35 с-қа дейінгі бейне, файлдарың бірінші болып өңделеді.
+    ⚡ 1 кредит = бір жинаққа Boost:
+    • ${titleSuffix} жоқ, ${titleMaxBoost} таңбаға дейінгі атау
+    • 35 с-қа дейінгі бейне
+    • файлдарың кезекте бірінші
+
     <b>Баланс:</b> ${balance}
   invoice_title: "⚡ Boost кредиттері: ${amount}"
   description: "1 кредит = бір жинаққа Boost. Атауы :: @fStikBot-сыз әрі ұзынырақ, 35 с-қа дейінгі бейне, файлдарың бірінші өңделеді."
@@ -145,7 +153,7 @@ coedit:
     members: '👥 Қатысушылар (${count})'
     leave_confirm: '🚪 Иә, шығу'
   roles:
-    editor: редактор
+    editor: "қосады және жояды"
     contributor: тек қосады
   share: |
     ${title} жинағына қосылу үшін сілтемеге өтіп, Бастау батырмасын бас
@@ -158,6 +166,8 @@ coedit:
     <b>30 күндегі әрекеттер:</b> ${actions}
   clear_confirm: |
     <b>${title}</b> жинағынан барлық қатысушыны (${count}) шығарасың ба? Сілтеме де жарамсыз болады.
+  remove_confirm: "<b>${name}</b> <b>${title}</b> жинағынан шығарылсын ба?"
+  reset_confirm: "Ескі сілтеме жұмыс істемей қалады. Жаңасын жасайын ба?"
   cleared: 'Дайын, бәріне қолжетімділік жабылды, ескі сілтеме енді жұмыс істемейді.'
   members: |
     <b>👥 Қатысушылар (${count})</b>: <a href="${link}">${title}</a>
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ Қайтару"
       use_pack: "📦 Жинақты ашу"
       boost: '⚡ Бүст'
-      frame: "🔲 Бұрыштар"
+      frame: "🔲 Пішін"
       rename: '✏️ Қайта атау'
       coedit: '👥 Қолжетімділік'
       open_studio: '🎨 Студияда ашу'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "Жинақта бар. Эмоджи жібер, өзгертіп беремін."
     album_progress: "⏳ Қосып жатырмын: ${current}/${total}"
     album_done: '✅ ${total} ішінен ${added} файл <a href="${link}">${title}</a> жинағына қосылды'
+    album_trimmed: "✂️ Ұзақ бейнелердің алғашқы ${kept} секунды алынды."
     album_converting: "⏳ Тағы ${count} бейне өңделіп жатыр, дайын болғанда жазамын."
     album_duplicates: '♻️ Жинақта бар: ${count}.'
     album_in_progress: "⏳ Бұларды қосып жатырмын, қайта жіберудің қажеті жоқ: ${count}."
     album_failed: '🤷 Қосу мүмкін болмады: ${count}.'
+    album_undo:
+      btn: '↩️ Болдырмау'
+      done: '↩️ Болдырылмады. <a href="${link}">${title}</a> бұрынғыдай.'
+      done_short: '↩️ Болдырылмады.'
+      left: 'Бәрін алып тастау мүмкін болмады. Қайта бас.'
+      expired: 'Енді болдырмау мүмкін емес. Стикерді жою: /delete'
   link:
     sticker_not_found: |
       Бұл стикер енді <a href="${link}">${title}</a> жинағында жоқ.
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">Арнаға жазыл</a>, онда жаңалықтар мен жаңа мүмкіндіктер шығады.
   join_btn: '📢 Жазылу'
-  continue: "Жалғастыру"
+  continue: "Қазір емес"
 userAbout:
   result: |
     <b>🎨 Жинақтар: ${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>Жинақ түрін өзгерту</b> 1 кредит тұрады.
       Баланс: ${balance}
-    pay_btn: "Растау"
+    pay_btn: "1 кредитке өзгерту"
     error:
       all_failed: |
         ❌ <a href="${originalLink}">${originalTitle}</a> жинағынан бірде-бір стикер көшірілмеді.
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       <a href="${link}">${title}</a> жинағына Boost қосасың ба?
-      Атауы ${titleSuffix}-сыз және ${titleMaxBoost} таңбаға дейін, 35 с-қа дейінгі бейне, файлдарың бірінші өңделеді.
+      • ${titleSuffix} жоқ, ${titleMaxBoost} таңбаға дейінгі атау
+      • 35 с-қа дейінгі бейне
+      • файлдарың кезекте бірінші
 
       <b>Бағасы:</b> 1 кредит
       <b>Баланс:</b> ${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ Boost алу"
     success: "⚡ <a href=\"${link}\">${title}</a> үшін Boost қосулы"
     error:
-      not_enough_credits: |
-        Кредит жеткіліксіз. Толықтыру: /donate
+      not_enough_credits: "Кредит жеткіліксіз."
       no_credits: "Boost үшін кредит жетпейді."
   catalog:
     publish:
       publish_new: "<b>Каталогқа қосылатын жинақтан стикер жібер.</b>"
-      owner_proof: "Бұл жинақ мұнда жасалмаған. Ол үшін @Stickers ботының <code>/packstats</code> командасына берген жауабын маған қайта жібер."
+      owner_proof: "Бұл жинақ мұнда жасалмаған. Сенікі екенін көрсету үшін @Stickers ботына <code>/packstats</code> жібер, жинақты таңда да, жауабын маған қайта жібер."
       btn_stickers_bot: "💬 @Stickers ашу"
       owner_proof_not_forward: "Бұл @Stickers ботының жаңа жауабы емес. Оған <code>/packstats</code> жібер, жинақты таңда да, жауабын 15 минут ішінде маған қайта жібер."
       owner_proof_other_pack: "Бұл жауап басқа жинақ туралы. @Stickers ботына <code>/packstats</code> жібер, <b>${name}</b> жинағын таңда да, жауабын маған қайта жібер."
@@ -531,7 +549,7 @@ error:
       Telegram бұл эмоджиді қабылдамайды. Кәдімгі эмоджи жібер.
     cannot_reach_user: |
       Бұл адамға жаза алмаймын: бот бұғатталған немесе чат қолжетімсіз.
-    owner_unreachable: "Telegram бұл жинақты өзгертуге рұқсат бермейді: иесі ботты ашпаған немесе бұғаттаған. Иесі ботты ашып, «Бастау» түймесін басса, бәрі жұмыс істейді."
+    owner_unreachable: "Иесі ботты ашып, «Бастау» түймесін баспайынша, Telegram бұл жинақты өзгертуге рұқсат бермейді."
   file_too_big: "Файл тым үлкен: 20 МБ дейін."
   download: |
     Файлды жүктеп алу мүмкін болмады. Қайталап көр.
