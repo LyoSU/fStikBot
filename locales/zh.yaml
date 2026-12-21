@@ -295,6 +295,7 @@ sticker:
     ok: "✅ 已添加到 <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ 已添加到 <b>${title}</b>"
     ok_repainting_notice: "在这个包里它会显示为白色。"
+    ok_trimmed: "✂️ 只取了 ${total} 秒中的前 ${kept} 秒。"
     converting_process: "⏳ 排队中：第 ${progress} 位"
     catalog_offer: |
       想分享 <a href="${link}">${title}</a> 吗？
@@ -325,7 +326,7 @@ sticker:
     album_converting: "⏳ 还有 ${count} 个视频在处理，弄好了我会发给你。"
     album_duplicates: '♻️ 已经在包里：${count} 个。'
     album_in_progress: "⏳ 这些正在添加，不用再发一次：${count} 个。"
-    album_failed: '⚠️ 没能添加：${count} 个。'
+    album_failed: '🤷 没能添加：${count} 个。'
   link:
     sticker_not_found: |
       这张贴纸已经不在 <a href="${link}">${title}</a> 里了。
@@ -492,6 +493,7 @@ scenes:
       这个功能现在用不了，过一会儿再试吧。
     not_image: '请发送照片，或者把图片作为文件发给我（PNG、JPEG、WebP）。'
     retry: "↻ 换一种效果"
+    again: "↻ 再试一次"
   videoRound:
     enter: "⭕ 发段视频，我来做个圆形视频。"
     not_video: |
