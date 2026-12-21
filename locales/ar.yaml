@@ -295,6 +295,7 @@ sticker:
     ok: "✅ تمت الإضافة إلى <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ تمت الإضافة إلى <b>${title}</b>"
     ok_repainting_notice: "سيظهر باللون الأبيض في هذه الحزمة."
+    ok_trimmed: "✂️ أُخذت أول ${kept} ث من أصل ${total}."
     converting_process: "⏳ في الطابور: #${progress}"
     catalog_offer: |
       تريد مشاركة <a href="${link}">${title}</a>؟
@@ -325,7 +326,7 @@ sticker:
     album_converting: "⏳ أعالج ${count} فيديو بعد، وسأخبرك عندما تجهز."
     album_duplicates: '♻️ موجود في الحزمة بالفعل: ${count}.'
     album_in_progress: "⏳ أضيفها الآن، لا داعي لإرسالها مجددًا: ${count}."
-    album_failed: '⚠️ لم تنجح الإضافة: ${count}.'
+    album_failed: '🤷 لم تنجح الإضافة: ${count}.'
   link:
     sticker_not_found: |
       هذا الملصق لم يعد في حزمة <a href="${link}">${title}</a>.
@@ -492,6 +493,7 @@ scenes:
       هذا لا يعمل الآن. حاول لاحقًا.
     not_image: 'أرسل صورة، أو ابعثها كملف صورة (PNG، JPEG، WebP).'
     retry: "↻ خيار آخر"
+    again: "↻ حاول مرة أخرى"
   videoRound:
     enter: "⭕ أرسل فيديو، وسأحوله إلى فيديو دائري."
     not_video: |
