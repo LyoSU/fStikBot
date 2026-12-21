@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Añadir al pack del grupo'
       packs: '📁 Mis packs'
+      group_settings: "⚙️ Ajustes del grupo"
       new: '➕ Nuevo pack'
       catalog: "🗂 Catálogo"
       publish: '📤 Publicar'
@@ -54,6 +55,9 @@ cmd:
       inline: Inline
       shared: "Compartidos"
     empty: "Todavía no tienes packs. Envía una foto y hacemos el primero."
+    empty_tab: "Aquí todavía no hay nada."
+    gif_search: "🔎 Buscar GIF"
+    gif_on: "Ahora busco GIF. Para volver a los stickers, elige un pack."
     inline_title: Pack inline
     page: 'Packs: ${total}, página ${page} de ${pages}'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     Si tienes preguntas, escribe a @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 crédito = boost para un pack. Nombre sin ${titleSuffix} y de hasta ${titleMaxBoost} caracteres, videos de hasta 35 s y tus archivos se procesan primero.
+    ⚡ 1 crédito = boost para un pack:
+    • nombre sin ${titleSuffix}, hasta ${titleMaxBoost} caracteres
+    • videos de hasta 35 s
+    • tus archivos van primero
+
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Créditos de boost: ${amount}"
   description: "1 crédito = boost para un pack. Nombre más largo sin :: @fStikBot, videos de hasta 35 s y tus archivos se procesan primero."
@@ -145,7 +153,7 @@ coedit:
     members: '👥 Miembros (${count})'
     leave_confirm: '🚪 Sí, salir'
   roles:
-    editor: editor
+    editor: "añade y elimina"
     contributor: solo añade
   share: |
     Abre el enlace y toca Iniciar para acceder al pack ${title}
@@ -158,6 +166,8 @@ coedit:
     <b>Acciones en 30 días:</b> ${actions}
   clear_confirm: |
     ¿Quitar el acceso a <b>${title}</b> a todos los participantes (${count})? El enlace también dejará de funcionar.
+  remove_confirm: "¿Quitar a <b>${name}</b> el acceso a <b>${title}</b>?"
+  reset_confirm: "El enlace anterior dejará de funcionar. ¿Crear uno nuevo?"
   cleared: 'Listo, se quitó el acceso a todos y el enlace anterior ya no funciona.'
   members: |
     <b>👥 Miembros (${count})</b> de <a href="${link}">${title}</a>
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ Recuperar"
       use_pack: "📦 Abrir pack"
       boost: '⚡ Impulsar'
-      frame: "🔲 Esquinas"
+      frame: "🔲 Forma"
       rename: '✏️ Renombrar'
       coedit: '👥 Colaborar'
       open_studio: '🎨 Studio'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "Ya está en el pack. Envía un emoji y lo cambio."
     album_progress: "⏳ Añadiendo: ${current}/${total}"
     album_done: '✅ Añadidos ${added} de ${total} a <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ De los videos largos se tomaron los primeros ${kept} s."
     album_converting: "⏳ Sigo procesando ${count} videos, te aviso cuando estén listos."
     album_duplicates: '♻️ Ya están en el pack: ${count}.'
     album_in_progress: "⏳ Ya los estoy añadiendo, no hace falta enviarlos otra vez: ${count}."
     album_failed: '🤷 No se pudieron añadir: ${count}.'
+    album_undo:
+      btn: '↩️ Deshacer'
+      done: '↩️ Listo, <a href="${link}">${title}</a> está como antes.'
+      done_short: '↩️ Deshecho.'
+      left: 'No se pudo quitar todo. Pulsa otra vez.'
+      expired: 'Ya es tarde para deshacer. Para quitar stickers, usa /delete'
   link:
     sticker_not_found: |
       Este sticker ya no está en el pack <a href="${link}">${title}</a>.
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">Suscríbete al canal</a>, allí publico novedades y funciones nuevas.
   join_btn: '📢 Suscribirse'
-  continue: "Continuar"
+  continue: "Ahora no"
 userAbout:
   result: |
     <b>🎨 Packs: ${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>Cambiar el tipo de pack</b> cuesta 1 crédito.
       Saldo: ${balance}
-    pay_btn: "Confirmar"
+    pay_btn: "Cambiar por 1 crédito"
     error:
       all_failed: |
         ❌ No se pudo copiar ningún sticker de <a href="${originalLink}">${originalTitle}</a>.
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       ¿Aplicar boost a <a href="${link}">${title}</a>?
-      Nombre sin ${titleSuffix} y de hasta ${titleMaxBoost} caracteres, videos de hasta 35 s y tus archivos se procesan primero.
+      • nombre sin ${titleSuffix}, hasta ${titleMaxBoost} caracteres
+      • videos de hasta 35 s
+      • tus archivos van primero
 
       <b>Precio:</b> 1 crédito
       <b>Saldo:</b> ${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ Comprar boost"
     success: "⚡ Boost activo para <a href=\"${link}\">${title}</a>"
     error:
-      not_enough_credits: |
-        No tienes suficientes créditos. Recarga en /donate
+      not_enough_credits: "No tienes suficientes créditos."
       no_credits: "No tienes suficientes créditos para un boost."
   catalog:
     publish:
       publish_new: "<b>Envía un sticker del pack para el catálogo.</b>"
-      owner_proof: "Este pack no se creó aquí. Reenvíame la respuesta de @Stickers a <code>/packstats</code> para este pack."
+      owner_proof: "Este pack no se creó aquí. Para mostrar que es tuyo, envía <code>/packstats</code> a @Stickers, elige el pack y reenvíame la respuesta."
       btn_stickers_bot: "💬 Abrir @Stickers"
       owner_proof_not_forward: "Esa no es una respuesta reciente de @Stickers. Envíale <code>/packstats</code>, elige el pack y reenvíame la respuesta antes de 15 minutos."
       owner_proof_other_pack: "Esa respuesta es de otro pack. Envía <code>/packstats</code> a @Stickers, elige <b>${name}</b> y reenvíame la respuesta."
@@ -531,7 +549,7 @@ error:
       Telegram no acepta ese emoji. Envía un emoji normal.
     cannot_reach_user: |
       No puedo escribirle a esta persona: bloqueó al bot o el chat no está disponible.
-    owner_unreachable: "Telegram no me deja cambiar este pack: su dueño no ha abierto el bot o lo ha bloqueado. En cuanto el dueño abra el bot y pulse Iniciar, funcionará."
+    owner_unreachable: "Telegram no me deja cambiar este pack hasta que su dueño abra el bot y pulse Iniciar."
   file_too_big: "El archivo es demasiado grande: hasta 20 MB."
   download: |
     No se pudo descargar el archivo. Inténtalo de nuevo.
