@@ -122,6 +122,16 @@ async function getClient () {
 // caller is a person waiting on a button.
 const SET_LOOKUP_TIMEOUT_MS = 5000
 
+// One MTProto question under one time limit, connecting included. `none` is the
+// error that means "there is no such thing" (false); any other failure is null.
+async function lookup (request, onAnswer, none) {
+  let timer
+  const timeout = new Promise((resolve) => { timer = setTimeout(resolve, SET_LOOKUP_TIMEOUT_MS, null) })
+  const answer = getClient().then((mtproto) => (mtproto ? mtproto.invoke(request).then(onAnswer) : null))
+    .catch((error) => (none.test(error?.errorMessage || error?.message || '') ? false : null))
+  return Promise.race([answer, timeout]).finally(() => clearTimeout(timer))
+}
+
 /**
  * Whether Telegram still has a sticker set, asked over MTProto.
  *
@@ -137,18 +147,26 @@ const SET_LOOKUP_TIMEOUT_MS = 5000
  *   configured, not connected, slow, or another error)
  */
 async function stickerSetExists (name) {
-  const mtproto = await getClient()
-  if (!mtproto) return null
-  let timer
-  const timeout = new Promise((resolve) => { timer = setTimeout(resolve, SET_LOOKUP_TIMEOUT_MS, null) })
-  const lookup = mtproto.invoke(new Api.messages.GetStickerSet({
+  return lookup(new Api.messages.GetStickerSet({
     stickerset: new Api.InputStickerSetShortName({ shortName: name }),
     hash: 0
-  })).then(
-    () => true,
-    (error) => (/STICKERSET_INVALID/.test(error?.errorMessage || error?.message || '') ? false : null)
+  }), () => true, /STICKERSET_INVALID/)
+}
+
+/**
+ * Whose @username this is now. The username in our users collection is the one
+ * a person had when they last wrote to the bot, so it can name somebody else.
+ *
+ * @param {string} username without the @
+ * @returns {Promise<number|false|null>} the user's id; false when no user has
+ *   it; null when it can't be told
+ */
+async function userIdByUsername (username) {
+  return lookup(
+    new Api.contacts.ResolveUsername({ username }),
+    ({ peer }) => (peer?.userId ? Number(peer.userId) : false),
+    /USERNAME_(NOT_OCCUPIED|INVALID)/
   )
-  return Promise.race([lookup, timeout]).finally(() => clearTimeout(timer))
 }
 
 // What gram.js keeps for the current client, for the [mem] line in bot.js.
@@ -164,5 +182,6 @@ module.exports = {
   Api,
   getClient,
   stickerSetExists,
+  userIdByUsername,
   _entityCounts
 }

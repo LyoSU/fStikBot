@@ -109,7 +109,10 @@ const resolveTarget = async (ctx, fileUniqueId, telegramSticker, { inSet = false
     if (!set) return null
     query.stickerSet = set._id
   }
+  // The live row first: an archived one of the same file (deleted earlier, then
+  // added again) would leave the live row behind.
   const sticker = await ctx.db.Sticker.findOne(query)
+    .sort({ deleted: 1 })
     .populate('stickerSet', '_id name title owner inline passcode placeholderFileUniqueId packType')
 
   if (sticker?.stickerSet) {
@@ -206,7 +209,7 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker, options) {
   // Restore needs the same right as delete within the pack; a group admin
   // deleting through group rights used to get a button that always failed.
   const buttons = sticker && (isOwnerOf(ctx, stickerSet) || coedit.can(target.access, 'delete'))
-    ? [{ ...Markup.callbackButton(ctx.i18n.t('callback.sticker.btn.restore'), `restore_sticker:${sticker.fileUniqueId}`), style: 'success' }]
+    ? [{ ...Markup.callbackButton(ctx.i18n.t('callback.sticker.btn.restore'), `restore_sticker:#${sticker._id}`), style: 'success' }]
     : []
 
   return {

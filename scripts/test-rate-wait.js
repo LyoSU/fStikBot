@@ -104,7 +104,7 @@ const testRestore = async () => {
       i18n: { t: (key) => key },
       session: { userInfo: { id: 'u' } },
       telegram: { getFile: async () => ({ file_path: 'stickers/a.webp' }) },
-      db: { Sticker: { findOne: () => ({ populate: async () => sticker }), findLiveBySource: async () => null, updateOne: async () => {} } },
+      db: { Sticker: { findOne: () => ({ sort: () => ({ populate: async () => sticker }) }), findLiveBySource: async () => null, updateOne: async () => {} } },
       answerCbQuery: async (text) => { said.push(['toast', text]) },
       reply: async (text) => { said.push(['reply', text]) },
       editMessageText: async (text) => { said.push(['edit', text]) }

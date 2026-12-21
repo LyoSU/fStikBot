@@ -35,9 +35,12 @@ const plain = (text) => text.replace(/<[^>]+>/g, '').trim()
 // re-add a file already live in the pack is refused; a restored sticker
 // offers no "Copy".
 module.exports = async (ctx) => {
-  const sticker = await ctx.db.Sticker.findOne({
-    fileUniqueId: ctx.match[2]
-  }).populate('stickerSet', '_id name title inline animated video packType emojiSuffix frameType boost owner placeholderFileUniqueId passcode')
+  // "#<row id>" from the delete message names the row it deleted. A bare
+  // file_unique_id is "Copy" (and older delete messages): the live row first.
+  const rowId = /^#([0-9a-f]{24})$/.exec(ctx.match[2])?.[1]
+  const sticker = await ctx.db.Sticker.findOne(
+    rowId ? { _id: rowId } : { fileUniqueId: ctx.match[2] }
+  ).sort({ deleted: 1 }).populate('stickerSet', '_id name title inline animated video packType emojiSuffix frameType boost owner placeholderFileUniqueId passcode')
 
   if (!sticker || !sticker.stickerSet) {
     return ctx.answerCbQuery(ctx.i18n.t('callback.sticker.error.not_found'))

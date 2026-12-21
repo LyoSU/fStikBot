@@ -51,7 +51,7 @@ const makeCtx = (deleteError) => {
     session: { userInfo: { id: 'me', _id: 'me', stickerSet: OWN_PACK } },
     i18n: { t },
     db: {
-      Sticker: { findOne: () => ({ populate: async () => stickerDoc }) },
+      Sticker: { findOne: () => ({ sort: () => ({ populate: async () => stickerDoc }) }) },
       StickerSet: {
         findById: () => ({ select: () => ({ lean: async () => null }) }),
         exists: async () => false,

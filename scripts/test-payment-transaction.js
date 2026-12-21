@@ -54,7 +54,8 @@ const balanceOf = async (user) => (await db.User.findById(user._id).lean()).bala
 const statusOf = async (payment) => (await db.Payment.findById(payment._id).lean()).status
 
 // Child: dies by SIGKILL with the flip written and the credit not yet.
-if (process.argv[2] === 'die-mid-transaction') {
+const isChild = process.argv[2] === 'die-mid-transaction'
+if (isChild) {
   ;(async () => {
     await connection.asPromise()
     const user = await db.User.findById(process.argv[3])
@@ -62,7 +63,6 @@ if (process.argv[2] === 'die-mid-transaction') {
     const dying = { ...db, User: { findByIdAndUpdate: () => process.kill(process.pid, 'SIGKILL') } }
     await onSuccessfulPayment(context(user, payment, 'ch-killed', dying))
   })()
-  return
 }
 
 let failed = 0
@@ -76,7 +76,7 @@ async function test (name, fn) {
   }
 }
 
-;(async () => {
+const main = async () => {
   console.log('payment transaction test')
   await connection.asPromise()
   await db.Payment.createCollection()
@@ -152,4 +152,6 @@ async function test (name, fn) {
   }
   console.log('payment transaction test OK')
   process.exit(0)
-})()
+}
+
+if (!isChild) main()

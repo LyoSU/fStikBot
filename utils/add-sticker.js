@@ -9,6 +9,7 @@ const downloadFileByUrl = require('./download-file-by-url')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
 const convertingMark = require('./converting-mark')
 const { fitStickerSize } = require('./sticker-geometry')
+const { uprightSize } = require('./image-orientation')
 const { isVideoContainer, isRasterImage, sniffMedia, isHeicDecodeError } = require('./sniff-media')
 const { isInCopyScope } = require('./retry-api')
 const { getStickerCooldown, buildCooldownError } = require('./sticker-cooldown')
@@ -439,10 +440,11 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     return { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_image' } }
   }
 
-  let pipeline = imageSharp.clone()
+  const upright = uprightSize(imageMetadata)
+  let pipeline = imageSharp.clone().rotate()
 
   if (stickerSet.packType === 'custom_emoji') {
-    if (imageMetadata.width !== 100 || imageMetadata.height !== 100) {
+    if (upright.width !== 100 || upright.height !== 100) {
       pipeline = pipeline.resize(100, 100, {
         fit: 'contain',
         background: { r: 0, g: 0, b: 0, alpha: 0 }
@@ -453,9 +455,9 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     // scaled UP — the old code centred them on a transparent 512×512
     // canvas, so a 100×100 custom emoji became a thumbnail-sized sticker.
     // See utils/sticker-geometry.js.
-    const { width, height } = fitStickerSize(imageMetadata.width, imageMetadata.height)
+    const { width, height } = fitStickerSize(upright.width, upright.height)
 
-    if (width !== imageMetadata.width || height !== imageMetadata.height) {
+    if (width !== upright.width || height !== upright.height) {
       pipeline = pipeline.resize(width, height, {
         fit: 'fill',
         kernel: sharp.kernel.lanczos3

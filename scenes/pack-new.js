@@ -167,8 +167,18 @@ const wizardOf = (ctx) => ctx.session.scene?.newPack
 const holdFile = (ctx) => !ctx.session.scene?.copyPack && holdForNewPack(ctx)
 const holdOrNext = (ctx, next) => (holdFile(ctx) ? undefined : next())
 
+// While the pack was being made the person may have entered another mode
+// (/delete): it doesn't touch session.scene, and it must stay on.
+const WIZARD_SCENES = ['newPack', 'newPackCopyPay', 'newPackTitle', 'newPackName', 'newPackConfirm']
+const inAnotherMode = (ctx) => !!ctx.scene.current && !WIZARD_SCENES.includes(ctx.scene.current.id)
+
 const abandon = async (ctx, newPack) => {
   if (wizardOf(ctx) !== newPack) return
+  if (inAnotherMode(ctx)) {
+    delete ctx.session.scene.newPack
+    delete ctx.session.scene.copyPack
+    return
+  }
   ctx.session.scene = {}
   return ctx.scene.leave()
 }
@@ -669,7 +679,7 @@ newPackConfirm.enter(async (ctx) => {
   const packType = newPack.packType || 'regular'
   const { fillColor } = newPack
 
-  const isCurrent = () => wizardOf(ctx) === newPack
+  const isCurrent = () => wizardOf(ctx) === newPack && !inAnotherMode(ctx)
 
   const nameSuffix = `_by_${ctx.options.username}`
   const title = inline ? newPack.title : `${newPack.title} :: @${ctx.options.username}`
@@ -766,7 +776,7 @@ newPackConfirm.enter(async (ctx) => {
 
     if (created.error) {
       await charged.refund()
-      if (!isCurrent()) return
+      if (!isCurrent()) return abandon(ctx, newPack)
       return handleCreateError(ctx, created.error, { customName, newPack })
     }
 
@@ -816,10 +826,7 @@ newPackConfirm.enter(async (ctx) => {
   }
 
   // The wizard is done — unless the user already moved on to something else.
-  if (isCurrent()) {
-    ctx.session.scene = {}
-    await ctx.scene.leave()
-  }
+  await abandon(ctx, newPack)
 
   if (!copyPack) return flushPendingStickers(ctx, userStickerSet, held ? { created: { note } } : {})
 

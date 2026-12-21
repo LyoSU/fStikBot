@@ -15,7 +15,7 @@ const {
   requireRight,
   sendDeny
 } = require('./_helpers')
-
+const findUser = require('./find-user')
 const { refundStarPayment } = require('../../utils/star-refund')
 const i18n = new I18n({
   directory: path.resolve(__dirname, '../../locales'),
@@ -286,30 +286,13 @@ const getOutgoingTransactions = async (ctx) => {
   }
 }
 
-// --- User lookup ------------------------------------------------------------
-
-const findUser = async (ctx, input) => {
-  if (!input || typeof input !== 'string' || !input.trim()) return null
-  const cleanInput = input.trim().replace(/^@/, '')
-  const numeric = Number(cleanInput)
-  const isNumeric = !Number.isNaN(numeric) && Number.isInteger(numeric) && cleanInput !== ''
-
-  // Numeric input → username could legitimately be all digits, so query both.
-  // Non-numeric → username only (avoids accidental telegram_id:0 match).
-  const orClauses = isNumeric
-    ? [{ telegram_id: parseInt(cleanInput, 10) }, { username: cleanInput }]
-    : [{ username: cleanInput }]
-
-  return ctx.db.User.findOne({ $or: orClauses })
-}
-
 // --- Mutations --------------------------------------------------------------
 
 // mode: 'ban' | 'unban' for the commands; 'toggle' for the menu prompt, which
 // says "ban / unban". /ban used to toggle too and quietly unbanned on a repeat.
 const handleBanUser = async (ctx, input, mode = 'toggle') => {
-  const user = await findUser(ctx, input)
-  if (!user) return ctx.replyWithHTML('❌ User not found. Check the ID or username and try again.')
+  const { user, error } = await findUser(ctx, input)
+  if (error) return ctx.replyWithHTML(error)
 
   const ban = mode === 'toggle' ? !user.banned : mode === 'ban'
   if (ban === !!user.banned) {
@@ -349,8 +332,8 @@ const handleSetPremium = async (ctx, input) => {
     return ctx.replyWithHTML('❌ Invalid credit amount. Send an integer (negative to subtract).')
   }
 
-  const user = await findUser(ctx, userId)
-  if (!user) return ctx.replyWithHTML('❌ User not found. Check the ID or username and try again.')
+  const { user, error } = await findUser(ctx, userId)
+  if (error) return ctx.replyWithHTML(error)
 
   const updated = await ctx.db.User.findByIdAndUpdate(
     user._id,
@@ -402,8 +385,8 @@ const handleRefundPayment = async (ctx, paymentId) => {
 }
 
 const handleViewUserInfo = async (ctx, input) => {
-  const user = await findUser(ctx, input)
-  if (!user) return ctx.replyWithHTML('❌ User not found. Check the ID or username and try again.')
+  const { user, error } = await findUser(ctx, input)
+  if (error) return ctx.replyWithHTML(error)
 
   const lines = [
     '👤 <b>User information</b>',

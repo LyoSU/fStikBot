@@ -48,6 +48,7 @@ const makeCtx = (callback) => {
     db: {
       Sticker: {
         findOne: (query) => ({
+          sort () { return this },
           populate: async () => rows.find((row) => row.fileUniqueId === query.fileUniqueId &&
             (!query.stickerSet || row.stickerSet._id === query.stickerSet)) || null
         })
@@ -95,7 +96,7 @@ const offerUnder = (sticker) => ({
     const theirs = { _id: 'th', name: 'dogs_by_bot', title: 'Dogs', owner: 'them', editors: [] }
     const { ctx, deleted, toasts } = makeCtx(offerUnder({ file_unique_id: 'u2', file_id: 'tg', set_name: 'dogs_by_bot' }))
     ctx.db.StickerSet.findOne = (query) => ({ select: async () => (query.name === theirs.name ? theirs : null) })
-    ctx.db.Sticker.findOne = () => ({ populate: async () => ({ fileUniqueId: 'u2', stickerSet: theirs }) })
+    ctx.db.Sticker.findOne = () => ({ sort () { return this }, populate: async () => ({ fileUniqueId: 'u2', stickerSet: theirs }) })
     await handleDeleteSticker.offer(ctx)
     assert.deepStrictEqual(deleted, [])
     assert.ok(toasts[0] === 'callback.sticker.error.not_found' || toasts[0] === 'coedit.no_rights')

@@ -3,6 +3,7 @@ const Markup = require('telegraf/markup')
 const { getGridSuggestions } = require('../utils/mosaic-grid')
 const { generatePreview } = require('../utils/mosaic-preview')
 const { splitImage, checkMinCellSize } = require('../utils/mosaic-split')
+const { uprightSize } = require('../utils/image-orientation')
 const { getStickerCooldown } = require('../utils/sticker-cooldown')
 const { removePlaceholderIfPending } = require('../utils/placeholder')
 const escapeHTML = require('../utils/html-escape')
@@ -277,9 +278,7 @@ mosaic.on(['photo', 'document', 'sticker'], async (ctx) => {
     // Documents don't carry width/height on the message itself — read from buffer.
     ;({ width, height } = source)
     if (!width || !height) {
-      const meta = await sharp(imageBuffer).metadata()
-      width = meta.width
-      height = meta.height
+      ;({ width, height } = uprightSize(await sharp(imageBuffer).metadata()))
     }
 
     stickerSet = await ctx.db.StickerSet.findById(state.packId)

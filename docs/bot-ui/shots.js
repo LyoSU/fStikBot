@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-env browser */
 // Screenshots every flow card of out/<lang>.html into out/shots/<lang>/<nn>-<id>.png,
 // for reviewers that look at images. Run render.js first.
 // Usage: node docs/bot-ui/shots.js [uk]

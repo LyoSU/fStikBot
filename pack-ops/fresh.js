@@ -31,7 +31,8 @@ const withTimeout = (promise, ms) => {
  */
 function createFreshReader (telegram, getClient, Api, { timeoutMs = INVOKE_TIMEOUT_MS } = {}) {
   return async (name) => {
-    const client = await getClient().catch(() => null)
+    // Connecting can hang as well as a request.
+    const client = await withTimeout(getClient(), timeoutMs).catch(() => null)
     if (client) {
       try {
         return await withTimeout(client.invoke(new Api.messages.GetStickerSet({

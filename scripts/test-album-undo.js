@@ -35,7 +35,7 @@ const db = {
     findLiveBySource: async () => null,
     countDocuments: async () => 0,
     find: ({ _id, deleted }) => ({ select: async () => [...rows.values()].filter((r) => _id.$in.includes(r._id) && r.deleted === deleted) }),
-    findOne: (query) => ({ populate: async () => rows.get(query._id) }),
+    findOne: (query) => ({ sort () { return this }, populate: async () => rows.get(query._id) }),
     findById: (id) => ({ populate: async () => rows.get(id) })
   },
   StickerSet: { updateOne: async () => {}, exists: async () => false, findById: async () => pack, contentChanged: async () => {} }

@@ -548,9 +548,13 @@ catalogPublishConfirm.action('catalog:description', async (ctx) => {
 
 catalogPublishConfirm.action('catalog:confirm', async (ctx) => {
   if (await staleTap(ctx)) return
-  if (!ctx.session.scene?.publish) return ctx.scene.leave()
+  const state = ctx.session.scene
+  // A second tap while the first one is being saved.
+  if (state?.publishing) return ctx.answerCbQuery().catch(() => {})
+  if (!state?.publish) return ctx.scene.leave()
+  const { publish } = state
+  state.publishing = true
   await ctx.answerCbQuery().catch(() => {})
-  const publish = ctx.session.scene.publish
 
   const { tags, tagKeys } = normalizeTags(publish.tags)
   // What the page shows, before this publish: a change to it (or the page
@@ -575,7 +579,11 @@ catalogPublishConfirm.action('catalog:confirm', async (ctx) => {
     publish.stickerSet.contentUpdatedAt = new Date()
   }
 
-  await publish.stickerSet.save()
+  try {
+    await publish.stickerSet.save()
+  } finally {
+    state.publishing = false
+  }
 
   const text = publish.editing
     ? ctx.i18n.t('scenes.catalog.publish.saved')
@@ -598,8 +606,8 @@ catalogPublishConfirm.action('catalog:confirm', async (ctx) => {
   const extra = { parse_mode: 'HTML', reply_markup: Markup.inlineKeyboard(keyboard) }
 
   // The review becomes the answer: nothing left for leaving to strip.
-  ctx.session.scene.askId = null
-  ctx.session.scene.publish = null
+  state.askId = null
+  state.publish = null
   await ctx.scene.leave()
 
   await ctx.editMessageText(text, extra).catch(() => ctx.replyWithHTML(text, extra))

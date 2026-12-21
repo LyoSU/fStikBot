@@ -9,6 +9,7 @@ const config = require('../config.json')
 const telegram = require('./telegram')
 const downloadFileByUrl = require('./download-file-by-url')
 const { removePlaceholderIfPending } = require('./placeholder')
+const { withPackLock } = require('./pack-write-lock')
 const { rescaleTgs } = require('./lottie-rescale')
 const { fixStaticTgs } = require('./tgs-static-fix')
 const { getRetryAfter } = require('./retry-api')
@@ -59,10 +60,10 @@ const uploadReason = (stickerSet, stickerFile, stickerExtra) => {
 // getStickerSet reports "⭐" where emoji_list had "⭐️" (or the reverse).
 const normalizeEmoji = (emoji) => (emoji || '').replace(/\uFE0F/g, '')
 
-// `beforeStickers` is the set's sticker list as it looked immediately before
-// this add (the caller usually already has it). Passing it lets us identify the
-// sticker WE added instead of assuming it's the last one — with two concurrent
-// adds to the same pack, slice(-1)[0] mapped both DB rows onto the same file.
+// `beforeStickers` is the set's sticker list as it looked before this add (the
+// caller usually already has it); it can be older than a sibling add. The add
+// and the read after it run under the pack's lock (utils/pack-write-lock.js),
+// so the newest new sticker is the one WE added.
 const pickAddedSticker = (setInfo, beforeStickers, stickerFile) => {
   const isOurs = (s) => s.file_unique_id === stickerFile?.file_unique_id
   const beforeIds = new Set(
@@ -147,6 +148,84 @@ const finalizeAdd = async (stickerSet, stickerFile, stickerExtra, setInfo, stick
   }
 }
 
+// The packs added to lately, as the last add here read them.
+const LAST_READ_MAX = 200
+const lastRead = new Map()
+
+// Read the pack back after a confirmed add and record the sticker it made.
+const recordAdded = async (stickerSet, stickerFile, stickerExtra, beforeStickers) => {
+  const getStickerSet = await telegram.getStickerSet(stickerSet.name).catch((error) => {
+    return {
+      error: {
+        telegram: error
+      }
+    }
+  })
+  // Telegram said the add went through; only the read after it failed.
+  // Reporting that as a failure made people resend, and the handler
+  // repeated the whole add on a short 429 here.
+  if (getStickerSet.error) {
+    log.warn(`getStickerSet after a confirmed add failed on pack=${stickerSet.name}: ${getStickerSet.error.telegram?.code || getStickerSet.error.telegram?.message}`)
+    return unconfirmed(stickerSet)
+  }
+
+  if (!getStickerSet.stickers || getStickerSet.stickers.length === 0) {
+    return internalError(`pack ${stickerSet.name} is empty right after an add`)
+  }
+
+  // What a sibling add put in since `beforeStickers` was read is not ours either
+  // (it matters when Telegram merged our file into one already in the pack).
+  const before = Array.isArray(beforeStickers) && beforeStickers.length > 0
+    ? [...beforeStickers, ...(lastRead.get(stickerSet.name) || [])]
+    : beforeStickers
+  const stickerInfo = pickAddedSticker(getStickerSet, before, stickerFile)
+  lastRead.delete(stickerSet.name)
+  lastRead.set(stickerSet.name, getStickerSet.stickers.map(({ file_unique_id: uid }) => ({ file_unique_id: uid })))
+  if (lastRead.size > LAST_READ_MAX) lastRead.delete(lastRead.keys().next().value)
+
+  return finalizeAdd(stickerSet, stickerFile, stickerExtra, getStickerSet, stickerInfo)
+}
+
+const addToSet = async (userId, stickerSet, stickerFile, stickerExtra, beforeStickers, logContext) => {
+  const stickerAdd = await telegram.callApi('addStickerToSet', {
+    user_id: userId,
+    name: stickerSet.name,
+    sticker: {
+      format: stickerExtra.sticker_format,
+      sticker: stickerExtra.sticker,
+      emoji_list: stickerExtra.emojis
+    }
+  }).catch((error) => {
+    return {
+      error: {
+        telegram: error
+      }
+    }
+  })
+
+  if (stickerAdd.error) {
+    const error = stickerAdd.error.telegram
+    const rateLimited = error?.code === 429 && !error.__cachedRateLimit
+    if (!rateLimited && !isTransientError(error)) return stickerAdd
+
+    if (rateLimited) logRateLimit('addStickerToSet', error, logContext)
+
+    // Neither a 429 nor a 502/504 / dropped connection is a sure refusal:
+    // the Bot API server's TDLib retries FLOOD_WAIT internally, and a
+    // gateway timeout often comes back for an add Telegram did carry out.
+    // Look before telling the user it failed — otherwise they resend and
+    // get a duplicate. The add itself is never sent twice.
+    const landed = await findLandedSticker(stickerSet, stickerFile, stickerExtra, beforeStickers)
+    log.warn(`addStickerToSet ${error?.code || error?.type || 'error'} on pack=${stickerSet.name}: sticker ${landed?.unknown ? 'unknown, set unreadable' : landed ? 'landed anyway' : 'not in set'}`)
+
+    if (landed?.unknown) return unconfirmed(stickerSet)
+    if (!landed) return stickerAdd
+    return finalizeAdd(stickerSet, stickerFile, stickerExtra, landed.setInfo, landed.sticker)
+  }
+
+  return stickerAdd ? recordAdded(stickerSet, stickerFile, stickerExtra, beforeStickers) : undefined
+}
+
 const uploadSticker = async (userId, stickerSet, stickerFile, stickerExtra, beforeStickers) => {
   let stickerAdd
 
@@ -210,67 +289,10 @@ const uploadSticker = async (userId, stickerSet, stickerFile, stickerExtra, befo
       await stickerSet.save()
     }
   } else {
-    stickerAdd = await telegram.callApi('addStickerToSet', {
-      user_id: userId,
-      name: stickerSet.name,
-      sticker: {
-        format: stickerExtra.sticker_format,
-        sticker: stickerExtra.sticker,
-        emoji_list: stickerExtra.emojis
-      }
-    }).catch((error) => {
-      return {
-        error: {
-          telegram: error
-        }
-      }
-    })
-
-    if (stickerAdd.error) {
-      const error = stickerAdd.error.telegram
-      const rateLimited = error?.code === 429 && !error.__cachedRateLimit
-      if (!rateLimited && !isTransientError(error)) return stickerAdd
-
-      if (rateLimited) logRateLimit('addStickerToSet', error, logContext)
-
-      // Neither a 429 nor a 502/504 / dropped connection is a sure refusal:
-      // the Bot API server's TDLib retries FLOOD_WAIT internally, and a
-      // gateway timeout often comes back for an add Telegram did carry out.
-      // Look before telling the user it failed — otherwise they resend and
-      // get a duplicate. The add itself is never sent twice.
-      const landed = await findLandedSticker(stickerSet, stickerFile, stickerExtra, beforeStickers)
-      log.warn(`addStickerToSet ${error?.code || error?.type || 'error'} on pack=${stickerSet.name}: sticker ${landed?.unknown ? 'unknown, set unreadable' : landed ? 'landed anyway' : 'not in set'}`)
-
-      if (landed?.unknown) return unconfirmed(stickerSet)
-      if (!landed) return stickerAdd
-      return finalizeAdd(stickerSet, stickerFile, stickerExtra, landed.setInfo, landed.sticker)
-    }
+    return withPackLock(stickerSet.name, () => addToSet(userId, stickerSet, stickerFile, stickerExtra, beforeStickers, logContext))
   }
 
-  if (stickerAdd) {
-    const getStickerSet = await telegram.getStickerSet(stickerSet.name).catch((error) => {
-      return {
-        error: {
-          telegram: error
-        }
-      }
-    })
-    // Telegram said the add went through; only the read after it failed.
-    // Reporting that as a failure made people resend, and the handler
-    // repeated the whole add on a short 429 here.
-    if (getStickerSet.error) {
-      log.warn(`getStickerSet after a confirmed add failed on pack=${stickerSet.name}: ${getStickerSet.error.telegram?.code || getStickerSet.error.telegram?.message}`)
-      return unconfirmed(stickerSet)
-    }
-
-    if (!getStickerSet.stickers || getStickerSet.stickers.length === 0) {
-      return internalError(`pack ${stickerSet.name} is empty right after an add`)
-    }
-
-    const stickerInfo = pickAddedSticker(getStickerSet, beforeStickers, stickerFile)
-
-    return finalizeAdd(stickerSet, stickerFile, stickerExtra, getStickerSet, stickerInfo)
-  }
+  return stickerAdd ? recordAdded(stickerSet, stickerFile, stickerExtra, beforeStickers) : undefined
 }
 
 // Add a sticker by file_id. Returns the add result, or null when Telegram

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-env browser */
 // Screens for the blind usability test (BLIND_TEST_PROMPT.md): the chosen
 // flows of out/<lang>.html as bare chats, without the flow's title, summary,
 // narrator notes or "if: ..." flags, which would tell the tester the answer.

@@ -52,7 +52,7 @@ const makeCtx = ({ selected, targetPack, fileUniqueId, stickers }) => {
     session: { userInfo: { id: 'me', _id: 'me', stickerSet: selected } },
     i18n: { t },
     db: {
-      Sticker: { findOne: () => ({ populate: async () => stickerDoc }) },
+      Sticker: { findOne: () => ({ sort () { return this }, populate: async () => stickerDoc }) },
       // coedit.track looks the pack up; nothing to log for these packs.
       StickerSet: {
         findById: () => ({ select: () => ({ lean: async () => null }) }),

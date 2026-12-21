@@ -290,9 +290,9 @@ composer.on('inline_query', async (ctx) => {
     let tenorResult
     try {
       if (queryText.length >= 1) {
-        tenorResult = await tenor.search(queryText, limit, offset)
+        tenorResult = await tenor.search(queryText, limit, rawOffset)
       } else {
-        tenorResult = await tenor.trending(offset || false, ctx.session.userInfo.locale)
+        tenorResult = await tenor.trending(rawOffset, ctx.session.userInfo.locale)
       }
     } catch (error) {
       // TENOR_DISABLED (no key, or a 400/401/403 from Tenor) is an expected
@@ -315,7 +315,10 @@ composer.on('inline_query', async (ctx) => {
       }).catch(() => {})
     }
 
-    nextOffset = tenorResult.next || ''
+    // Tenor's cursor is an opaque string, handed back as it came. Telegram
+    // refuses the whole answer over an offset longer than 64 bytes.
+    nextOffset = String(tenorResult.next || '')
+    if (Buffer.byteLength(nextOffset) > 64) nextOffset = ''
 
     for (const item of tenorResult.results || []) {
       const mapped = tenor.mapResult(item)
@@ -345,7 +348,7 @@ composer.on('inline_query', async (ctx) => {
     await ctx.answerInlineQuery(results, {
       is_personal: true,
       cache_time: 30,
-      next_offset: results.length > 0 ? String(nextOffset) : '',
+      next_offset: results.length > 0 ? nextOffset : '',
       switch_pm_text: ctx.i18n.t('cmd.inline.switch_pm'),
       switch_pm_parameter: 'inline_pack'
     }).catch((error) => {

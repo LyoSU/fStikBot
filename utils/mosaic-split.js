@@ -1,15 +1,16 @@
 const sharp = require('sharp')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
 const { assertRasterImage } = require('./sniff-media')
+const { uprightSize } = require('./image-orientation')
 
 const splitImage = async (imageBuffer, rows, cols) => {
   assertRasterImage(imageBuffer)
   const image = sharp(imageBuffer, {
     failOn: 'none',
     limitInputPixels: MAX_INPUT_PIXELS
-  })
+  }).rotate()
 
-  const metadata = await image.metadata()
+  const metadata = uprightSize(await image.metadata())
 
   // Crop source image so cells are square
   // Target aspect ratio: cols/rows

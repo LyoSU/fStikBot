@@ -3,6 +3,9 @@ const { emojiOf } = require('../pack-ops/emoji')
 const coedit = require('../utils/coedit')
 const { emojiScreen } = require('./pack-menu')
 
+// How many emoji a pack's default holds; every sticker without its own gets them.
+const MAX_EMOJI = 7
+
 // The selected pack can belong to somebody else (a co-edit link, /public).
 // Pack-wide settings need the "settings" right: the owner and editors.
 const canEditPackSettings = (ctx, stickerSet) => coedit.allowed(ctx, stickerSet, 'settings')
@@ -34,10 +37,9 @@ module.exports = async (ctx) => {
     return ctx.replyWithHTML(ctx.i18n.t('coedit.no_rights'), replyTo(ctx))
   }
 
-  const uncleanUserInput = ctx.message.text.substring(0, 15)
   // Whole emoji only, and only those Telegram takes: a regex with older
   // tables used to store 🐦‍🔥 as 🐦🔥.
-  const emojiSymbols = emojiOf(uncleanUserInput)
+  const emojiSymbols = emojiOf(ctx.message.text.replace(/^\/\S+/, '')).slice(0, MAX_EMOJI)
 
   if (!emojiSymbols.length) {
     const { text, extra } = emojiScreen(ctx, stickerSet, { back: false })
