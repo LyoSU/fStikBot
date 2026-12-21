@@ -16,15 +16,23 @@
 const zlib = require('zlib')
 
 const MAX_TGS_BYTES = 64 * 1024
+// The most a TGS may unpack to. Telegram's 64 KB files unpack to a few hundred
+// KB, rarely past 1 MB; without a limit 1.5 MB of gzip unpacked to 1.5 GB on
+// the main thread.
+const MAX_TGS_JSON_BYTES = 8 * 1024 * 1024
 const WRAPPER_ASSET_PREFIX = 'fstik_canvas_'
 
 // One text for the person; `reason` keeps the two apart in the failure metrics.
 const ERR_INVALID = () => ({ error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
 const ERR_TOO_BIG = () => ({ error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'animated_too_big' } })
 
+// The Lottie JSON of a TGS. Throws on anything else, or past the limit above.
+const readLottie = (buffer) =>
+  JSON.parse(zlib.gunzipSync(buffer, { maxOutputLength: MAX_TGS_JSON_BYTES }).toString('utf8'))
+
 function parseTgs (buffer) {
   try {
-    const json = JSON.parse(zlib.gunzipSync(buffer).toString('utf8'))
+    const json = readLottie(buffer)
     if (!json || typeof json !== 'object' || Array.isArray(json)) return null
     if (!Number.isFinite(json.w) || !Number.isFinite(json.h) || !Array.isArray(json.layers)) return null
     return json
@@ -104,4 +112,4 @@ function rescaleTgs (buffer, targetSize) {
   return { buffer: packed }
 }
 
-module.exports = { rescaleTgs, readTgsSize, MAX_TGS_BYTES }
+module.exports = { rescaleTgs, readTgsSize, readLottie, MAX_TGS_BYTES, MAX_TGS_JSON_BYTES }

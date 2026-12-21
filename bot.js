@@ -26,6 +26,8 @@ const syncLocales = require('./bot/locale-sync')
 const { runPreflight } = require('./bot/preflight')
 const log = require('./utils/logger').scope('bot')
 const { logError } = require('./utils/error-line')
+const inFlight = require('./utils/in-flight')
+const userQueue = require('./utils/user-queue')
 
 const MONITOR_INTERVAL_MS = 25 * 1000
 
@@ -47,6 +49,7 @@ const bot = new Telegraf(process.env.BOT_TOKEN, {
 })
 
 bot.catch(handlers.handleError)
+inFlight.trackUpdates(bot)
 
 bot.context.config = require('./config.json')
 bot.context.db = db
@@ -141,6 +144,10 @@ registerCommands(bot, privateMessage, {
 //     long-poll returns (up to its 30s timeout), so it runs in PARALLEL with
 //     the broadcast drain rather than in front of it — otherwise the worker
 //     never got its turn inside the shutdown window.
+// What was taken from Telegram before the stop is finished too: the handlers
+// still running and every user's queued files (drainWork). Telegram won't send
+// those updates again.
+//
 // PM2 must give us that window: ecosystem.config.js sets kill_timeout above
 // SHUTDOWN_TIMEOUT_MS (PM2's default is 1.6s, which would SIGKILL us first).
 // The polling getUpdates long-poll lasts up to 30s, so anything shorter than
@@ -149,6 +156,13 @@ const SHUTDOWN_TIMEOUT_MS = 35_000
 let shuttingDown = false
 const isShuttingDown = () => shuttingDown
 
+// A handler can queue files, and a queued add can outlive its handler.
+const drainWork = async () => {
+  while (inFlight.size() > 0 || userQueue._size() > 0) {
+    await Promise.all([inFlight.idle(), userQueue.idle()])
+  }
+}
+
 const gracefulShutdown = async (signal) => {
   if (shuttingDown) return
   shuttingDown = true
@@ -156,8 +170,7 @@ const gracefulShutdown = async (signal) => {
   log.info(`${signal} received, shutting down gracefully…`)
 
   const drain = Promise.allSettled([
-    bot.stop(),
-    require('./utils/metrics').flush(),
+    bot.stop().then(drainWork),
     require('./broadcast').stopWorker(),
     require('./pack-ops/worker').stop(),
     require('./utils/studio-invoices').stop(),
@@ -167,11 +180,14 @@ const gracefulShutdown = async (signal) => {
     for (const r of results) {
       if (r.status === 'rejected') log.error('shutdown error:', r.reason?.stack || r.reason)
     }
+    // Last: the work above counts too.
+    return require('./utils/metrics').flush()
   })
 
   const timeout = new Promise((resolve) => {
     const t = setTimeout(() => {
-      log.warn(`shutdown timed out after ${SHUTDOWN_TIMEOUT_MS}ms, exiting anyway`)
+      log.warn(`shutdown timed out after ${SHUTDOWN_TIMEOUT_MS}ms, exiting anyway: ` +
+        `${inFlight.size()} updates and ${userQueue._size()} users' queues cut off`)
       resolve()
     }, SHUTDOWN_TIMEOUT_MS)
     if (t.unref) t.unref()

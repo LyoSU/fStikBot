@@ -61,9 +61,27 @@ const sniffMedia = (buf) => {
   return null
 }
 
+const RASTER_IMAGES = new Set(['jpeg', 'png', 'webp', 'gif', 'avif', 'heic'])
+// Little- and big-endian TIFF, which sharp reads too.
+const TIFF_MAGIC = new Set(['49492a00', '4d4d002a'])
+
+/**
+ * Whether the bytes may go to sharp: a raster image by its signature, whatever
+ * the sender's mime type says. SVG has none and is refused: a 1 KB file of
+ * nested <use> renders for minutes on a libuv thread, and limitInputPixels
+ * doesn't bound that. (HEIC passes: sharp's own error gives the HEIC advice.)
+ */
+const isRasterImage = (buf) => RASTER_IMAGES.has(sniffMedia(buf)) ||
+  (Buffer.isBuffer(buf) && TIFF_MAGIC.has(buf.toString('hex', 0, 4)))
+
+/** Throws for bytes that must not reach sharp (see isRasterImage). */
+const assertRasterImage = (buf) => {
+  if (!isRasterImage(buf)) throw new Error('not a raster image')
+}
+
 const VIDEO_CONTAINERS = new Set(['mp4', 'webm', 'gif'])
 
 /** True for anything that has to go through the video converter. */
 const isVideoContainer = (buf) => VIDEO_CONTAINERS.has(sniffMedia(buf))
 
-module.exports = { sniffMedia, isVideoContainer, isHeicDecodeError }
+module.exports = { sniffMedia, isVideoContainer, isRasterImage, assertRasterImage, isHeicDecodeError }

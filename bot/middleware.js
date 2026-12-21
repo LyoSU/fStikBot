@@ -5,7 +5,7 @@ const Composer = require('telegraf/composer')
 const { perfStage, perfRecord, perfTick, ENABLED: PERF_TIMING_ENABLED } = require('../utils/perf-timing')
 const { touchLastSeen } = require('../utils/last-seen')
 const { wrapAnswerCbQuery } = require('../utils/callback-text')
-const log = require('../utils/logger').scope('middleware')
+const { isDirty, saveUser } = require('../utils/user-save')
 
 const MAX_CHAIN_ACTIONS = 15
 
@@ -153,33 +153,26 @@ module.exports = (bot, {
   // requests just throttle-bump updatedAt via a fire-and-forget updateOne
   // (see utils/last-seen.js). This turns ~every-update saves into ~once-
   // per-hour-per-user cheap updates + real saves only on real changes.
-  // Updates of one user run in parallel (an album, a double tap) and share
-  // the session's user document; mongoose refuses a second save() while one
-  // is in flight (ParallelSaveError) and the later change was lost. Saves of
-  // one document queue up instead, the next one writing whatever is dirty by
-  // then.
-  const savingUsers = new WeakMap()
-  const saveUser = (user) => {
-    const save = () => (user.isModified() ? user.save() : null)
-    const queued = (savingUsers.get(user) || Promise.resolve()).then(save)
-      .catch(err => log.error('Failed to save user:', err.message))
-    savingUsers.set(user, queued)
-    return queued
-  }
-
-  const persistUserIfDirty = (ctx) => {
-    const user = ctx.session?.userInfo
-    if (!user || typeof user.save !== 'function') return null
-    if (user.isModified && user.isModified()) return saveUser(user)
+  //
+  // Another update of the same user puts its own document in the session while
+  // this one is still handled (utils/user-update.js), so a change can be on
+  // either: the one this update started with (`own`) or the session's now.
+  // Only the latter used to be looked at, and a pack picked in /packs was lost
+  // when a file came right after the tap.
+  const persistUserIfDirty = (ctx, own) => {
+    const current = ctx.session?.userInfo
+    const dirty = [...new Set([own, current])].filter(isDirty)
+    if (dirty.length) return Promise.all(dirty.map(saveUser))
     // Not dirty — no save, just bump last-seen (throttled, async).
-    touchLastSeen(ctx.db.User, user._id)
+    if (typeof current?.save === 'function') touchLastSeen(ctx.db.User, current._id)
     return null
   }
 
   bot.use(async (ctx, next) => {
+    const own = ctx.session?.userInfo
     if (!PERF_TIMING_ENABLED) {
       await next(ctx)
-      const maybeSave = persistUserIfDirty(ctx)
+      const maybeSave = persistUserIfDirty(ctx, own)
       if (maybeSave) await maybeSave
       return
     }
@@ -195,7 +188,7 @@ module.exports = (bot, {
       // Persist only on normal completion (preserves original behavior:
       // don't write userInfo after a handler error).
       const saveStart = Date.now()
-      const maybeSave = persistUserIfDirty(ctx)
+      const maybeSave = persistUserIfDirty(ctx, own)
       try {
         if (maybeSave) await maybeSave
       } finally {

@@ -9,21 +9,35 @@
 
 const log = require('../utils/logger').scope('pack-ops:fresh')
 
+// A request queued while gram.js reconnects is never settled if the reconnect
+// gives up, and the worker would wait on it for good.
+const INVOKE_TIMEOUT_MS = 5000
+
+const withTimeout = (promise, ms) => {
+  let timer
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`no answer in ${ms} ms`)), ms)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
 /**
  * @param {{callApi: Function}} telegram the Bot API client, the fallback
  * @param {Function} getClient () => an MTProto client or null (utils/telegram-api.js)
  * @param {Object} Api gram.js TL constructors
+ * @param {Object} [options]
+ * @param {number} [options.timeoutMs] how long MTProto may take to answer
  * @returns {(name: string) => Promise<Object>} the set, or throws a 400 for none
  */
-function createFreshReader (telegram, getClient, Api) {
+function createFreshReader (telegram, getClient, Api, { timeoutMs = INVOKE_TIMEOUT_MS } = {}) {
   return async (name) => {
     const client = await getClient().catch(() => null)
     if (client) {
       try {
-        return await client.invoke(new Api.messages.GetStickerSet({
+        return await withTimeout(client.invoke(new Api.messages.GetStickerSet({
           stickerset: new Api.InputStickerSetShortName({ shortName: name }),
           hash: 0
-        }))
+        })), timeoutMs)
       } catch (err) {
         if (err?.code === 400) {
           throw Object.assign(new Error(err.errorMessage), { code: 400, description: `Bad Request: ${err.errorMessage}` })

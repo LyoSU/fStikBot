@@ -8,7 +8,7 @@ const { convertPriority, convertRank, maxVideoDuration, queueTooBusy } = require
 const downloadFileByUrl = require('./download-file-by-url')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
 const { fitStickerSize } = require('./sticker-geometry')
-const { isVideoContainer, sniffMedia, isHeicDecodeError } = require('./sniff-media')
+const { isVideoContainer, isRasterImage, sniffMedia, isHeicDecodeError } = require('./sniff-media')
 const { isInCopyScope } = require('./retry-api')
 const { getStickerCooldown, buildCooldownError } = require('./sticker-cooldown')
 const { canAddByFileId } = require('./file-id-reuse')
@@ -403,6 +403,11 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
   if (sniffMedia(fileData) === 'tgs') {
     stickerExtra.sticker_format = 'animated'
     return uploadRetargetedTgs(ownerId, stickerSet, stickerFile, stickerExtra, fileUrl, getStickerSetCheck.stickers, fileData)
+  }
+
+  if (!isRasterImage(fileData)) {
+    log.warn('not a raster image, bytes:', fileData.length, 'head:', fileData.slice(0, 20).toString('hex'))
+    return { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_image' } }
   }
 
   const imageSharp = sharp(fileData, {

@@ -5,7 +5,7 @@
 
 const assert = require('assert')
 const zlib = require('zlib')
-const { rescaleTgs, readTgsSize, MAX_TGS_BYTES } = require('../utils/lottie-rescale')
+const { rescaleTgs, readTgsSize, MAX_TGS_BYTES, MAX_TGS_JSON_BYTES } = require('../utils/lottie-rescale')
 
 let passed = 0
 let failed = 0
@@ -132,6 +132,13 @@ const unpack = (buf) => JSON.parse(zlib.gunzipSync(buf).toString())
     assert.deepStrictEqual(rescaleTgs(Buffer.from('nope'), 100), { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
     assert.deepStrictEqual(rescaleTgs(zlib.gzipSync(Buffer.from('[1,2,3]')), 100), { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
     assert.deepStrictEqual(rescaleTgs(zlib.gzipSync(Buffer.from('{"w":512}')), 100), { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
+  })
+
+  await test('a gzip bomb is refused before it unpacks; valid JSON, so only the limit stops it', () => {
+    const bomb = pack(makeLottie(512, { nm: 'a'.repeat(MAX_TGS_JSON_BYTES) }))
+    assert.ok(bomb.length < MAX_TGS_BYTES)
+    assert.deepStrictEqual(rescaleTgs(bomb, 512), { error: { i18nKey: 'sticker.add.error.invalid_file', reason: 'invalid_animated' } })
+    assert.strictEqual(readTgsSize(bomb), null)
   })
 
   await test('result over the Telegram 64 KB limit → animated_too_big error', () => {

@@ -17,6 +17,7 @@
 // is still static do we add motion of our own.
 
 const zlib = require('zlib')
+const { readLottie } = require('./lottie-rescale')
 
 const MAX_TGS_BYTES = 64 * 1024
 
@@ -171,7 +172,7 @@ function addMicroAnimation (doc) {
 function fixStaticTgs (buffer) {
   let doc
   try {
-    doc = JSON.parse(zlib.gunzipSync(buffer).toString('utf8'))
+    doc = readLottie(buffer)
   } catch (err) {
     return { error: 'not a gzipped Lottie: ' + err.message }
   }

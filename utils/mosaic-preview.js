@@ -1,7 +1,9 @@
 const sharp = require('sharp')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
+const { assertRasterImage } = require('./sniff-media')
 
 const generatePreview = async (imageBuffer, rows, cols) => {
+  assertRasterImage(imageBuffer)
   const image = sharp(imageBuffer, {
     failOn: 'none',
     limitInputPixels: MAX_INPUT_PIXELS

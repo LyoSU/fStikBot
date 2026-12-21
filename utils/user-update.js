@@ -1,5 +1,12 @@
+const { flushUser } = require('./user-save')
+
 module.exports = async (ctx) => {
   if (!ctx.from) return false
+
+  // An earlier update of this user may still be handled with a change not yet
+  // in the database (the pack just picked in /packs, the language): written
+  // first, so the document read below has it.
+  await flushUser(ctx.session.userInfo)
 
   // Only populate inlineStickerSet when the handler actually reads it —
   // inline queries hit it hard, regular message/callback flows never do.

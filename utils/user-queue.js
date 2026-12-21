@@ -13,6 +13,7 @@ const log = require('./logger').scope('user-queue')
 const MAX_PENDING = parseInt(process.env.STICKER_QUEUE_PER_USER, 10) || 30
 
 const queues = new Map()
+let idleWaiters = []
 
 function drain (userId, queue) {
   while (queue.waiting.length > 0 && queue.running < queue.waiting[0].concurrency) {
@@ -24,8 +25,12 @@ function drain (userId, queue) {
       .catch((err) => log.error(`task failed for user ${userId}:`, err?.stack || err))
       .finally(() => {
         queue.running--
-        if (queue.running === 0 && queue.waiting.length === 0) queues.delete(userId)
-        else drain(userId, queue)
+        if (queue.running > 0 || queue.waiting.length > 0) return drain(userId, queue)
+        queues.delete(userId)
+        if (queues.size === 0) {
+          for (const resolve of idleWaiters) resolve()
+          idleWaiters = []
+        }
       })
   }
 }
@@ -57,8 +62,14 @@ function enqueue (userId, task, { concurrency = 1 } = {}) {
   return { started: !queue.waiting.includes(entry) }
 }
 
+/** For shutdown: resolves once every user's files are done. */
+const idle = () => (queues.size === 0
+  ? Promise.resolve()
+  : new Promise((resolve) => { idleWaiters.push(resolve) }))
+
 module.exports = {
   enqueue,
+  idle,
   MAX_PENDING,
   _size: () => queues.size
 }

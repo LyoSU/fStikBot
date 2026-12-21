@@ -53,11 +53,15 @@ test('only real https Tenor hosts count', () => {
   assert.strictEqual(isTenorMediaUrl('https://tenor.com.evil.io/x'), false)
   assert.strictEqual(isTenorMediaUrl('http://media.tenor.com/x'), false)
   assert.strictEqual(isTenorMediaUrl('https://c.tenor.com/x'), true)
+  assert.strictEqual(isTenorMediaUrl('https://%zz@media.tenor.com/x.tgs'), false)
+  assert.strictEqual(isTenorMediaUrl('https://:p@media.tenor.com/x'), false)
+  assert.strictEqual(isTenorMediaUrl('https://media.tenor.com:8443/x'), false)
 })
 
-test('documents: images and videos yes, HEIC and others no', () => {
+test('documents: images and videos yes, HEIC, SVG and others no', () => {
   assert.strictEqual(extractMedia({ document: { mime_type: 'image/png' } }).stickerType, 'document')
   assert.strictEqual(extractMedia({ document: { mime_type: 'image/heic' } }), null)
+  assert.strictEqual(extractMedia({ document: { mime_type: 'image/svg+xml' } }), null)
   assert.strictEqual(extractMedia({ document: { mime_type: 'application/zip' } }), null)
 })
 

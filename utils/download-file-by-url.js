@@ -11,13 +11,16 @@ module.exports = (fileUrl, timeout = 30000) => new Promise((resolve, reject) => 
   const data = []
   let totalSize = 0
   let settled = false
+  // Declared before the timer: when client.get throws (a malformed URL), there
+  // is no request, and finish() must still work.
+  let req = null
 
   const finish = (error, result) => {
     if (settled) return
     settled = true
     clearTimeout(deadline)
     if (error) {
-      req.destroy()
+      req?.destroy()
       reject(error)
     } else {
       resolve(result)
@@ -30,7 +33,7 @@ module.exports = (fileUrl, timeout = 30000) => new Promise((resolve, reject) => 
   // https.get refused those URLs outright.
   const client = String(fileUrl).startsWith('http:') ? http : https
 
-  const req = client.get(fileUrl, (response) => {
+  const onResponse = (response) => {
     if (response.statusCode !== 200) {
       response.resume()
       return finish(new Error(`Download failed with status ${response.statusCode}`))
@@ -51,7 +54,13 @@ module.exports = (fileUrl, timeout = 30000) => new Promise((resolve, reject) => 
     response.on('close', () => {
       if (!response.complete) finish(new Error('Download interrupted'))
     })
-  })
+  }
+
+  try {
+    req = client.get(fileUrl, onResponse)
+  } catch (error) {
+    return finish(error)
+  }
 
   req.on('error', (error) => finish(error))
   req.setTimeout(timeout, () => finish(new Error('Download timeout')))

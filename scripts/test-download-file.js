@@ -85,6 +85,18 @@ server.listen(0, '127.0.0.1', async () => {
   await test('rejects a file over the size limit', () =>
     rejectsWith(downloadFileByUrl(url('/big')), /too large/))
 
+  // The timer used to fire later and touch a request that was never made: an
+  // uncaught ReferenceError, and the process exited.
+  await test('a URL https.get throws on rejects once, and the timer is gone', async () => {
+    let uncaught = null
+    const onUncaught = (error) => { uncaught = error }
+    process.on('uncaughtException', onUncaught)
+    await rejectsWith(downloadFileByUrl('https://%zz@media.tenor.com/x.tgs', 50), /malformed/i)
+    await new Promise((resolve) => setTimeout(resolve, 120))
+    process.off('uncaughtException', onUncaught)
+    assert.strictEqual(uncaught, null)
+  })
+
   server.close()
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed ? 1 : 0)

@@ -1410,6 +1410,69 @@ async function runToEnd (initialCommit, tg, store, lock, world, deps = {}) {
     assert.strictEqual(done.name, 'My_Cats_2_by_bot')
   })
 
+  // Our create fails with `error`, then the name goes to a pack with our title.
+  const createThenTaken = async (error, extra) => {
+    const world = { faultAt: -1 }
+    const tg = fakeCreatingTelegram(world)
+    const theirs = 'My_Cats_by_bot'
+    const real = tg.callApi.bind(tg)
+    let refused = false
+    tg.callApi = async (method, params) => {
+      if (method === 'createNewStickerSet' && !refused) {
+        refused = true
+        throw error
+      }
+      if (refused && params.name === theirs) {
+        if (method === 'getStickerSet') return { title: 'My Cats :: @bot', stickers: [{ file_unique_id: 'theirs', file_id: 'fid:theirs', format: 'static' }] }
+        if (method === 'createNewStickerSet') throw telegramError(400, 'Bad Request: sticker set name is already occupied')
+      }
+      return real(method, params)
+    }
+    const { deps, registered } = createDeps(world, extra)
+    const first = await runCommit(createCommit(1), { telegram: tg, ...deps })
+    const state = first.create.state
+    const commit = await runCommit(JSON.parse(JSON.stringify(first)), { telegram: tg, ...deps })
+    return { state, commit, registered, theirs }
+  }
+  const notTheirs = ({ commit, registered, theirs }) => {
+    assert.strictEqual(commit.status, 'succeeded', commit.error)
+    assert.notStrictEqual(commit.name, theirs)
+    assert.deepStrictEqual(registered, [commit.name])
+  }
+  const limited = () => Object.assign(telegramError(429, 'Too Many Requests: retry after 8'), { parameters: { retry_after: 8 } })
+  // A set id as MTProto gives it: the owner in the upper half.
+  const ownedBy = (owner) => async () => ({ set: { id: { value: (BigInt(owner) << 32n) | 1n } }, documents: [] })
+
+  await test('creating a pack: after a 429 someone else\'s new pack with the same title is not adopted', async () => {
+    const result = await createThenTaken(limited())
+    assert.strictEqual(result.state, 'pending')
+    notTheirs(result)
+  })
+
+  await test('creating a pack: after a lost answer a pack our database has is not adopted', async () => {
+    let asked = 0
+    const result = await createThenTaken(telegramError(502, 'Bad Gateway'), {
+      // Free before our create, theirs by the rerun.
+      nameTaken: async (name) => name === 'My_Cats_by_bot' && asked++ > 0
+    })
+    assert.strictEqual(result.state, 'creating')
+    notTheirs(result)
+  })
+
+  await test('creating a pack: after a lost answer a set whose id names another owner is not adopted', async () => {
+    notTheirs(await createThenTaken(telegramError(502, 'Bad Gateway'), { readFresh: ownedBy(8) }))
+  })
+
+  await test('creating a pack: after a lost answer our set is adopted, also when its owner can\'t be read', async () => {
+    const botApiSet = async () => ({ title: 'x', stickers: [] })
+    const down = async () => { throw networkError() }
+    for (const readFresh of [ownedBy(7), botApiSet, down]) {
+      const { commit, theirs } = await createThenTaken(telegramError(502, 'Bad Gateway'), { readFresh })
+      assert.strictEqual(commit.name, theirs)
+      assert.strictEqual(commit.create.attempt, theirs)
+    }
+  })
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed) process.exit(1)
   console.log('pack-ops execute test OK')

@@ -10,6 +10,7 @@ const downloadFileByUrl = require('../utils/download-file-by-url')
 const { resolveOwnerId } = require('../utils/add-sticker')
 const coedit = require('../utils/coedit')
 const sharp = require('sharp')
+const { assertRasterImage } = require('../utils/sniff-media')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { doneKeyboard, replyAfterExit } = require('../utils/scene-exit')
 const { runInCopyScope } = require('../utils/retry-api')
@@ -269,6 +270,9 @@ mosaic.on(['photo', 'document', 'sticker'], async (ctx) => {
   try {
     const fileUrl = await ctx.telegram.getFileLink(source.fileId)
     imageBuffer = await downloadFileByUrl(fileUrl.href || fileUrl)
+
+    // The mime type is the sender's word; the bytes decide.
+    assertRasterImage(imageBuffer)
 
     // Documents don't carry width/height on the message itself — read from buffer.
     ;({ width, height } = source)

@@ -8,6 +8,9 @@ const isTenorMediaUrl = (text) => {
   if (!text) return false
   try {
     const url = new URL(text.trim())
+    // A real Tenor link has no login or port; `https://%zz@media.tenor.com/`
+    // parses here and then throws inside https.get.
+    if (url.username || url.password || url.port) return false
     return url.protocol === 'https:' && (url.hostname === 'tenor.com' || url.hostname.endsWith('.tenor.com'))
   } catch (_) {
     return false
@@ -59,7 +62,7 @@ const extractMedia = (message) => {
   }
   if (message.document) {
     const mime = message.document.mime_type || ''
-    if (/^(image|video)\//.test(mime) && !/heic|heif/.test(mime)) {
+    if (/^(image|video)\//.test(mime) && !/heic|heif|svg/.test(mime)) {
       return { ...message.document, stickerType: 'document' }
     }
   }

@@ -70,6 +70,12 @@ test('a constant "animated" track does not count as animation', () => {
   assert.strictEqual(hasSurvivingAnimation(doc), false)
 })
 
+test('a gzip bomb → error (a valid file, only the size limit stops it)', () => {
+  const doc = lottie({ a: 1, k: [{ t: 0, s: [0], ...ease }, { t: 60, s: [90] }] })
+  assert.ok(!fixStaticTgs(gz(doc)).error)
+  assert.ok(fixStaticTgs(gz({ ...doc, nm: 'a'.repeat(8 * 1024 * 1024) })).error)
+})
+
 test('not a gzipped Lottie → error, never throws', () => {
   assert.ok(fixStaticTgs(Buffer.from('nope')).error)
   assert.ok(fixStaticTgs(gz({ v: '5.5.2' })).error)

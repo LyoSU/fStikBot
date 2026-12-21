@@ -57,6 +57,23 @@ const botApi = (answer) => ({ calls: [], async callApi (method, params) { this.c
     assert.strictEqual(telegram.calls.length, 3)
   })
 
+  await test('an MTProto read that never answers: the Bot API answers instead', async () => {
+    const telegram = botApi(() => ({ name: 'cats', stickers: [] }))
+    const hung = { invoke: () => new Promise(() => {}) }
+    const late = { invoke: () => new Promise((resolve, reject) => setTimeout(() => reject(new Error('too late')), 40)) }
+    const unhandled = []
+    const note = (error) => unhandled.push(error)
+    process.on('unhandledRejection', note)
+    for (const client of [hung, late]) {
+      const read = createFreshReader(telegram, async () => client, Api, { timeoutMs: 20 })('cats')
+      const set = await Promise.race([read, new Promise((resolve) => setTimeout(resolve, 500, 'hung'))])
+      assert.deepStrictEqual(set, { name: 'cats', stickers: [] })
+    }
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    process.removeListener('unhandledRejection', note)
+    assert.deepStrictEqual(unhandled, [])
+  })
+
   // Document ids and the file_unique_ids getStickerSet gave for them (test bot).
   const A = { id: '5402482204490116943', uid: 'AgADT68AAvF4-Uo' }
   const B = { id: '5402496004220037871', uid: 'AgAD76oAAn6F-Uo' }

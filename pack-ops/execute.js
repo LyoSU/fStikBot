@@ -14,6 +14,7 @@ const { autoNameCandidates, customNameCandidates, restoreNameCandidates, NAME_RE
 const { uniqueIdOf } = require('./fresh')
 const { redactBotToken } = require('../utils/telegram-error')
 const { isServerError } = require('../utils/transient-error')
+const decodeStickerSetId = require('../utils/decode-sticker-set-id')
 
 // Commit status:
 //   pending      created, never run; or put back for a Telegram limit, to go
@@ -188,7 +189,7 @@ async function runCommit (commit, { telegram, store, lock, assets, formatTitle =
     }
 
     if (commit.create && commit.create.state !== 'done') {
-      const made = await createPack(commit, { call, save, formatTitle, botUsername, nameTaken, register })
+      const made = await createPack(commit, { call, save, formatTitle, botUsername, nameTaken, register, readFresh })
       if (!made) return commit
     }
 
@@ -489,7 +490,7 @@ async function runSteps (commit, phase, { call, getSet, readPack, packGone, paus
 // On success the draft's first stickers become kept ones (they are in the
 // pack now), `base` is the pack as made, and the rest goes through the usual
 // content phase. Returns false when the commit has been settled as failed.
-async function createPack (commit, { call, save, formatTitle, botUsername, nameTaken, register }) {
+async function createPack (commit, { call, save, formatTitle, botUsername, nameTaken, register, readFresh }) {
   const create = commit.create
   const read = (name) => call('getStickerSet', { name }).catch((err) => {
     if (isTelegramAnswer(err) && /STICKERSET_INVALID|not found/i.test(errorText(err))) return null
@@ -525,12 +526,17 @@ async function createPack (commit, { call, save, formatTitle, botUsername, nameT
       const name = create.names[create.index]
       const there = await read(name)
 
-      // Ours if the attempt was written down and the set carries our title.
-      if (there && create.state === 'creating' && create.attempt === name && there.title === create.formattedTitle) {
+      const taken = !!nameTaken && !!await nameTaken(name, { except: create.restoreFrom })
+
+      // Ours if the attempt got no answer and the set carries our title. The
+      // same title can also be someone else's pack made meanwhile: one of ours
+      // is not in our database yet, and its set id names no other owner.
+      if (there && !taken && create.state === 'creating' && create.attempt === name && there.title === create.formattedTitle &&
+          await madeForOwner(name, commit.ownerTelegramId, readFresh)) {
         set = there
         break
       }
-      if (there || (nameTaken && await nameTaken(name, { except: create.restoreFrom }))) continue
+      if (there || taken) continue
 
       create.state = 'creating'
       create.attempt = name
@@ -561,9 +567,15 @@ async function createPack (commit, { call, save, formatTitle, botUsername, nameT
         }
       } catch (err) {
         // No answer: the set may exist. Stay `creating`; the next run asks.
-        if (!isTelegramAnswer(err) || !NAME_REJECTED.test(errorText(err))) throw err
-        reason = /invalid/i.test(errorText(err)) && !/occupied/i.test(errorText(err)) ? NAME_INVALID : NAME_OCCUPIED
+        if (!isTelegramAnswer(err)) throw err
+        // Any answer (a 429 too) means no set was made: one found under this
+        // name later is not ours.
         create.state = 'pending'
+        if (!NAME_REJECTED.test(errorText(err))) {
+          await save()
+          throw err
+        }
+        reason = /invalid/i.test(errorText(err)) && !/occupied/i.test(errorText(err)) ? NAME_INVALID : NAME_OCCUPIED
         continue
       }
       set = await read(name)
@@ -609,6 +621,20 @@ async function createPack (commit, { call, save, formatTitle, botUsername, nameT
   create.state = 'done'
   await save()
   return true
+}
+
+// Whether the set under `name` may be the one made for this owner. The owner is
+// in the MTProto set id; the Bot API's answer (readFresh's fallback) has no id.
+// An owner that can't be read is no reason to give up a pack we probably made.
+async function madeForOwner (name, ownerTelegramId, readFresh) {
+  const fresh = readFresh ? await readFresh(name).catch(() => null) : null
+  const id = fresh?.set?.id
+  if (id === undefined || id === null) return true
+  try {
+    return decodeStickerSetId(id.value ?? id).ownerId === Number(ownerTelegramId)
+  } catch {
+    return true
+  }
 }
 
 // A new pack starts with Boost only as a copy, on the terms the API checks too:

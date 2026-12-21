@@ -1,6 +1,7 @@
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
 const { escapeHTML } = require('../utils')
+const { removePack, limitNote, staleTap } = require('./admin-pack')
 
 const adminPackBulkDelete = new Scene('adminPackBulkDelete')
 
@@ -72,66 +73,58 @@ Are you sure you want to delete all these packs?
     ]
   ])
 
-  ctx.session.stickerSetsToDelete = stickerSetNames
+  // The confirm carries no list: only the one under the latest list works.
+  const pending = { names: stickerSetNames }
+  ctx.session.bulkDelete = pending
 
-  await ctx.replyWithHTML(confirmText, { reply_markup: replyMarkup })
+  const question = await ctx.replyWithHTML(confirmText, { reply_markup: replyMarkup })
+  pending.questionId = question?.message_id
 })
 
 adminPackBulkDelete.action('admin:pack:bulk_delete:confirm', async (ctx) => {
-  const stickerSetNames = ctx.session.stickerSetsToDelete
-
-  if (!stickerSetNames || stickerSetNames.length === 0) {
-    return ctx.answerCbQuery('❌ No sticker sets to delete. Operation cancelled.', true)
-  }
+  const pending = ctx.session.bulkDelete
+  if (!pending?.questionId || ctx.callbackQuery.message?.message_id !== pending.questionId) return staleTap(ctx)
+  // Taken before any await: a second tap finds nothing to delete.
+  delete ctx.session.bulkDelete
 
   // Answer before the loop: it can run for minutes, far past the callback query.
   await ctx.answerCbQuery('⏳ Deleting…').catch(() => {})
+  await ctx.editMessageReplyMarkup({ inline_keyboard: [] }).catch(() => {})
 
+  const { names } = pending
+  const problems = []
   let deletedCount = 0
-  let errorCount = 0
 
-  for (const setName of stickerSetNames) {
+  for (const [index, name] of names.entries()) {
     try {
-      const stickerSet = await ctx.telegram.getStickerSet(setName)
-      let removed = 0
-      for (const sticker of stickerSet.stickers) {
-        const ok = await ctx.telegram.deleteStickerFromSet(sticker.file_id).then(() => true).catch(() => false)
-        if (ok) removed++
-      }
-      // Every deleteStickerFromSet failing used to still count as a success.
-      if (removed > 0 || stickerSet.stickers.length === 0) {
+      const result = await removePack(ctx, name)
+      if (result.done) {
         deletedCount++
-        // The database was left untouched: deleted packs stayed in /packs
-        // and the catalog.
-        const pack = await ctx.db.StickerSet.findOneAndUpdate({ name: setName }, { $set: { deleted: true } })
-        if (pack) {
-          await ctx.db.Sticker.updateMany({ stickerSet: pack._id }, { $set: { deleted: true, deletedAt: new Date() } })
-        }
-      } else {
-        errorCount++
+        continue
+      }
+      problems.push(`⚠️ ${escapeHTML(name)}: ${result.removed} of ${result.total} removed.${limitNote(result)}`)
+      if (result.retryAfter !== undefined) {
+        // The limit holds for the packs after this one too.
+        const skipped = names.slice(index + 1)
+        if (skipped.length) problems.push(`Not started: ${skipped.map(escapeHTML).join(', ')}`)
+        break
       }
     } catch (error) {
-      console.error(`Error deleting sticker set ${setName}:`, error)
-      errorCount++
+      console.error(`Error deleting sticker set ${name}:`, error)
+      problems.push(`❌ ${escapeHTML(name)}: failed`)
     }
   }
 
-  const resultText = `
-Operation completed:
-✅ Successfully deleted: ${deletedCount} pack(s)
-❌ Failed to delete: ${errorCount} pack(s)
+  const summary = `✅ Fully deleted: ${deletedCount} of ${names.length} pack(s)`
+  await ctx.replyWithHTML([summary, ...problems].join('\n').slice(0, 4000))
 
-Total packs processed: ${stickerSetNames.length}
-  `
-
-  await ctx.replyWithHTML(resultText)
-  delete ctx.session.stickerSetsToDelete
-  return ctx.scene.leave()
+  // Unless a new list was sent, or another mode entered, meanwhile.
+  if (!ctx.session.bulkDelete && ctx.scene.current?.id === 'adminPackBulkDelete') return ctx.scene.leave()
 })
 
 adminPackBulkDelete.action('admin:pack:bulk_delete:cancel', async (ctx) => {
   await ctx.answerCbQuery('Operation cancelled')
-  delete ctx.session.stickerSetsToDelete
+  delete ctx.session.bulkDelete
   return ctx.scene.leave()
 })
 

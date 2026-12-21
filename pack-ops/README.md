@@ -191,9 +191,12 @@ it, `commit.name` becomes the real name once Telegram has the set.
 
 Resuming: the name under attempt is written down (`create.state = 'creating'`,
 `create.attempt`) before the call. A name is only attempted after `getStickerSet`
-said nobody has it, so a run that finds the set under the attempted name and our
-title adopts it instead of creating another; a set with another title is
-somebody's and the next name is tried. After the create the seeded draft items
+said nobody has it, so a run that got no answer and then finds the set under the
+attempted name and our title adopts it instead of creating another. Any answer
+but success (a 429 too) means no set was made: the attempt is `pending` again, and a
+set found there later is somebody's. So is one with another title, one our
+database already has, and one whose MTProto set id names another owner (an owner
+that can't be read doesn't stop the adoption); then the next name is tried. After the create the seeded draft items
 become kept ones (`fileUniqueId`, `known`), `base` is the pack as made, and the
 normal phases go on. If the commit later fails, the pack stays (and is registered).
 
