@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "Sudah ada di paket. Kirim emoji, nanti kuganti."
     album_progress: "⏳ Menambahkan: ${current}/${total}"
     album_done: '✅ ${added} dari ${total} ditambahkan ke <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ Video panjang diambil ${kept} detik pertamanya."
     album_converting: "⏳ Masih memproses ${count} video lagi, nanti kukabari kalau sudah siap."
     album_duplicates: '♻️ Sudah ada di paket: ${count}.'
     album_in_progress: "⏳ Ini sudah sedang kutambahkan, tidak perlu dikirim lagi: ${count}."

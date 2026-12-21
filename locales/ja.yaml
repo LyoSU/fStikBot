@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "すでにパックにあります。絵文字を送れば変えられます。"
     album_progress: "⏳ 追加中：${current}/${total}"
     album_done: '✅ ${total}件中${added}件を <a href="${link}">${title}</a> に追加しました'
+    album_trimmed: "✂️ 長い動画は最初の${kept}秒だけ使いました。"
     album_converting: "⏳ あと${count}本の動画を処理しています。できたらお知らせします。"
     album_duplicates: '♻️ すでにパックにあるもの：${count}件'
     album_in_progress: "⏳ これらは追加中です。もう一度送る必要はありません：${count}件"

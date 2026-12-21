@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "Жинақта бар. Эмоджи жібер, өзгертіп беремін."
     album_progress: "⏳ Қосып жатырмын: ${current}/${total}"
     album_done: '✅ ${total} ішінен ${added} файл <a href="${link}">${title}</a> жинағына қосылды'
+    album_trimmed: "✂️ Ұзақ бейнелердің алғашқы ${kept} секунды алынды."
     album_converting: "⏳ Тағы ${count} бейне өңделіп жатыр, дайын болғанда жазамын."
     album_duplicates: '♻️ Жинақта бар: ${count}.'
     album_in_progress: "⏳ Бұларды қосып жатырмын, қайта жіберудің қажеті жоқ: ${count}."

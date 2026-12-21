@@ -6,6 +6,7 @@ const packLink = require('../utils/pack-link')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { safeEditMessage } = require('../utils/safe-edit')
 const albumUndo = require('../utils/album-undo')
+const albumTally = require('../utils/album-tally')
 const { deleteSticker } = require('./sticker-delete')
 
 // The message's own buttons without Undo.
@@ -27,6 +28,7 @@ module.exports = async (ctx) => {
   // The button goes first: a second tap would delete the same stickers again.
   await ctx.answerCbQuery().catch(() => {})
   await ctx.editMessageReplyMarkup({ inline_keyboard: rest }).catch(() => {})
+  albumTally.forget(id)
   await albumUndo.cancel(id)
 
   // Some may be deleted already, one by one.

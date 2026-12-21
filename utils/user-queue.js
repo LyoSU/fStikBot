@@ -10,7 +10,8 @@
 // is an abuse cap on how many files one user can have waiting.
 const log = require('./logger').scope('user-queue')
 
-const MAX_PENDING = parseInt(process.env.STICKER_QUEUE_PER_USER, 10) || 30
+// A whole pack's worth: at 30, someone forwarding a pack lost the rest of it.
+const MAX_PENDING = parseInt(process.env.STICKER_QUEUE_PER_USER, 10) || 120
 
 const queues = new Map()
 let idleWaiters = []

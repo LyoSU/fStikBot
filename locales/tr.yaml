@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "Zaten pakette. Bir emoji gönder, değiştireyim."
     album_progress: "⏳ Ekleniyor: ${current}/${total}"
     album_done: '✅ ${total} dosyadan ${added} tanesi <a href="${link}">${title}</a> paketine eklendi'
+    album_trimmed: "✂️ Uzun videoların ilk ${kept} saniyesi alındı."
     album_converting: "⏳ ${count} video daha işleniyor, hazır olunca yazacağım."
     album_duplicates: '♻️ Zaten pakette: ${count}.'
     album_in_progress: "⏳ Bunları zaten ekliyorum, tekrar göndermene gerek yok: ${count}."

@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "已经在包里了。发个表情给我，我来换掉。"
     album_progress: "⏳ 正在添加：${current}/${total}"
     album_done: '✅ 已添加 ${added}/${total} 个到 <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ 较长的视频只取了前 ${kept} 秒。"
     album_converting: "⏳ 还有 ${count} 个视频在处理，弄好了我会发给你。"
     album_duplicates: '♻️ 已经在包里：${count} 个。'
     album_in_progress: "⏳ 这些正在添加，不用再发一次：${count} 个。"

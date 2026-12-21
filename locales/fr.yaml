@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "Déjà dans le pack. Envoie un emoji et je le change."
     album_progress: "⏳ Ajout : ${current}/${total}"
     album_done: '✅ ${added} sur ${total} ajoutés à <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ Vidéos longues : seules les ${kept} premières secondes sont gardées."
     album_converting: "⏳ Je traite encore ${count} vidéos, je t'écris dès qu'elles sont prêtes."
     album_duplicates: '♻️ Déjà dans le pack : ${count}.'
     album_in_progress: "⏳ Je les ajoute déjà, inutile de les renvoyer : ${count}."

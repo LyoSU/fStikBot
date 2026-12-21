@@ -322,7 +322,8 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     }
 
     let convertingMessage
-    if (!stickerSet?.boost && total.waiting > 5) {
+    // An album has its own progress message.
+    if (!stickerSet?.boost && !options.albumId && total.waiting > 5) {
       convertingMessage = await ctx.replyWithHTML(ctx.i18n.t('sticker.add.converting_process', {
         progress: total.waiting + 1,
         total: total.waiting + 1

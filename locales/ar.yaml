@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "موجود بالفعل في الحزمة. أرسل رمزًا تعبيريًا وسأغيّره."
     album_progress: "⏳ أضيف الآن: ${current}/${total}"
     album_done: '✅ أُضيف ${added} من ${total} إلى <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ أُخذت أول ${kept} ث من الفيديوهات الطويلة."
     album_converting: "⏳ أعالج ${count} فيديو بعد، وسأخبرك عندما تجهز."
     album_duplicates: '♻️ موجود في الحزمة بالفعل: ${count}.'
     album_in_progress: "⏳ أضيفها الآن، لا داعي لإرسالها مجددًا: ${count}."

@@ -320,6 +320,7 @@ sticker:
       have_already_emoji: "Уже є в паку. Надішли емодзі, і я його зміню."
     album_progress: "⏳ Додаю: ${current}/${total}"
     album_done: '✅ Додано ${added} з ${total} до <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ З довгих відео взято перші ${kept} с."
     album_converting: "⏳ Ще ${count} відео обробляю, напишу, коли будуть готові."
     album_duplicates: '♻️ Уже є в паку: ${count}.'
     album_in_progress: "⏳ Ці вже додаю, надсилати ще раз не треба: ${count}."

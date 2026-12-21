@@ -11,6 +11,7 @@ const userQueue = require('../utils/user-queue')
 const inflight = require('../utils/inflight-adds')
 const { withRateWait } = require('../utils/rate-wait')
 const albumUndo = require('../utils/album-undo')
+const albumTally = require('../utils/album-tally')
 const { matchTelegramErrorReason } = require('../utils/telegram-error')
 const mediaGroup = require('../utils/media-group')
 const { waitForJob } = require('../utils/queue-job')
@@ -37,10 +38,8 @@ const VIDEO_WAIT_MS = 3 * 60 * 1000
 // Files sent before any pack existed are added once the user creates or picks
 // one — if that happens within this window.
 const PENDING_TTL_MS = 10 * 60 * 1000
-// As many as a user may have waiting in the queue (utils/user-queue.js): at 10,
-// someone forwarding 15 stickers before picking a pack lost the first five
-// without a word.
-const MAX_PENDING_ITEMS = 30
+// As many as a user may have waiting in the queue.
+const MAX_PENDING_ITEMS = userQueue.MAX_PENDING
 // Stickers-in-pack counts at which an unpublished pack is offered the catalog.
 const CATALOG_OFFER_AT = [50, 90]
 // Forwarded files arriving this close together are one series: one progress
@@ -328,6 +327,10 @@ const addSingle = async (ctx, stickerSet, item, stickerSetInfo, created) => {
   return !!result.ok
 }
 
+// The last videos of an album are waited for this long, so that most albums
+// are answered once; slower ones get a second summary in place of the first.
+const ALBUM_VIDEO_WAIT_MS = parseInt(process.env.ALBUM_VIDEO_WAIT_MS, 10) || 10 * 1000
+
 // An album gets one progress message and one summary instead of a reply per
 // file — ten "Added to pack" messages in a row buried the chat.
 const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
@@ -338,9 +341,12 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
   const failedMessages = new Set()
   const addedIds = []
   let lastSticker = null
+  let lastMessage = 0
   let stopped = null
   // Undo is for the wrong pack; one made a moment ago for these files isn't.
-  const albumId = !created && await mayDelete(ctx, stickerSet) ? albumUndo.newId() : null
+  const canUndo = !created && await mayDelete(ctx, stickerSet)
+  const albumId = albumUndo.newId()
+  const videos = albumTally.open(albumId)
 
   const progress = await reply(ctx, ctx.i18n.t('sticker.add.album_progress', { current: 0, total }), items[0].replyTo)
     .catch(() => null)
@@ -375,6 +381,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
     if (result.ok) {
       counts.added++
       lastSticker = result.ok.sticker
+      lastMessage = item.replyTo
       if (lastSticker?._id) addedIds.push(lastSticker._id)
     } else if (result.wait) {
       counts.converting++
@@ -409,43 +416,81 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
     }
   }
 
+  await videos.wait(counts.converting, ALBUM_VIDEO_WAIT_MS)
   if (progress) await ctx.telegram.deleteMessage(ctx.chat.id, progress.message_id).catch(() => {})
 
-  rememberSticker(ctx, lastSticker, true)
+  // The emoji sent next is for the last file; a video notes itself when added
+  // (utils/convert-results.js).
+  const lastVideo = Math.max(0, ...videos.outcomes.filter((video) => video.ok).map((video) => video.replyTo))
+  if (lastMessage > lastVideo) rememberSticker(ctx, lastSticker, true)
 
   const attempted = counts.added + counts.converting + counts.duplicates + counts.inProgress + counts.failed
+  if (attempted === 0) videos.close()
   if (stopped && attempted === 0) return rescue(ctx, stickerSet, stopped.result, stopped.items, items[0].replyTo)
 
-  const lines = [ctx.i18n.t('sticker.add.album_done', {
-    added: counts.added,
-    total,
-    title: escapeHTML(stripBotSuffix(stickerSet.title)),
-    link: packLink(stickerSet)
-  })]
-  if (counts.converting) lines.push(ctx.i18n.t('sticker.add.album_converting', { count: counts.converting }))
-  if (counts.duplicates) lines.push(ctx.i18n.t('sticker.add.album_duplicates', { count: counts.duplicates }))
-  if (counts.inProgress) lines.push(ctx.i18n.t('sticker.add.album_in_progress', { count: counts.inProgress }))
-  if (counts.failed) lines.push(ctx.i18n.t('sticker.add.album_failed', { count: counts.failed }) + '\n' + (failReason || '').trim())
-  if (created?.note) lines[0] += '\n' + created.note
+  const marked = new Set()
+  const summarize = async () => {
+    const ended = [...videos.outcomes]
+    const lost = ended.filter((video) => !video.ok)
+    const added = counts.added + ended.length - lost.length
+    const converting = counts.converting - ended.length
+    const failures = counts.failed + lost.length
+    const cut = ended.find((video) => video.trimmed)?.trimmed
 
-  const buttons = packButtons(ctx, stickerSet)
-  const rows = [created ? buttons : buttons.slice(0, 1)]
-  if (albumId && counts.added + counts.converting > 0 && await albumUndo.remember(albumId, addedIds)) {
-    rows.push([Markup.callbackButton(ctx.i18n.t('sticker.add.album_undo.btn'), `album_undo:${albumId}`)])
+    const lines = [ctx.i18n.t('sticker.add.album_done', {
+      added,
+      total,
+      title: escapeHTML(stripBotSuffix(stickerSet.title)),
+      link: packLink(stickerSet)
+    })]
+    if (cut) lines[0] += '\n' + ctx.i18n.t('sticker.add.album_trimmed', { kept: cut.kept })
+    if (created?.note) lines[0] += '\n' + created.note
+    if (converting) lines.push(ctx.i18n.t('sticker.add.album_converting', { count: converting }))
+    if (counts.duplicates) lines.push(ctx.i18n.t('sticker.add.album_duplicates', { count: counts.duplicates }))
+    if (counts.inProgress) lines.push(ctx.i18n.t('sticker.add.album_in_progress', { count: counts.inProgress }))
+    if (failures) {
+      const reason = failReason || lost.find((video) => video.text)?.text || ''
+      lines.push(ctx.i18n.t('sticker.add.album_failed', { count: failures }) + '\n' + reason.trim())
+    }
+
+    const buttons = packButtons(ctx, stickerSet)
+    const rows = [created ? buttons : buttons.slice(0, 1)]
+    if (canUndo && added + converting > 0 && await albumUndo.remember(albumId, addedIds)) {
+      rows.push([Markup.callbackButton(ctx.i18n.t('sticker.add.album_undo.btn'), `album_undo:${albumId}`)])
+    }
+    const message = await reply(ctx, lines.join('\n\n'), items[0].replyTo, {
+      // A pack made for these files: the summary replaces its card.
+      reply_markup: Markup.inlineKeyboard(rows)
+    })
+
+    // The summary's 🤷 line gives the count; the same 🤷 on a file says which.
+    // One at a time: a burst of reactions runs into the chat's limit.
+    for (const messageId of [...failedMessages, ...lost.map((video) => video.replyTo)]) {
+      if (marked.has(messageId)) continue
+      marked.add(messageId)
+      await setReaction(ctx, messageId, '🤷')
+    }
+    return { message, added, reported: ended.length }
   }
-  await reply(ctx, lines.join('\n\n'), items[0].replyTo, {
-    // A pack made for these files: the summary replaces its card.
-    reply_markup: Markup.inlineKeyboard(rows)
+
+  const { message: summary, added, reported } = await summarize()
+
+  // Not all videos are in: the final summary comes as a new message, which
+  // notifies, and the first one goes, so the chat keeps one.
+  videos.whenAll(async () => {
+    if (videos.outcomes.length === reported) return
+    try {
+      await summarize()
+      await ctx.telegram.deleteMessage(ctx.chat.id, summary.message_id)
+    } catch (err) {
+      log.warn('final album summary failed:', err.message)
+    }
   })
 
-  // The summary's 🤷 line gives the count; the same 🤷 on a file says which.
-  // One at a time: a burst of reactions runs into the chat's limit.
-  for (const messageId of failedMessages) await setReaction(ctx, messageId, '🤷')
-
   if (counts.added) coedit.track(ctx.db, stickerSet, ctx.from, 'add', { count: counts.added })
-  await maybeOfferCatalog(ctx, stickerSet, counts.added)
+  await maybeOfferCatalog(ctx, stickerSet, added)
   if (stopped) await rescue(ctx, stickerSet, stopped.result, stopped.items, items[0].replyTo)
-  return counts.added > 0
+  return added > 0
 }
 
 // GramAds (ru, packs without boost): only after the result is on screen, and
@@ -583,9 +628,11 @@ const noteForeignSticker = async (ctx, file, stickerSet) => {
 const rememberPending = (ctx, item) => {
   const pending = ctx.session.pendingStickers
   const fresh = pending && Date.now() - pending.at < PENDING_TTL_MS
+  // Past the cap the new file is the one left out, and it shows.
+  if (fresh && pending.items.length >= MAX_PENDING_ITEMS) return setReaction(ctx, item.messageId, '🤷')
   ctx.session.pendingStickers = {
     at: fresh ? pending.at : Date.now(),
-    items: [...(fresh ? pending.items : []), item].slice(-MAX_PENDING_ITEMS)
+    items: [...(fresh ? pending.items : []), item]
   }
 }
 

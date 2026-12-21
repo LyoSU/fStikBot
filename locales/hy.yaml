@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "Արդեն փաթեթում է։ Ուղարկիր էմոջի՝ կփոխեմ։"
     album_progress: "⏳ Ավելացնում եմ՝ ${current}/${total}"
     album_done: '✅ ${total}-ից ${added}-ն ավելացվեց <a href="${link}">${title}</a> փաթեթում'
+    album_trimmed: "✂️ Երկար տեսանյութերից վերցվել է առաջին ${kept} վայրկյանը։"
     album_converting: "⏳ Եվս ${count} տեսանյութ մշակվում է՝ կգրեմ, երբ պատրաստ լինեն։"
     album_duplicates: '♻️ Արդեն փաթեթում են՝ ${count}։'
     album_in_progress: "⏳ Սրանք արդեն ավելացնում եմ, կրկին ուղարկել պետք չէ՝ ${count}։"

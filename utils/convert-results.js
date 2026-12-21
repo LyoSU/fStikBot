@@ -18,6 +18,7 @@ const { uploadSticker } = require('./sticker-upload')
 const { withRateWait } = require('./rate-wait')
 const convertingMark = require('./converting-mark')
 const albumUndo = require('./album-undo')
+const albumTally = require('./album-tally')
 const { peekSession } = require('../bot/session-store')
 const Markup = require('telegraf/markup')
 
@@ -158,6 +159,12 @@ const takeJob = async (jobId) => {
   }
 }
 
+// A video that didn't make it: a line in its album's summary, or a message.
+const sayFailed = async (input, text, extra) => {
+  if (await albumTally.done(input, { ok: false, text })) return
+  await telegram.sendMessage(input.chatId, text, { ...replyExtra(input), ...extra }).catch(() => {})
+}
+
 // "Undo" was tapped while this video converted: it stays out, without a word.
 const dropCancelled = async (input) => {
   trackVideo(input, { error: { i18nKey: 'album_undone' } })
@@ -197,7 +204,7 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
     trackVideo(input, { error: { i18nKey: 'sticker.add.error.convert' } })
     if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
 
-    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'sticker.add.error.convert'), replyExtra(input)).catch(() => {})
+    await sayFailed(input, i18n.t(input.locale || 'en', 'sticker.add.error.convert'))
     return
   }
 
@@ -216,7 +223,7 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
     // goes, and the person is told the pack is not there, not that the
     // conversion failed.
     if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
-    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'callback.pack.answerCbQuer.not_found'), replyExtra(input)).catch(() => {})
+    await sayFailed(input, i18n.t(input.locale || 'en', 'callback.pack.answerCbQuer.not_found'))
     return
   }
 
@@ -225,10 +232,9 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
   const byMember = input.chatId > 0 && input.actor && input.actor.id !== input.userId
   if (byMember && !await coedit.canStillAdd(db, stickerSet, input.actor.id)) {
     if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
-    await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', 'coedit.no_access'), {
-      ...replyExtra(input),
+    await sayFailed(input, i18n.t(input.locale || 'en', 'coedit.no_access'), {
       reply_markup: packsAndNewKeyboard(input.locale || 'en')
-    }).catch(() => {})
+    })
     return
   }
 
@@ -281,7 +287,14 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
       trimmed: input.trimmed
     })
 
-    if (textResult.messageText) {
+    const counted = await albumTally.done(input, {
+      ok: !!uploadResult?.ok,
+      text: textResult.messageText,
+      stickerId: added?._id,
+      trimmed: uploadResult?.ok && input.trimmed
+    })
+
+    if (textResult.messageText && !counted) {
       await telegram.sendMessage(input.chatId, textResult.messageText, {
         ...replyExtra(input),
         reply_markup: textResult.replyMarkup
@@ -349,7 +362,7 @@ async function handleConvertFailed (jobId, errorData) {
     }).catch(() => {})
   }
 
-  await telegram.sendMessage(input.chatId, i18n.t(input.locale || 'en', failure.i18nKey), replyExtra(input)).catch(() => {})
+  await sayFailed(input, i18n.t(input.locale || 'en', failure.i18nKey))
 
   await job.remove().catch(() => {})
 }

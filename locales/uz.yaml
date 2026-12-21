@@ -313,6 +313,7 @@ sticker:
       have_already_emoji: "Toʻplamda allaqachon bor. Emoji yuboring, oʻzgartiraman."
     album_progress: "⏳ Qoʻshilmoqda: ${current}/${total}"
     album_done: "✅ ${total} tadan ${added} tasi <a href=\"${link}\">${title}</a> toʻplamiga qoʻshildi"
+    album_trimmed: "✂️ Uzun videolarning dastlabki ${kept} soniyasi olindi."
     album_converting: "⏳ Yana ${count} ta video qayta ishlanmoqda, tayyor boʻlganda yozaman."
     album_duplicates: "♻️ Toʻplamda allaqachon bor: ${count}."
     album_in_progress: "⏳ Bularni allaqachon qoʻshyapman, qayta yuborish shart emas: ${count}."
