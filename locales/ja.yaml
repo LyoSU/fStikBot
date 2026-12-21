@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ グループパックに追加'
       packs: '📁 マイパック'
+      group_settings: "⚙️ グループ設定"
       new: '➕ 新規パック'
       catalog: "🗂 カタログ"
       publish: '📤 公開'
@@ -54,6 +55,9 @@ cmd:
       inline: インライン
       shared: "共有"
     empty: "パックはまだありません。写真を送れば、最初のパックを作ります。"
+    empty_tab: "ここにはまだ何もありません。"
+    gif_search: "🔎 GIF検索"
+    gif_on: "今はGIFを検索します。ステッカーに戻すには、パックを選んでください。"
     inline_title: インラインパック
     page: 'パック：${total}件、${page}/${pages}ページ'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     質問は @Ly_oBot まで
 donate:
   menu: |
-    ⚡ 1クレジット = パック1つのBoost。名前は ${titleSuffix} なしで最大${titleMaxBoost}文字、動画は最大35秒、あなたのファイルを優先して処理します。
+    ⚡ 1クレジット = パック1つのBoost：
+    • 名前に ${titleSuffix} が付かず、最大${titleMaxBoost}文字
+    • 動画は最大35秒
+    • あなたのファイルを優先
+
     <b>残高：</b>${balance}
   invoice_title: "⚡ Boost用クレジット：${amount}"
   description: "1クレジット = パック1つのBoost。名前は :: @fStikBot なしでより長く、動画は最大35秒、優先処理します。"
@@ -145,7 +153,7 @@ coedit:
     members: '👥 メンバー (${count})'
     leave_confirm: '🚪 はい、退出'
   roles:
-    editor: 編集者
+    editor: "追加と削除"
     contributor: 追加のみ
   share: |
     リンクを開いて開始をタップすると、パック ${title} を共同編集できます
@@ -158,6 +166,8 @@ coedit:
     <b>30日間の操作数：</b>${actions}
   clear_confirm: |
     <b>${title}</b> から全員（${count}人）のアクセスを外しますか？リンクも無効になります。
+  remove_confirm: "<b>${title}</b> から <b>${name}</b> を外しますか？"
+  reset_confirm: "古いリンクは使えなくなります。新しく作りますか？"
   cleared: '全員のアクセスを外しました。古いリンクも使えません。'
   members: |
     <b>👥 メンバー (${count})</b>（<a href="${link}">${title}</a>）
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ 元に戻す"
       use_pack: "📦 パックを開く"
       boost: '⚡ ブースト'
-      frame: "🔲 角の形"
+      frame: "🔲 形"
       rename: '✏️ 名前を変更'
       coedit: '👥 共同編集'
       open_studio: '🎨 スタジオで開く'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "すでにパックにあります。絵文字を送れば変えられます。"
     album_progress: "⏳ 追加中：${current}/${total}"
     album_done: '✅ ${total}件中${added}件を <a href="${link}">${title}</a> に追加しました'
+    album_trimmed: "✂️ 長い動画は最初の${kept}秒だけ使いました。"
     album_converting: "⏳ あと${count}本の動画を処理しています。できたらお知らせします。"
     album_duplicates: '♻️ すでにパックにあるもの：${count}件'
     album_in_progress: "⏳ これらは追加中です。もう一度送る必要はありません：${count}件"
     album_failed: '🤷 追加できなかったもの：${count}件'
+    album_undo:
+      btn: '↩️ 元に戻す'
+      done: '↩️ 元に戻しました。<a href="${link}">${title}</a> は前のままです。'
+      done_short: '↩️ 元に戻しました。'
+      left: '一部を外せませんでした。もう一度押してください。'
+      expired: 'もう元に戻せません。ステッカーの削除は /delete から'
   link:
     sticker_not_found: |
       このステッカーは <a href="${link}">${title}</a> にもうありません。
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">チャンネルを登録</a>すると、お知らせや新機能が届きます。
   join_btn: '📢 登録する'
-  continue: "続ける"
+  continue: "あとで"
 userAbout:
   result: |
     <b>🎨 パック：${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>パックの種類を変える</b>には1クレジット必要です。
       残高：${balance}
-    pay_btn: "確定する"
+    pay_btn: "1クレジットで変更"
     error:
       all_failed: |
         ❌ <a href="${originalLink}">${originalTitle}</a> からステッカーを1つもコピーできませんでした。
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       <a href="${link}">${title}</a> をブーストしますか？
-      名前は ${titleSuffix} なしで最大${titleMaxBoost}文字、動画は最大35秒、優先処理します。
+      • 名前に ${titleSuffix} が付かず、最大${titleMaxBoost}文字
+      • 動画は最大35秒
+      • あなたのファイルを優先
 
       <b>価格：</b>1クレジット
       <b>残高：</b>${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ Boostを購入"
     success: "⚡ <a href=\"${link}\">${title}</a> のBoostが有効になりました"
     error:
-      not_enough_credits: |
-        クレジットが足りません。チャージ：/donate
+      not_enough_credits: "クレジットが足りません。"
       no_credits: "Boostするクレジットが足りません。"
   catalog:
     publish:
       publish_new: "<b>カタログに載せるパックのステッカーを送ってください。</b>"
-      owner_proof: "このパックはここで作られたものではありません。このパックの <code>/packstats</code> に対する @Stickers の返信を転送してください。"
+      owner_proof: "このパックはここで作られたものではありません。自分のものだと示すには、@Stickers に <code>/packstats</code> を送ってパックを選び、返信を転送してください。"
       btn_stickers_bot: "💬 @Stickers を開く"
       owner_proof_not_forward: "@Stickers からの新しい返信ではありません。@Stickers に <code>/packstats</code> を送り、パックを選んで15分以内にその返信を転送してください。"
       owner_proof_other_pack: "別のパックについての返信です。@Stickers に <code>/packstats</code> を送り、<b>${name}</b> を選んで返信を転送してください。"
@@ -531,7 +549,7 @@ error:
       この絵文字はTelegramで使えません。ふつうの絵文字を送ってください。
     cannot_reach_user: |
       この人にメッセージを送れません。ボットがブロックされているか、チャットが使えない状態です。
-    owner_unreachable: "Telegram がこのパックの変更を許可していません。所有者がボットを開いていないか、ブロックしています。所有者がボットを開いて「開始」を押せば使えるようになります。"
+    owner_unreachable: "所有者がボットを開いて「開始」を押すまで、Telegram はこのパックの変更を許可しません。"
   file_too_big: "ファイルが大きすぎます。20 MBまでです。"
   download: |
     ファイルをダウンロードできませんでした。もう一度お試しください。
