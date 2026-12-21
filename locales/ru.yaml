@@ -292,6 +292,7 @@ sticker:
     ok: "✅ Добавлено в <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Добавлено в <b>${title}</b>"
     ok_repainting_notice: "В этом наборе он будет белым."
+    ok_trimmed: "✂️ Взяты первые ${kept} с из ${total}."
     converting_process: "⏳ В очереди: ${progress}-й"
     catalog_offer: |
       Хочешь поделиться <a href="${link}">${title}</a>?
@@ -322,7 +323,7 @@ sticker:
     album_converting: "⏳ Ещё ${count} видео обрабатываю, напишу, когда будут готовы."
     album_duplicates: '♻️ Уже есть в наборе: ${count}.'
     album_in_progress: "⏳ Эти уже добавляю, отправлять ещё раз не нужно: ${count}."
-    album_failed: '⚠️ Не получилось добавить: ${count}.'
+    album_failed: '🤷 Не получилось добавить: ${count}.'
   link:
     sticker_not_found: |
       Этого стикера больше нет в наборе <a href="${link}">${title}</a>.
@@ -489,6 +490,7 @@ scenes:
       Сейчас это не работает. Попробуй чуть позже.
     not_image: 'Отправь фото или изображение файлом (PNG, JPEG, WebP).'
     retry: "↻ Другой вариант"
+    again: "↻ Попробовать ещё раз"
   videoRound:
     enter: "⭕ Отправь видео, и я сделаю кружок."
     not_video: |
