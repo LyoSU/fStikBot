@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Tambah ke paket grup'
       packs: '📁 Paketku'
+      group_settings: "⚙️ Pengaturan grup"
       new: '➕ Paket baru'
       catalog: "🗂 Katalog"
       publish: '📤 Publikasikan'
@@ -54,6 +55,9 @@ cmd:
       inline: Inline
       shared: "Bersama"
     empty: "Belum ada paket. Kirim foto, kita buat yang pertama."
+    empty_tab: "Di sini masih kosong."
+    gif_search: "🔎 Cari GIF"
+    gif_on: "Sekarang aku mencari GIF. Untuk kembali ke stiker, pilih paket."
     inline_title: Paket inline
     page: 'Paket: ${total}, halaman ${page} dari ${pages}'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     Ada pertanyaan? Hubungi @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 kredit = boost satu paket. Judul tanpa ${titleSuffix} sampai ${titleMaxBoost} karakter, video sampai 35 dtk, file kamu diproses duluan.
+    ⚡ 1 kredit = boost satu paket:
+    • judul tanpa ${titleSuffix}, sampai ${titleMaxBoost} karakter
+    • video sampai 35 dtk
+    • file kamu didahulukan
+
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Kredit boost: ${amount}"
   description: "1 kredit = boost satu paket. Judul lebih panjang tanpa :: @fStikBot, video sampai 35 dtk, file diproses duluan."
@@ -145,7 +153,7 @@ coedit:
     members: '👥 Anggota (${count})'
     leave_confirm: '🚪 Ya, keluar'
   roles:
-    editor: menambah dan menghapus
+    editor: "menambah dan menghapus"
     contributor: hanya menambah
   share: |
     Buka tautan dan tekan Mulai untuk bergabung ke paket ${title}
@@ -158,6 +166,8 @@ coedit:
     <b>Aksi dalam 30 hari:</b> ${actions}
   clear_confirm: |
     Hapus akses semua anggota (${count}) dari <b>${title}</b>? Tautannya juga jadi tidak berlaku.
+  remove_confirm: "Keluarkan <b>${name}</b> dari <b>${title}</b>?"
+  reset_confirm: "Tautan lama tidak akan berfungsi lagi. Buat yang baru?"
   cleared: 'Beres, semua akses sudah ditutup dan tautan lama tidak berlaku lagi.'
   members: |
     <b>👥 Anggota (${count})</b> di <a href="${link}">${title}</a>
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ Kembalikan"
       use_pack: "📦 Buka paket"
       boost: '⚡ Tingkatkan'
-      frame: "🔲 Sudut stiker"
+      frame: "🔲 Bentuk"
       rename: '✏️ Ubah nama'
       coedit: '👥 Akses bersama'
       open_studio: '🎨 Buka di Studio'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "Sudah ada di paket. Kirim emoji, nanti kuganti."
     album_progress: "⏳ Menambahkan: ${current}/${total}"
     album_done: '✅ ${added} dari ${total} ditambahkan ke <a href="${link}">${title}</a>'
+    album_trimmed: "✂️ Video panjang diambil ${kept} detik pertamanya."
     album_converting: "⏳ Masih memproses ${count} video lagi, nanti kukabari kalau sudah siap."
     album_duplicates: '♻️ Sudah ada di paket: ${count}.'
     album_in_progress: "⏳ Ini sudah sedang kutambahkan, tidak perlu dikirim lagi: ${count}."
     album_failed: '🤷 Gagal ditambahkan: ${count}.'
+    album_undo:
+      btn: '↩️ Batalkan'
+      done: '↩️ Dibatalkan. <a href="${link}">${title}</a> kembali seperti semula.'
+      done_short: '↩️ Dibatalkan.'
+      left: 'Belum semua terhapus. Tekan sekali lagi.'
+      expired: 'Sudah tidak bisa dibatalkan. Untuk menghapus stiker, pakai /delete'
   link:
     sticker_not_found: |
       Stiker ini sudah tidak ada di <a href="${link}">${title}</a>.
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">Ikuti salurannya</a>, di sana ada info dan fitur baru.
   join_btn: '📢 Ikuti'
-  continue: "Lanjutkan"
+  continue: "Nanti saja"
 userAbout:
   result: |
     <b>🎨 Paket: ${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>Ubah jenis paket</b> butuh 1 kredit.
       Saldo: ${balance}
-    pay_btn: "Konfirmasi"
+    pay_btn: "Ubah dengan 1 kredit"
     error:
       all_failed: |
         ❌ Tidak ada stiker yang berhasil disalin dari <a href="${originalLink}">${originalTitle}</a>.
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       Boost <a href="${link}">${title}</a>?
-      Judul tanpa ${titleSuffix} sampai ${titleMaxBoost} karakter, video sampai 35 dtk, file diproses duluan.
+      • judul tanpa ${titleSuffix}, sampai ${titleMaxBoost} karakter
+      • video sampai 35 dtk
+      • file kamu didahulukan
 
       <b>Harga:</b> 1 kredit
       <b>Saldo:</b> ${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ Beli boost"
     success: "⚡ Boost aktif untuk <a href=\"${link}\">${title}</a>"
     error:
-      not_enough_credits: |
-        Kredit tidak cukup. Isi dulu di /donate
+      not_enough_credits: "Kredit tidak cukup."
       no_credits: "Kredit tidak cukup untuk boost."
   catalog:
     publish:
       publish_new: "<b>Kirim stiker dari paket untuk katalog.</b>"
-      owner_proof: "Paket ini tidak dibuat di sini. Teruskan ke aku balasan @Stickers atas <code>/packstats</code> untuk paket ini."
+      owner_proof: "Paket ini tidak dibuat di sini. Untuk menunjukkan ini milikmu, kirim <code>/packstats</code> ke @Stickers, pilih paketnya, lalu teruskan balasannya ke aku."
       btn_stickers_bot: "💬 Buka @Stickers"
       owner_proof_not_forward: "Itu bukan balasan terbaru dari @Stickers. Kirim <code>/packstats</code> ke sana, pilih paketnya, lalu teruskan balasannya ke aku dalam 15 menit."
       owner_proof_other_pack: "Balasan itu untuk paket lain. Kirim <code>/packstats</code> ke @Stickers, pilih <b>${name}</b>, lalu teruskan balasannya ke aku."
@@ -531,7 +549,7 @@ error:
       Telegram tidak menerima emoji ini. Kirim emoji biasa.
     cannot_reach_user: |
       Tidak bisa mengirim pesan ke orang ini: bot diblokir atau chat tidak tersedia.
-    owner_unreachable: "Telegram tidak mengizinkan saya mengubah paket ini: pemiliknya belum membuka bot atau memblokirnya. Begitu pemilik membuka bot dan menekan Mulai, semuanya akan berfungsi."
+    owner_unreachable: "Telegram belum mengizinkanku mengubah paket ini. Pemiliknya perlu membuka bot dan menekan Mulai."
   file_too_big: "File terlalu besar: maks. 20 MB."
   download: |
     Gagal mengunduh berkas. Coba lagi.
