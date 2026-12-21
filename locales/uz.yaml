@@ -317,6 +317,12 @@ sticker:
     album_duplicates: "♻️ Toʻplamda allaqachon bor: ${count}."
     album_in_progress: "⏳ Bularni allaqachon qoʻshyapman, qayta yuborish shart emas: ${count}."
     album_failed: "🤷 Qoʻshib boʻlmadi: ${count}."
+    album_undo:
+      btn: '↩️ Bekor qilish'
+      done: '↩️ Bekor qilindi. <a href="${link}">${title}</a> avvalgidek.'
+      done_short: '↩️ Bekor qilindi.'
+      left: 'Hammasini olib tashlab boʻlmadi. Yana bosing.'
+      expired: 'Endi bekor qilib boʻlmaydi. Stikerni oʻchirish: /delete'
   link:
     sticker_not_found: |
       Bu stiker endi <a href="${link}">${title}</a> toʻplamida yoʻq.

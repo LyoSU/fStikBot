@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Sudah ada di paket: ${count}.'
     album_in_progress: "⏳ Ini sudah sedang kutambahkan, tidak perlu dikirim lagi: ${count}."
     album_failed: '🤷 Gagal ditambahkan: ${count}.'
+    album_undo:
+      btn: '↩️ Batalkan'
+      done: '↩️ Dibatalkan. <a href="${link}">${title}</a> kembali seperti semula.'
+      done_short: '↩️ Dibatalkan.'
+      left: 'Belum semua terhapus. Tekan sekali lagi.'
+      expired: 'Sudah tidak bisa dibatalkan. Untuk menghapus stiker, pakai /delete'
   link:
     sticker_not_found: |
       Stiker ini sudah tidak ada di <a href="${link}">${title}</a>.

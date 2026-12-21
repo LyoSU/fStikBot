@@ -324,6 +324,12 @@ sticker:
     album_duplicates: '♻️ Already in the pack: ${count}.'
     album_in_progress: "⏳ Already adding these, no need to send them again: ${count}."
     album_failed: '🤷 Couldn''t add: ${count}.'
+    album_undo:
+      btn: '↩️ Undo'
+      done: '↩️ Undone. <a href="${link}">${title}</a> is back to how it was.'
+      done_short: '↩️ Undone.'
+      left: 'Couldn''t remove everything. Tap again.'
+      expired: 'It''s too late to undo. To remove stickers, use /delete'
   link:
     sticker_not_found: |
       This sticker is no longer in <a href="${link}">${title}</a>.

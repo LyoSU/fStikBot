@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Արդեն փաթեթում են՝ ${count}։'
     album_in_progress: "⏳ Սրանք արդեն ավելացնում եմ, կրկին ուղարկել պետք չէ՝ ${count}։"
     album_failed: '🤷 Չհաջողվեց ավելացնել՝ ${count}։'
+    album_undo:
+      btn: '↩️ Չեղարկել'
+      done: '↩️ Չեղարկվեց։ <a href="${link}">${title}</a> փաթեթն առաջվա պես է։'
+      done_short: '↩️ Չեղարկվեց։'
+      left: 'Ամեն ինչ չհաջողվեց հեռացնել։ Նորից սեղմիր։'
+      expired: 'Արդեն ուշ է չեղարկելու համար։ Ստիքեր ջնջելու համար՝ /delete'
   link:
     sticker_not_found: |
       Այս ստիկերն այլևս չկա <a href="${link}">${title}</a> փաթեթում։

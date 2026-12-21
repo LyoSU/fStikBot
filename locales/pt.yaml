@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Já estão no pacote: ${count}.'
     album_in_progress: "⏳ Já estou adicionando estes, não precisa enviar de novo: ${count}."
     album_failed: '🤷 Não foi possível adicionar: ${count}.'
+    album_undo:
+      btn: '↩️ Desfazer'
+      done: '↩️ Pronto, <a href="${link}">${title}</a> está como antes.'
+      done_short: '↩️ Desfeito.'
+      left: 'Não deu para remover tudo. Toque de novo.'
+      expired: 'Já não dá para desfazer. Para remover stickers, use /delete'
   link:
     sticker_not_found: |
       Este sticker não está mais no pacote <a href="${link}">${title}</a>.

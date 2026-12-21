@@ -10,6 +10,7 @@ const {
 const userQueue = require('../utils/user-queue')
 const inflight = require('../utils/inflight-adds')
 const { withRateWait } = require('../utils/rate-wait')
+const albumUndo = require('../utils/album-undo')
 const { matchTelegramErrorReason } = require('../utils/telegram-error')
 const mediaGroup = require('../utils/media-group')
 const { waitForJob } = require('../utils/queue-job')
@@ -166,7 +167,7 @@ const heicRefusal = (error) => {
   return { error: { i18nKey: 'sticker.add.error.file_type.heic' } }
 }
 
-const addOne = async (ctx, stickerSet, file, { stickerSetInfo, replyTo, onWait }) => {
+const addOne = async (ctx, stickerSet, file, { stickerSetInfo, replyTo, onWait, albumId }) => {
   const claimKey = inflight.claim(stickerSet._id || stickerSet.id, file.file_unique_id)
   if (claimKey === false) {
     metrics.track('sticker_in_progress')
@@ -187,7 +188,8 @@ const addOne = async (ctx, stickerSet, file, { stickerSetInfo, replyTo, onWait }
       stickerSetInfo,
       replyToMessageId: replyTo,
       track: true,
-      claimKey
+      claimKey,
+      albumId
     })
 
     const result = await withRateWait(() => add().catch(heicRefusal), { onWait })
@@ -334,8 +336,11 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
   const counts = { added: 0, converting: 0, duplicates: 0, inProgress: 0, failed: 0 }
   let failReason = null
   const failedMessages = new Set()
+  const addedIds = []
   let lastSticker = null
   let stopped = null
+  // Undo is for the wrong pack; one made a moment ago for these files isn't.
+  const albumId = !created && await mayDelete(ctx, stickerSet) ? albumUndo.newId() : null
 
   const progress = await reply(ctx, ctx.i18n.t('sticker.add.album_progress', { current: 0, total }), items[0].replyTo)
     .catch(() => null)
@@ -345,6 +350,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
       // The snapshot is only "before" for the first file.
       stickerSetInfo: index === 0 ? stickerSetInfo : null,
       replyTo: item.replyTo,
+      albumId,
       onWait: async (seconds) => {
         if (!progress) return
         await ctx.telegram.editMessageText(ctx.chat.id, progress.message_id, null,
@@ -369,6 +375,7 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
     if (result.ok) {
       counts.added++
       lastSticker = result.ok.sticker
+      if (lastSticker?._id) addedIds.push(lastSticker._id)
     } else if (result.wait) {
       counts.converting++
     } else if (result.error?.type === 'duplicate') {
@@ -422,9 +429,13 @@ const addAlbum = async (ctx, stickerSet, items, stickerSetInfo, created) => {
   if (created?.note) lines[0] += '\n' + created.note
 
   const buttons = packButtons(ctx, stickerSet)
+  const rows = [created ? buttons : buttons.slice(0, 1)]
+  if (albumId && counts.added + counts.converting > 0 && await albumUndo.remember(albumId, addedIds)) {
+    rows.push([Markup.callbackButton(ctx.i18n.t('sticker.add.album_undo.btn'), `album_undo:${albumId}`)])
+  }
   await reply(ctx, lines.join('\n\n'), items[0].replyTo, {
     // A pack made for these files: the summary replaces its card.
-    reply_markup: Markup.inlineKeyboard([created ? buttons : buttons.slice(0, 1)])
+    reply_markup: Markup.inlineKeyboard(rows)
   })
 
   // The summary's 🤷 line gives the count; the same 🤷 on a file says which.

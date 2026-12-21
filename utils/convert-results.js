@@ -17,6 +17,7 @@ const inflight = require('./inflight-adds')
 const { uploadSticker } = require('./sticker-upload')
 const { withRateWait } = require('./rate-wait')
 const convertingMark = require('./converting-mark')
+const albumUndo = require('./album-undo')
 const { peekSession } = require('../bot/session-store')
 const Markup = require('telegraf/markup')
 
@@ -157,6 +158,12 @@ const takeJob = async (jobId) => {
   }
 }
 
+// "Undo" was tapped while this video converted: it stays out, without a word.
+const dropCancelled = async (input) => {
+  trackVideo(input, { error: { i18nKey: 'album_undone' } })
+  if (input.convertingMessageId) await telegram.deleteMessage(input.chatId, input.convertingMessageId).catch(() => {})
+}
+
 // `seen.input` is set as soon as the job input is known, so the caller can
 // release its claim even when this throws.
 async function finishConvertedAdd (jobId, result, seen = {}) {
@@ -179,6 +186,8 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
   seen.input = input
   if (!await takeJob(jobId)) return
   seen.taken = true
+
+  if (await albumUndo.isCancelled(input.albumId)) return dropCancelled(input)
 
   const stickerExtra = input.stickerExtra
 
@@ -256,6 +265,7 @@ async function finishConvertedAdd (jobId, result, seen = {}) {
   // for one added before the video was ready.
   const added = uploadResult?.ok?.sticker
   const session = added?._id && input.actor && peekSession(input.actor.id, input.chatId)
+  if (added?._id && input.albumId) await albumUndo.remember(input.albumId, [added._id])
   if (session) session.previousSticker = { id: String(added._id), own: true, at: Date.now() }
 
   trackVideo(input, uploadResult)
@@ -312,6 +322,11 @@ async function handleConvertFailed (jobId, errorData) {
   const taken = await takeJob(jobId)
   convertingMark.end(jobId, input, taken)
   if (!taken) return
+  if (await albumUndo.isCancelled(input.albumId)) {
+    await dropCancelled(input)
+    await job.remove().catch(() => {})
+    return
+  }
 
   // A job that waited too long is load, not the video: no message to the log
   // chat for it, the JSON line is the record (a burst used to post hundreds).

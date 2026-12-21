@@ -101,9 +101,9 @@ const canDeleteInGroup = async (ctx, stickerSet) => {
 // the sticker as Telegram sent it, for stickers of this bot's packs that
 // predate the database. With `inSet`, only the pack that sticker is in: the
 // same file can also have a row in another pack (an inline pack it was saved
-// to), and that row must not be the one deleted.
-const resolveTarget = async (ctx, fileUniqueId, telegramSticker, { inSet = false } = {}) => {
-  const query = { fileUniqueId }
+// to), and that row must not be the one deleted. `rowId` names the exact row.
+const resolveTarget = async (ctx, fileUniqueId, telegramSticker, { inSet = false, rowId } = {}) => {
+  const query = rowId ? { _id: rowId } : { fileUniqueId }
   if (inSet) {
     const set = telegramSticker?.set_name && await ctx.db.StickerSet.findOne({ name: telegramSticker.set_name }).select('_id')
     if (!set) return null
@@ -168,7 +168,7 @@ async function deleteSticker (ctx, fileUniqueId, telegramSticker, options) {
           // person is told the pack is not there.
           await ctx.db.StickerSet.updateOne({ _id: stickerSet._id }, { deleted: true, deletedAt: new Date() }).catch(() => {})
           if (coedit.idOf(ctx.session.userInfo?.stickerSet) === coedit.idOf(stickerSet)) ctx.session.userInfo.stickerSet = null
-          return { error: ctx.i18n.t('callback.pack.answerCbQuer.not_found') }
+          return { packGone: true, error: ctx.i18n.t('callback.pack.answerCbQuer.not_found') }
         }
         if (settled.error && SET_INVALID.test(descriptionOf(settled.error))) {
           // The pack is there and the delete still didn't go through. "Pack

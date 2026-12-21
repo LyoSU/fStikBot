@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ 已经在包里：${count} 个。'
     album_in_progress: "⏳ 这些正在添加，不用再发一次：${count} 个。"
     album_failed: '🤷 没能添加：${count} 个。'
+    album_undo:
+      btn: '↩️ 撤销'
+      done: '↩️ 已撤销，<a href="${link}">${title}</a> 恢复原样。'
+      done_short: '↩️ 已撤销。'
+      left: '没能全部移除，再点一次吧。'
+      expired: '现在撤销不了了。要删贴纸请用 /delete'
   link:
     sticker_not_found: |
       这张贴纸已经不在 <a href="${link}">${title}</a> 里了。

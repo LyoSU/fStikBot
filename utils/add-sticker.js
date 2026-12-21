@@ -352,6 +352,8 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
       tracked: !!options.track,
       // Released by the convert handlers (see handlers/sticker.js addOne).
       claimKey: options.claimKey || null,
+      // Its "Undo" takes the video too (utils/album-undo.js).
+      albumId: options.albumId || null,
       convertingMessageId: convertingMessage ? convertingMessage.message_id : null,
       stickerExtra,
       stickerSet,

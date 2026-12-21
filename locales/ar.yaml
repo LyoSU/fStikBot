@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ موجود في الحزمة بالفعل: ${count}.'
     album_in_progress: "⏳ أضيفها الآن، لا داعي لإرسالها مجددًا: ${count}."
     album_failed: '🤷 لم تنجح الإضافة: ${count}.'
+    album_undo:
+      btn: '↩️ تراجع'
+      done: '↩️ تم التراجع. عادت <a href="${link}">${title}</a> كما كانت.'
+      done_short: '↩️ تم التراجع.'
+      left: 'لم تنجح إزالة الكل. اضغط مرة أخرى.'
+      expired: 'فات أوان التراجع. لحذف الملصقات استخدم /delete'
   link:
     sticker_not_found: |
       هذا الملصق لم يعد في حزمة <a href="${link}">${title}</a>.

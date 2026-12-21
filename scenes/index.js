@@ -426,7 +426,7 @@ stage.action(/^scene:enter:(\w+)$/, async (ctx) => {
 // Buttons that work the same inside a scene, so pressing one doesn't abandon it
 // — including the ones scenes put on their own results (/about's download and
 // "all packs", /clear's and /round's "Add to pack").
-const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|delete_offer|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs|about_file|about_packs|pack_boosted)(:|$)/
+const SCENE_SAFE_CALLBACK = /^(scene:cancel|delete_sticker|delete_offer|album_undo|restore_sticker|donate:buy|news:close|add_sticker|download_original|show_all_packs|about_file|about_packs|pack_boosted)(:|$)/
 
 // "Buy a boost" under a copy's paid type change goes to /donate, another mode,
 // and the copy wizard's state went with the old one: after paying, the pack

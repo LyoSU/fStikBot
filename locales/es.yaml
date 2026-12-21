@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Ya están en el pack: ${count}.'
     album_in_progress: "⏳ Ya los estoy añadiendo, no hace falta enviarlos otra vez: ${count}."
     album_failed: '🤷 No se pudieron añadir: ${count}.'
+    album_undo:
+      btn: '↩️ Deshacer'
+      done: '↩️ Listo, <a href="${link}">${title}</a> está como antes.'
+      done_short: '↩️ Deshecho.'
+      left: 'No se pudo quitar todo. Pulsa otra vez.'
+      expired: 'Ya es tarde para deshacer. Para quitar stickers, usa /delete'
   link:
     sticker_not_found: |
       Este sticker ya no está en el pack <a href="${link}">${title}</a>.

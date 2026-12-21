@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Déjà dans le pack : ${count}.'
     album_in_progress: "⏳ Je les ajoute déjà, inutile de les renvoyer : ${count}."
     album_failed: "🤷 Impossible d'ajouter : ${count}."
+    album_undo:
+      btn: '↩️ Annuler'
+      done: '↩️ C''est annulé. <a href="${link}">${title}</a> est comme avant.'
+      done_short: '↩️ C''est annulé.'
+      left: 'Tout n''a pas pu être retiré. Appuie encore une fois.'
+      expired: 'Trop tard pour annuler. Pour retirer des stickers : /delete'
   link:
     sticker_not_found: |
       Ce sticker n'est plus dans le pack <a href="${link}">${title}</a>.

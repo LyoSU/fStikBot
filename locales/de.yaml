@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Schon im Paket: ${count}.'
     album_in_progress: "⏳ Die füge ich schon hinzu, nochmal schicken ist nicht nötig: ${count}."
     album_failed: '🤷 Konnte nicht hinzugefügt werden: ${count}.'
+    album_undo:
+      btn: '↩️ Rückgängig'
+      done: '↩️ Rückgängig gemacht. <a href="${link}">${title}</a> ist wieder wie vorher.'
+      done_short: '↩️ Rückgängig gemacht.'
+      left: 'Nicht alles ließ sich entfernen. Tipp nochmal.'
+      expired: 'Dafür ist es zu spät. Sticker entfernst du mit /delete'
   link:
     sticker_not_found: |
       Dieser Sticker ist nicht mehr in <a href="${link}">${title}</a>.

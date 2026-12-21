@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Ужо ёсць у наборы: ${count}.'
     album_in_progress: "⏳ Гэтыя ўжо дадаю, дасылаць зноў не трэба: ${count}."
     album_failed: '🤷 Не выйшла дадаць: ${count}.'
+    album_undo:
+      btn: '↩️ Скасаваць'
+      done: '↩️ Скасавана. У <a href="${link}">${title}</a> усё як было.'
+      done_short: '↩️ Скасавана.'
+      left: 'Не ўсё выйшла прыбраць. Націсні яшчэ раз.'
+      expired: 'Скасаваць ужо не выйдзе. Прыбраць лішняе можна праз /delete'
   link:
     sticker_not_found: |
       Гэтага стыкера ўжо няма ў наборы <a href="${link}">${title}</a>.

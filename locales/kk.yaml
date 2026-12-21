@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Жинақта бар: ${count}.'
     album_in_progress: "⏳ Бұларды қосып жатырмын, қайта жіберудің қажеті жоқ: ${count}."
     album_failed: '🤷 Қосу мүмкін болмады: ${count}.'
+    album_undo:
+      btn: '↩️ Болдырмау'
+      done: '↩️ Болдырылмады. <a href="${link}">${title}</a> бұрынғыдай.'
+      done_short: '↩️ Болдырылмады.'
+      left: 'Бәрін алып тастау мүмкін болмады. Қайта бас.'
+      expired: 'Енді болдырмау мүмкін емес. Стикерді жою: /delete'
   link:
     sticker_not_found: |
       Бұл стикер енді <a href="${link}">${title}</a> жинағында жоқ.

@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ Zaten pakette: ${count}.'
     album_in_progress: "⏳ Bunları zaten ekliyorum, tekrar göndermene gerek yok: ${count}."
     album_failed: '🤷 Eklenemedi: ${count}.'
+    album_undo:
+      btn: '↩️ Geri al'
+      done: '↩️ Geri alındı. <a href="${link}">${title}</a> eski haline döndü.'
+      done_short: '↩️ Geri alındı.'
+      left: 'Hepsi kaldırılamadı. Tekrar bas.'
+      expired: 'Artık geri alınamaz. Çıkartma silmek için /delete'
   link:
     sticker_not_found: |
       Bu çıkartma artık <a href="${link}">${title}</a> paketinde yok.

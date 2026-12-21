@@ -284,6 +284,7 @@ module.exports = (bot, privateMessage, {
   // only from the pack that sticker is in.
   privateMessage.action(/^(delete_offer):(.+)$/, handleDeleteSticker.offer)
   privateMessage.action(/(restore_sticker):(.*)/, handleRestoreSticker)
+  privateMessage.action(/^album_undo:([0-9a-f]{16})$/, require('../handlers/album-undo'))
 
   // /ss — quote-reply style sticker creation (works in groups too)
   bot.command('ss', handleSticker)

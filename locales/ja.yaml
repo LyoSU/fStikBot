@@ -317,6 +317,12 @@ sticker:
     album_duplicates: '♻️ すでにパックにあるもの：${count}件'
     album_in_progress: "⏳ これらは追加中です。もう一度送る必要はありません：${count}件"
     album_failed: '🤷 追加できなかったもの：${count}件'
+    album_undo:
+      btn: '↩️ 元に戻す'
+      done: '↩️ 元に戻しました。<a href="${link}">${title}</a> は前のままです。'
+      done_short: '↩️ 元に戻しました。'
+      left: '一部を外せませんでした。もう一度押してください。'
+      expired: 'もう元に戻せません。ステッカーの削除は /delete から'
   link:
     sticker_not_found: |
       このステッカーは <a href="${link}">${title}</a> にもうありません。
