@@ -15,6 +15,7 @@ cmd:
     commands:
       ss: '➕ Ins Gruppen-Paket'
       packs: '📁 Meine Pakete'
+      group_settings: "⚙️ Gruppeneinstellungen"
       new: '➕ Neues Paket'
       catalog: "🗂 Katalog"
       publish: '📤 Veröffentlichen'
@@ -54,6 +55,9 @@ cmd:
       inline: Inline
       shared: "Geteilt"
     empty: "Noch keine Pakete. Schick ein Foto, dann machen wir das erste."
+    empty_tab: "Hier ist noch nichts."
+    gif_search: "🔎 GIF-Suche"
+    gif_on: "Jetzt suche ich GIFs. Für Sticker wähl wieder ein Paket."
     inline_title: Inline-Paket
     page: 'Pakete: ${total}, Seite ${page} von ${pages}'
     select_group_pack_info: |
@@ -113,7 +117,11 @@ cmd:
     Fragen? Schreib an @Ly_oBot
 donate:
   menu: |
-    ⚡ 1 Credit = Boost für ein Paket. Name ohne ${titleSuffix} und bis ${titleMaxBoost} Zeichen, Videos bis 35 s, deine Dateien werden zuerst bearbeitet.
+    ⚡ 1 Credit = Boost für ein Paket:
+    • Name ohne ${titleSuffix}, bis ${titleMaxBoost} Zeichen
+    • Videos bis 35 s
+    • deine Dateien kommen zuerst dran
+
     <b>Guthaben:</b> ${balance}
   invoice_title: "⚡ Boost-Credits: ${amount}"
   description: "1 Credit = Boost für ein Paket. Längerer Name ohne :: @fStikBot, Videos bis 35 s, deine Dateien werden zuerst bearbeitet."
@@ -145,7 +153,7 @@ coedit:
     members: '👥 Mitglieder (${count})'
     leave_confirm: '🚪 Ja, verlassen'
   roles:
-    editor: hinzufügen und löschen
+    editor: "hinzufügen und löschen"
     contributor: nur hinzufügen
   share: |
     Öffne den Link und tippe auf Start, um Zugriff auf das Paket ${title} zu bekommen
@@ -158,6 +166,8 @@ coedit:
     <b>Aktionen in 30 Tagen:</b> ${actions}
   clear_confirm: |
     Allen Mitgliedern (${count}) den Zugriff auf <b>${title}</b> entziehen? Der Link wird dann auch ungültig.
+  remove_confirm: "<b>${name}</b> den Zugriff auf <b>${title}</b> entziehen?"
+  reset_confirm: "Der alte Link funktioniert dann nicht mehr. Neuen erstellen?"
   cleared: 'Fertig, alle wurden entfernt und der alte Link funktioniert nicht mehr.'
   members: |
     <b>👥 Mitglieder (${count})</b> von <a href="${link}">${title}</a>
@@ -222,7 +232,7 @@ callback:
       restore: "↩️ Zurückholen"
       use_pack: "📦 Paket öffnen"
       boost: '⚡ Boosten'
-      frame: "🔲 Ecken"
+      frame: "🔲 Form"
       rename: '✏️ Umbenennen'
       coedit: '👥 Freigabe'
       open_studio: '🎨 Studio'
@@ -323,10 +333,17 @@ sticker:
       have_already_emoji: "Schon im Paket. Schick ein Emoji, dann ändere ich es."
     album_progress: "⏳ Füge hinzu: ${current}/${total}"
     album_done: '✅ ${added} von ${total} zu <a href="${link}">${title}</a> hinzugefügt'
+    album_trimmed: "✂️ Lange Videos wurden auf ${kept} s gekürzt."
     album_converting: "⏳ Noch ${count} Videos in Bearbeitung, ich melde mich, sobald sie fertig sind."
     album_duplicates: '♻️ Schon im Paket: ${count}.'
     album_in_progress: "⏳ Die füge ich schon hinzu, nochmal schicken ist nicht nötig: ${count}."
     album_failed: '🤷 Konnte nicht hinzugefügt werden: ${count}.'
+    album_undo:
+      btn: '↩️ Rückgängig'
+      done: '↩️ Rückgängig gemacht. <a href="${link}">${title}</a> ist wieder wie vorher.'
+      done_short: '↩️ Rückgängig gemacht.'
+      left: 'Nicht alles ließ sich entfernen. Tipp nochmal.'
+      expired: 'Dafür ist es zu spät. Sticker entfernst du mit /delete'
   link:
     sticker_not_found: |
       Dieser Sticker ist nicht mehr in <a href="${link}">${title}</a>.
@@ -334,7 +351,7 @@ news:
   join: |
     📢 <a href="${link}">Abonnier den Kanal</a>, dort gibt es News und neue Features.
   join_btn: '📢 Abonnieren'
-  continue: "Weiter"
+  continue: "Nicht jetzt"
 userAbout:
   result: |
     <b>🎨 Pakete: ${user}</b>
@@ -385,7 +402,7 @@ scenes:
     pay: |
       <b>Pakettyp ändern</b> kostet 1 Credit.
       Guthaben: ${balance}
-    pay_btn: "Bestätigen"
+    pay_btn: "Ändern für 1 Credit"
     error:
       all_failed: |
         ❌ Aus <a href="${originalLink}">${originalTitle}</a> konnte kein einziger Sticker kopiert werden.
@@ -430,7 +447,9 @@ scenes:
   boost:
     sure: |
       <a href="${link}">${title}</a> boosten?
-      Name ohne ${titleSuffix} und bis ${titleMaxBoost} Zeichen, Videos bis 35 s, deine Dateien werden zuerst bearbeitet.
+      • Name ohne ${titleSuffix}, bis ${titleMaxBoost} Zeichen
+      • Videos bis 35 s
+      • deine Dateien kommen zuerst dran
 
       <b>Preis:</b> 1 Credit
       <b>Guthaben:</b> ${balance}
@@ -440,13 +459,12 @@ scenes:
       buy: "⚡ Boost kaufen"
     success: "⚡ Boost ist aktiv für <a href=\"${link}\">${title}</a>"
     error:
-      not_enough_credits: |
-        Nicht genug Credits. Aufladen: /donate
+      not_enough_credits: "Nicht genug Credits."
       no_credits: "Nicht genug Credits für einen Boost."
   catalog:
     publish:
       publish_new: "<b>Schick einen Sticker aus dem Paket für den Katalog.</b>"
-      owner_proof: "Dieses Paket wurde nicht hier erstellt. Leite mir die Antwort von @Stickers auf <code>/packstats</code> für dieses Paket weiter."
+      owner_proof: "Dieses Paket wurde nicht hier erstellt. Um zu zeigen, dass es deins ist, schick @Stickers <code>/packstats</code>, wähl das Paket und leite mir die Antwort weiter."
       btn_stickers_bot: "💬 @Stickers öffnen"
       owner_proof_not_forward: "Das ist keine frische Antwort von @Stickers. Schick dort <code>/packstats</code>, wähl das Paket und leite mir die Antwort innerhalb von 15 Minuten weiter."
       owner_proof_other_pack: "Diese Antwort ist für ein anderes Paket. Schick @Stickers <code>/packstats</code>, wähl <b>${name}</b> und leite mir die Antwort weiter."
@@ -531,7 +549,7 @@ error:
       Dieses Emoji nimmt Telegram nicht an. Schick ein normales Emoji.
     cannot_reach_user: |
       Ich kann dieser Person nicht schreiben: Der Bot ist blockiert oder der Chat ist nicht erreichbar.
-    owner_unreachable: "Telegram lässt mich dieses Paket nicht ändern: Der Besitzer hat den Bot nie geöffnet oder ihn blockiert. Sobald der Besitzer den Bot öffnet und auf Start tippt, klappt es."
+    owner_unreachable: "Telegram lässt mich dieses Paket erst ändern, wenn sein Besitzer den Bot öffnet und auf Start tippt."
   file_too_big: "Die Datei ist zu groß: bis 20 MB."
   download: |
     Die Datei konnte nicht heruntergeladen werden. Versuch es nochmal.
