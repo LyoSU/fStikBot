@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const Scene = require('telegraf/scenes/base')
 const Markup = require('telegraf/markup')
 const { getGridSuggestions } = require('../utils/mosaic-grid')
@@ -15,6 +16,7 @@ const { assertRasterImage } = require('../utils/sniff-media')
 const stripBotSuffix = require('../utils/strip-bot-suffix')
 const { doneKeyboard, replyAfterExit } = require('../utils/scene-exit')
 const { runInCopyScope } = require('../utils/retry-api')
+const log = require('../utils/logger').scope('mosaic')
 
 const mosaic = new Scene('mosaic')
 
@@ -340,6 +342,21 @@ mosaic.on(['animation', 'video', 'video_note'], async (ctx) => {
   await ctx.replyWithHTML(ctx.i18n.t('cmd.mosaic.reject_media'))
 })
 
+// Telegram merges a file the pack already has into the existing sticker and
+// still answers ok, so a photo with a flat background (white cells all alike)
+// got fewer stickers than cells. Each distinct cell is uploaded once and
+// `slots` says which one goes in every place of the grid.
+const distinctCells = (cells) => {
+  const seen = new Map()
+  const unique = []
+  const slots = cells.map((cell) => {
+    const hash = crypto.createHash('sha256').update(cell).digest('hex')
+    if (!seen.has(hash)) seen.set(hash, unique.push(cell) - 1)
+    return seen.get(hash)
+  })
+  return { unique, slots }
+}
+
 // --- Shared processMosaic function ---
 
 // Users with a mosaic upload in flight. state.uploading alone isn't enough:
@@ -349,7 +366,6 @@ const activeUploads = new Set()
 
 const processMosaic = async (ctx, rows, cols) => {
   const state = ctx.session.scene.mosaic
-  const total = rows * cols
 
   // Lock: prevent concurrent processing
   if (state.uploading || activeUploads.has(ctx.from.id)) {
@@ -400,13 +416,13 @@ const processMosaic = async (ctx, rows, cols) => {
     const fileUrl = await ctx.telegram.getFileLink(state.photoFileId)
     const imageBuffer = await downloadFileByUrl(fileUrl.href || fileUrl)
 
+    // Split image
+    const { unique: cells, slots } = distinctCells(await splitImage(imageBuffer, rows, cols))
+
     // Send progress message
     const progressMsg = await ctx.replyWithHTML(
-      ctx.i18n.t('cmd.mosaic.uploading', { current: 0, total })
+      ctx.i18n.t('cmd.mosaic.uploading', { current: 0, total: cells.length })
     )
-
-    // Split image
-    const cells = await splitImage(imageBuffer, rows, cols)
 
     // Upload all cells to the pack
     const uploadedIds = []
@@ -416,14 +432,15 @@ const processMosaic = async (ctx, rows, cols) => {
     let waited = false
     const showProgress = (current) => ctx.telegram.editMessageText(
       ctx.chat.id, progressMsg.message_id, null,
-      ctx.i18n.t('cmd.mosaic.uploading', { current, total })
+      ctx.i18n.t('cmd.mosaic.uploading', { current, total: cells.length })
     ).catch(() => {})
 
     // null when every cell is in the pack, otherwise the error that stopped it.
     const failure = await runInCopyScope(async () => {
       for (let i = 0; i < cells.length; i++) {
-        const r = Math.floor(i / cols) + 1
-        const c = (i % cols) + 1
+        const place = slots.indexOf(i)
+        const r = Math.floor(place / cols) + 1
+        const c = (place % cols) + 1
         const fallbackEmoji = FALLBACK_EMOJI[i % FALLBACK_EMOJI.length]
 
         try {
@@ -448,7 +465,7 @@ const processMosaic = async (ctx, rows, cols) => {
           return err
         }
 
-        state.progress = { current: i + 1, total }
+        state.progress = { current: i + 1, total: cells.length }
 
         // Every 3 cells, and right after a wait so its text does not stay.
         if (waited || (i + 1) % 3 === 0 || i === cells.length - 1) {
@@ -516,10 +533,19 @@ const processMosaic = async (ctx, rows, cols) => {
     // With an exact count the new stickers are the cells, in upload order.
     // Otherwise someone else added in between: still show the grid from the
     // tail, but record nothing and offer no undo — that could hit their sticker.
-    const setInfo = await ctx.telegram.callApi('getStickerSet', { name: stickerSet.name })
-    const added = newSince(setInfo)
-    const certain = added.length === total
-    const addedStickers = certain ? added : setInfo.stickers.slice(-total)
+    // Fewer than uploaded: some cells merged into stickers the pack already had
+    // (the same photo again), and which is which is unknown, so no grid.
+    // The cells are in the pack by now: whatever fails from here on, the
+    // person still gets the link.
+    const setInfo = await ctx.telegram.callApi('getStickerSet', { name: stickerSet.name }).catch((error) => {
+      log.warn('the pack could not be read after the upload:', error?.description || error?.message)
+      return null
+    })
+    const added = setInfo ? newSince(setInfo) : []
+    const certain = added.length === cells.length
+    let addedStickers = added
+    if (added.length < cells.length) addedStickers = []
+    else if (!certain) addedStickers = setInfo.stickers.slice(-cells.length)
     for (const sticker of addedStickers) {
       uploadedIds.push(sticker.custom_emoji_id)
       uploadedFileIds.push(sticker.file_id)
@@ -556,18 +582,20 @@ const processMosaic = async (ctx, rows, cols) => {
           type: 'custom_emoji',
           offset,
           length: placeholder.length,
-          custom_emoji_id: uploadedIds[idx]
+          custom_emoji_id: uploadedIds[slots[idx]]
         })
       }
       if (r < rows - 1) text += '\n'
     }
 
     // Send mosaic as pure-emoji message (no text!) for correct Telegram rendering
-    await ctx.telegram.callApi('sendMessage', {
-      chat_id: ctx.chat.id,
-      text,
-      entities
-    })
+    if (addedStickers.length > 0) {
+      await ctx.telegram.callApi('sendMessage', {
+        chat_id: ctx.chat.id,
+        text,
+        entities
+      }).catch((error) => log.warn('the grid was not sent:', error?.description || error?.message))
+    }
 
     // Send pack link + undo as separate message
     const packLink = `${ctx.config.emojiLinkPrefix}${stickerSet.name}`
