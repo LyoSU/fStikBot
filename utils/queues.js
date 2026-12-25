@@ -9,17 +9,24 @@ const Queue = require('bull')
 
 const REDIS_ENABLED = !!process.env.REDIS_HOST
 
-// Keep this config deliberately minimal — this is exactly the shape that
-// worked before the refactor. Bull manages its own three clients (cmd,
-// subscriber, bclient) with their own retry/blocking behaviour; piling
-// extra ioredis options on top (maxRetriesPerRequest, retryStrategy,
-// keepAlive) interfered with Bull's internal pub/sub path and broke
-// job.finished() event delivery.
+// Keep this config minimal: Bull manages its own three clients (cmd,
+// subscriber, bclient) with their own retry/blocking behaviour, and a set of
+// extra ioredis options (maxRetriesPerRequest, retryStrategy, keepAlive) once
+// came with lost job events.
+//
+// keepAlive alone is needed. The subscriber only listens, so when the Redis
+// host goes down without closing the connection, nothing tells it: with the
+// system default the first probe goes out after 2 h. On 2026-12-25 the host
+// rebooted and for 2 h the bot heard of no finished job (about 950 video
+// stickers got no answer). The converter has had the same 10 s all along.
+const KEEP_ALIVE_MS = 10 * 1000
+
 const bullRedisConfig = REDIS_ENABLED
   ? {
       host: process.env.REDIS_HOST,
       port: process.env.REDIS_PORT,
-      password: process.env.REDIS_PASSWORD
+      password: process.env.REDIS_PASSWORD,
+      keepAlive: KEEP_ALIVE_MS
     }
   : null
 
