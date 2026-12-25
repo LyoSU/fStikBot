@@ -10,6 +10,11 @@ const FREE_RUN = 4 // one round of the converter's 4 slots
 const BOOST_PRIORITY = 5
 const FREE_PRIORITY = 10
 
+// How long a picture may wait for its turn; the converter drops it at the same
+// age (data.maxAgeMs). It does 25-30 a minute, so an album of 100 needs about
+// 4 minutes: at 120 s its tail was dropped (85 pictures on 2026-12-24).
+const REMOVEBG_WAIT_MS = 10 * 60 * 1000
+
 const inWork = new Map()
 
 /**
@@ -40,4 +45,4 @@ function removebgPlace (userId, priority) {
   return { priority: lowered, release }
 }
 
-module.exports = { removebgPlace, FREE_RUN }
+module.exports = { removebgPlace, FREE_RUN, REMOVEBG_WAIT_MS }

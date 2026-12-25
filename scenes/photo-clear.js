@@ -2,12 +2,8 @@ const Scene = require('telegraf/scenes/base')
 const sharp = require('sharp')
 const { removebgQueue } = require('../utils/queues')
 const { runQueueJob } = require('../utils/queue-job')
-const { removebgPlace } = require('../utils/removebg-priority')
+const { removebgPlace, REMOVEBG_WAIT_MS } = require('../utils/removebg-priority')
 const { doneKeyboard } = require('../utils/scene-exit')
-
-// As long as the converter keeps a removebg job: in a burst the line can run
-// past a minute, and an answer late is better than a timeout.
-const TIMEOUT_MS = 120 * 1000
 
 // Background-removal models the worker knows. The first one suits most
 // pictures; "Another variant" under a result runs the next one in this order.
@@ -86,9 +82,9 @@ const removeBackground = async (ctx, source, replyToMessageId, modelIndex = 0) =
   const place = removebgPlace(ctx.from?.id, ctx.i18n.locale() === 'ru' ? 15 : 10)
   let outcome
   try {
-    outcome = await runQueueJob(removebgQueue, { fileUrl, model }, {
+    outcome = await runQueueJob(removebgQueue, { fileUrl, model, maxAgeMs: REMOVEBG_WAIT_MS }, {
       priority: place.priority,
-      timeoutMs: TIMEOUT_MS
+      timeoutMs: REMOVEBG_WAIT_MS
     })
   } finally {
     place.release()

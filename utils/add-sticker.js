@@ -3,7 +3,7 @@ const { emojiOf } = require('../pack-ops/emoji')
 const { db } = require('../database')
 const { convertQueue, removebgQueue } = require('./queues')
 const { runQueueJob } = require('./queue-job')
-const { removebgPlace } = require('./removebg-priority')
+const { removebgPlace, REMOVEBG_WAIT_MS } = require('./removebg-priority')
 const { convertPriority, convertRank, maxVideoDuration, queueTooBusy } = require('./video-convert-rules')
 const downloadFileByUrl = require('./download-file-by-url')
 const { MAX_INPUT_PIXELS } = require('./image-limits')
@@ -29,9 +29,6 @@ const MAX_EMOJI_SECONDS = 3
 const MAX_EMOJI_LIST = 20
 // What a sticker gets when neither the message nor the pack names an emoji.
 const DEFAULT_EMOJI = '🌟'
-
-// Background removal for a "!" caption shares the /clear queue.
-const REMOVEBG_TIMEOUT_MS = 120 * 1000
 
 // addSticker return contract (single shape — caller always renders via
 // addStickerText, addSticker never calls ctx.reply directly):
@@ -242,7 +239,7 @@ module.exports = async (ctx, inputFile, toStickerSet, showResult = true, options
     const place = removebgPlace(ctx.from?.id, priority)
     let removed
     try {
-      removed = await runQueueJob(removebgQueue, { fileUrl }, { priority: place.priority, timeoutMs: REMOVEBG_TIMEOUT_MS })
+      removed = await runQueueJob(removebgQueue, { fileUrl, maxAgeMs: REMOVEBG_WAIT_MS }, { priority: place.priority, timeoutMs: REMOVEBG_WAIT_MS })
     } finally {
       place.release()
     }
