@@ -77,7 +77,7 @@ cmd:
     no_pack_selected: "Спачатку выберы набор у /packs."
     done: Эмодзі зменена.
     pack_done: "Цяпер новыя стыкеры будуць з ${emoji}"
-  paysupport: "Ёсць пытанні па аплаце? Пішы @Ly_oBot."
+  paysupport: "Ёсць пытанні наконт аплаты? Пішы @Ly_oBot."
   mosaic:
     enter: |
       🧩 Мазаіка для <b>${packTitle}</b>
@@ -114,7 +114,7 @@ cmd:
     Бот не для людзей да 18 гадоў.
 
     Поўная палітыка: https://telegra.ph/fStikBot-privacy-08-15
-    Пытанні пішы @Ly_oBot
+    Пытанні? Пішы @Ly_oBot
 donate:
   menu: |
     ⚡ 1 крэдыт = буст аднаго набору:
@@ -306,7 +306,7 @@ sticker:
     ok_inline: "✅ Дададзена ў <b>${title}</b>"
     ok_repainting_notice: "У гэтым наборы яно будзе белым."
     ok_trimmed: "✂️ Узяты першыя ${kept} с з ${total}."
-    converting_process: "⏳ У чарзе: ${progress}-ы"
+    converting_process: "⏳ У чарзе: #${progress}"
     catalog_offer: |
       Хочаш падзяліцца <a href="${link}">${title}</a>?
       Дадай яго ў каталог, і іншыя змогуць яго знайсці.
@@ -423,7 +423,7 @@ scenes:
     enter_name: |
       Новая назва для <a href="${link}">${title}</a>:
     success: "✅ Назва зменена"
-    cut: "Назву скарочана да ${max} сімвалаў."
+    cut: "Назва скарочана да ${max} сімвалаў."
     max: "Да ${max} сімвалаў."
     suffix: "Подпіс :: @${botUsername} у канцы прыбірае ⚡ Буст."
   packAbout:
@@ -468,7 +468,7 @@ scenes:
       btn_stickers_bot: "💬 Адкрыць @Stickers"
       owner_proof_not_forward: "Гэта не свежы адказ ад @Stickers. Дашлі там <code>/packstats</code>, выберы набор і цягам 15 хвілін перашлі мне адказ."
       owner_proof_other_pack: "Гэты адказ пра іншы набор. У @Stickers дашлі <code>/packstats</code>, выберы <b>${name}</b> і перашлі мне адказ."
-      banned: "Табе публікаваць у каталог нельга. Пытанні пішы @Ly_oBot"
+      banned: "Табе публікаваць у каталог нельга. Пытанні? Пішы @Ly_oBot"
       keep_description: "Пакінуць як ёсць"
       select_language: "<b>Для якіх моў гэты набор?</b> Можна некалькі."
       button_all_languages: Любая мова
@@ -519,7 +519,7 @@ scenes:
     error: |
       З гэтага відэа кружок не выйшаў. Паспрабуй іншае.
     forbidden: "Не магу даслаць кружок: дазволь галасавыя паведамленні ў наладах прыватнасці Telegram."
-    processing: "⏳ У чарзе: ${position}-ы"
+    processing: "⏳ У чарзе: #${position}"
     making: "⏳ Раблю кружок…"
   leave: "Кідай фота, відэа ці GIF, зраблю стыкер."
   btn:
@@ -549,11 +549,11 @@ error:
       Гэтае эмодзі Telegram не прымае. Дашлі звычайнае эмодзі.
     cannot_reach_user: |
       Не магу напісаць гэтаму чалавеку: ён заблакаваў бота або чат недаступны.
-    owner_unreachable: "Telegram не дае змяніць гэты набор, пакуль яго ўладальнік не адкрые бота і не націсне «Старт»."
+    owner_unreachable: "Telegram не дае змяніць гэты набор, пакуль яго ўладальнік не адкрые бота і не націсне Пачаць."
   file_too_big: "Файл завялікі: да 20 МБ."
   download: |
     Не атрымалася спампаваць файл. Паспрабуй яшчэ раз.
-  banned: "🚫 Доступ закрыты. Пытанні пішы @Ly_oBot"
+  banned: "🚫 Доступ закрыты. Пытанні? Пішы @Ly_oBot"
   unknown: |
     Нешта пайшло не так. Паспрабуй яшчэ раз.
     Калі не дапаможа, напішы @Ly_oBot.
