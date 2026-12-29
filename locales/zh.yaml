@@ -54,7 +54,7 @@ cmd:
       custom_emoji: 表情
       inline: 内联
       shared: "共享"
-    empty: "还没有贴纸包。发一张照片，我们做第一个。"
+    empty: "还没有贴纸包。发一张照片，我来做第一个。"
     empty_tab: "这里还是空的。"
     gif_search: "🔎 搜索 GIF"
     gif_on: "现在搜索的是 GIF。想换回贴纸，选一个贴纸包就行。"
@@ -96,7 +96,7 @@ cmd:
     custom_prompt: |
       输入网格尺寸（比如 3x4）：
     custom_invalid: "按这个格式输：3x4。行和列最多各 10，总数不超过 50。"
-    no_space: "贴纸包还剩 ${freeSlots} 个空位，这需要 ${total} 个。选个小点的网格吧。"
+    no_space: "贴纸包还剩 ${freeSlots} 个空位，但需要 ${total} 个。选个小点的网格吧。"
     pack_full: "贴纸包只剩 ${freeSlots} 个空位了，不够做拼图。新建一个贴纸包，或者换一个吧。"
     blurry_warning: "⚠️ 照片太小了，拼图出来会有点糊。"
     uploading: "⏳ 正在上传 ${current}/${total}..."
@@ -125,7 +125,7 @@ donate:
     <b>余额：</b>${balance}
   invoice_title: "⚡ Boost 积分：${amount}"
   description: "1 积分 = 为一个贴纸包开启 Boost。标题更长且不带 :: @fStikBot，视频最长 35 秒，文件优先处理。"
-  update: "✅ 已到账 ${amount} 积分，现在余额 ${balance}"
+  update: "✅ 已到账 ${amount} 积分，当前余额：${balance}"
   error:
     already_donated: "这笔付款已经到账了，放心。"
     not_charged: |
@@ -170,7 +170,7 @@ coedit:
   reset_confirm: "旧链接会失效。要生成新的吗？"
   cleared: '好了，所有人的权限都已收回，旧链接也失效了。'
   members: |
-    <b>👥 成员 (${count})</b>（<a href="${link}">${title}</a>）
+    <b>👥 成员 (${count})</b>：<a href="${link}">${title}</a>
 
     点一下某位成员可以改角色或移出。
 
@@ -192,7 +192,7 @@ coedit:
     ${entries}
   activity_empty: '<i>还没有动态。</i>'
   actions:
-    add: '➕ 添加了贴纸：${count}'
+    add: '➕ 添加了 ${count} 张贴纸'
     delete: '🗑 删除了一张贴纸'
     restore: '♻️ 恢复了一张贴纸'
     emoji: '😀 更改了表情'
@@ -248,10 +248,10 @@ callback:
       manage: "⚙️ 管理"
       catalog_on: "🗂 已在目录中 ✓"
       catalog_return: "↩️ 重新加入目录"
-      emoji: '😀 表情: ${emoji}'
+      emoji: '😀 表情：${emoji}'
     error:
       restore: |
-        没能恢复这个贴纸包。
+        没能找回这个贴纸包。
     select_group:
       success: |
         已为群组选好贴纸包 <a href="${link}">${title}</a>。
@@ -330,7 +330,7 @@ sticker:
       too_big: "视频太大了：最多 15 MB、65 秒。"
       queue_full: "⏳ 队列已经满了。等这批弄完再发剩下的吧。"
       invalid_file: "这个文件处理不了，换一个试试吧。"
-      have_already_emoji: "已经在包里了。发个表情给我，我来换掉。"
+      have_already_emoji: "已经在包里了。发个表情，我来改它的表情。"
     album_progress: "⏳ 正在添加：${current}/${total}"
     album_done: '✅ 已添加 ${added}/${total} 个到 <a href="${link}">${title}</a>'
     album_trimmed: "✂️ 较长的视频只取了前 ${kept} 秒。"
@@ -474,7 +474,7 @@ scenes:
       button_all_languages: 不限语言
       intro: |
         <b>用一句话介绍 <a href="${link}">${title}</a> 并加上标签</b>，这样更好找。
-        例如：每天的猫咪 #cat #meme
+        例如：日常猫咪 #cat #meme
         别发个人照片，也别违反规则。
       edit_description: |
         <b>给 <a href="${link}">${title}</a> 换个新描述？</b>
@@ -527,7 +527,7 @@ scenes:
     done: "完成"
     back: "‹ 返回"
   unexpected: '我现在在等别的输入。先完成上面的步骤，或者点取消。'
-  expired: "⌛ ${command} 模式已关闭。发 ${command} 再试一次吧。"
+  expired: "⌛ ${command} 已超时。发 ${command} 再试一次吧。"
   reset: "🔄 机器人更新了，这一步已重置。重新开始：${command}"
   offer_delete: "删除这张贴纸吗？"
   offer_delete_btn: "🗑 从贴纸包移除"
@@ -539,7 +539,7 @@ scenes:
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram 现在不太稳定，文件没加上。过一分钟再试吧。"
-    file_unavailable: "Telegram 没有给出这个文件。再发一次，或者换一个文件试试。"
+    file_unavailable: "Telegram 没有返回这个文件。再发一次，或者换一个文件试试。"
     pack_full: "贴纸包满了。删几张贴纸，或者新建一个包。"
     not_pack_owner: |
       这是别人的贴纸包，不能修改。
