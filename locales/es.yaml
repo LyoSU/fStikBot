@@ -20,7 +20,7 @@ cmd:
       catalog: "🗂 Catálogo"
       publish: '📤 Publicar'
       original: "🔎 Sobre un sticker"
-      round: '⭕ Video circular'
+      round: '⭕ Videomensaje'
       clear: '✂️ Quitar fondo'
       lang: '🌐 Idioma'
       donate: "⭐ Apoyar"
@@ -57,7 +57,7 @@ cmd:
     empty: "Todavía no tienes packs. Envía una foto y hacemos el primero."
     empty_tab: "Aquí todavía no hay nada."
     gif_search: "🔎 Buscar GIF"
-    gif_on: "Ahora busco GIF. Para volver a los stickers, elige un pack."
+    gif_on: "Ahora busco GIFs. Para volver a los stickers, elige un pack."
     inline_title: Pack inline
     page: 'Packs: ${total}, página ${page} de ${pages}'
     select_group_pack_info: |
@@ -96,17 +96,17 @@ cmd:
     custom_prompt: |
       Escribe el tamaño de la cuadrícula (p. ej., 3x4):
     custom_invalid: "Escríbelo así: 3x4. Hasta 10 filas y columnas, 50 en total."
-    no_space: "En el pack caben ${freeSlots} y hacen falta ${total}. Elige una cuadrícula más pequeña."
+    no_space: "Hay espacio para ${freeSlots} y necesitas ${total}. Elige una cuadrícula más pequeña."
     pack_full: "En el pack solo queda espacio para ${freeSlots} más, no alcanza para un mosaico. Crea un pack nuevo o elige otro."
     blurry_warning: "⚠️ La foto es muy pequeña, así que la cuadrícula quedará borrosa."
     uploading: "⏳ Subiendo ${current}/${total}..."
     done: "✅ Mosaico ${rows}×${cols} añadido."
-    undo_done: "🗑 Mosaico quitado."
+    undo_done: "🗑 Mosaico eliminado."
     undo_failed: |
       ❌ No se pudieron quitar algunos emojis. Elimínalos manualmente.
     reject_media: "El mosaico solo funciona con una foto o un sticker estático."
     prompt: "Envía una foto y la cortaré en una cuadrícula de emojis."
-    partial: "Quedan ${count} emojis de este mosaico en el pack: Telegram aún no me deja quitarlos. Pulsa el botón un poco más tarde."
+    partial: "De este mosaico, aún hay ${count} en el pack: Telegram todavía no permite borrar. Pulsa el botón un poco más tarde."
     undo_wait: "⏳ Telegram aún no me deja eliminar. Pulsa de nuevo en ${seconds} s."
   privacy: |
     🔒 El bot guarda solo lo necesario para funcionar.
@@ -125,7 +125,7 @@ donate:
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Créditos de boost: ${amount}"
   description: "1 crédito = boost para un pack. Nombre más largo sin :: @fStikBot, videos de hasta 35 s y tus archivos se procesan primero."
-  update: "✅ Añadidos ${amount} créd., saldo actual: ${balance}"
+  update: "✅ +${amount} créd., saldo actual: ${balance}"
   error:
     already_donated: "Este pago ya está acreditado, todo bien."
     not_charged: |
@@ -210,7 +210,7 @@ callback:
       hidden: Pack oculto
       restored: "Pack recuperado."
       boosted: "El boost ya está activo"
-      catalog_min: "El catálogo admite packs desde ${min} stickers, ahora tiene ${count}"
+      catalog_min: "El catálogo pide al menos ${min} stickers; este pack tiene ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -242,12 +242,12 @@ callback:
       catalog_share: '🔗 Compartir'
       catalog_open: "🗂 Catálogo"
       mosaic: '🧩 Mosaico'
-      send_to_chat: "↪ Enviar al chat"
+      send_to_chat: "↪ Enviar"
       boost_on: "⚡ Boost ✓"
       catalog: "🗂 Al catálogo"
       manage: "⚙️ Gestionar"
       catalog_on: "🗂 En catálogo ✓"
-      catalog_return: "↩️ Volver al catálogo"
+      catalog_return: "↩️ Volver a publicar"
       emoji: '😀 Emoji: ${emoji}'
     error:
       restore: |
@@ -287,7 +287,7 @@ sticker:
     no_pack:
       text: "<b>¿Hacemos un sticker con esto?</b>"
       btn_sticker: "Crear sticker"
-      btn_emoji: "Hacer emoji"
+      btn_emoji: "Crear emoji"
     where:
       text: "<b>¿Dónde lo añado?</b>"
       moved: "Lo añado a <a href=\"${link}\">${title}</a>."
@@ -300,7 +300,7 @@ sticker:
     copy_offer:
       text: "¿Copiar todo el pack <b>${title}</b>?"
       btn: "Copiar"
-    public_one: "Este pack lo comparten todos, así que acepta un archivo por minuto. Ya estoy añadiendo el primero, envía los otros ${count} un poco más tarde."
+    public_one: "Este pack lo comparten todos, así que acepta un archivo por minuto. Ya estoy añadiendo el primero, envía el resto (${count}) un poco más tarde."
     rate_limit_wait: "⏳ Espera ${seconds} s, lo añadiré yo."
     ok: "✅ Añadido a <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Añadido a <b>${title}</b>"
@@ -332,12 +332,12 @@ sticker:
       invalid_file: "No se pudo procesar este archivo. Prueba con otro."
       have_already_emoji: "Ya está en el pack. Envía un emoji y lo cambio."
     album_progress: "⏳ Añadiendo: ${current}/${total}"
-    album_done: '✅ Añadidos ${added} de ${total} a <a href="${link}">${title}</a>'
+    album_done: '✅ Añadidos a <a href="${link}">${title}</a>: ${added} de ${total}'
     album_trimmed: "✂️ De los videos largos se tomaron los primeros ${kept} s."
-    album_converting: "⏳ Sigo procesando ${count} videos, te aviso cuando estén listos."
-    album_duplicates: '♻️ Ya están en el pack: ${count}.'
-    album_in_progress: "⏳ Ya los estoy añadiendo, no hace falta enviarlos otra vez: ${count}."
-    album_failed: '🤷 No se pudieron añadir: ${count}.'
+    album_converting: "⏳ Videos en proceso: ${count}. Te aviso cuando estén listos."
+    album_duplicates: '♻️ Ya en el pack: ${count}.'
+    album_in_progress: "⏳ Ya en proceso, no hace falta reenviar: ${count}."
+    album_failed: '🤷 No se pudo añadir: ${count}.'
     album_undo:
       btn: '↩️ Deshacer'
       done: '↩️ Listo, <a href="${link}">${title}</a> está como antes.'
@@ -396,9 +396,9 @@ scenes:
       ⏳ Copiando: ${current}/${total}
     done: |
       ✅ Copiado en <a href="${link}">${title}</a>
-    done_partial: "⚠️ Copiado en <a href=\"${link}\">${title}</a>: ${success}. Fallaron: ${failed}."
+    done_partial: "⚠️ Copiado en <a href=\"${link}\">${title}</a>: ${success}. Fallos: ${failed}."
     done_pending: "✅ Copiado en <a href=\"${link}\">${title}</a>: ${success}. Aún procesando videos: ${pending}."
-    done_partial_pending: "⚠️ Copiado en <a href=\"${link}\">${title}</a>: ${success}. Fallaron: ${failed}. Aún procesando videos: ${pending}."
+    done_partial_pending: "⚠️ Copiado en <a href=\"${link}\">${title}</a>: ${success}. Fallos: ${failed}. Aún procesando videos: ${pending}."
     pay: |
       <b>Cambiar el tipo de pack</b> cuesta 1 crédito.
       Saldo: ${balance}
