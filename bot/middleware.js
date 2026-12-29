@@ -6,6 +6,7 @@ const { perfStage, perfRecord, perfTick, ENABLED: PERF_TIMING_ENABLED } = requir
 const { touchLastSeen } = require('../utils/last-seen')
 const { wrapAnswerCbQuery } = require('../utils/callback-text')
 const { isDirty, saveUser } = require('../utils/user-save')
+const { localeSwitch } = require('../utils/locale-switch')
 
 const MAX_CHAIN_ACTIONS = 15
 
@@ -107,17 +108,16 @@ module.exports = (bot, {
     return next()
   }))
 
-  // Gentle Ukrainization — auto-switch ru → uk when Telegram reports uk.
-  // Only for users who never picked a language themselves (localeChosen is
-  // set by /lang): before that guard, choosing Russian via /lang was undone
-  // on the very next update. Setting `locale` marks the doc dirty, so
-  // persistUserIfDirty below saves it — no separate save() (which raced the
-  // one below and threw ParallelSaveError).
+  // Auto-switch to the language Telegram reports (utils/locale-switch.js says
+  // for whom). Setting `locale` marks the doc dirty, so persistUserIfDirty
+  // below saves it — no separate save() (which raced the one below and threw
+  // ParallelSaveError).
   bot.use((ctx, next) => {
     const user = ctx?.session?.userInfo
-    if (user?.locale === 'ru' && !user.localeChosen && ctx.from?.language_code === 'uk') {
-      user.locale = 'uk'
-      ctx.i18n.locale('uk')
+    const locale = localeSwitch(user, ctx.from?.language_code)
+    if (locale) {
+      user.locale = locale
+      ctx.i18n.locale(locale)
     }
     return next()
   })
