@@ -34,7 +34,7 @@ cmd:
     hello: "Olá, ${name}!"
     add_to_group: "Adicione-me a um grupo. Lá, dá para fazer um sticker respondendo /ss a uma foto, e um admin escolhe o pacote do grupo em /group_settings."
   guide:
-    web: "Envie uma foto, vídeo ou GIF e eu faço um sticker. Seus pacotes ficam em /packs. De quem é o sticker? Pergunte em /about."
+    web: "Envie uma foto, vídeo ou GIF e eu faço um sticker. Seus pacotes ficam em /packs. De quem é o sticker? Veja em /about."
     btn:
       open: '📖 Abrir guia'
       back: "‹ Voltar"
@@ -81,7 +81,7 @@ cmd:
     enter: |
       🧩 Mosaico para <b>${packTitle}</b>
 
-      Envie uma foto e eu corto ela em uma grade de emojis.
+      Envie uma foto e eu divido em uma grade de emojis.
     no_pack: |
       O mosaico só funciona com um pacote de emojis.
       Escolha um dos seus abaixo ou crie um novo.
@@ -103,9 +103,9 @@ cmd:
     undo_failed: |
       ❌ Não deu para apagar alguns emojis. Apague-os manualmente.
     reject_media: "O mosaico só funciona com uma foto ou um sticker estático."
-    prompt: "Envie uma foto e eu corto ela em uma grade de emojis."
+    prompt: "Envie uma foto e eu divido em uma grade de emojis."
     pack_full: "O pacote só tem espaço para mais ${freeSlots}, não dá para um mosaico. Crie um pacote novo ou escolha outro."
-    partial: "Ficaram ${count} emojis deste mosaico no pacote: o Telegram ainda não me deixa apagá-los. Toque no botão um pouco mais tarde."
+    partial: "Resta parte do mosaico no pacote (${count}): o Telegram ainda não me deixa apagar. Toque no botão um pouco mais tarde."
     undo_wait: "⏳ O Telegram ainda não me deixa apagar. Toque de novo em ${seconds} s."
   privacy: |
     🔒 O bot guarda só o que precisa para funcionar.
@@ -131,13 +131,13 @@ donate:
     not_charged: |
       O pagamento não foi concluído e suas estrelas continuam com você. Tente de novo.
     charged: |
-      As estrelas foram cobradas, mas uma falha impediu os créditos. Fale com @Ly_oBot e adicionaremos à mão.
+      As estrelas foram cobradas, mas por uma falha os créditos não chegaram. Fale com @Ly_oBot e adicionamos manualmente.
   btn_back: "‹ Voltar"
   btn_boost_pack: "⚡ Boost para ${title} (1 crédito)"
   btn_resume_copy: "▶️ Continuar cópia"
 coedit:
   link_dead: Este link do pacote não funciona mais.
-  info: "<b>👥 Acesso compartilhado</b> <a href=\"${link}\">${title}</a>\n\nEnvie o link pelo botão abaixo. Quem abrir entra no pacote. O que eles podem fazer fica no botão ⚙️.\n"
+  info: "<b>👥 Acesso compartilhado</b> <a href=\"${link}\">${title}</a>\n\nEnvie o link pelo botão abaixo. Quem abrir entra no pacote. Defina o que podem fazer no botão ⚙️.\n"
   btn:
     send: '📤 Enviar link'
     reset: "🔁 Novo link"
@@ -213,7 +213,7 @@ callback:
       <b>${title}</b>
 
       Use com <code>@${botUsername} </code>em qualquer chat.
-    hidden: "<a href=\"${link}\">${title}</a> está oculto da sua lista. Traga de volta ou apague."
+    hidden: "<a href=\"${link}\">${title}</a> foi ocultado da sua lista. Traga de volta ou apague."
     btn:
       hide: '👁 Ocultar pacote'
       delete: '🗑 Apagar pacote'
@@ -290,7 +290,7 @@ sticker:
     copy_offer:
       text: "Copiar o pacote <b>${title}</b> inteiro?"
       btn: "Copiar"
-    public_one: "Este pacote é compartilhado por todos, então aceita um arquivo por minuto. Já estou adicionando o primeiro, envie os outros ${count} um pouco depois."
+    public_one: "Este pacote é compartilhado por todos, então aceita um arquivo por minuto. Já estou adicionando o primeiro, envie o restante (${count}) um pouco depois."
     rate_limit_wait: "⏳ Espere ${seconds} s, eu mesmo adiciono."
     ok: "✅ Adicionado a <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Adicionado a <b>${title}</b>"
@@ -322,11 +322,11 @@ sticker:
       invalid_file: "Não foi possível processar este arquivo. Tente outro."
       have_already_emoji: "Já está no pacote. Envie um emoji e eu troco."
     album_progress: "⏳ Adicionando: ${current}/${total}"
-    album_done: '✅ Adicionados ${added} de ${total} a <a href="${link}">${title}</a>'
+    album_done: '✅ Adicionado a <a href="${link}">${title}</a>: ${added} de ${total}'
     album_trimmed: "✂️ Dos vídeos longos ficaram os primeiros ${kept} s."
-    album_converting: "⏳ Ainda estou processando ${count} vídeos, aviso quando ficarem prontos."
-    album_duplicates: '♻️ Já estão no pacote: ${count}.'
-    album_in_progress: "⏳ Já estou adicionando estes, não precisa enviar de novo: ${count}."
+    album_converting: "⏳ Vídeos em processamento: ${count}. Aviso quando terminar."
+    album_duplicates: '♻️ Já no pacote: ${count}.'
+    album_in_progress: "⏳ Já estou adicionando, não precisa enviar de novo: ${count}."
     album_failed: '🤷 Não foi possível adicionar: ${count}.'
     album_undo:
       btn: '↩️ Desfazer'
@@ -386,9 +386,9 @@ scenes:
       ⏳ Copiando: ${current}/${total}
     done: |
       ✅ Copiado para <a href="${link}">${title}</a>
-    done_partial: "⚠️ Copiado para <a href=\"${link}\">${title}</a>: ${success}. Falharam: ${failed}."
+    done_partial: "⚠️ Copiado para <a href=\"${link}\">${title}</a>: ${success}. Falhas: ${failed}."
     done_pending: "✅ Copiado para <a href=\"${link}\">${title}</a>: ${success}. Vídeos ainda em processamento: ${pending}."
-    done_partial_pending: "⚠️ Copiado para <a href=\"${link}\">${title}</a>: ${success}. Falharam: ${failed}. Vídeos ainda em processamento: ${pending}."
+    done_partial_pending: "⚠️ Copiado para <a href=\"${link}\">${title}</a>: ${success}. Falhas: ${failed}. Vídeos ainda em processamento: ${pending}."
     pay: |
       <b>Mudar o tipo do pacote</b> custa 1 crédito.
       Saldo: ${balance}
@@ -500,7 +500,7 @@ scenes:
     error_queue_disabled: |
       Isso não está funcionando agora. Tente um pouco mais tarde.
     not_image: 'Envie uma foto ou uma imagem como arquivo (PNG, JPEG, WebP).'
-    retry: "↻ Outra variante"
+    retry: "↻ Outra opção"
     again: "↻ Tentar de novo"
   videoRound:
     enter: "⭕ Envie um vídeo e eu faço um vídeo redondo."
@@ -528,7 +528,7 @@ scenes:
   stale: "Este botão não funciona mais"
 error:
   telegram_reasons:
-    telegram_unavailable: "O Telegram está falhando agora, então o arquivo não entrou. Tente de novo em um minuto."
+    telegram_unavailable: "O Telegram está com problemas agora, então o arquivo não foi adicionado. Tente de novo em um minuto."
     file_unavailable: "O Telegram não entregou este arquivo. Envie de novo ou tente outro."
     pack_full: "O pacote já está cheio. Apague alguns stickers ou crie um novo."
     not_pack_owner: |

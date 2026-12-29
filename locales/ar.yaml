@@ -72,10 +72,10 @@ cmd:
     group_admin_only: 'فقط مشرفو المجموعة يمكنهم اختيار حزمة للمجموعة.'
     page: "الحزم: ${total}، صفحة ${page} من ${pages}"
   emoji:
-    info: "أرسل <code>/emoji 🌟</code>، وستكون الملصقات الجديدة مع 🌟."
+    info: "أرسل <code>/emoji 🌟</code>، وستحمل الملصقات الجديدة 🌟."
     no_pack_selected: "اختر حزمة أولًا في /packs."
     done: تم تغيير الرمز التعبيري.
-    pack_done: "الآن ستكون الملصقات الجديدة مع ${emoji}"
+    pack_done: "ستحمل الملصقات الجديدة ${emoji} الآن"
   paysupport: "لديك سؤال حول الدفع؟ راسل @Ly_oBot."
   mosaic:
     enter: |
@@ -84,12 +84,12 @@ cmd:
       أرسل صورة، وسأقسّمها إلى شبكة رموز تعبيرية.
     no_pack: |
       الفسيفساء تعمل فقط مع حزمة رموز تعبيرية.
-      اختر حزمتك أدناه أو أنشئ حزمة جديدة.
+      اختر إحدى حزمك أدناه أو أنشئ حزمة جديدة.
     choose_grid: |
       📐 اختر حجم الشبكة:
     btn:
       recommended: "✅ ${rows}×${cols}"
-      option: "${rows}×${cols}، ${total} قطعة"
+      option: "${rows}×${cols} (${total})"
       custom: "✏️ حجم مخصص"
       undo: "🗑 حذف الفسيفساء"
     custom_prompt: |
@@ -105,8 +105,8 @@ cmd:
     reject_media: "الفسيفساء تعمل فقط مع صورة أو ملصق ثابت."
     prompt: "أرسل صورة، وسأقسّمها إلى شبكة رموز تعبيرية."
     pack_full: "لم يبقَ في الحزمة مكان إلا لـ ${freeSlots}، وهذا لا يكفي للفسيفساء. أنشئ حزمة جديدة أو اختر أخرى."
-    partial: "بقي ${count} من رموز هذه الفسيفساء في الحزمة: تيليجرام لا يسمح لي بحذفها الآن. اضغط الزر بعد قليل."
-    undo_wait: "⏳ تيليجرام لا يسمح بالحذف الآن. اضغط مجددًا بعد ${seconds} ثانية."
+    partial: "بقي ${count} من رموز هذه الفسيفساء في الحزمة: Telegram لا يسمح لي بحذفها الآن. اضغط الزر بعد قليل."
+    undo_wait: "⏳ Telegram لا يسمح بالحذف الآن. اضغط مجددًا بعد ${seconds} ث."
   privacy: |
     🔒 لا يحتفظ البوت إلا بما لا يمكنه العمل بدونه.
     الحزم في Telegram عامة.
@@ -118,13 +118,13 @@ cmd:
 donate:
   menu: |
     ⚡ 1 رصيد = Boost لحزمة واحدة:
-    • عنوان بلا ${titleSuffix}، حتى ${titleMaxBoost} حرفًا
+    • اسم بلا ${titleSuffix}، حتى ${titleMaxBoost} حرفًا
     • فيديو حتى 35 ث
-    • ملفاتك أولًا في الدور
+    • ملفاتك أولًا في الطابور
 
     <b>الرصيد:</b> ${balance}
   invoice_title: "⚡ رصيد Boost: ${amount}"
-  description: "1 رصيد = Boost لحزمة واحدة. عنوان أطول بلا :: @fStikBot، فيديو حتى 35 ث، وملفاتك تُعالج أولًا."
+  description: "1 رصيد = Boost لحزمة واحدة. اسم أطول بلا :: @fStikBot، فيديو حتى 35 ث، وملفاتك تُعالج أولًا."
   update: "✅ أضفت ${amount} رصيد، والآن في رصيدك ${balance}"
   error:
     already_donated: "هذه الدفعة محتسبة بالفعل، كل شيء تمام."
@@ -136,7 +136,7 @@ donate:
   btn_boost_pack: "⚡ Boost لحزمة ${title} (1 رصيد)"
   btn_resume_copy: "▶️ متابعة النسخ"
 coedit:
-  link_dead: هذا الرابط للحزمة لم يعد يعمل.
+  link_dead: "رابط الحزمة هذا لم يعد يعمل."
   info: "<b>👥 الوصول المشترك</b> <a href=\"${link}\">${title}</a>\n\nأرسل الرابط بالزر أدناه. كل من يفتحه سينضم إلى الحزمة. ما يمكنهم فعله يحدده زر ⚙️.\n"
   btn:
     send: '📤 مشاركة الرابط'
@@ -150,13 +150,13 @@ coedit:
     back: '‹ رجوع'
     manage: "👥 إدارة الوصول"
     copy: "📋 نسخ الرابط"
-    leave_confirm: "🚪 نعم، غادر"
+    leave_confirm: "🚪 نعم، خروج"
     members: "👥 الأعضاء (${count})"
   roles:
     editor: "يضيف ويحذف"
     contributor: 'يضيف فقط'
   share: |
-    افتح الرابط واضغط بدء للحصول على وصول إلى حزمة ${title}
+    افتح الرابط واضغط ابدأ للوصول إلى حزمة ${title}
   reset: "🔁 الرابط القديم لم يعد يعمل."
   member: |
     <b>👤 ${name}</b>
@@ -204,7 +204,7 @@ callback:
       hidden: تم إخفاء الحزمة
       restored: "تم استرجاع الحزمة."
       boosted: "Boost مفعّل بالفعل"
-      catalog_min: "للكتالوج يلزم ${min} ملصقات على الأقل، والآن ${count}"
+      catalog_min: "يلزم للكتالوج ${min} ملصقات على الأقل، وفي الحزمة الآن ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -212,13 +212,13 @@ callback:
     set_inline_pack: |
       <b>${title}</b>
 
-      استخدمها: <code>@${botUsername} </code>في أي محادثة.
+      استخدم <code>@${botUsername} </code>في أي محادثة.
     hidden: "<a href=\"${link}\">${title}</a> مخفية من قائمتك. استرجعها أو احذفها."
     btn:
       hide: '👁 إخفاء الحزمة'
       delete: '🗑 حذف الحزمة'
       restore: "↩️ استرجاع"
-      use_pack: "📦 افتح الحزمة"
+      use_pack: "📦 فتح الحزمة"
       boost: '⚡ Boost'
       frame: "🔲 الشكل"
       rename: '✏️ إعادة تسمية'
@@ -262,7 +262,7 @@ callback:
       restored: "تمت استعادة الملصق."
     btn:
       delete: '🗑 حذف'
-      copy: "➕ أضف مرة أخرى"
+      copy: "➕ إضافة مجددًا"
       restore: "↩️ استعادة"
       add_to_pack: "➕ إضافة إلى حزمة"
     error:
@@ -290,8 +290,8 @@ sticker:
     copy_offer:
       text: "نسخ الحزمة <b>${title}</b> كاملة؟"
       btn: "نسخ"
-    public_one: "هذه الحزمة مشتركة بين الجميع، لذا تقبل ملفًا واحدًا في الدقيقة. أضيف الأول الآن، وأرسل الباقي (${count}) لاحقًا."
-    rate_limit_wait: "⏳ انتظر ${seconds} ثانية، وسأضيفه بنفسي."
+    public_one: "هذه الحزمة مشتركة بين الجميع، لذا تقبل ملفًا واحدًا في الدقيقة. أضيف الأول الآن. أرسل الباقي (${count}) لاحقًا."
+    rate_limit_wait: "⏳ انتظر ${seconds} ث، وسأضيفه بنفسي."
     ok: "✅ تمت الإضافة إلى <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ تمت الإضافة إلى <b>${title}</b>"
     ok_repainting_notice: "سيظهر باللون الأبيض في هذه الحزمة."
@@ -305,7 +305,7 @@ sticker:
       rate_limit_long: "⏳ قيّد Telegram إضافة الملصقات لفترة قصيرة. حاول مجددًا بعد ${minutes} دقيقة."
       in_progress: "⏳ أضيفه الآن، وستظهر النتيجة هنا."
       unconfirmed: |
-        ⚠️ لم يرد Telegram إن كان الملصق قد أُضيف. ربما ظهر بالفعل في حزمتك، فتحقق منها قبل إرساله مرة أخرى.
+        ⚠️ لم يرد Telegram إن كان الملصق قد أُضيف. ربما ظهر بالفعل في الحزمة، فتحقق منها قبل إرساله مرة أخرى.
       reply: |
         أرسل /ss ردًا على صورة أو فيديو أو GIF أو ملصق.
       no_selected_group_pack: "ليس لهذه المجموعة حزمة بعد."
@@ -324,7 +324,7 @@ sticker:
     album_progress: "⏳ أضيف الآن: ${current}/${total}"
     album_done: '✅ أُضيف ${added} من ${total} إلى <a href="${link}">${title}</a>'
     album_trimmed: "✂️ أُخذت أول ${kept} ث من الفيديوهات الطويلة."
-    album_converting: "⏳ أعالج ${count} فيديو بعد، وسأخبرك عندما تجهز."
+    album_converting: "⏳ ما زلت أعالج ${count} فيديو، وسأخبرك عندما تجهز."
     album_duplicates: '♻️ موجود في الحزمة بالفعل: ${count}.'
     album_in_progress: "⏳ أضيفها الآن، لا داعي لإرسالها مجددًا: ${count}."
     album_failed: '🤷 لم تنجح الإضافة: ${count}.'
@@ -387,8 +387,8 @@ scenes:
     done: |
       ✅ تم النسخ إلى <a href="${link}">${title}</a>
     done_partial: "⚠️ تم النسخ إلى <a href=\"${link}\">${title}</a>: ${success}. لم تنجح: ${failed}."
-    done_pending: "✅ تم النسخ إلى <a href=\"${link}\">${title}</a>: ${success}. أعالج فيديوهات بعد: ${pending}."
-    done_partial_pending: "⚠️ تم النسخ إلى <a href=\"${link}\">${title}</a>: ${success}. لم تنجح: ${failed}. أعالج فيديوهات بعد: ${pending}."
+    done_pending: "✅ تم النسخ إلى <a href=\"${link}\">${title}</a>: ${success}. ما زلت أعالج فيديوهات: ${pending}."
+    done_partial_pending: "⚠️ تم النسخ إلى <a href=\"${link}\">${title}</a>: ${success}. لم تنجح: ${failed}. ما زلت أعالج فيديوهات: ${pending}."
     pay: |
       <b>تغيير نوع الحزمة</b> يكلف 1 رصيد.
       الرصيد: ${balance}
@@ -397,11 +397,11 @@ scenes:
       all_failed: |
         ❌ لم يُنسخ أي ملصق من <a href="${originalLink}">${originalTitle}</a>.
 
-        لذلك لم أنشئ الحزمة الجديدة.
+        لذلك لم أنشئ حزمة جديدة.
     title: |
       <b>📋 نسخ <a href="${originalLink}">${originalTitle}</a></b> (${count})
 
-      ما اسم النسخة؟ اكتب اسمك أو اختر من الأسفل.
+      ما اسم النسخة؟ اكتب اسمًا أو اختر من الأسفل.
     btn:
       change_type: '🔄 تغيير نوع الحزمة'
     created: |
@@ -437,9 +437,9 @@ scenes:
   boost:
     sure: |
       تفعيل Boost لحزمة <a href="${link}">${title}</a>؟
-      • عنوان بلا ${titleSuffix}، حتى ${titleMaxBoost} حرفًا
+      • اسم بلا ${titleSuffix}، حتى ${titleMaxBoost} حرفًا
       • فيديو حتى 35 ث
-      • ملفاتك أولًا في الدور
+      • ملفاتك أولًا في الطابور
 
       <b>السعر:</b> 1 رصيد
       <b>الرصيد:</b> ${balance}
@@ -496,7 +496,7 @@ scenes:
       <b>الشكل المختار للملصقات:</b> ${type}
   photoClear:
     enter: "✂️ أرسل صورة، وسأزيل الخلفية."
-    error_timeout: "لم ألحق بمعالجة الصورة. حاول مجددًا."
+    error_timeout: "انتهت مهلة المعالجة. حاول مجددًا."
     error_queue_disabled: |
       هذا لا يعمل الآن. حاول لاحقًا.
     not_image: 'أرسل صورة، أو ابعثها كملف صورة (PNG، JPEG، WebP).'
@@ -523,7 +523,7 @@ scenes:
   offer_delete_btn: "🗑 إزالة من الحزمة"
   offer_clear: "هل تريد إزالة خلفية هذه الصورة؟"
   offer_clear_btn: "✂️ إزالة الخلفية"
-  offer_round: "هل تريد تحويل هذا الفيديو إلى دائري؟"
+  offer_round: "هل تريد تحويله إلى فيديو دائري؟"
   offer_round_btn: "⭕ إنشاء فيديو دائري"
   stale: "هذا الزر لم يعد يعمل"
 error:
@@ -539,7 +539,7 @@ error:
       Telegram لا يقبل هذا الرمز. أرسل رمزًا تعبيريًا عاديًا.
     cannot_reach_user: |
       لا أستطيع مراسلة هذا الشخص: حظر البوت أو المحادثة غير متاحة.
-    owner_unreachable: "لا يسمح لي تيليجرام بتعديل هذه الحزمة حتى يفتح مالكها البوت ويضغط «ابدأ»."
+    owner_unreachable: "لا يسمح لي Telegram بتعديل هذه الحزمة حتى يفتح مالكها البوت ويضغط ابدأ."
   file_too_big: "الملف كبير جدًا: الحد 20 ميغابايت."
   download: |
     لم أتمكن من تنزيل الملف. حاول مجددًا.
@@ -548,4 +548,4 @@ error:
     حدث خطأ ما. حاول مجددًا.
     إن لم ينفع، راسل @Ly_oBot.
   rate_limit: "⏳ حاول مجددًا بعد بضع ثوانٍ."
-  rate_limit_seconds: "⏳ حاول مجددًا بعد ${seconds} ثانية."
+  rate_limit_seconds: "⏳ حاول مجددًا بعد ${seconds} ث."

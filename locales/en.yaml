@@ -10,7 +10,7 @@ cmd:
     enter: |
       Hi, ${name}!
       Send a photo, video, or GIF, and I'll make a sticker.
-    group: "Hey, ${groupTitle}! I make stickers and emoji.\n\nTo add a sticker to the group's pack, reply /ss to a photo, video, GIF, or sticker. An admin picks the group's pack in /group_settings.\n"
+    group: "Hey, ${groupTitle}! I make stickers and emoji.\n\nTo add a sticker to the group's pack, reply to a photo, video, GIF, or sticker with /ss. An admin picks the group's pack in /group_settings.\n"
     catalog: "<b>🗂 Sticker catalog</b>"
     commands:
       ss: '➕ Add to group pack'
@@ -32,9 +32,9 @@ cmd:
       catalog: "🗂 Open catalog"
     hint: 'Send a photo, video, GIF, or sticker and I''ll add it to <a href="${link}">${title}</a>.'
     hello: "Hi, ${name}!"
-    add_to_group: "Add me to a group. There, reply /ss to a photo to make a sticker, and an admin picks the group's pack in /group_settings."
+    add_to_group: "Add me to a group. There, reply to a photo with /ss to make a sticker, and an admin picks the group's pack in /group_settings."
   guide:
-    web: "Send a photo, video, or GIF, and I'll make a sticker. Your packs are in /packs. Whose sticker is it? Ask /about."
+    web: "Send a photo, video, or GIF, and I'll make a sticker. Your packs are in /packs. Whose sticker is it? Use /about."
     btn:
       open: '📖 Open guide'
       back: "‹ Back"
@@ -57,7 +57,7 @@ cmd:
     empty: "No packs yet. Send a photo and I'll make the first one."
     empty_tab: "Nothing here yet."
     gif_search: "🔎 GIF search"
-    gif_on: "Now I search GIFs. Pick a pack to get stickers back."
+    gif_on: "GIF search is on. Pick a pack to switch back to stickers."
     inline_title: Inline pack
     page: 'Packs: ${total}, page ${page} of ${pages}'
     select_group_pack_info: |
@@ -106,11 +106,11 @@ cmd:
       ❌ Couldn't remove some emoji. Delete them manually.
     reject_media: "Mosaic only works with a photo or a static sticker."
     prompt: "Send a photo and I'll split it into a grid of emoji."
-    partial: "${count} emoji from this mosaic are still in the pack: Telegram won't let me remove them yet. Tap the button a bit later."
+    partial: "Part of this mosaic is still in the pack (${count}): Telegram won't let me remove it yet. Tap the button again a bit later."
     undo_wait: "⏳ Telegram won't let me delete yet. Tap again in ${seconds} s."
   privacy: |
     🔒 The bot only keeps what it needs to work.
-    Packs in Telegram are public.
+    Packs on Telegram are public.
     This bot isn't for people under 18.
 
     Full policy: https://telegra.ph/fStikBot-privacy-08-15
@@ -129,9 +129,9 @@ donate:
   error:
     already_donated: "This payment was already credited, you're all set."
     not_charged: |
-      The payment didn't go through, your Stars are still with you. Try again.
+      The payment didn't go through. Your Stars weren't charged. Try again.
     charged: |
-      Your Stars were taken, but a glitch kept the credits from arriving. Message @Ly_oBot and we'll add them manually.
+      Your Stars were charged, but a glitch kept the credits from arriving. Message @Ly_oBot and we'll add them manually.
   btn_back: "‹ Back"
   btn_boost_pack: "⚡ Boost ${title} (1 credit)"
   btn_resume_copy: "▶️ Continue copying"
@@ -163,7 +163,7 @@ coedit:
 
     <b>Role:</b> ${role}
     <b>Joined:</b> ${date}
-    <b>Actions in 30 days:</b> ${actions}
+    <b>Actions (last 30 days):</b> ${actions}
   clear_confirm: |
     Remove all collaborators (${count}) from <b>${title}</b>? The invite link will stop working too.
   remove_confirm: "Remove <b>${name}</b> from <b>${title}</b>?"
@@ -174,7 +174,7 @@ coedit:
 
     Tap someone to change their role or remove them.
   leave_confirm: |
-    Leave <b>${title}</b>? To come back you'll need the link again, and the owner will get a notice.
+    Leave <b>${title}</b>? To come back you'll need the link again, and the owner will be notified.
   joined: "👥 You're in <a href=\"${link}\">${title}</a>, your role: ${role}. Send photos or stickers and I'll add them here."
   joined_notice: "👥 ${name} joined <a href=\"${link}\">${title}</a>."
   left: "🚪 You're no longer in <b>${title}</b>."
@@ -276,7 +276,7 @@ callback:
       not_found: "Sticker not found."
   group_settings:
     title: "Who can add and delete stickers in the group's pack:"
-    admin_only: "Only admins can change these rights."
+    admin_only: "Only admins can change permissions."
     pack: "Group pack: <a href=\"${link}\">${title}</a>"
     no_pack: "The group has no pack yet."
 sticker:
@@ -288,7 +288,7 @@ sticker:
     where:
       text: "<b>Where should this go?</b>"
       moved: "Adding to <a href=\"${link}\">${title}</a>."
-      gone: "The pack <b>${title}</b> is no longer in Telegram."
+      gone: "The pack <b>${title}</b> is no longer on Telegram."
       no_access: "You no longer have access to <b>${title}</b>."
       btn_more: "Other packs"
     full:
@@ -298,7 +298,7 @@ sticker:
       text: "Copy the whole pack <b>${title}</b>?"
       btn: "Copy"
     public_one: "This pack is shared by everyone, so it takes one file a minute. Adding the first one now, send the other ${count} a bit later."
-    rate_limit_wait: "⏳ Wait ${seconds} s, I'll add it myself."
+    rate_limit_wait: "⏳ Wait ${seconds} s, I'll add it for you."
     ok: "✅ Added to <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Added to <b>${title}</b>"
     ok_repainting_notice: "In this pack it will be white."
@@ -314,26 +314,26 @@ sticker:
       unconfirmed: |
         ⚠️ Telegram didn't say if the sticker was added. It might already be in the pack, so check there before sending it again.
       reply: |
-        Reply /ss to a photo, video, GIF, or sticker.
+        Reply to a photo, video, GIF, or sticker with /ss.
       no_selected_group_pack: "This group doesn't have a pack yet."
       no_rights: |
         You can't add stickers to this pack.
       have_already: "Already in the pack."
       file_type:
-        heic: "I can't open HEIC files. Send it as a photo, not as a file."
+        heic: "I can't open HEIC. Send it as a photo, not as a file."
         unknown: "This file won't work. Send a photo, video, GIF, or sticker."
       timeout: "There's a huge queue right now. Try again in a few minutes."
       convert: "Couldn't process that file. Try again."
-      too_big: "The video is too big: up to 15 MB and 65 s."
+      too_big: "The video is too big or too long (max 15 MB, 65 s)."
       queue_full: "⏳ Too many files in the queue already. Wait for these to finish, then send the rest."
       invalid_file: "Couldn't process this file. Try another one."
       have_already_emoji: "Already in the pack. Send an emoji and I'll change it."
     album_progress: "⏳ Adding: ${current}/${total}"
     album_done: '✅ Added ${added} of ${total} to <a href="${link}">${title}</a>'
     album_trimmed: "✂️ Long videos were cut to ${kept} s."
-    album_converting: "⏳ Still processing ${count} more videos, I'll reply when they're ready."
+    album_converting: "⏳ Videos still processing: ${count}. I'll reply when done."
     album_duplicates: '♻️ Already in the pack: ${count}.'
-    album_in_progress: "⏳ Already adding these, no need to send them again: ${count}."
+    album_in_progress: "⏳ Already adding, no need to resend: ${count}."
     album_failed: '🤷 Couldn''t add: ${count}.'
     album_undo:
       btn: '↩️ Undo'
@@ -431,11 +431,11 @@ scenes:
       Or forward someone's message and I'll show their packs.
     btn:
       download: "📎 File"
-      show_all_packs: "📦 All author's packs (${count})"
+      show_all_packs: "📦 Author's packs (${count})"
     hidden: '<i>[hidden]</i>'
     prompt: "Send a sticker or forward someone's message."
     no_pack: "This sticker isn't from a pack."
-    file_gone: "I can't see that sticker, send it again."
+    file_gone: "I can't find that sticker, send it again."
     pack: "📦 <a href=\"${link}\">${title}</a>"
     pack_count: "📦 <a href=\"${link}\">${title}</a> (stickers: ${count})"
     source: "🔁 Copied from <a href=\"${link}\">${title}</a>"
@@ -461,21 +461,21 @@ scenes:
   catalog:
     publish:
       publish_new: "<b>Send a sticker from the pack for the catalog.</b>"
-      owner_proof: "This pack wasn't made here. To show it's yours, send <code>/packstats</code> to @Stickers, pick the pack and forward me the answer."
+      owner_proof: "This pack wasn't made here. To show it's yours, send <code>/packstats</code> to @Stickers, pick the pack and forward me the reply."
       btn_stickers_bot: "💬 Open @Stickers"
-      owner_proof_not_forward: "That's not a fresh reply from @Stickers. Send it <code>/packstats</code>, pick the pack and forward me the answer within 15 minutes."
-      owner_proof_other_pack: "That reply is about another pack. Send @Stickers <code>/packstats</code>, pick <b>${name}</b> and forward me the answer."
+      owner_proof_not_forward: "That's not a fresh reply from @Stickers. Send it <code>/packstats</code>, pick the pack and forward me the reply within 15 minutes."
+      owner_proof_other_pack: "That reply is about another pack. Send @Stickers <code>/packstats</code>, pick <b>${name}</b> and forward me the reply."
       banned: "You can't publish to the catalog. Questions? Message @Ly_oBot"
       keep_description: "Keep as is"
-      select_language: "<b>Which languages is this pack for?</b> You can pick several."
+      select_language: "<b>Which languages is this pack for?</b> You can pick more than one."
       button_all_languages: Any language
       intro: |
         <b>Describe <a href="${link}">${title}</a> in one line and add tags</b> so people can find it.
-        E.g.: Cats for every day #cat #meme
+        E.g.: Everyday cats #cat #meme
         No personal photos or anything against the rules.
       edit_description: |
         <b>New description for <a href="${link}">${title}</a>?</b>
-        Now: <i>${description}</i>
+        Current: <i>${description}</i>
       review: "This is how the pack will look in the catalog:"
       btn_publish: "Publish"
       btn_save: "Save changes"
@@ -507,7 +507,7 @@ scenes:
     error_queue_disabled: |
       This isn't working right now. Try again in a bit.
     not_image: 'Send a photo or an image as a file (PNG, JPEG, WebP).'
-    retry: "↻ Another variant"
+    retry: "↻ Try another"
     again: "↻ Try again"
   videoRound:
     enter: "⭕ Send a video and I'll turn it into a video message."
@@ -517,7 +517,7 @@ scenes:
       Couldn't make a video message from that one. Try another video.
     forbidden: "Can't send you a video message: allow voice messages in your Telegram privacy settings."
     processing: "⏳ In queue: #${position}"
-    making: "⏳ Making the circle…"
+    making: "⏳ Making the video message…"
   leave: "Send a photo, video, or GIF, and I'll make a sticker."
   btn:
     cancel: '← Cancel'
@@ -547,10 +547,10 @@ error:
     cannot_reach_user: |
       I can't message this person: they blocked the bot or the chat isn't available.
     owner_unreachable: "Telegram won't let me change this pack until its owner opens the bot and taps Start."
-  file_too_big: "The file is too big: up to 20 MB."
+  file_too_big: "The file is too big (max 20 MB)."
   download: |
     Couldn't download the file. Try again.
-  banned: "🚫 Access closed. Questions? Message @Ly_oBot"
+  banned: "🚫 Access denied. Questions? Message @Ly_oBot"
   unknown: |
     Something went wrong. Try again.
     If that doesn't help, message @Ly_oBot.

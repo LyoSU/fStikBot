@@ -2,7 +2,7 @@
 language_name: '🇹🇷 Türkçe'
 name: fStik — Çıkartmalar ve İfadeler
 description:
-  long: "Fotoğraf, video veya GIF gönder, ondan çıkartma ya da ifade yapayım."
+  long: "Fotoğraf, video veya GIF gönder, çıkartma ya da ifade yapayım."
   short: "Fotoğraf, video ve GIF'lerden çıkartma ve ifadeler. 🇺🇦"
 ratelimit: "Bu paket herkesle ortak, bu yüzden dakikada bir dosya alıyor."
 cmd:
@@ -74,9 +74,9 @@ cmd:
   emoji:
     info: "<code>/emoji 🌟</code> gönder, yeni çıkartmalar 🌟 ile eklensin."
     no_pack_selected: "Önce /packs içinden bir paket seç."
-    done: İfade değiştirildi.
+    done: "Emoji değiştirildi."
     pack_done: "Artık yeni çıkartmalar ${emoji} ile eklenecek"
-  paysupport: "Ödeme ile ilgili sorun varsa @Ly_oBot'a yaz."
+  paysupport: "Ödemeyle ilgili soruların için @Ly_oBot'a yaz."
   mosaic:
     enter: |
       🧩 <b>${packTitle}</b> için mozaik
@@ -101,7 +101,7 @@ cmd:
     done: "✅ ${rows}×${cols} mozaik eklendi."
     undo_done: "🗑 Mozaik kaldırıldı."
     undo_failed: |
-      ❌ Bazı ifadeler silinemedi. Elle silmeyi dene.
+      ❌ Bazı ifadeler silinemedi. Elle sil.
     reject_media: "Mozaik yalnızca fotoğraf veya statik çıkartmayla çalışır."
     prompt: "Bir fotoğraf gönder, ifade ızgarasına böleyim."
     pack_full: "Pakette yalnızca ${freeSlots} yer kaldı, mozaik için yetmiyor. Yeni bir paket oluştur veya başka bir paket seç."
@@ -120,7 +120,7 @@ donate:
     ⚡ 1 kredi = bir pakete Boost:
     • ${titleSuffix} eki olmayan, ${titleMaxBoost} karaktere kadar ad
     • 35 sn'ye kadar video
-    • dosyaların sırada önce gelir
+    • dosyaların öncelikli işlenir
 
     <b>Bakiye:</b> ${balance}
   invoice_title: "⚡ Boost kredisi: ${amount}"
@@ -144,7 +144,7 @@ coedit:
     activity: '🧾 Etkinlik'
     default_role: '⚙️ Yeni: ${role}'
     clear: '🧹 Herkesi çıkar'
-    clear_confirm: '⚠️ Evet, kaldır'
+    clear_confirm: '⚠️ Evet, çıkar'
     remove: '🚫 Erişimi kaldır'
     leave: '🚪 Paketten ayrıl'
     back: '‹ Geri'
@@ -156,13 +156,13 @@ coedit:
     editor: "ekler ve siler"
     contributor: 'sadece ekler'
   share: |
-    Bağlantıyı aç ve Başlat'a dokun, ${title} paketine erişim al
+    ${title} paketine erişmek için bağlantıyı aç ve Başlat'a dokun
   reset: "🔁 Eski bağlantı artık çalışmıyor."
   member: |
     <b>👤 ${name}</b>
 
     <b>Rol:</b> ${role}
-    <b>Katılma:</b> ${date}
+    <b>Katılım:</b> ${date}
     <b>Son 30 gündeki işlemler:</b> ${actions}
   clear_confirm: |
     Tüm üyeler (${count}) <b>${title}</b> paketinden çıkarılsın mı? Bağlantı da artık çalışmayacak.
@@ -187,10 +187,10 @@ coedit:
     add: '➕ çıkartma ekledi: ${count}'
     delete: '🗑 çıkartma sildi'
     restore: '♻️ çıkartmayı geri yükledi'
-    emoji: '😀 ifade değiştirdi'
+    emoji: '😀 emoji değiştirdi'
     join: "👋 artık pakette"
     leave: "🚪 artık pakette değil"
-    removed: '🚫 erişimi kaldırıldı: ${target}'
+    removed: '🚫 erişimini kaldırdı: ${target}'
     role: '🔧 ${target}: ${role}'
     reset: '🔁 bağlantıyı yeniledi'
     clear: '🧹 herkesin erişimini kaldırdı (${count})'
@@ -387,8 +387,8 @@ scenes:
     done: |
       ✅ <a href="${link}">${title}</a> paketine kopyalandı
     done_partial: "⚠️ <a href=\"${link}\">${title}</a> paketine kopyalandı: ${success}. Eklenemedi: ${failed}."
-    done_pending: "✅ <a href=\"${link}\">${title}</a> paketine kopyalandı: ${success}. İşlenen video: ${pending}."
-    done_partial_pending: "⚠️ <a href=\"${link}\">${title}</a> paketine kopyalandı: ${success}. Eklenemedi: ${failed}. İşlenen video: ${pending}."
+    done_pending: "✅ <a href=\"${link}\">${title}</a> paketine kopyalandı: ${success}. İşlemdeki video: ${pending}."
+    done_partial_pending: "⚠️ <a href=\"${link}\">${title}</a> paketine kopyalandı: ${success}. Eklenemedi: ${failed}. İşlemdeki video: ${pending}."
     pay: |
       <b>Paket türünü değiştirmek</b> 1 kredi.
       Bakiye: ${balance}
@@ -439,7 +439,7 @@ scenes:
       <a href="${link}">${title}</a> paketine Boost yapılsın mı?
       • ${titleSuffix} eki olmayan, ${titleMaxBoost} karaktere kadar ad
       • 35 sn'ye kadar video
-      • dosyaların sırada önce gelir
+      • dosyaların öncelikli işlenir
 
       <b>Fiyat:</b> 1 kredi
       <b>Bakiye:</b> ${balance}

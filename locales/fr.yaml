@@ -10,7 +10,7 @@ cmd:
     enter: |
       Salut ${name} !
       Envoie une photo, une vidéo ou un GIF, j'en fais des stickers.
-    group: "Salut ${groupTitle} ! Je crée des stickers et des emoji.\n\nPour ajouter un sticker au pack du groupe, réponds /ss à une photo, une vidéo, un GIF ou un sticker. Un admin choisit le pack du groupe dans /group_settings.\n"
+    group: "Salut ${groupTitle} ! Je crée des stickers et des emoji.\n\nPour ajouter un sticker au pack du groupe, réponds avec /ss à une photo, une vidéo, un GIF ou un sticker. Un admin choisit le pack du groupe dans /group_settings.\n"
     catalog: "<b>🗂 Catalogue de stickers</b>"
     commands:
       ss: '➕ Ajouter au pack du groupe'
@@ -32,7 +32,7 @@ cmd:
       catalog: "🗂 Ouvrir le catalogue"
     hint: "Envoie une photo, une vidéo, un GIF ou un sticker, je l'ajoute à <a href=\"${link}\">${title}</a>."
     hello: "Salut ${name} !"
-    add_to_group: "Ajoute-moi à un groupe. Là-bas, on fait un sticker en répondant /ss à une photo, et un admin choisit le pack du groupe dans /group_settings."
+    add_to_group: "Ajoute-moi à un groupe. Envoie /ss en réponse à une photo pour faire un sticker, et un admin choisit le pack du groupe dans /group_settings."
   guide:
     web: "Envoie une photo, une vidéo ou un GIF, j'en fais un sticker. Tes packs sont dans /packs. C'est le sticker de qui ? Demande à /about."
     btn:
@@ -42,7 +42,7 @@ cmd:
     switch_pm: '📁 Choisir un pack'
   lang:
     choose: "🌐 Choisis ta langue"
-  restore: "Aucun pack masqué. Pour en récupérer un, envoie son lien ou un sticker dedans."
+  restore: "Aucun pack masqué. Pour en récupérer un, envoie son lien ou un de ses stickers."
   copy: "Envoie un sticker du pack que tu veux copier, ou son lien."
   report: "Tu vois un pack qui enfreint les règles ? Envoie son lien à @StickersReportBot."
   packs:
@@ -53,7 +53,7 @@ cmd:
       custom_emoji: Emoji
       inline: Inline
       shared: "Partagés"
-    empty: "Pas encore de packs. Envoie une photo et on crée le premier."
+    empty: "Pas encore de pack. Envoie une photo et on crée le premier."
     empty_tab: "Rien ici pour l'instant."
     gif_search: "🔎 Recherche GIF"
     gif_on: "Je cherche maintenant des GIF. Pour revoir tes stickers, choisis un pack."
@@ -95,7 +95,7 @@ cmd:
     custom_prompt: |
       Écris la taille de la grille (ex. 3x4) :
     custom_invalid: "Écris comme ça : 3x4. Jusqu'à 10 lignes et colonnes, 50 au total."
-    no_space: "Il reste ${freeSlots} places dans le pack et il en faut ${total}. Choisis une grille plus petite."
+    no_space: "Places restantes dans le pack : ${freeSlots}, il en faut ${total}. Choisis une grille plus petite."
     blurry_warning: "⚠️ La photo est trop petite, la grille risque d'être floue."
     uploading: "⏳ Envoi ${current}/${total}..."
     done: "✅ Mosaïque ${rows}×${cols} ajoutée."
@@ -104,17 +104,17 @@ cmd:
       ❌ Certains emoji n'ont pas pu être retirés. Supprime-les à la main.
     reject_media: "La mosaïque marche seulement avec une photo ou un sticker statique."
     prompt: "Envoie une photo et je la découpe en grille d'emoji."
-    pack_full: "Il ne reste que ${freeSlots} places dans ce pack, pas assez pour une mosaïque. Crée un nouveau pack ou choisis-en un autre."
+    pack_full: "Places restantes dans ce pack : ${freeSlots}, pas assez pour une mosaïque. Crée un nouveau pack ou choisis-en un autre."
     partial: "Il reste ${count} emoji de cette mosaïque dans le pack : Telegram ne me laisse pas encore les retirer. Appuie sur le bouton un peu plus tard."
     undo_wait: "⏳ Telegram ne me laisse pas encore supprimer. Appuie de nouveau dans ${seconds} s."
   privacy: |
     🔒 Le bot garde seulement ce dont il a besoin pour fonctionner.
     Les packs sur Telegram sont publics.
-    Le bot n'est pas pour les moins de 18 ans.
+    Le bot n'est pas destiné aux moins de 18 ans.
 
     Politique complète : https://telegra.ph/fStikBot-privacy-08-15
     Pour toute question, écris à @Ly_oBot
-  restore_pick: "Quel pack veux-tu récupérer ? Touche-le, ou envoie son lien ou un sticker dedans."
+  restore_pick: "Quel pack veux-tu récupérer ? Touche-le, ou envoie son lien ou un de ses stickers."
 donate:
   menu: |
     ⚡ 1 crédit = un boost pour un pack :
@@ -125,7 +125,7 @@ donate:
     <b>Solde :</b> ${balance}
   invoice_title: "⚡ Crédits de boost : ${amount}"
   description: "1 crédit = un boost pour un pack. Titre plus long sans :: @fStikBot, vidéos jusqu'à 35 s, tes fichiers passent en premier."
-  update: "✅ ${amount} créd. ajoutés, ton solde est maintenant de ${balance}"
+  update: "✅ +${amount} créd., ton solde est maintenant de ${balance}"
   error:
     already_donated: "Ce paiement est déjà crédité, tout est bon."
     not_charged: |
@@ -137,7 +137,7 @@ donate:
   btn_resume_copy: "▶️ Reprendre la copie"
 coedit:
   link_dead: Ce lien vers le pack ne fonctionne plus.
-  info: "<b>👥 Accès partagé</b> <a href=\"${link}\">${title}</a>\n\nEnvoie le lien avec le bouton ci-dessous. Qui l'ouvre rejoint le pack. Ce qu'ils peuvent faire se règle avec le bouton ⚙️.\n"
+  info: "<b>👥 Accès partagé</b> <a href=\"${link}\">${title}</a>\n\nEnvoie le lien avec le bouton ci-dessous. Ceux qui l'ouvrent rejoignent le pack. Leurs droits se règlent avec le bouton ⚙️.\n"
   btn:
     send: '📤 Partager le lien'
     reset: "🔁 Nouveau lien"
@@ -184,7 +184,7 @@ coedit:
     ${entries}
   activity_empty: "<i>Rien pour l'instant.</i>"
   actions:
-    add: '➕ stickers ajoutés : ${count}'
+    add: '➕ a ajouté des stickers : ${count}'
     delete: '🗑 a supprimé un sticker'
     restore: '♻️ a restauré un sticker'
     emoji: '😀 a modifié un emoji'
@@ -213,7 +213,7 @@ callback:
       <b>${title}</b>
 
       Utilise-le avec <code>@${botUsername} </code>dans n'importe quel chat.
-    hidden: "<a href=\"${link}\">${title}</a> est masqué de ta liste. Récupère-le ou supprime-le."
+    hidden: "<a href=\"${link}\">${title}</a> est masqué : il n'est plus dans ta liste. Récupère-le ou supprime-le."
     btn:
       hide: '👁 Masquer le pack'
       delete: '🗑 Supprimer le pack'
@@ -290,13 +290,13 @@ sticker:
     copy_offer:
       text: "Copier tout le pack <b>${title}</b> ?"
       btn: "Copier"
-    public_one: "Ce pack est partagé par tout le monde, donc il accepte un fichier par minute. J'ajoute déjà le premier, envoie les ${count} autres un peu plus tard."
-    rate_limit_wait: "⏳ Attends ${seconds} s, je l'ajoute tout seul."
+    public_one: "Ce pack est partagé par tout le monde, donc il accepte un fichier par minute. J'ajoute déjà le premier, envoie le reste (${count}) un peu plus tard."
+    rate_limit_wait: "⏳ Attends ${seconds} s, je m'en occupe."
     ok: "✅ Ajouté à <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Ajouté à <b>${title}</b>"
     ok_repainting_notice: "Dans ce pack, il sera blanc."
     ok_trimmed: "✂️ Seules les ${kept} premières secondes sur ${total} ont été gardées."
-    converting_process: "⏳ File d'attente : ${progress}ᵉ"
+    converting_process: "⏳ File d'attente : n° ${progress}"
     catalog_offer: |
       Tu veux partager <a href="${link}">${title}</a> ?
       Ajoute-le au catalogue pour que d'autres puissent le trouver.
@@ -322,11 +322,11 @@ sticker:
       invalid_file: "Impossible de traiter ce fichier. Essaies-en un autre."
       have_already_emoji: "Déjà dans le pack. Envoie un emoji et je le change."
     album_progress: "⏳ Ajout : ${current}/${total}"
-    album_done: '✅ ${added} sur ${total} ajoutés à <a href="${link}">${title}</a>'
+    album_done: '✅ Ajouté à <a href="${link}">${title}</a> : ${added} sur ${total}'
     album_trimmed: "✂️ Vidéos longues : seules les ${kept} premières secondes sont gardées."
-    album_converting: "⏳ Je traite encore ${count} vidéos, je t'écris dès qu'elles sont prêtes."
+    album_converting: "⏳ Vidéos en traitement : ${count}. Je t'écris dès que c'est prêt."
     album_duplicates: '♻️ Déjà dans le pack : ${count}.'
-    album_in_progress: "⏳ Je les ajoute déjà, inutile de les renvoyer : ${count}."
+    album_in_progress: "⏳ Ajout déjà en cours, inutile de renvoyer : ${count}."
     album_failed: "🤷 Impossible d'ajouter : ${count}."
     album_undo:
       btn: '↩️ Annuler'
@@ -339,7 +339,7 @@ sticker:
       Ce sticker n'est plus dans le pack <a href="${link}">${title}</a>.
 news:
   join: |
-    📢 <a href="${link}">Abonne-toi à la chaîne</a>, j'y partage les nouveautés et les nouvelles fonctions.
+    📢 <a href="${link}">Abonne-toi à la chaîne</a> pour suivre les actus et nouveautés.
   join_btn: "📢 S'abonner"
   continue: "Pas maintenant"
 userAbout:
@@ -503,33 +503,33 @@ scenes:
     retry: "↻ Autre variante"
     again: "↻ Réessayer"
   videoRound:
-    enter: "⭕ Envoie une vidéo, j'en fais une vidéo ronde."
+    enter: "⭕ Envoie une vidéo, j'en fais un message vidéo."
     not_video: |
       Envoie une vidéo, un GIF, un sticker vidéo ou une image animée.
     error: |
-      Impossible d'en faire une vidéo ronde. Essaie une autre vidéo.
-    forbidden: "Impossible d'envoyer une vidéo ronde : autorise les messages vocaux dans les paramètres de confidentialité de Telegram."
-    processing: "⏳ File d'attente : ${position}ᵉ"
-    making: "⏳ Je prépare la vidéo ronde…"
+      Impossible d'en faire un message vidéo. Essaie une autre vidéo.
+    forbidden: "Impossible d'envoyer un message vidéo : autorise les messages vocaux dans les paramètres de confidentialité de Telegram."
+    processing: "⏳ File d'attente : n° ${position}"
+    making: "⏳ Je prépare le message vidéo…"
   leave: "Envoie une photo, une vidéo ou un GIF, j'en fais un sticker."
   btn:
     cancel: '← Annuler'
     done: "Terminé"
     back: "‹ Retour"
-  unexpected: "J'attends autre chose pour le moment. Fais l'étape ci-dessus ou appuie sur Annuler."
+  unexpected: "J'attends autre chose pour le moment. Finis l'étape ci-dessus ou appuie sur Annuler."
   expired: "⌛ Le mode ${command} s'est désactivé. Envoie ${command} et réessaie."
   reset: "🔄 Le bot a été mis à jour et cette étape a été réinitialisée. Recommence : ${command}"
   offer_delete: "Supprimer ce sticker ?"
   offer_delete_btn: "🗑 Retirer du pack"
   offer_clear: "Enlever le fond de cette photo ?"
   offer_clear_btn: "✂️ Retirer le fond"
-  offer_round: "Faire une vidéo ronde avec cette vidéo ?"
-  offer_round_btn: "⭕ Faire une vidéo ronde"
+  offer_round: "En faire un message vidéo ?"
+  offer_round_btn: "⭕ Faire un message vidéo"
   stale: "Ce bouton ne fonctionne plus"
 error:
   telegram_reasons:
     telegram_unavailable: "Telegram bugue un peu en ce moment, le fichier n'a pas été ajouté. Réessaie dans une minute."
-    file_unavailable: "Telegram n'a pas donné ce fichier. Renvoie-le ou essaie avec un autre."
+    file_unavailable: "Telegram n'a pas transmis ce fichier. Renvoie-le ou essaie avec un autre."
     pack_full: "Le pack est déjà plein. Supprime quelques stickers ou crée un nouveau pack."
     not_pack_owner: |
       Ce pack n'est pas le tien, tu ne peux pas le modifier.

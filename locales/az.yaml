@@ -42,7 +42,7 @@ cmd:
     switch_pm: '📁 Paket seç'
   lang:
     choose: "🌐 Dil seç"
-  restore: "Gizli paket yoxdur. Birini geri qaytarmaq üçün linkini və ya içindən stiker göndər."
+  restore: "Gizli paket yoxdur. Birini geri qaytarmaq üçün linkini və ya ondan stiker göndər."
   copy: "Kopyalamaq istədiyin paketdən stiker və ya onun linkini göndər."
   report: "Qaydaları pozan paket görürsən? Onun linkini @StickersReportBot-a göndər."
   packs:
@@ -81,7 +81,7 @@ cmd:
     enter: |
       🧩 <b>${packTitle}</b> üçün mozaika
 
-      Foto göndər, onu emoji şəbəkəsinə kəsim.
+      Foto göndər, onu emoji şəbəkəsinə bölüm.
     no_pack: |
       Mozaika yalnız emoji paketi ilə işləyir.
       Aşağıdan öz paketini seç və ya yenisini yarat.
@@ -99,37 +99,37 @@ cmd:
     blurry_warning: "⚠️ Foto çox kiçikdir, şəbəkə bulanıq çıxa bilər."
     uploading: "⏳ Yüklənir ${current}/${total}..."
     done: "✅ ${rows}×${cols} mozaika əlavə edildi."
-    undo_done: "🗑 Mozaika götürüldü."
+    undo_done: "🗑 Mozaika silindi."
     undo_failed: |
-      ❌ Bəzi emojiləri silmək alınmadı. Əllə silməyə çalış.
+      ❌ Bəzi emojiləri silmək alınmadı. Onları əllə sil.
     reject_media: "Mozaika yalnız foto və ya statik stikerlə işləyir."
-    prompt: "Foto göndər, onu emoji şəbəkəsinə kəsim."
+    prompt: "Foto göndər, onu emoji şəbəkəsinə bölüm."
     pack_full: "Paketdə cəmi ${freeSlots} yer qalıb, mozaika üçün çatmır. Yeni paket yarat və ya başqasını seç."
     partial: "Bu mozaikadan ${count} emoji paketdə qaldı: Telegram hələlik onları silməyə icazə vermir. Bir az sonra düyməni bas."
     undo_wait: "⏳ Telegram hələlik silməyə icazə vermir. ${seconds} saniyədən sonra yenidən bas."
   privacy: |
     🔒 Bot yalnız işləməsi üçün lazım olanları saxlayır.
-    Telegram-da paketlər açıqdır.
+    Telegram-da paketlər hamıya açıqdır.
     Bot 18 yaşdan kiçiklər üçün deyil.
 
     Tam siyasət: https://telegra.ph/fStikBot-privacy-08-15
     Sualların üçün @Ly_oBot-a yaz
-  restore_pick: "Hansı paketi geri qaytarmaq istəyirsən? Üstünə toxun, ya da linkini və ya içindən stiker göndər."
+  restore_pick: "Hansı paketi geri qaytarmaq istəyirsən? Üstünə toxun və ya linkini, yaxud ondan bir stiker göndər."
 donate:
   menu: |
     ⚡ 1 kredit = bir paketə Boost:
     • ${titleSuffix} olmadan, ${titleMaxBoost} simvola qədər ad
-    • 35 san-yə qədər video
+    • 35 saniyəyə qədər video
     • faylların növbədə birincidir
 
     <b>Balans:</b> ${balance}
   invoice_title: "⚡ Boost krediti: ${amount}"
-  description: "1 kredit = bir paketə Boost. Ad :: @fStikBot olmadan daha uzun olur, videolar 35 san-yə qədər, faylların ilk növbədə emal olunur."
+  description: "1 kredit = bir paketə Boost. Ad :: @fStikBot olmadan daha uzun olur, videolar 35 saniyəyə qədər, faylların birinci emal olunur."
   update: "✅ ${amount} kredit əlavə etdim, balans indi ${balance}"
   error:
-    already_donated: "Bu ödəniş artıq hesablanıb, hər şey qaydasındadır."
+    already_donated: "Bu ödəniş artıq balansa əlavə olunub, hər şey qaydasındadır."
     not_charged: |
-      Ödəniş keçmədi, ulduz silinmədi. Yenidən cəhd et.
+      Ödəniş keçmədi, ulduzların silinmədi. Yenidən cəhd et.
     charged: |
       Ulduzlar silindi, amma xəta səbəbindən kreditlər çatmadı. @Ly_oBot-a yaz, əl ilə əlavə edəcəyik.
   btn_back: "‹ Geri"
@@ -156,7 +156,7 @@ coedit:
     editor: "əlavə edir və silir"
     contributor: 'yalnız əlavə edir'
   share: |
-    Linki aç və Başlat düyməsinə toxun, ${title} paketinə giriş əldə et
+    ${title} paketinə qoşulmaq üçün linki aç və Başlat düyməsinə toxun
   reset: "🔁 Köhnə link artıq işləmir."
   member: |
     <b>👤 ${name}</b>
@@ -190,7 +190,7 @@ coedit:
     emoji: '😀 emojini dəyişdi'
     join: "👋 indi paketdədir"
     leave: "🚪 artıq paketdə deyil"
-    removed: '🚫 çıxarıldı: ${target}'
+    removed: '🚫 çıxardı: ${target}'
     role: '🔧 ${target}: ${role}'
     reset: '🔁 linki dəyişdi'
     clear: '🧹 hamını çıxardı (${count})'
@@ -268,7 +268,7 @@ callback:
     error:
       not_found: "Stiker tapılmadı."
   group_settings:
-    title: "Qrup paketinə kim stiker əlavə edə və silə bilər:"
+    title: "Qrup paketində kim stiker əlavə edə və silə bilər:"
     admin_only: "Hüquqları yalnız adminlər dəyişə bilər."
     no_pack: "Qrupun hələ paketi yoxdur."
     pack: "Qrup paketi: <a href=\"${link}\">${title}</a>"
@@ -277,7 +277,7 @@ sticker:
     no_pack:
       text: "<b>Bundan stiker düzəldək?</b>"
       btn_sticker: "Stiker yarat"
-      btn_emoji: "Emoji düzəlt"
+      btn_emoji: "Emoji yarat"
     where:
       text: "<b>Hara əlavə edək?</b>"
       moved: "<a href=\"${link}\">${title}</a> paketinə əlavə edirəm."
@@ -291,7 +291,7 @@ sticker:
       text: "<b>${title}</b> paketini tam kopyalayaq?"
       btn: "Kopyala"
     public_one: "Bu paket hamı üçün ortaqdır, ona görə dəqiqədə bir fayl qəbul edir. Birincini əlavə edirəm, qalan ${count} faylı bir az sonra göndər."
-    rate_limit_wait: "⏳ ${seconds} san gözlə, özüm əlavə edəcəm."
+    rate_limit_wait: "⏳ ${seconds} saniyə gözlə, özüm əlavə edəcəyəm."
     ok: "✅ <a href=\"${link}\">${title}</a> paketinə əlavə edildi"
     ok_inline: "✅ <b>${title}</b> paketinə əlavə edildi"
     ok_repainting_notice: "Bu paketdə ağ görünəcək."
@@ -333,7 +333,7 @@ sticker:
       done: '↩️ Geri alındı. <a href="${link}">${title}</a> əvvəlki kimidir.'
       done_short: '↩️ Geri alındı.'
       left: 'Hamısını silmək alınmadı. Yenidən bas.'
-      expired: 'Artıq geri almaq olmur. Stiker silmək üçün /delete'
+      expired: 'Artıq geri almaq olmur. Stiker silmək üçün /delete göndər'
   link:
     sticker_not_found: |
       Bu stiker artıq <a href="${link}">${title}</a> paketində yoxdur.
@@ -353,8 +353,8 @@ userAbout:
 scenes:
   new_pack:
     auto_title:
-      regular: "${name} — stikerlər"
-      custom_emoji: "${name} — emojilər"
+      regular: "${name} stikerləri"
+      custom_emoji: "${name} emojiləri"
     pack_type: "<b>Nə yaradırıq?</b>"
     regular: '🖼 Stikerlər'
     custom_emoji: '✨ Emoji'
@@ -401,7 +401,7 @@ scenes:
     title: |
       <b>📋 <a href="${originalLink}">${originalTitle}</a> kopyalanır</b> (${count})
 
-      Kopyanı necə adlandıraq? Öz adını yaz və ya aşağıdan seç.
+      Kopyanı necə adlandıraq? Ad yaz və ya aşağıdan seç.
     btn:
       change_type: '🔄 Növü dəyiş'
     created: |
@@ -438,7 +438,7 @@ scenes:
     sure: |
       <a href="${link}">${title}</a> paketinə Boost tətbiq edək?
       • ${titleSuffix} olmadan, ${titleMaxBoost} simvola qədər ad
-      • 35 san-yə qədər video
+      • 35 saniyəyə qədər video
       • faylların növbədə birincidir
 
       <b>Qiymət:</b> 1 kredit
@@ -516,8 +516,8 @@ scenes:
     cancel: '← Ləğv et'
     done: "Hazırdır"
     back: "‹ Geri"
-  unexpected: 'İndi başqa addım gözləyirəm. Yuxarıdakı addımı yerinə yetir və ya Ləğv et düyməsinə toxun.'
-  expired: "⌛ ${command} rejimi söndü. ${command} göndər və yenidən cəhd et."
+  unexpected: 'İndi başqa nəsə gözləyirəm. Yuxarıdakı addımı tamamla və ya Ləğv et düyməsinə toxun.'
+  expired: "⌛ ${command} rejiminin vaxtı bitdi. ${command} göndər və yenidən cəhd et."
   reset: "🔄 Bot yeniləndi və bu addım sıfırlandı. Yenidən başla: ${command}"
   offer_delete: "Bu stikeri silək?"
   offer_delete_btn: "🗑 Paketdən çıxar"

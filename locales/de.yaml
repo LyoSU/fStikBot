@@ -4,7 +4,7 @@ name: fStik — Sticker & Emoji
 description:
   long: "Schick ein Foto, Video oder GIF, und ich mache einen Sticker oder ein Emoji daraus."
   short: "Sticker und Emoji aus Fotos, Videos und GIFs. 🇺🇦"
-ratelimit: "Dieses Paket teilen sich alle, daher nimmt es eine Datei pro Minute."
+ratelimit: "Dieses Paket teilen sich alle, daher nur eine Datei pro Minute."
 cmd:
   start:
     enter: |
@@ -81,7 +81,7 @@ cmd:
     enter: |
       🧩 Mosaik für <b>${packTitle}</b>
 
-      Schick ein Foto, ich schneide es in ein Emoji-Raster.
+      Schick ein Foto, ich zerlege es in ein Emoji-Raster.
     no_pack: |
       Mosaik klappt nur mit einem Emoji-Paket.
       Wähl unten eins von deinen oder erstell ein neues.
@@ -103,16 +103,16 @@ cmd:
     undo_failed: |
       ❌ Ein paar Emoji ließen sich nicht entfernen. Lösch sie bitte von Hand.
     reject_media: "Mosaik funktioniert nur mit einem Foto oder einem statischen Sticker."
-    prompt: "Schick ein Foto, ich schneide es in ein Emoji-Raster."
+    prompt: "Schick ein Foto, ich zerlege es in ein Emoji-Raster."
     pack_full: "Im Paket ist nur noch Platz für ${freeSlots}, zu wenig für ein Mosaik. Erstell ein neues Paket oder wähl ein anderes."
     partial: "${count} Emoji aus diesem Mosaik sind noch im Paket: Telegram lässt mich sie gerade nicht entfernen. Tipp etwas später auf den Button."
     undo_wait: "⏳ Telegram lässt mich gerade nicht löschen. Tipp in ${seconds} s nochmal."
   privacy: |
-    🔒 Der Bot speichert nur das, ohne das er nicht funktioniert.
+    🔒 Der Bot speichert nur, was er zum Arbeiten braucht.
     Pakete in Telegram sind öffentlich.
     Der Bot ist nicht für Personen unter 18.
 
-    Volle Datenschutzerklärung: https://telegra.ph/fStikBot-privacy-08-15
+    Vollständige Datenschutzerklärung: https://telegra.ph/fStikBot-privacy-08-15
     Fragen? Schreib an @Ly_oBot
   restore_pick: "Welches Paket willst du zurückholen? Tippe darauf oder schick den Link oder einen Sticker daraus."
 donate:
@@ -137,7 +137,7 @@ donate:
   btn_resume_copy: "▶️ Weiter kopieren"
 coedit:
   link_dead: Dieser Paket-Link funktioniert nicht mehr.
-  info: "<b>👥 Gemeinsamer Zugriff</b> <a href=\"${link}\">${title}</a>\n\nTeil den Link mit dem Button unten. Wer ihn öffnet, tritt dem Paket bei. Was sie dürfen, legst du über den Button ⚙️ fest.\n"
+  info: "<b>👥 Gemeinsamer Zugriff</b> <a href=\"${link}\">${title}</a>\n\nTeil den Link mit dem Button unten. Wer ihn öffnet, tritt dem Paket bei. Was neue Mitglieder dürfen, legst du über ⚙️ fest.\n"
   btn:
     send: '📤 Link senden'
     reset: "🔁 Neuer Link"
@@ -163,7 +163,7 @@ coedit:
 
     <b>Rolle:</b> ${role}
     <b>Beigetreten:</b> ${date}
-    <b>Aktionen in 30 Tagen:</b> ${actions}
+    <b>Aktionen (30 Tage):</b> ${actions}
   clear_confirm: |
     Allen Mitgliedern (${count}) den Zugriff auf <b>${title}</b> entziehen? Der Link wird dann auch ungültig.
   remove_confirm: "<b>${name}</b> den Zugriff auf <b>${title}</b> entziehen?"
@@ -204,7 +204,7 @@ callback:
       hidden: Paket ausgeblendet
       restored: "Paket ist zurück."
       boosted: "Boost ist schon aktiv"
-      catalog_min: "Für den Katalog braucht es mindestens ${min} Sticker, aktuell sind es ${count}"
+      catalog_min: "Der Katalog braucht mindestens ${min} Sticker, dieses Paket hat ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -268,7 +268,7 @@ callback:
     error:
       not_found: "Sticker nicht gefunden."
   group_settings:
-    title: "Wer darf Sticker im Gruppen-Paket hinzufügen und löschen:"
+    title: "Wer Sticker im Gruppen-Paket hinzufügen und löschen darf:"
     admin_only: "Nur Admins können die Rechte ändern."
     no_pack: "Die Gruppe hat noch kein Paket."
     pack: "Gruppen-Paket: <a href=\"${link}\">${title}</a>"
@@ -290,8 +290,8 @@ sticker:
     copy_offer:
       text: "Das ganze Paket <b>${title}</b> kopieren?"
       btn: "Kopieren"
-    public_one: "Dieses Paket teilen sich alle, daher nimmt es eine Datei pro Minute. Die erste füge ich schon hinzu, schick die anderen ${count} etwas später."
-    rate_limit_wait: "⏳ Warte ${seconds} s, ich füge ihn selbst hinzu."
+    public_one: "Dieses Paket teilen sich alle, daher nur eine Datei pro Minute. Die erste füge ich schon hinzu, den Rest (${count}) schick etwas später."
+    rate_limit_wait: "⏳ Warte ${seconds} s, ich füge es selbst hinzu."
     ok: "✅ Zu <a href=\"${link}\">${title}</a> hinzugefügt"
     ok_inline: "✅ Zu <b>${title}</b> hinzugefügt"
     ok_repainting_notice: "In diesem Paket wird es weiß."
@@ -324,10 +324,10 @@ sticker:
     album_progress: "⏳ Füge hinzu: ${current}/${total}"
     album_done: '✅ ${added} von ${total} zu <a href="${link}">${title}</a> hinzugefügt'
     album_trimmed: "✂️ Lange Videos wurden auf ${kept} s gekürzt."
-    album_converting: "⏳ Noch ${count} Videos in Bearbeitung, ich melde mich, sobald sie fertig sind."
+    album_converting: "⏳ Videos noch in Bearbeitung: ${count}. Ich melde mich, sobald alles fertig ist."
     album_duplicates: '♻️ Schon im Paket: ${count}.'
     album_in_progress: "⏳ Die füge ich schon hinzu, nochmal schicken ist nicht nötig: ${count}."
-    album_failed: '🤷 Konnte nicht hinzugefügt werden: ${count}.'
+    album_failed: '🤷 Nicht hinzugefügt: ${count}.'
     album_undo:
       btn: '↩️ Rückgängig'
       done: '↩️ Rückgängig gemacht. <a href="${link}">${title}</a> ist wieder wie vorher.'
@@ -360,12 +360,12 @@ scenes:
     custom_emoji: '✨ Emoji'
     pack_title: |
       <b>Wie soll das Paket heißen?</b>
-      Schreib einen Namen oder wähl unten.
+      Schreib einen Namen oder wähl unten einen aus.
     pack_name: |
       <b>Paket-Link</b>
 
       Nur lateinische Buchstaben, Ziffern und <code>_</code>. Beispiel: t.me/addstickers/<u>MeineSticker</u>
-    pack_name_first: 'Den Link kann man später nicht mehr ändern, also starten wir damit. Nach dem Namen frage ich danach.'
+    pack_name_first: 'Den Link kann man später nicht mehr ändern, also starten wir damit. Den Namen frage ich gleich ab.'
     ok_held: "✅ Paket ${title} ist fertig"
     ok: |
       ✅ Paket ${title} ist fertig
@@ -403,7 +403,7 @@ scenes:
 
       Wie soll die Kopie heißen? Schreib einen Namen oder wähl unten einen aus.
     btn:
-      change_type: '🔄 Paket-Typ ändern'
+      change_type: '🔄 Pakettyp ändern'
     created: |
       ✅ Paket ${title} ist fertig
       Ich kopiere die Sticker und sag Bescheid, wenn ich fertig bin.
@@ -426,7 +426,7 @@ scenes:
       download: "📎 Datei"
       show_all_packs: "📦 Alle Pakete des Autors (${count})"
     hidden: '<i>[ausgeblendet]</i>'
-    prompt: "Schick einen Sticker oder leite eine Nachricht einer Person weiter."
+    prompt: "Schick einen Sticker oder leite eine Nachricht von jemandem weiter."
     no_pack: "Dieser Sticker ist aus keinem Paket."
     file_gone: "Ich sehe den Sticker nicht, schick ihn bitte nochmal."
     pack: "📦 <a href=\"${link}\">${title}</a>"
