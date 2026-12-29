@@ -32,7 +32,7 @@ cmd:
       catalog: "🗂 カタログを開く"
     hint: '写真や動画、GIF、ステッカーを送ると、<a href="${link}">${title}</a> に追加します。'
     hello: "こんにちは、${name}さん！"
-    add_to_group: "グループに追加してください。そこでは写真に /ss で返信するとステッカーが作れ、グループパックは管理者が /group_settings で選べます。"
+    add_to_group: "グループに追加してください。写真に /ss で返信するとステッカーが作れます。グループパックは管理者が /group_settings で選べます。"
   guide:
     web: "写真や動画、GIFを送るとステッカーにします。パック一覧は /packs にあります。誰のステッカーかは /about でわかります。"
     btn:
@@ -57,7 +57,7 @@ cmd:
     empty: "パックはまだありません。写真を送れば、最初のパックを作ります。"
     empty_tab: "ここにはまだ何もありません。"
     gif_search: "🔎 GIF検索"
-    gif_on: "今はGIFを検索します。ステッカーに戻すには、パックを選んでください。"
+    gif_on: "GIF検索中です。ステッカー作成に戻るには、パックを選んでください。"
     inline_title: インラインパック
     page: 'パック：${total}件、${page}/${pages}ページ'
     select_group_pack_info: |
@@ -101,7 +101,7 @@ cmd:
     blurry_warning: "⚠️ 写真が小さいので、グリッドがぼやけます。"
     uploading: "⏳ アップロード中 ${current}/${total}..."
     done: "✅ ${rows}×${cols} のモザイクを追加しました。"
-    undo_done: "🗑 モザイクを外しました。"
+    undo_done: "🗑 モザイクを削除しました。"
     undo_failed: |
       ❌ 一部の絵文字を消せませんでした。手動で削除してください。
     reject_media: "モザイクは写真か静止画ステッカーだけで使えます。"
@@ -127,7 +127,7 @@ donate:
   description: "1クレジット = パック1つのBoost。名前は :: @fStikBot なしでより長く、動画は最大35秒、優先処理します。"
   update: "✅ ${amount}クレジット追加しました。残高は${balance}です"
   error:
-    already_donated: "このお支払いはすでに反映済みです。大丈夫です。"
+    already_donated: "このお支払いはすでに反映済みです。"
     not_charged: |
       お支払いが完了しませんでした。スターはそのまま残っています。もう一度お試しください。
     charged: |
@@ -165,24 +165,24 @@ coedit:
     <b>参加日：</b>${date}
     <b>30日間の操作数：</b>${actions}
   clear_confirm: |
-    <b>${title}</b> から全員（${count}人）のアクセスを外しますか？リンクも無効になります。
+    <b>${title}</b> から全員（${count}人）を外しますか？リンクも無効になります。
   remove_confirm: "<b>${title}</b> から <b>${name}</b> を外しますか？"
   reset_confirm: "古いリンクは使えなくなります。新しく作りますか？"
-  cleared: '全員のアクセスを外しました。古いリンクも使えません。'
+  cleared: '全員を外しました。古いリンクも使えません。'
   members: |
     <b>👥 メンバー (${count})</b>（<a href="${link}">${title}</a>）
 
-    タップすると権限を変えたり、アクセスを外したりできます。
+    タップすると権限を変えたり、外したりできます。
 
   leave_confirm: |
     <b>${title}</b> から退出しますか？もう一度入るにはリンクが必要になり、オーナーにも通知されます。
 
-  joined: "👥 <a href=\"${link}\">${title}</a> に参加しました。権限は${role}です。写真やステッカーを送ると、ここに追加します。"
+  joined: "👥 <a href=\"${link}\">${title}</a> に参加しました（権限：${role}）。写真やステッカーを送ると、ここに追加します。"
   joined_notice: "👥 ${name} さんが <a href=\"${link}\">${title}</a> に参加しました。"
   left: "🚪 <b>${title}</b> から退出しました。"
   left_notice: "🚪 ${name} さんが <b>${title}</b> から退出しました。"
-  removed_notice: '<b>${title}</b> へのアクセスが外されました。'
-  role_notice: '<b>${title}</b> での権限が ${role} になりました。'
+  removed_notice: '<b>${title}</b> へのアクセス権が削除されました。'
+  role_notice: '<b>${title}</b> での権限が「${role}」になりました。'
   no_access: 'このパックへのアクセスがなくなりました。/packs で別のパックを選んでください。'
   no_rights: "今の権限では、この操作はできません。"
   your_role: '👥 あなたの権限：${role}'
@@ -219,7 +219,7 @@ callback:
       <b>${title}</b>
 
       使い方：どのチャットでも <code>@${botUsername} </code>と入力します。
-    hidden: "<a href=\"${link}\">${title}</a> は一覧から隠れています。元に戻すか、削除してください。"
+    hidden: "<a href=\"${link}\">${title}</a> は一覧で非表示になっています。元に戻すか、削除してください。"
     emoji: |
       <a href="${link}">${title}</a> の新しいステッカーに付く絵文字：${emoji}
 
@@ -248,7 +248,7 @@ callback:
       manage: "⚙️ 管理"
       catalog_on: "🗂 公開中 ✓"
       catalog_return: "↩️ カタログに戻す"
-      emoji: '😀 絵文字: ${emoji}'
+      emoji: '😀 絵文字：${emoji}'
     error:
       restore: |
         パックを元に戻せませんでした。
@@ -340,9 +340,9 @@ sticker:
     album_failed: '🤷 追加できなかったもの：${count}件'
     album_undo:
       btn: '↩️ 元に戻す'
-      done: '↩️ 元に戻しました。<a href="${link}">${title}</a> は前のままです。'
+      done: '↩️ 元に戻しました。<a href="${link}">${title}</a> は元どおりです。'
       done_short: '↩️ 元に戻しました。'
-      left: '一部を外せませんでした。もう一度押してください。'
+      left: '一部を消せませんでした。もう一度押してください。'
       expired: 'もう元に戻せません。ステッカーの削除は /delete から'
   link:
     sticker_not_found: |
@@ -390,7 +390,7 @@ scenes:
 
           少しあとでもう一度お試しください。
     btn:
-      custom_link: "🔗 自分のリンク"
+      custom_link: "🔗 リンクを指定"
   copy:
     progress: |
       ⏳ コピー中：${current}/${total}
@@ -438,7 +438,7 @@ scenes:
     hidden: '<i>[非公開]</i>'
     prompt: "ステッカーを送るか、誰かのメッセージを転送してください。"
     no_pack: "このステッカーはパックのものではありません。"
-    file_gone: "ステッカーが見えません。もう一度送ってください。"
+    file_gone: "ステッカーを読み込めません。もう一度送ってください。"
     pack: "📦 <a href=\"${link}\">${title}</a>"
     pack_count: "📦 <a href=\"${link}\">${title}</a>（ステッカー ${count}個）"
     source: "🔁 コピー元：<a href=\"${link}\">${title}</a>"
@@ -446,7 +446,7 @@ scenes:
     other_packs: "🎨 <a href=\"${authorLink}\">作者</a>の他のパック：${packs}"
   boost:
     sure: |
-      <a href="${link}">${title}</a> をブーストしますか？
+      <a href="${link}">${title}</a> をBoostしますか？
       • 名前に ${titleSuffix} が付かず、最大${titleMaxBoost}文字
       • 動画は最大35秒
       • あなたのファイルを優先
@@ -510,14 +510,14 @@ scenes:
     error_queue_disabled: |
       今は使えません。少しあとでもう一度お試しください。
     not_image: '写真、または画像ファイル（PNG、JPEG、WebP）を送ってください。'
-    retry: "↻ 別の案"
+    retry: "↻ 別候補"
     again: "↻ もう一度試す"
   videoRound:
     enter: "⭕ 動画を送ると丸いビデオメッセージにします。"
     not_video: |
       動画、GIF、動画ステッカー、アニメーション画像のどれかを送ってください。
     error: |
-      この動画では丸いビデオを作れませんでした。別の動画をお試しください。
+      丸いビデオメッセージを作れませんでした。別の動画をお試しください。
     forbidden: "丸いビデオメッセージを送れません。Telegramのプライバシー設定でボイスメッセージを許可してください。"
     processing: "⏳ 順番待ち：${position}番目"
     making: "⏳ 丸いビデオメッセージを作成中…"
@@ -549,7 +549,7 @@ error:
       この絵文字はTelegramで使えません。ふつうの絵文字を送ってください。
     cannot_reach_user: |
       この人にメッセージを送れません。ボットがブロックされているか、チャットが使えない状態です。
-    owner_unreachable: "所有者がボットを開いて「開始」を押すまで、Telegram はこのパックの変更を許可しません。"
+    owner_unreachable: "オーナーがボットを開いて「開始」を押すまで、Telegramはこのパックの変更を許可しません。"
   file_too_big: "ファイルが大きすぎます。20 MBまでです。"
   download: |
     ファイルをダウンロードできませんでした。もう一度お試しください。
