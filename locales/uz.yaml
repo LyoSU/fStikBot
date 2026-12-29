@@ -3,7 +3,7 @@ language_name: '🇺🇿 Oʻzbekcha'
 name: fStik — Stikerlar va emoji
 description:
   long: "Rasm, video yoki GIF yuboring, undan stiker yoki emoji yasab beraman."
-  short: "Rasm, video va GIF-lardan stiker va emoji. 🇺🇦"
+  short: "Rasm, video va GIFlardan stiker va emoji. 🇺🇦"
 ratelimit: "Bu toʻplam hamma uchun umumiy, shuning uchun daqiqasiga bitta fayl qabul qiladi."
 cmd:
   start:
@@ -103,7 +103,7 @@ cmd:
     done: "✅ ${rows}×${cols} mozaika qoʻshildi."
     undo_done: "🗑 Mozaika olib tashlandi."
     undo_failed: |
-      ❌ Baʼzi emojilarni oʻchirib boʻlmadi. Qoʻlda oʻchirib koʻring.
+      ❌ Baʼzi emojilarni oʻchirib boʻlmadi. Qoʻlda oʻchiring.
     reject_media: "Mozaika faqat rasm yoki statik stiker bilan ishlaydi."
     prompt: "Rasm yuboring, uni emoji toʻriga boʻlib beraman."
     partial: "Bu mozaikadan ${count} ta emoji toʻplamda qoldi: Telegram hozircha ularni oʻchirishga ruxsat bermayapti. Birozdan soʻng tugmani bosing."
@@ -137,11 +137,11 @@ donate:
   btn_resume_copy: "▶️ Nusxalashni davom ettirish"
 coedit:
   link_dead: Bu toʻplam havolasi endi ishlamaydi.
-  info: "<b>👥 Birgalikda tahrirlash</b> <a href=\"${link}\">${title}</a>\n\nQuyidagi tugma orqali havolani yuboring. Uni ochgan kishi toʻplamga qoʻshiladi. Ular nima qila olishini ⚙️ tugmasi belgilaydi.\n"
+  info: "<b>👥 Birgalikda tahrirlash</b> <a href=\"${link}\">${title}</a>\n\nQuyidagi tugma orqali havolani yuboring. Uni ochgan kishi toʻplamga qoʻshiladi. Nima qila olishini ⚙️ tugmasi belgilaydi.\n"
   btn:
     send: '📤 Havolani yuborish'
     reset: "🔁 Yangi havola"
-    activity: '🧾 Faoliyat'
+    activity: '🧾 Amallar'
     default_role: '⚙️ Yangilar: ${role}'
     clear: '🧹 Hammani chiqarish'
     clear_confirm: '⚠️ Ha, chiqarilsin'
@@ -156,7 +156,7 @@ coedit:
     editor: "qoʻshish va oʻchirish"
     contributor: faqat qoʻshish
   share: |
-    Havolani oching va Start tugmasini bosing, ${title} toʻplamiga ruxsat olasiz
+    ${title} toʻplamiga qoʻshilish uchun havolani ochib, Boshlash tugmasini bosing
   reset: "🔁 Eski havola endi ishlamaydi."
   member: |
     <b>👤 ${name}</b>
@@ -172,7 +172,7 @@ coedit:
   members: |
     <b>👥 Aʼzolar (${count})</b>: <a href="${link}">${title}</a>
 
-    Rolini oʻzgartirish yoki chiqarish uchun kishini bosing.
+    Rolini oʻzgartirish yoki chiqarish uchun aʼzoni bosing.
 
   leave_confirm: |
     <b>${title}</b> toʻplamidan chiqasizmi? Qaytish uchun yana havola kerak boʻladi, egasiga esa bildirishnoma boradi.
@@ -181,13 +181,13 @@ coedit:
   joined_notice: "👥 ${name} endi <a href=\"${link}\">${title}</a> toʻplamida."
   left: "🚪 Siz endi <b>${title}</b> toʻplamida emassiz."
   left_notice: "🚪 ${name} endi <b>${title}</b> toʻplamida emas."
-  removed_notice: 'Siz <b>${title}</b> toʻplamini birgalikda tahrirlashdan chiqarildingiz.'
+  removed_notice: 'Siz <b>${title}</b> toʻplamidan chiqarildingiz.'
   role_notice: '<b>${title}</b> toʻplamidagi rolingiz endi: ${role}.'
   no_access: 'Bu toʻplamga endi kirish huquqingiz yoʻq. /packs orqali boshqasini tanlang.'
   no_rights: "Bu toʻplamdagi rolingiz bunga ruxsat bermaydi."
   your_role: '👥 Rolingiz: ${role}'
   activity: |
-    <b>🧾 Faoliyat:</b> <a href="${link}">${title}</a>
+    <b>🧾 Amallar:</b> <a href="${link}">${title}</a>
 
     ${entries}
   activity_empty: '<i>Hozircha hech narsa yoʻq.</i>'
@@ -363,8 +363,8 @@ userAbout:
 scenes:
   new_pack:
     auto_title:
-      regular: "${name} — stikerlar"
-      custom_emoji: "${name} — emojilar"
+      regular: "${name} stikerlari"
+      custom_emoji: "${name} emojilari"
     pack_type: "<b>Nima yaratamiz?</b>"
     regular: '🖼 Stikerlar'
     custom_emoji: '🌟 Emoji (premium)'
@@ -464,10 +464,10 @@ scenes:
   catalog:
     publish:
       publish_new: "<b>Katalog uchun toʻplamdan stiker yuboring.</b>"
-      owner_proof: "Bu toʻplam bu yerda yaratilmagan. Sizniki ekanini koʻrsatish uchun @Stickers ga <code>/packstats</code> yuboring, toʻplamni tanlang va javobni menga yoʻnaltiring."
+      owner_proof: "Bu toʻplam bu yerda yaratilmagan. Sizniki ekanini koʻrsatish uchun @Stickers ga <code>/packstats</code> yuboring, toʻplamni tanlang va javobni menga uzating."
       btn_stickers_bot: "💬 @Stickers ochish"
-      owner_proof_not_forward: "Bu @Stickers ning yangi javobi emas. Unga <code>/packstats</code> yuboring, toʻplamni tanlang va javobni 15 daqiqa ichida menga yoʻnaltiring."
-      owner_proof_other_pack: "Bu javob boshqa toʻplam haqida. @Stickers ga <code>/packstats</code> yuboring, <b>${name}</b> toʻplamini tanlang va javobni menga yoʻnaltiring."
+      owner_proof_not_forward: "Bu @Stickers ning yangi javobi emas. Unga <code>/packstats</code> yuboring, toʻplamni tanlang va javobni 15 daqiqa ichida menga uzating."
+      owner_proof_other_pack: "Bu javob boshqa toʻplam haqida. @Stickers ga <code>/packstats</code> yuboring, <b>${name}</b> toʻplamini tanlang va javobni menga uzating."
       banned: "Katalogga joylash siz uchun yopilgan. Savollar boʻlsa, @Ly_oBot ga yozing"
       keep_description: "Oʻzgarishsiz qoldirish"
       select_language: "<b>Bu toʻplam qaysi tillar uchun?</b> Bir nechtasini tanlash mumkin."
@@ -506,21 +506,21 @@ scenes:
       <b>Tanlangan stiker shakli:</b> ${type}
   photoClear:
     enter: "✂️ Rasm yuboring, fonini olib tashlayman."
-    error_timeout: "Oʻz vaqtida qayta ishlab boʻlmadi. Qayta urinib koʻring."
+    error_timeout: "Qayta ishlashga ulgurmadim. Qayta urinib koʻring."
     error_queue_disabled: |
       Hozir bu ishlamayapti. Birozdan keyin qayta urinib koʻring.
     not_image: 'Rasm yuboring yoki fayl sifatida yuboring (PNG, JPEG, WebP).'
     retry: "↻ Boshqa variant"
     again: "↻ Qayta urinish"
   videoRound:
-    enter: "⭕ Video yuboring, dumaloq videoxabar yasab beraman."
+    enter: "⭕ Video yuboring, dumaloq video yasab beraman."
     not_video: |
       Video, GIF, video stiker yoki animatsiyali rasm yuboring.
     error: |
       Bu videodan dumaloq video chiqmadi. Boshqa video bilan urinib koʻring.
-    forbidden: "Dumaloq videoxabar yubora olmayman: Telegram maxfiylik sozlamalarida ovozli xabarlarga ruxsat bering."
+    forbidden: "Dumaloq video yubora olmayman: Telegram maxfiylik sozlamalarida ovozli xabarlarga ruxsat bering."
     processing: "⏳ Navbatda: ${position}-oʻrin"
-    making: "⏳ Dumaloq videoxabar tayyorlanmoqda…"
+    making: "⏳ Dumaloq video tayyorlanmoqda…"
   leave: "Rasm, video yoki GIF yuboring, stiker yasab beraman."
   btn:
     cancel: '← Bekor qilish'
@@ -542,7 +542,7 @@ error:
     file_unavailable: "Telegram bu faylni bermadi. Qayta yuboring yoki boshqa fayl tanlang."
     pack_full: "Toʻplam toʻldi. Bir nechta stikerni oʻchiring yoki yangi toʻplam yarating."
     not_pack_owner: |
-      Bu begona toʻplam, uni oʻzgartirib boʻlmaydi.
+      Bu birovning toʻplami, uni oʻzgartirib boʻlmaydi.
     pack_name_invalid: |
       Bunday havola mos kelmaydi. Faqat lotin harflari, raqamlar va _ boʻlishi mumkin.
     invalid_emoji: |
@@ -555,7 +555,7 @@ error:
     Faylni yuklab olib boʻlmadi. Qayta urinib koʻring.
   banned: "🚫 Kirish yopiq. Savollar boʻlsa, @Ly_oBot ga yozing"
   unknown: |
-    Nimadir xato ketdi. Qayta urinib koʻring.
+    Xatolik yuz berdi. Qayta urinib koʻring.
     Yordam bermasa, @Ly_oBot ga yozing.
   rate_limit: "⏳ Bir necha soniyadan soʻng qayta urinib koʻring."
   rate_limit_seconds: "⏳ ${seconds} s dan soʻng qayta urinib koʻring."
