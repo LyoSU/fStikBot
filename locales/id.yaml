@@ -4,7 +4,7 @@ name: fStik — Stiker & Emoji
 description:
   long: "Kirim foto, video, atau GIF, nanti kubuat jadi stiker atau emoji."
   short: "Stiker dan emoji dari foto, video, dan GIF. 🇺🇦"
-ratelimit: "Paket ini dipakai bersama semua orang, jadi menerima satu file per menit."
+ratelimit: "Paket ini dipakai bersama, jadi hanya menerima satu file per menit."
 cmd:
   start:
     enter: |
@@ -57,7 +57,7 @@ cmd:
     empty: "Belum ada paket. Kirim foto, kita buat yang pertama."
     empty_tab: "Di sini masih kosong."
     gif_search: "🔎 Cari GIF"
-    gif_on: "Sekarang aku mencari GIF. Untuk kembali ke stiker, pilih paket."
+    gif_on: "Sekarang mode cari GIF. Pilih paket untuk kembali ke stiker."
     inline_title: Paket inline
     page: 'Paket: ${total}, halaman ${page} dari ${pages}'
     select_group_pack_info: |
@@ -82,31 +82,31 @@ cmd:
     enter: |
       🧩 Mosaik untuk <b>${packTitle}</b>
 
-      Kirim foto, aku potong jadi kisi emoji.
+      Kirim foto, aku potong jadi grid emoji.
     no_pack: |
       Mosaik cuma bisa dipakai di paket emoji.
       Pilih paketmu di bawah atau buat yang baru.
     choose_grid: |
-      📐 Pilih ukuran kisi:
+      📐 Pilih ukuran grid:
     btn:
       recommended: "✅ ${rows}×${cols}"
       option: "${rows}×${cols}, ${total} emoji"
       custom: "✏️ Ukuran sendiri"
       undo: "🗑 Hapus mosaik"
     custom_prompt: |
-      Masukkan ukuran kisi (mis. 3x4):
+      Masukkan ukuran grid (mis. 3x4):
     custom_invalid: "Tulis seperti ini: 3x4. Maksimal 10 baris dan 10 kolom, total 50."
-    no_space: "Paket hanya muat ${freeSlots} lagi, sedangkan ini butuh ${total}. Pilih kisi yang lebih kecil."
+    no_space: "Paket hanya muat ${freeSlots} lagi, sedangkan ini butuh ${total}. Pilih grid yang lebih kecil."
     pack_full: "Paket cuma muat ${freeSlots} lagi, tidak cukup untuk mosaik. Buat paket baru atau pilih yang lain."
-    blurry_warning: "⚠️ Fotonya terlalu kecil, nanti kisinya buram."
+    blurry_warning: "⚠️ Foto terlalu kecil, nanti grid-nya buram."
     uploading: "⏳ Mengunggah ${current}/${total}..."
     done: "✅ Mosaik ${rows}×${cols} ditambahkan."
     undo_done: "🗑 Mosaik dihapus."
     undo_failed: |
       ❌ Sebagian emoji gagal dihapus. Hapus secara manual ya.
     reject_media: "Mosaik hanya bisa dari foto atau stiker statis."
-    prompt: "Kirim foto, aku potong jadi kisi emoji."
-    partial: "Masih ada ${count} emoji dari mosaik ini di paket: Telegram belum mengizinkan saya menghapusnya. Tekan tombolnya sebentar lagi."
+    prompt: "Kirim foto, aku potong jadi grid emoji."
+    partial: "Masih ada ${count} emoji dari mosaik ini di paket: Telegram belum mengizinkanku menghapusnya. Tekan tombolnya sebentar lagi."
     undo_wait: "⏳ Telegram belum mengizinkan penghapusan. Tekan lagi dalam ${seconds} dtk."
   privacy: |
     🔒 Bot hanya menyimpan data yang dibutuhkan biar bisa jalan.
@@ -118,26 +118,26 @@ cmd:
 donate:
   menu: |
     ⚡ 1 kredit = boost satu paket:
-    • judul tanpa ${titleSuffix}, sampai ${titleMaxBoost} karakter
+    • nama tanpa ${titleSuffix}, sampai ${titleMaxBoost} karakter
     • video sampai 35 dtk
     • file kamu didahulukan
 
     <b>Saldo:</b> ${balance}
   invoice_title: "⚡ Kredit boost: ${amount}"
-  description: "1 kredit = boost satu paket. Judul lebih panjang tanpa :: @fStikBot, video sampai 35 dtk, file diproses duluan."
+  description: "1 kredit = boost satu paket. Nama lebih panjang tanpa :: @fStikBot, video sampai 35 dtk, file diproses duluan."
   update: "✅ Ditambah ${amount} kredit, saldomu sekarang ${balance}"
   error:
     already_donated: "Pembayaran ini sudah masuk, aman kok."
     not_charged: |
       Pembayaran gagal, Bintangmu masih utuh. Coba lagi ya.
     charged: |
-      Bintang sudah terpotong, tapi karena gangguan kredit belum masuk. Chat @Ly_oBot, kami tambahkan manual.
+      Bintang terpotong, tapi kredit belum masuk karena gangguan. Hubungi @Ly_oBot, kami tambahkan manual.
   btn_back: "‹ Kembali"
   btn_boost_pack: "⚡ Boost ${title} (1 kredit)"
   btn_resume_copy: "▶️ Lanjut menyalin"
 coedit:
   link_dead: Tautan paket ini sudah tidak berfungsi.
-  info: "<b>👥 Akses bersama</b> <a href=\"${link}\">${title}</a>\n\nBagikan tautan lewat tombol di bawah. Siapa pun yang membukanya akan bergabung ke paket. Apa yang bisa mereka lakukan diatur lewat tombol ⚙️.\n"
+  info: "<b>👥 Akses bersama</b> <a href=\"${link}\">${title}</a>\n\nBagikan tautan lewat tombol di bawah. Siapa pun yang membukanya akan bergabung ke paket. Izin mereka diatur lewat tombol ⚙️.\n"
   btn:
     send: '📤 Kirim tautan'
     reset: "🔁 Tautan baru"
@@ -210,7 +210,7 @@ callback:
       hidden: Paket disembunyikan
       restored: "Paket sudah kembali."
       boosted: "Boost sudah aktif"
-      catalog_min: "Katalog mulai dari ${min} stiker, sekarang ${count}"
+      catalog_min: "Katalog minimal ${min} stiker, baru ada ${count}"
     set_pack: |
       <a href="${link}">${title}</a>
 
@@ -300,7 +300,7 @@ sticker:
     copy_offer:
       text: "Salin seluruh paket <b>${title}</b>?"
       btn: "Salin"
-    public_one: "Paket ini dipakai bersama semua orang, jadi menerima satu file per menit. Yang pertama sedang kutambahkan, kirim ${count} sisanya nanti ya."
+    public_one: "Paket ini dipakai bersama, jadi hanya menerima satu file per menit. Yang pertama sedang kutambahkan, kirim ${count} sisanya nanti ya."
     rate_limit_wait: "⏳ Tunggu ${seconds} dtk, nanti aku tambahkan sendiri."
     ok: "✅ Ditambahkan ke <a href=\"${link}\">${title}</a>"
     ok_inline: "✅ Ditambahkan ke <b>${title}</b>"
@@ -325,7 +325,7 @@ sticker:
       file_type:
         heic: "Format HEIC tidak bisa kubuka. Kirim sebagai foto, bukan file."
         unknown: "File ini tidak cocok. Kirim foto, video, GIF, atau stiker."
-      timeout: "Antrean lagi penuh banget. Coba lagi beberapa menit lagi ya."
+      timeout: "Antrean lagi penuh banget. Coba beberapa menit lagi ya."
       convert: "File gagal diproses. Coba lagi."
       too_big: "Videonya terlalu besar: maks. 15 MB dan 65 dtk."
       queue_full: "⏳ Antrean penuh. Tunggu yang ini selesai, lalu kirim sisanya."
@@ -336,7 +336,7 @@ sticker:
     album_trimmed: "✂️ Video panjang diambil ${kept} detik pertamanya."
     album_converting: "⏳ Masih memproses ${count} video lagi, nanti kukabari kalau sudah siap."
     album_duplicates: '♻️ Sudah ada di paket: ${count}.'
-    album_in_progress: "⏳ Ini sudah sedang kutambahkan, tidak perlu dikirim lagi: ${count}."
+    album_in_progress: "⏳ Ini sedang kutambahkan, tidak perlu dikirim lagi: ${count}."
     album_failed: '🤷 Gagal ditambahkan: ${count}.'
     album_undo:
       btn: '↩️ Batalkan'
@@ -423,8 +423,8 @@ scenes:
     enter_name: |
       Nama baru untuk <a href="${link}">${title}</a>:
     success: "✅ Nama diubah"
-    cut: "Judul dipotong menjadi ${max} karakter."
-    max: "Sampai ${max} karakter."
+    cut: "Nama dipotong menjadi ${max} karakter."
+    max: "Maks. ${max} karakter."
     suffix: "Akhiran :: @${botUsername} akan hilang dengan ⚡ Boost."
   packAbout:
     enter: |
@@ -447,7 +447,7 @@ scenes:
   boost:
     sure: |
       Boost <a href="${link}">${title}</a>?
-      • judul tanpa ${titleSuffix}, sampai ${titleMaxBoost} karakter
+      • nama tanpa ${titleSuffix}, sampai ${titleMaxBoost} karakter
       • video sampai 35 dtk
       • file kamu didahulukan
 
@@ -506,7 +506,7 @@ scenes:
       <b>Bentuk stiker dipilih:</b> ${type}
   photoClear:
     enter: "✂️ Kirim foto, nanti kuhapus latarnya."
-    error_timeout: "Tidak sempat diproses tepat waktu. Coba lagi."
+    error_timeout: "Waktu habis saat memproses. Coba lagi."
     error_queue_disabled: |
       Lagi tidak bisa dipakai sekarang. Coba lagi nanti ya.
     not_image: 'Kirim foto atau gambar sebagai berkas (PNG, JPEG, WebP).'
@@ -528,7 +528,7 @@ scenes:
     back: "‹ Kembali"
   unexpected: 'Aku lagi menunggu hal lain. Ikuti langkah di atas atau ketuk Batal.'
   expired: "⌛ Mode ${command} mati. Kirim ${command} dan coba lagi."
-  reset: "🔄 Bot diperbarui dan langkah ini diulang. Mulai lagi: ${command}"
+  reset: "🔄 Bot diperbarui, langkah ini direset. Mulai lagi: ${command}"
   offer_delete: "Hapus stiker ini?"
   offer_delete_btn: "🗑 Hapus dari paket"
   offer_clear: "Hapus latar foto ini?"
