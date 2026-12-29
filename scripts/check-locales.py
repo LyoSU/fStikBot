@@ -25,7 +25,7 @@ SCRIPT_RE = {
 }
 EXPECTED = {
     'uk': 'cyr', 'ru': 'cyr', 'be': 'cyr', 'kk': 'cyr',
-    'ar': 'arab', 'hy': 'arm', 'ja': 'cjk', 'zh': 'cjk',
+    'ar': 'arab', 'fa': 'arab', 'hy': 'arm', 'ja': 'cjk', 'zh': 'cjk',
     'en': 'lat', 'de': 'lat', 'es': 'lat', 'fr': 'lat', 'pt': 'lat',
     'tr': 'lat', 'id': 'lat', 'az': 'lat', 'uz': 'lat',
 }
